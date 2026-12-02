@@ -1,0 +1,38 @@
+# 个人材料与本地资料，不随仓库发布
+已有资源/
+参考文献/
+_prestudy/
+_download/
+_backup/
+_work_taskbook/
+_toolcheck/
+.qoder/
+.workbuddy/
+--help
+~$*
+题目及其要求.docx
+课题任务书1.doc
+选题任务书模版.doc
+参考文献撰写规范.docx
+毕设与春招合并执行计划（任务书优先版）.docx
+嵌入式12周打卡.html
+嵌入式12周执行表.html
+嵌入式12周执行表_*.pdf
+投简历实操手册.html
+GEC-M4预研工作记录.docx
+
+# 构建产物
+firmware/_build*/
+host/DWGC_Host/build/
+*.bin
+*.elf
+*.map
+*.hex
+
+# 系统与编辑器
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+__pycache__/
+*.pyc
