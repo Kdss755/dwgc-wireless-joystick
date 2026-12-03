@@ -51,6 +51,7 @@ int16_t js_axis_out(float mv, float center_mv, float dead_mv,
     if (v < -(float)full) v = -(float)full;
     return (int16_t)(v >= 0.0f ? (v + 0.5f) : (v - 0.5f));
 }
+/
 int16_t js_trigger_out(float mv, const JsCalib *c, const JsConfig *cfg) {
     float d = cfg->trig_invert ? (c->trig_center_mv - mv) : (mv - c->trig_center_mv);
     int neg = (d < 0.0f);
