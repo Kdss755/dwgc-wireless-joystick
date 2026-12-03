@@ -66,26 +66,37 @@ $py = "C:\Users\Admin\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694
 
 ## GitHub 同步
 
-远程是 `https://github.com/Kdss755/dwgc-wireless-joystick.git`，分支 `main`。
+远程是 `git@github.com:Kdss755/dwgc-wireless-joystick.git`（**SSH 通道**），分支 `main`。
 
-国内直连 github.com:443 经常不通，脚本会按 `10808 → 7890 → 7897 → 1080 → 2080` 顺序探测本地代理端口，通了就临时借用推送，不通就直连。**推送失败不影响本地提交**，历史不会丢。
+2026-12-03 起改用 SSH，原因见下：`github.com` 的 HTTPS 通道在本地被 DNS 污染 + 动态封锁，而 `ssh.github.com:443`（GitHub 官方备用端口）稳定可用。**这条通道不需要任何代理**。
 
-### 本机已解决的连通性问题（2026-12-03）
+脚本按 remote 地址自动选路：`git@` / `ssh://` 走 SSH；`https://` 才会去探测 `10808 → 7890 → 7897 → 1080 → 2080` 的本地代理。**推送失败不影响本地提交**，历史不会丢。
 
-实测结论：这台机器**不需要代理也能推**。两个坑都堵上了：
+### SSH 通道怎么配的（2026-12-03）
 
-1. **DNS 污染**：`github.com` 被解析成 `127.0.0.1`，而到 GitHub 真实 IP 的 TLS 完全正常（`20.205.243.166` 返回 200 OK）。已在 `C:\WINDOWS\System32\drivers\etc\hosts` 加入：
-   ```
-   20.205.243.166 github.com
-   ```
-   原文件备份在 `_daily\hosts.bak`。若哪天推送又报连接失败，先用 `[System.Net.Dns]::GetHostAddresses("github.com")` 看解析结果——如果又变回 `127.0.0.1`，说明条目被删了；如果 IP 变了但连不通，就换一个能通的 IP（`api.github.com`、`ssh.github.com` 的解析值通常可信）。
-2. **证书吊销检查超时**：Git for Windows 默认用 schannel，会去连 CRL 服务器，国内连不上就报 `CRYPT_E_REVOCATION_OFFLINE (0x80092013)`，卡 45 秒后失败。改用 OpenSSL 后端绕过：
-   ```powershell
-   git -C D:\DWGC config http.sslBackend openssl
-   ```
-   仓库级已配好，脚本里也显式带了 `-c http.sslBackend=openssl` 双保险。
+`C:\Users\Admin\.ssh\config`：
 
-`ssh.github.com:443` 也是通的（`Permission denied (publickey)` 属于正常应答），配了 SSH 密钥的话走 SSH 通道同样可以绕开这些问题，当前用 hosts 方案就够。
+```
+Host github.com
+    HostName ssh.github.com
+    Port 443
+    User git
+    IdentityFile C:/Users/Admin/.ssh/id_ed25519
+    IdentitiesOnly yes
+```
+
+密钥 `id_ed25519` 已加到 GitHub 账号（标题 `DWGC-DESKTOP`，类型 Authentication Key），**私钥无密码短语**——带密码在定时任务里没法自动用。验证命令：
+
+```powershell
+ssh -T -p 443 git@ssh.github.com     # 期望：Hi Kdss755! You've successfully authenticated
+```
+
+注意 `ssh-keygen` 用 `-N '""'` 会把密码设成**两个字面引号**而不是空密码，结果就是「服务器 accepted key 但仍 Permission denied」。要免密得用 `-N ""`（经 ProcessStartInfo 精确传参），或事后用 `ssh-keygen -p` 清除。
+
+### 本机踩过的另外两个坑（保留记录）
+
+1. **DNS 污染**：`github.com` 曾被解析成 `127.0.0.1`。已往 hosts 写了 `20.205.243.166 github.com`（备份在 `_daily\hosts.bak`），但该 IP 的封锁是动态的，时通时不通——所以改用 SSH，hosts 这条只当 https 模式的救急。
+2. **证书吊销检查超时**：Git for Windows 默认 schannel，连不上 CRL 服务器就报 `CRYPT_E_REVOCATION_OFFLINE (0x80092013)`，卡 45 秒后失败。https 模式需 `git config http.sslBackend openssl`（已配）。SSH 模式不受影响。
 
 ### 登录时自动补推
 
@@ -93,9 +104,9 @@ $py = "C:\Users\Admin\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694
 
 - 启动项：`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\DWGC-push.vbs`
 - 行为：登录后等 30 秒（等网络就绪），静默执行 `daily_update.ps1 commit`，窗口不可见
-- 效果：晚上提交了但没代理推不上去，第二天开机挂着代理就会自动补推；没有待推送内容时立刻跳过，不产生空提交
+- 效果：晚上提交了但推送失败，第二天开机就会自动补推；没有待推送内容时立刻跳过，不产生空提交
 
-所以**不需要为了推送每天专门开代理**：平时本地照常提交，哪天开着代理开机或手动跑一次 `commit`，积压的提交会一次推完。
+因此**平时完全不用管代理**，本地提交会自动补推。
 
 手动补推一条命令即可：
 

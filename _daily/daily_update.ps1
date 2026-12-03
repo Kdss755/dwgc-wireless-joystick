@@ -226,16 +226,24 @@ function Invoke-Commit {
         exit 0
     }
 
-    # 直连优先，代理兜底。原因：代理端口在听 != 代理可用（节点挂了也会占端口），
-    # 而 hosts 已把 github.com 指到真实 IP，直连通常更快更稳。
-    $proxy = Get-WorkingProxy
+    # 通道选择：
+    # - remote 是 git@ / ssh:// → 走 SSH（~/.ssh/config 已把它转到 ssh.github.com:443，
+    #   这条通道不受 DNS 污染影响，也不再需要代理）
+    # - remote 是 https → 直连优先、代理兜底（代理端口在听 != 代理可用，节点挂了也占端口）
+    $proxy = $null
     $modes = @()
-    $modes += ,@('direct', @('-C', $Root, '-c', 'http.sslBackend=openssl', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=15', 'push'))
-    if ($proxy) {
-        $modes += ,@("proxy:$proxy", @('-C', $Root, '-c', "http.proxy=$proxy", '-c', "https.proxy=$proxy", '-c', 'http.sslBackend=openssl', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=15', 'push'))
-        Write-Output "[..] 先试直连，失败再借代理 $proxy"
+    if ($url -match '^(git@|ssh://)') {
+        Write-Output '[..] SSH 通道推送（443 端口）'
+        $modes += ,@('ssh', @('-C', $Root, '-c', 'core.sshCommand=ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20', 'push'))
     } else {
-        Write-Output '[..] 尝试直连推送'
+        $proxy = Get-WorkingProxy
+        $modes += ,@('direct', @('-C', $Root, '-c', 'http.sslBackend=openssl', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=15', 'push'))
+        if ($proxy) {
+            $modes += ,@("proxy:$proxy", @('-C', $Root, '-c', "http.proxy=$proxy", '-c', "https.proxy=$proxy", '-c', 'http.sslBackend=openssl', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=15', 'push'))
+            Write-Output "[..] 先试直连，失败再借代理 $proxy"
+        } else {
+            Write-Output '[..] 尝试直连推送'
+        }
     }
 
     # 5.1 下 ErrorActionPreference=Stop 会把 git 的 stderr 当成终止异常，
@@ -263,7 +271,8 @@ function Invoke-Commit {
 
     if ($pushCode -ne 0) {
         Write-Output '[FAIL] 推送失败。本地提交已保留，下次巡检会继续尝试。'
-        Write-Output '       常见原因：github.com 解析又变回 127.0.0.1（查 hosts）；代理节点失效；凭据过期。'
+        Write-Output '       常见原因：SSH 密钥未加到 GitHub 账号；~/.ssh/config 的 443 转发被删；'
+        Write-Output '       https 模式下则是 DNS 污染复发、代理节点失效或凭据过期。'
         Write-RunLog "PUSH_FAIL mode=$usedMode proxy=$proxy"
         exit 1
     }
