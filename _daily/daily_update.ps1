@@ -247,10 +247,12 @@ function Invoke-Commit {
     }
 
     # 5.1 下 ErrorActionPreference=Stop 会把 git 的 stderr 当成终止异常，
-    # 推送段必须临时切到 Continue，否则脚本会在推送失败时直接中断、写不出结果。
+    # 而 git 把进度和 "To github.com:..." 这类正常信息也写到 stderr，
+    # 所以推送段必须临时切到 SilentlyContinue（不中断、也不刷一屏假报错），
+    # 用结果文件 + $LASTEXITCODE 判断成败。
     $pushOut = Join-Path $LogDir 'push_result.txt'
     $prevEa = $ErrorActionPreference
-    $ErrorActionPreference = 'Continue'
+    $ErrorActionPreference = 'SilentlyContinue'
     $pushCode = 1
     $usedMode = ''
     try {
