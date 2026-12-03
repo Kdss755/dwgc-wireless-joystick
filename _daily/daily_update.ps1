@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     DWGC 无线体感游戏摇杆系统 —— 每日进展巡检与 GitHub 同步
 
@@ -188,10 +188,16 @@ function Invoke-Scan {
     exit 2
 }
 
+function Write-RunLog([string]$line) {
+    $stamp = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
+    Add-Content -LiteralPath (Join-Path $LogDir '执行日志.tsv') -Value "$stamp`t$line" -Encoding UTF8
+}
+
 function Invoke-Commit {
     param([string]$Msg)
     if (-not (Test-Path -LiteralPath (Join-Path $Root '.git'))) {
         Write-Output '[FAIL] 不是 git 仓库'
+        Write-RunLog 'COMMIT_FAIL 不是 git 仓库'
         exit 1
     }
     if ([string]::IsNullOrWhiteSpace($Msg)) { $Msg = "$Today 归档：当日代码与文档进展" }
@@ -200,15 +206,23 @@ function Invoke-Commit {
     $staged = @(& $Git -C $Root diff --cached --name-only 2>$null) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
     if (@($staged).Count -eq 0) {
         Write-Output '[SKIP] 没有可提交的变更'
+        Write-RunLog 'COMMIT_SKIP 无变更'
         exit 0
     }
     & $Git -C $Root commit -m $Msg | Out-Null
     Write-Output '[OK] 已提交：'
     & $Git -C $Root log --oneline -1
+    Write-RunLog "COMMIT_OK $($Msg)"
 
-    $url = (& $Git -C $Root remote get-url origin 2>$null | Out-String).Trim()
+    # 同样原因：get-url 失败会往 stderr 写内容，需临时放宽错误策略
+    $prevEa0 = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { $url = (& $Git -C $Root remote get-url origin 2>$null | Out-String).Trim() }
+    catch { $url = '' }
+    finally { $ErrorActionPreference = $prevEa0 }
     if (-not $url) {
         Write-Output '[WARN] 未配置远程仓库，本次只提交到本地'
+        Write-RunLog 'PUSH_SKIP 无远程'
         exit 0
     }
 
@@ -216,18 +230,33 @@ function Invoke-Commit {
     if ($proxy) { Write-Output "[..] 检测到本地代理 $proxy，借用推送" }
     else { Write-Output '[..] 未检测到本地代理，尝试直连推送' }
 
-    if ($proxy) {
-        & $Git -C $Root -c "http.proxy=$proxy" -c "https.proxy=$proxy" push 2>&1 | ForEach-Object { Write-Output $_ }
-    } else {
-        & $Git -C $Root push 2>&1 | ForEach-Object { Write-Output $_ }
+    # 5.1 下 ErrorActionPreference=Stop 会把 git 的 stderr 当成终止异常，
+    # 推送段必须临时切到 Continue，否则脚本会在推送失败时直接中断、写不出结果。
+    $pushOut = Join-Path $LogDir 'push_result.txt'
+    $prevEa = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        if ($proxy) {
+            & $Git -C $Root -c "http.proxy=$proxy" -c "https.proxy=$proxy" -c "http.lowSpeedLimit=1000" -c "http.lowSpeedTime=15" push *> $pushOut
+        } else {
+            & $Git -C $Root -c "http.lowSpeedLimit=1000" -c "http.lowSpeedTime=15" push *> $pushOut
+        }
+        $pushCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prevEa
+    }
+    if (Test-Path -LiteralPath $pushOut) {
+        Get-Content -LiteralPath $pushOut -Encoding UTF8 | Where-Object { $_ -ne '' } | ForEach-Object { Write-Output "   $_" }
     }
 
-    if ($LASTEXITCODE -ne 0) {
+    if ($pushCode -ne 0) {
         Write-Output '[FAIL] 推送失败。本地提交已保留，下次巡检会继续尝试。'
         Write-Output '       常见原因：GitHub 直连不通且未开代理；或凭据过期需重新登录。'
+        Write-RunLog "PUSH_FAIL proxy=$proxy"
         exit 1
     }
     Write-Output '[OK] 推送完成'
+    Write-RunLog "PUSH_OK proxy=$proxy"
 }
 
 function Invoke-Init {

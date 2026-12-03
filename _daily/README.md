@@ -1,10 +1,12 @@
 # 每日自动更新机制
 
-每天 22:00 巡检一次：**有进展就更新四份文档并推 GitHub，没有就什么都不做。**
+每天 22:00 巡检一次：**有进展就更新五份文档并推 GitHub，没有就什么都不做。**
 
 ## 为什么放在 `_daily\`
 
-`_daily\` 是本机制的自有目录，脚本、日志、快照都在里面，不污染 `firmware\`、`tools\`、`docs\` 的结构。目录本身已加入 `.gitignore` 的排除项（脚本与日志不入库），`待归档\` 里的东西会入库。
+`_daily\` 是本机制的自有目录，脚本、日志、快照都在里面，不污染 `firmware\`、`tools\`、`docs\` 的结构。
+
+入库规则：**脚本入库**（换机器还能恢复这套机制），`日志\` 与 `快照\` 不入库（本机运行痕迹），`待归档\` 入库（那是待归的原始素材）。
 
 ## 四份文档的更新落点
 
@@ -47,8 +49,7 @@
 不手改 Word，用 `docx_append.py` 增量编辑，它克隆已有行的字体与段落格式，不破坏排版：
 
 ```powershell
-$py = "python"   # 换成本机 python 路径
-$D = "D:\Tools\ArduinoIDE\..."  # 占位，按实际
+$py = "C:\Users\Admin\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\python\python.exe"
 
 # 看结构
 & $py D:\DWGC\_daily\docx_append.py list D:\DWGC\项目问题与解决记录.docx
@@ -68,6 +69,34 @@ $D = "D:\Tools\ArduinoIDE\..."  # 占位，按实际
 远程是 `https://github.com/Kdss755/dwgc-wireless-joystick.git`，分支 `main`。
 
 国内直连 github.com:443 经常不通，脚本会按 `10808 → 7890 → 7897 → 1080 → 2080` 顺序探测本地代理端口，通了就临时借用推送，不通就只留在本地等下次。**推送失败不影响本地提交**，历史不会丢。
+
+### 登录时自动补推
+
+除了每晚 22:00，开机登录后也会静默试一次推送：
+
+- 启动项：`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\DWGC-push.vbs`
+- 行为：登录后等 30 秒（等网络就绪），静默执行 `daily_update.ps1 commit`，窗口不可见
+- 效果：晚上提交了但没代理推不上去，第二天开机挂着代理就会自动补推；没有待推送内容时立刻跳过，不产生空提交
+
+所以**不需要为了推送每天专门开代理**：平时本地照常提交，哪天开着代理开机或手动跑一次 `commit`，积压的提交会一次推完。
+
+手动补推一条命令即可：
+
+```powershell
+& D:\DWGC\_daily\daily_update.ps1 commit
+```
+
+## 运行环境注意
+
+这台机器只有 Windows PowerShell 5.1（无 pwsh 7）。`daily_update.ps1` 必须存成 **UTF-8 带 BOM**，否则 5.1 按 GBK 解析中文会报语法错。改完脚本记得转一次：
+
+```powershell
+$p = "D:\DWGC\_daily\daily_update.ps1"
+$c = [System.IO.File]::ReadAllText($p, [System.Text.Encoding]::UTF8)
+[System.IO.File]::WriteAllText($p, $c, (New-Object System.Text.UTF8Encoding($true)))
+```
+
+另一个 5.1 的坑：脚本开头是 `$ErrorActionPreference = 'Stop'`，git 往 stderr 写内容（比如推送失败）会被当成终止异常，把脚本打断在半路。所有可能失败的 git 调用都临时切到 `Continue` 并显式判断 `$LASTEXITCODE`。
 
 ## 注意
 
