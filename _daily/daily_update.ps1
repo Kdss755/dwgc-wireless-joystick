@@ -237,9 +237,9 @@ function Invoke-Commit {
     $ErrorActionPreference = 'Continue'
     try {
         if ($proxy) {
-            & $Git -C $Root -c "http.proxy=$proxy" -c "https.proxy=$proxy" -c "http.lowSpeedLimit=1000" -c "http.lowSpeedTime=15" push *> $pushOut
+            & $Git -C $Root -c "http.proxy=$proxy" -c "https.proxy=$proxy" -c "http.sslBackend=openssl" -c "http.lowSpeedLimit=1000" -c "http.lowSpeedTime=15" push *> $pushOut
         } else {
-            & $Git -C $Root -c "http.lowSpeedLimit=1000" -c "http.lowSpeedTime=15" push *> $pushOut
+            & $Git -C $Root -c "http.sslBackend=openssl" -c "http.lowSpeedLimit=1000" -c "http.lowSpeedTime=15" push *> $pushOut
         }
         $pushCode = $LASTEXITCODE
     } finally {

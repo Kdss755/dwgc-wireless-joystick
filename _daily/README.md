@@ -68,7 +68,24 @@ $py = "C:\Users\Admin\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694
 
 远程是 `https://github.com/Kdss755/dwgc-wireless-joystick.git`，分支 `main`。
 
-国内直连 github.com:443 经常不通，脚本会按 `10808 → 7890 → 7897 → 1080 → 2080` 顺序探测本地代理端口，通了就临时借用推送，不通就只留在本地等下次。**推送失败不影响本地提交**，历史不会丢。
+国内直连 github.com:443 经常不通，脚本会按 `10808 → 7890 → 7897 → 1080 → 2080` 顺序探测本地代理端口，通了就临时借用推送，不通就直连。**推送失败不影响本地提交**，历史不会丢。
+
+### 本机已解决的连通性问题（2026-12-03）
+
+实测结论：这台机器**不需要代理也能推**。两个坑都堵上了：
+
+1. **DNS 污染**：`github.com` 被解析成 `127.0.0.1`，而到 GitHub 真实 IP 的 TLS 完全正常（`20.205.243.166` 返回 200 OK）。已在 `C:\WINDOWS\System32\drivers\etc\hosts` 加入：
+   ```
+   20.205.243.166 github.com
+   ```
+   原文件备份在 `_daily\hosts.bak`。若哪天推送又报连接失败，先用 `[System.Net.Dns]::GetHostAddresses("github.com")` 看解析结果——如果又变回 `127.0.0.1`，说明条目被删了；如果 IP 变了但连不通，就换一个能通的 IP（`api.github.com`、`ssh.github.com` 的解析值通常可信）。
+2. **证书吊销检查超时**：Git for Windows 默认用 schannel，会去连 CRL 服务器，国内连不上就报 `CRYPT_E_REVOCATION_OFFLINE (0x80092013)`，卡 45 秒后失败。改用 OpenSSL 后端绕过：
+   ```powershell
+   git -C D:\DWGC config http.sslBackend openssl
+   ```
+   仓库级已配好，脚本里也显式带了 `-c http.sslBackend=openssl` 双保险。
+
+`ssh.github.com:443` 也是通的（`Permission denied (publickey)` 属于正常应答），配了 SSH 密钥的话走 SSH 通道同样可以绕开这些问题，当前用 hosts 方案就够。
 
 ### 登录时自动补推
 
