@@ -226,22 +226,34 @@ function Invoke-Commit {
         exit 0
     }
 
+    # 直连优先，代理兜底。原因：代理端口在听 != 代理可用（节点挂了也会占端口），
+    # 而 hosts 已把 github.com 指到真实 IP，直连通常更快更稳。
     $proxy = Get-WorkingProxy
-    if ($proxy) { Write-Output "[..] 检测到本地代理 $proxy，借用推送" }
-    else { Write-Output '[..] 未检测到本地代理，尝试直连推送' }
+    $modes = @()
+    $modes += ,@('direct', @('-C', $Root, '-c', 'http.sslBackend=openssl', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=15', 'push'))
+    if ($proxy) {
+        $modes += ,@("proxy:$proxy", @('-C', $Root, '-c', "http.proxy=$proxy", '-c', "https.proxy=$proxy", '-c', 'http.sslBackend=openssl', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=15', 'push'))
+        Write-Output "[..] 先试直连，失败再借代理 $proxy"
+    } else {
+        Write-Output '[..] 尝试直连推送'
+    }
 
     # 5.1 下 ErrorActionPreference=Stop 会把 git 的 stderr 当成终止异常，
     # 推送段必须临时切到 Continue，否则脚本会在推送失败时直接中断、写不出结果。
     $pushOut = Join-Path $LogDir 'push_result.txt'
     $prevEa = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
+    $pushCode = 1
+    $usedMode = ''
     try {
-        if ($proxy) {
-            & $Git -C $Root -c "http.proxy=$proxy" -c "https.proxy=$proxy" -c "http.sslBackend=openssl" -c "http.lowSpeedLimit=1000" -c "http.lowSpeedTime=15" push *> $pushOut
-        } else {
-            & $Git -C $Root -c "http.sslBackend=openssl" -c "http.lowSpeedLimit=1000" -c "http.lowSpeedTime=15" push *> $pushOut
+        foreach ($m in $modes) {
+            $usedMode = $m[0]
+            $a = $m[1]
+            & $Git @a *> $pushOut
+            $pushCode = $LASTEXITCODE
+            if ($pushCode -eq 0) { break }
+            Write-Output "   方式 [$usedMode] 失败，$(if($m[0] -eq 'direct'){'换代理再试'}else{'放弃'})"
         }
-        $pushCode = $LASTEXITCODE
     } finally {
         $ErrorActionPreference = $prevEa
     }
@@ -251,12 +263,12 @@ function Invoke-Commit {
 
     if ($pushCode -ne 0) {
         Write-Output '[FAIL] 推送失败。本地提交已保留，下次巡检会继续尝试。'
-        Write-Output '       常见原因：GitHub 直连不通且未开代理；或凭据过期需重新登录。'
-        Write-RunLog "PUSH_FAIL proxy=$proxy"
+        Write-Output '       常见原因：github.com 解析又变回 127.0.0.1（查 hosts）；代理节点失效；凭据过期。'
+        Write-RunLog "PUSH_FAIL mode=$usedMode proxy=$proxy"
         exit 1
     }
-    Write-Output '[OK] 推送完成'
-    Write-RunLog "PUSH_OK proxy=$proxy"
+    Write-Output "[OK] 推送完成（方式：$usedMode）"
+    Write-RunLog "PUSH_OK mode=$usedMode proxy=$proxy"
 }
 
 function Invoke-Init {
