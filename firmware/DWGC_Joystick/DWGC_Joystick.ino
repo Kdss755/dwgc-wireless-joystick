@@ -75,6 +75,15 @@ uint32_t tLastStat = 0;
 bool csvOn = true;
 
 // ---------------- 工具函数 ----------------
+// ADC 抗串扰：同一通道连读 3 次，前两次用于给采样保持电容充电，只取最后一次。
+// 摇杆是 10 kΩ 电位器，源阻抗高，单次采样窗口内电容充不满，会把上一通道的电压带进来。
+// 连读 3 次相当于给电容多两个采样周期，可显著压低跨通道串扰（代价：单路耗时约×3）。
+static inline float readMvStable(uint8_t pin) {
+  (void)analogReadMilliVolts(pin);
+  (void)analogReadMilliVolts(pin);
+  return (float)analogReadMilliVolts(pin);
+}
+
 static uint8_t readButtons() {
   uint8_t b = 0;
   if (digitalRead(PIN_BTN_A) == LOW) b |= 0x01;
@@ -100,12 +109,12 @@ static void onSampleTimer(void *arg) {
   g_last_us = now;
 
   float raw[6];
-  raw[0] = (float)analogReadMilliVolts(PIN_JOY_X);
-  raw[1] = (float)analogReadMilliVolts(PIN_JOY_Y);
-  raw[2] = (float)analogReadMilliVolts(PIN_JOY2_X);
-  raw[3] = (float)analogReadMilliVolts(PIN_JOY2_Y);
-  raw[4] = (float)analogReadMilliVolts(PIN_TRIGGER);
-  raw[5] = (float)analogReadMilliVolts(PIN_VBAT);
+  raw[0] = readMvStable(PIN_JOY_X);
+  raw[1] = readMvStable(PIN_JOY_Y);
+  raw[2] = readMvStable(PIN_JOY2_X);
+  raw[3] = readMvStable(PIN_JOY2_Y);
+  raw[4] = readMvStable(PIN_TRIGGER);
+  raw[5] = readMvStable(PIN_VBAT);
 
   js_filter_update(&g_filt, raw, g_alpha);
 
@@ -144,6 +153,8 @@ void setup() {
 
   analogReadResolution(12);
   analogSetAttenuation(ADC_11db);
+  // 注：core 3.3.10（ESP32-S3）没有 analogSetClockDiv()，ADC 采样窗口无法从这一层加长。
+  // 高阻源（10 kΩ 电位器）串扰的下一步只能走硬件：ADC 引脚对 GND 并 100 nF。
   pinMode(PIN_BTN_A, INPUT_PULLUP);
   pinMode(PIN_BTN_B, INPUT_PULLUP);
   pinMode(PIN_BTN_C, INPUT_PULLUP);
@@ -164,10 +175,10 @@ void setup() {
   // 上电标定：取 20 次平均作中位初值，避免上电瞬间抖动带偏
   float sx = 0, sy = 0, sx2 = 0, sy2 = 0;
   for (int i = 0; i < 20; i++) {
-    sx  += analogReadMilliVolts(PIN_JOY_X);
-    sy  += analogReadMilliVolts(PIN_JOY_Y);
-    sx2 += analogReadMilliVolts(PIN_JOY2_X);
-    sy2 += analogReadMilliVolts(PIN_JOY2_Y);
+    sx  += readMvStable(PIN_JOY_X);
+    sy  += readMvStable(PIN_JOY_Y);
+    sx2 += readMvStable(PIN_JOY2_X);
+    sy2 += readMvStable(PIN_JOY2_Y);
     delay(5);
   }
   g_cal.off_x  = sx  / 20.0f;
@@ -181,20 +192,21 @@ void setup() {
   raw0[1] = g_cal.off_y;
   raw0[2] = g_cal.off_x2;
   raw0[3] = g_cal.off_y2;
-  raw0[4] = (float)analogReadMilliVolts(PIN_TRIGGER);
-  raw0[5] = (float)analogReadMilliVolts(PIN_VBAT);
+  raw0[4] = readMvStable(PIN_TRIGGER);
+  raw0[5] = readMvStable(PIN_VBAT);
   js_filter_reset(&g_filt, raw0);
 
   // 单次采样耗时实测（给"5 ms 周期内是否够用"提供数字，不靠估算）
+  // 注意：这里必须和实时采样用同一个读法（readMvStable），否则统计值会偏小 3 倍
   uint32_t t0 = micros();
-  const int N = 200;
+  const int N = 70;
   for (int i = 0; i < N; i++) {
-    (void)analogReadMilliVolts(PIN_JOY_X);
-    (void)analogReadMilliVolts(PIN_JOY_Y);
-    (void)analogReadMilliVolts(PIN_JOY2_X);
-    (void)analogReadMilliVolts(PIN_JOY2_Y);
-    (void)analogReadMilliVolts(PIN_TRIGGER);
-    (void)analogReadMilliVolts(PIN_VBAT);
+    (void)readMvStable(PIN_JOY_X);
+    (void)readMvStable(PIN_JOY_Y);
+    (void)readMvStable(PIN_JOY2_X);
+    (void)readMvStable(PIN_JOY2_Y);
+    (void)readMvStable(PIN_TRIGGER);
+    (void)readMvStable(PIN_VBAT);
   }
   uint32_t cost = (micros() - t0) / N;
   g_sampleCost = cost;
@@ -239,7 +251,6 @@ void loop() {
       SampleRec s = g_ring[(wr - 1) & (RING_CAP - 1)];  // 取最新一帧，保证延迟最低
       g_rd = wr;
       tLastSend = now;
-
       pkt.seq     = seq++;
       pkt.x       = s.x;
       pkt.y       = s.y;

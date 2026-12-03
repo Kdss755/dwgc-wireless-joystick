@@ -1,0 +1,88 @@
+【项目背景】
+本科毕业设计：无线体感游戏摇杆系统。重庆科技大学 物联网工程 2023 级 ，4 周工期、单套样机、预算 ≤120 元。
+技术路线：ESP32-S3（N8R2）单主控，ADC1 直采 4 路模拟量 → 一阶低通 → 死区与映射 → 12 字节定长报文 → Wi-Fi UDP 直发上位机；同时用 S3 原生 USB 输出 HID 手柄；参数存 NVS。上位机为 Qt 6.10.3 Widgets（C++17）+ CMake + Ninja，监听 UDP 4210，画三通道曲线并统计丢包与刷新率。Python 3.13 脚本负责收包落盘、时延抖动直方图、阶跃分析、串口转 UDP 桥。
+交付：可运行样机 + 源码 + 《设计与实现》报告（约 50 页）+ 测试数据原始文件。
+
+注：此前那份「STM32F103 + ESP8266 + OneNET + Android/MQTT」的指令已作废，与本仓库无关，不要再按它出方案。本课题不做 MQTT / OneNET / 云平台主链路 / 小程序 / H5 / Flutter。
+
+真源优先级：代码 > README.md > 工程方案与指标量化书.docx > 任何口头或历史描述。三者冲突时不猜、不合并，按此裁决并在回答末尾列出「口径漂移」。
+
+【硬性技术栈，不得擅自更换或升级】
+- 主控：ESP32-S3 N8R2（8MB Flash / 2MB PSRAM），单主控
+- 固件框架：Arduino，core esp32:esp32@3.3.10，只用这一套，不混 ESP-IDF 工程结构
+- 编译：arduino-cli，路径 D:\Tools\ArduinoIDE\resources\app\lib\backend\resources\arduino-cli.exe，FQBN esp32:esp32:esp32s3
+- 上位机：Qt 6.10.3 mingw_64（Widgets + Network）。本机无 Qt SerialPort 模块，串口必须走 Python 桥，禁止在 CMake 里 find_package SerialPort
+- 构建：CMake 4.4.5（工程要求 ≥3.22）+ Ninja 生成器，C++17
+- 脚本：Python 3.13 + matplotlib（+ pyserial），不引入其他重依赖
+- 移动端（未启动）：Android SDK 36 / build-tools 36.0.0 / NDK 27.2.12479018 / JDK 21（D:\Qt\jdk-21.0.13+9），UDP 客户端；方案书 9.1 写的是 SDK 34 / JDK 17，与本机不符，启动前须确认
+- 调试：Wireshark 4.x、网络调试助手、SSCOM
+
+【引脚与电气铁律】（与 firmware/DWGC_Joystick/pins.h 一致，改一处必须同步 pins.h、docs/接线表.md、本清单）
+- 摇杆 X → GPIO1（ADC1_CH0）；摇杆 Y → GPIO2（ADC1_CH1）
+- 扳机（直滑电位器，≤18mm、B 型 10kΩ）→ GPIO4（ADC1_CH3）
+- 电源检测 → GPIO5（ADC1_CH4），两只 10kΩ 分压 1:1，读数×2；不接则 vbat 恒 0
+- 按键 A/B/C → GPIO6 / GPIO7 / GPIO15，内部上拉、按下接地，C 兼中位校准
+- OLED SDA/SCL → GPIO8 / GPIO9（SSD1306，v0.3 用）
+- 原生 USB：D- → GPIO19，D+ → GPIO20（v0.2 用，Win10/11 免驱）
+三条不可违反：①所有模拟量只走 ADC1（GPIO1—GPIO10），ADC2 与 Wi-Fi 冲突，挪过去读数必飘；②所有模块 VCC 一律接板子 3V3，丝印写 5V 也不照插，5V 进 GPIO 会烧引脚，板子 5V 脚只用来取电进板；③避开 GPIO0 / 3 / 45 / 46（strapping 与 JTAG），不得因空着就改作他用。
+
+【通信协议与参数基线】（唯一真源：firmware/DWGC_Joystick/config.h 与 Packet 结构体）
+组网：固件开 softAP，SSID DWGC-AP，密码 dwgc1234，上位机连热点后固定 IP 192.168.4.2；UDP 端口 4210（收发同端口），设备号 0x01。
+报文：12 字节定长、小端、packed。偏移 0 magic=0xA5；1 id；2 seq(u16)；4 x(i16，±2000)；6 y(i16)；8 trig(i16，0—1000)；10 buttons(u8，bit0=A/bit1=B/bit2=C)；11 vbat(u8，0.1V 为单位)。
+改协议必须四处同步：config.h → host/DWGC_Host/main.cpp → tools/udp_recv.py 的 struct 格式串 → README.md 报文表，缺一处视为未完成。
+参数基线：SAMPLE_HZ=100；TELEMETRY_HZ=50；EMA_ALPHA=0.35；DEADZONE_MV=120；JOY_CENTER_MV=1650；TRIGGER_MIN/MAX=300/3000mV；ADC_MAX_MV=3300；VBAT_DIVIDER=2.0；VBAT_LOW_MV=4600；ADC 12bit + ADC_11db，上电取 20 次平均定中位；串口 115200 8N1，CSV 头 # t_us,x,y,trig,btn,vbat,seq。
+串口单字符指令：c=中位校准，i=打印 IP 与在线客户端数。
+
+【验收指标口径】（摘自《工程方案与指标量化书》表1，M1—M33 全表以该文档为准）
+M1 采样周期 5ms±0.2（200Hz）｜M2 上报 100 帧/s±1%｜M3 ADC 有效位 ≥10bit｜M4/M5 中位偏差 未校准≤5%、校准后≤1% 满量程｜M6 死区 3%—8% 可调、默认 5%｜M8 滤波群延迟 ≤7ms｜M11 按键响应 ≤20ms｜M12 端到端延迟 P50≤15ms、P95≤22ms、最大≤35ms｜M13 抖动 σ≤4ms、峰峰≤20ms｜M14 丢包率 ≤0.5%（5m 同房间 10min）｜M15/M16 断线判定≤300ms、重连≤2s（10 次 10 成功）｜M18 心跳 100ms±10ms。
+纪律：未实测不得写「已达标」，代码支持≠指标达成；报数值必须能指到 docs/ 下原始文件；数据命名「日期-工况-指标」，如 20261205-5m-M12.csv，一次测试取三次中位值；延迟定义不含界面渲染。
+报告章节映射：第2章工具链；第3章 M1—M3、M31；第4章 M4—M11、M18、M19、M26；第5章 M12—M17、M20、M22—M33；第6章展望。
+
+【目录职责与禁改区】
+可改：firmware/DWGC_Joystick（.ino、pins.h、config.h）、host/DWGC_Host（main.cpp、CMakeLists.txt，build/ 不手改）、tools/、docs/、根目录 README.md。
+只读禁改：_prestudy/（F407 预研归档，Keil 工程，不进主线）、_toolcheck/、已有资源/（板子实拍与手册）、参考文献/、.workbuddy/（禁止删除）。
+README.md 每次功能落地必须同步更新（目录、命令、报文表、进度勾选）。
+
+【构建与验证命令】（可直接执行）
+固件编译：
+"D:\Tools\ArduinoIDE\resources\app\lib\backend\resources\arduino-cli.exe" compile --fqbn esp32:esp32:esp32s3 "D:\DWGC\firmware\DWGC_Joystick"
+固件上传（先 board list 查口，不写死 COM）：
+"D:\Tools\ArduinoIDE\resources\app\lib\backend\resources\arduino-cli.exe" upload -p COM5 --fqbn esp32:esp32:esp32s3 "D:\DWGC\firmware\DWGC_Joystick"
+上位机（改完必重编，约 3 秒）：
+cmake -S D:\DWGC\host\DWGC_Host -B D:\DWGC\host\DWGC_Host\build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=D:/Qt/6.10.3/mingw_64
+cmake --build D:\DWGC\host\DWGC_Host\build
+D:\DWGC\host\DWGC_Host\build\DWGC_Host.exe
+无硬件自检与出数：
+DWGC_Host.exe demo.csv（CSV 回放）；DWGC_Host.exe "" x --shot ui.png（3 秒截图后退出）
+python D:\DWGC\tools\udp_recv.py udp_log.csv；python D:\DWGC\tools\latency_stats.py udp_log.csv；python D:\DWGC\tools\serial_bridge.py --port COM5
+最低验证门槛：固件 compile 通过并报出 Flash 占用；上位机重编通过且能用 demo.csv 回放出曲线。
+
+【已知口径漂移（一律标「待确认」，不许自行猜平）】
+1 采样率：代码 100Hz，M1 要 200Hz → 现状未达标，提频前先算 ADC 单次耗时与 Wi-Fi 共存余量
+2 上报率：代码 50Hz，M2 要 100 帧/s → 同上，报告不得写已达标
+3 帧长：代码 12B，方案书表4 写 24B → 以 12B 为真源，扩帧按上节四处同步
+4 端口：代码 4210，方案书 9.2 写 8888 收/8889 发 → 以 4210 为准，改端口要同步防火墙放行
+5 心跳：未实现，M15—M18 指标已定但代码没有 → 不得声称已满足
+6 core 版本：实际 3.3.10，方案书写 3.1.x → 以 3.3.10 为准，附录记实际版本
+7 Qt 版本：实际 6.10.3，方案书写 6.8 → 以 6.10.3 为准
+8 移动端：仓库无 android/ 目录，表10 与 M32/M33 已列 → 未启动，启动前确认 SDK/JDK 版本与「UDP 客户端」范围
+遇到表外的新冲突：先问我，不替我做决定；我之前说过的说法与代码冲突时以代码为准并直接指出。
+
+【输出规范】
+- 全中文，结论先行，再给依据；不要「让我们来分析一下」这类铺垫
+- 代码为纯文本，给完整可编译片段，C/C++/Python 逐行关键注释，禁止用省略号或「略」或 TODO 占位
+- 引脚号、寄存器位、时序、报文偏移、字节序、端口、版本、阈值一律写死，不许「自行选择」「按实际情况调整」
+- 改代码必须说明：改哪个文件哪几行、改成什么、为什么改
+- 不确定就写「待确认 + 需要什么信息才能定」，严禁编造
+- 每次给完方案，末尾附一句风险提示，从四条里挑最相关的写实：S3 的 ADC1/ADC2 与 Wi-Fi 共存及 3.3V 电平匹配；Wi-Fi 省电模式与信道拥塞导致丢包抖动；Windows 防火墙拦入站 UDP 导致「发得出去收不回来」；USB HID 与 UDP 并行时的实时性与供电峰值
+- 交付文件落 docs/，直接改仓库内文件，不建副本、不生成 _v2_final 之类重复文件
+
+【协作约定】
+- 我负责买器件、插线/焊接、烧录、真机安装、实测取数、答辩；你负责方案、代码、文档、排错思路、统计脚本
+- 先出方案 → 我确认 → 再写代码；我说「继续」时接着上次未完成的动作做，不另起炉灶
+- 硬件故障先给可执行排查步骤（现象→可能原因→验证命令/测量点→修复动作），不要只说「再试一次」
+- 4 周工期，第 3 周末是兜底决策点；方案要说明落在哪一周、卡住时降级成什么
+
+【当前进度】
+已完成：固件 v0.1（4 路 ADC1 采样、EMA、死区、扳机映射、12B UDP 上报、串口 CSV、c 键校准，编译通过 Flash 66%）；上位机 v0.2（UDP/CSV 回放/演示三数据源，X-Y-T 曲线 + 丢包抖动统计，截图自检通过）；工具链（收包落盘、抖动直方图、串口转 UDP 桥，回环 200 包 0 丢包）；F407 预研归档（100Hz 节拍 + 三通道 ADC/DMA + EMA/死区，Keil 0 错误，仅存档）。
+待做：v0.2 原生 USB HID 手柄描述符；v0.3 OLED + 按键菜单 + NVS 存中位/死区/4 套配置（M21）；v0.4 5m 实测 M12/M13/M14、心跳与断线重连（M15—M18）；android/ 与 M32/M33（未启动）。

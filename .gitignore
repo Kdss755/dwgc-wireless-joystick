@@ -21,6 +21,14 @@ _toolcheck/
 投简历实操手册.html
 GEC-M4预研工作记录.docx
 
+# 本地工具链：arduino-cli 等大体积二进制，共 ~59 MB，不入库
+_tools/
+
+# 历史版本备份
+*.bak
+*.bak_*
+*_backup_*
+
 # 构建产物
 firmware/_build*/
 host/DWGC_Host/build/
@@ -36,3 +44,9 @@ Thumbs.db
 .idea/
 __pycache__/
 *.pyc
+# 每日巡检机制：脚本与日志不入库，待归档内容入库
+_daily/日志/
+_daily/快照/
+
+# arduino-cli 在 sketch 目录生成的构建缓存
+firmware/DWGC_Joystick/build/

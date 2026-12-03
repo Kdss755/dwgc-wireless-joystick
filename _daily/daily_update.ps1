@@ -1,0 +1,257 @@
+<#
+.SYNOPSIS
+    DWGC 无线体感游戏摇杆系统 —— 每日进展巡检与 GitHub 同步
+
+.DESCRIPTION
+    供每天 22:00 的定时任务调用。只做机械活：找出「今天到底有没有新东西」，
+    写成快照供 Agent 判断；判断该改哪份文档交给 Agent，不在这里做。
+
+    排除 项目文档/指令/README 之外的自身产物与缓存目录，避免 Agent 更新文档后
+    时间戳变化被误判成新进展，形成自我触发的死循环。
+
+.PARAMETER Mode
+    scan    生成当日快照，判定有无进展（默认）。退出码 2=有进展，0=无进展
+    commit  提交并推送（仅在确认有进展后调用）
+    init    首次初始化：建目录、补 .gitignore
+
+.EXAMPLE
+    .\daily_update.ps1 scan
+    .\daily_update.ps1 commit -Message "2026-12-03 巡检：v0.7 接线表与固件更新"
+#>
+param(
+    [ValidateSet('scan', 'commit', 'init')]
+    [string]$Mode = 'scan',
+    [string]$Message = ''
+)
+
+$ErrorActionPreference = 'Stop'
+$Root = 'D:\DWGC'
+$Git = 'D:\Tools\Git\cmd\git.exe'
+$Daily = Join-Path $Root '_daily'
+$LogDir = Join-Path $Daily '日志'
+$SnapDir = Join-Path $Daily '快照'
+$Inbox = Join-Path $Daily '待归档'
+
+foreach ($d in @($LogDir, $SnapDir, $Inbox)) {
+    if (-not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
+}
+
+$Now = Get-Date
+$Today = $Now.ToString('yyyy-MM-dd')
+$DayStart = (Get-Date).Date
+
+# 不算项目进展的路径：只读资料、归档、缓存、构建产物、本机制自身
+$ExcludeDirs = @(
+    '.git', '_backup', '_download', '_prestudy', '_toolcheck', '_tools',
+    '_work_taskbook', '_release', '.qoder', '.workbuddy', '已有资源', '参考文献',
+    'firmware\DWGC_Joystick\build', 'host\DWGC_Host\build'
+)
+$ExcludePatterns = @(
+    '^firmware\\_build',
+    '^_daily\\日志',
+    '^_daily\\快照',
+    '^_daily\\[^\\]+\.(ps1|py|md)$',
+    # 以下四份是巡检的输出物，改它们不能算「项目进展」，否则次日自我触发
+    '^项目配置指令\.md$',
+    '^项目数据记录与理论对照\.docx$',
+    '^项目问题与解决记录\.docx$',
+    '^无线体感游戏摇杆系统-工程方案与指标量化书\.docx$',
+    '^docs\\(项目配置指令|项目数据记录与理论对照|项目问题与解决记录|工程方案与指标量化书)',
+    '^docs\\代码变更记录\.md$',
+    '^README\.md$',
+    '^\.gitignore$',
+    # Office 打开文档时生成的临时锁文件（~$xxx.docx），内容为空壳，不算进展
+    '^~\$'
+)
+
+function Get-RelPath([string]$full) {
+    return $full.Substring($Root.Length).TrimStart('\')
+}
+
+function Test-Excluded([string]$rel) {
+    foreach ($d in $ExcludeDirs) {
+        if ($rel -eq $d -or $rel.StartsWith($d + '\')) { return $true }
+    }
+    foreach ($p in $ExcludePatterns) {
+        if ($rel -match $p) { return $true }
+    }
+    return $false
+}
+
+# 探测本地代理：GitHub 直连常不通，用户开了代理就自动借用
+function Get-WorkingProxy {
+    foreach ($port in 10808, 7890, 7897, 1080, 2080) {
+        $ok = $false
+        try {
+            $c = New-Object System.Net.Sockets.TcpClient
+            $ok = $c.ConnectAsync('127.0.0.1', $port).Wait(300)
+            $c.Close()
+        } catch { $ok = $false }
+        if ($ok) { return "http://127.0.0.1:$port" }
+    }
+    return $null
+}
+
+function Invoke-Scan {
+    $signals = @()
+    $inboxItems = @()
+
+    $all = Get-ChildItem -LiteralPath $Root -Recurse -File -Force -ErrorAction SilentlyContinue
+    foreach ($f in $all) {
+        $rel = Get-RelPath $f.FullName
+        if (Test-Excluded $rel) { continue }
+        if ($f.LastWriteTime -lt $DayStart) { continue }
+
+        $isInbox = $rel.StartsWith('_daily\待归档\')
+        $item = [pscustomobject]@{
+            path     = $rel
+            size     = $f.Length
+            modified = $f.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')
+            inbox    = $isInbox
+        }
+        $signals += $item
+        if ($isInbox) { $inboxItems += $item }
+    }
+
+    $gitInfo = [pscustomobject]@{
+        is_repo = $false; branch = ''; dirty_files = 0
+        today_commits = 0; has_remote = $false; remote_url = ''; last_commit = ''
+    }
+    if (Test-Path -LiteralPath (Join-Path $Root '.git')) {
+        $gitInfo.is_repo = $true
+        try {
+            $gitInfo.branch = (& $Git -C $Root rev-parse --abbrev-ref HEAD 2>$null | Out-String).Trim()
+            $statusLines = @(& $Git -C $Root status --porcelain 2>$null)
+            $dirty = @()
+            foreach ($line in $statusLines) {
+                if ([string]::IsNullOrWhiteSpace($line)) { continue }
+                $p = $line.Substring(3).Trim('"')
+                if (-not (Test-Excluded ($p -replace '/', '\'))) { $dirty += $p }
+            }
+            $gitInfo.dirty_files = $dirty.Count
+            $todayCommits = @(& $Git -C $Root log --since "$($DayStart.ToString('yyyy-MM-dd HH:mm:ss'))" --oneline 2>$null)
+            $gitInfo.today_commits = @($todayCommits | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }).Count
+            $url = (& $Git -C $Root remote get-url origin 2>$null | Out-String).Trim()
+            if ($url) { $gitInfo.has_remote = $true; $gitInfo.remote_url = $url }
+            $gitInfo.last_commit = (& $Git -C $Root log -1 --pretty=format:'%h %ad %s' --date=short 2>$null | Out-String).Trim()
+        } catch {
+            $gitInfo.is_repo = $false
+        }
+    }
+
+    $hasProgress = ($signals.Count -gt 0) -or ($gitInfo.dirty_files -gt 0)
+
+    $result = [pscustomobject]@{
+        date         = $Today
+        scanned_at   = $Now.ToString('yyyy-MM-dd HH:mm:ss')
+        root         = $Root
+        has_progress = $hasProgress
+        signal_count = $signals.Count
+        inbox_count  = $inboxItems.Count
+        signals      = $signals
+        git          = $gitInfo
+        verdict      = if ($hasProgress) { 'HAS_PROGRESS' } else { 'NO_PROGRESS' }
+    }
+    $result | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $SnapDir "$Today.json") -Encoding UTF8
+
+    $lines = @()
+    $lines += "巡检日期: $Today"
+    $lines += "判定: $($result.verdict)"
+    $lines += "新增/修改文件: $($signals.Count) 个（其中待归档 $($inboxItems.Count) 个）"
+    if ($signals.Count -gt 0) {
+        $lines += '--- 文件清单 ---'
+        foreach ($s in $signals) {
+            $tag = if ($s.inbox) { '[待归档]' } else { '' }
+            $lines += ("  {0} {1}  {2} B  {3}" -f $tag, $s.path, $s.size, $s.modified)
+        }
+    }
+    $lines += '--- git ---'
+    if ($gitInfo.is_repo) {
+        $lines += ("  分支 {0}｜未提交 {1} 个｜今日提交 {2} 个｜远程 {3}" -f $gitInfo.branch, $gitInfo.dirty_files, $gitInfo.today_commits, $(if ($gitInfo.has_remote) { $gitInfo.remote_url } else { '未配置' }))
+        if ($gitInfo.last_commit) { $lines += "  最近提交: $($gitInfo.last_commit)" }
+    } else {
+        $lines += '  不是 git 仓库'
+    }
+    $summary = $lines -join "`n"
+    Write-Output $summary
+    Write-Output ''
+    Write-Output "快照: $(Join-Path $SnapDir "$Today.json")"
+
+    $logLine = "$($Now.ToString('yyyy-MM-dd HH:mm:ss'))`t$($result.verdict)`t文件 $($signals.Count) 个`t待归档 $($inboxItems.Count) 个`t未提交 $($gitInfo.dirty_files) 个"
+    Add-Content -LiteralPath (Join-Path $LogDir '巡检日志.tsv') -Value $logLine -Encoding UTF8
+
+    if (-not $hasProgress) {
+        Write-Output ''
+        Write-Output '[NO_PROGRESS] 今日无进展，不更新任何文档。'
+        exit 0
+    }
+    exit 2
+}
+
+function Invoke-Commit {
+    param([string]$Msg)
+    if (-not (Test-Path -LiteralPath (Join-Path $Root '.git'))) {
+        Write-Output '[FAIL] 不是 git 仓库'
+        exit 1
+    }
+    if ([string]::IsNullOrWhiteSpace($Msg)) { $Msg = "$Today 归档：当日代码与文档进展" }
+
+    & $Git -C $Root add -A
+    $staged = @(& $Git -C $Root diff --cached --name-only 2>$null) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+    if (@($staged).Count -eq 0) {
+        Write-Output '[SKIP] 没有可提交的变更'
+        exit 0
+    }
+    & $Git -C $Root commit -m $Msg | Out-Null
+    Write-Output '[OK] 已提交：'
+    & $Git -C $Root log --oneline -1
+
+    $url = (& $Git -C $Root remote get-url origin 2>$null | Out-String).Trim()
+    if (-not $url) {
+        Write-Output '[WARN] 未配置远程仓库，本次只提交到本地'
+        exit 0
+    }
+
+    $proxy = Get-WorkingProxy
+    if ($proxy) { Write-Output "[..] 检测到本地代理 $proxy，借用推送" }
+    else { Write-Output '[..] 未检测到本地代理，尝试直连推送' }
+
+    if ($proxy) {
+        & $Git -C $Root -c "http.proxy=$proxy" -c "https.proxy=$proxy" push 2>&1 | ForEach-Object { Write-Output $_ }
+    } else {
+        & $Git -C $Root push 2>&1 | ForEach-Object { Write-Output $_ }
+    }
+
+    if ($LASTEXITCODE -ne 0) {
+        Write-Output '[FAIL] 推送失败。本地提交已保留，下次巡检会继续尝试。'
+        Write-Output '       常见原因：GitHub 直连不通且未开代理；或凭据过期需重新登录。'
+        exit 1
+    }
+    Write-Output '[OK] 推送完成'
+}
+
+function Invoke-Init {
+    $ignorePath = Join-Path $Root '.gitignore'
+    $add = @(
+        '',
+        '# 每日巡检机制：脚本与日志不入库，待归档内容入库',
+        '_daily/日志/',
+        '_daily/快照/',
+        '',
+        '# arduino-cli 在 sketch 目录生成的构建缓存',
+        'firmware/DWGC_Joystick/build/'
+    ) -join "`n"
+    $cur = Get-Content -LiteralPath $ignorePath -Raw -Encoding UTF8
+    if ($cur -notmatch '_daily/日志') {
+        Set-Content -LiteralPath $ignorePath -Value ($cur.TrimEnd() + $add) -Encoding UTF8
+        Write-Output '[OK] 已补充 .gitignore'
+    } else {
+        Write-Output '[SKIP] .gitignore 已包含巡检条目'
+    }
+}
+
+switch ($Mode) {
+    'scan' { Invoke-Scan }
+    'init' { Invoke-Init }
+    'commit' { Invoke-Commit -Msg $Message }
+}

@@ -13,14 +13,12 @@ float js_alpha_from_tau(float tau_ms, float sample_hz) {
     if (alpha > 1.0f) alpha = 1.0f;
     return alpha;
 }
-
 float js_group_delay_ms(float alpha, float sample_hz) {
     if (alpha <= 0.0f) return 0.0f;
     if (sample_hz <= 0.0f) return 0.0f;
     float ts_ms = 1000.0f / sample_hz;
     return ((1.0f - alpha) / alpha) * ts_ms;
 }
-
 void js_filter_reset(JsFilter *f, const float raw[6]) {
     f->x    = raw[0];
     f->y    = raw[1];
@@ -53,12 +51,10 @@ int16_t js_axis_out(float mv, float center_mv, float dead_mv,
     if (v < -(float)full) v = -(float)full;
     return (int16_t)(v >= 0.0f ? (v + 0.5f) : (v - 0.5f));
 }
-
 int16_t js_trigger_out(float mv, const JsCalib *c, const JsConfig *cfg) {
     float d = cfg->trig_invert ? (c->trig_center_mv - mv) : (mv - c->trig_center_mv);
     int neg = (d < 0.0f);
     float span = neg ? c->trig_span_neg_mv : c->trig_span_pos_mv;
-
     if (neg) d = -d;
     if (d < cfg->trig_dead_mv) return 0;
     if (span < 1.0f) span = 1.0f;                 /* 防除零 */
@@ -69,7 +65,6 @@ int16_t js_trigger_out(float mv, const JsCalib *c, const JsConfig *cfg) {
     int16_t out = (int16_t)(v + 0.5f);
     return neg ? (int16_t)(-out) : out;
 }
-
 void js_map(const JsFilter *f, const JsCalib *c, const JsConfig *cfg, JsAxes *out) {
     out->x    = js_axis_out(f->x,    c->off_x,  cfg->joy_deadzone_mv, cfg->adc_max_mv, JS_AXIS_FULL);
     out->y    = js_axis_out(f->y,    c->off_y,  cfg->joy_deadzone_mv, cfg->adc_max_mv, JS_AXIS_FULL);
@@ -77,7 +72,6 @@ void js_map(const JsFilter *f, const JsCalib *c, const JsConfig *cfg, JsAxes *ou
     out->y2   = js_axis_out(f->y2,   c->off_y2, cfg->joy_deadzone_mv, cfg->adc_max_mv, JS_AXIS_FULL);
     out->trig = js_trigger_out(f->trig, c, cfg);
 }
-
 int8_t js_to_hid(int16_t v, int16_t full) {
     if (full <= 0) return 0;
     float s = (float)v * 127.0f / (float)full;
