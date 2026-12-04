@@ -1,12 +1,12 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 上位机 v0.2
+// 无线体感游戏摇杆系统 —— 上位机 v0.3
 //
 // 三种数据源，同一套解析与绘图：
-//   1) UDP 4210   —— 板子实跑（12 字节定长报文）
+//   1) UDP 4210   —— 板子实跑（16 字节定长报文）
 //   2) CSV 回放    —— 读固件串口/RTT 导出的 CSV，按 20ms/行重放
 //   3) 演示模式    —— 无硬件时合成正弦+噪声，先把界面与统计跑通
 //
-// 三条通道分开画（X / Y 量程 ±2000，T 量程 0~1000），避免量纲混在一起。
+// 五条通道分开画（LX/LY/RX/RY 量程 ±2100，T 量程 ±1100 双向），避免量纲混在一起。
 // 统计栏给出：包数、丢包率、实际刷新率、间隔抖动 σ。
 // ============================================================
 #include <QApplication>
@@ -176,7 +176,7 @@ private:
 class HostWindow : public QWidget {
 public:
     explicit HostWindow(QWidget *parent = nullptr) : QWidget(parent) {
-        setWindowTitle("DWGC 体感摇杆 —— 上位机 v0.2");
+        setWindowTitle("DWGC 体感摇杆 —— 上位机 v0.3");
         resize(1000, 720);
 
         plot = new TracePlot(this);
@@ -281,7 +281,7 @@ private:
         csvTimer.start();
     }
 
-    // ---- UDP：12 字节报文 ----
+    // ---- UDP：16 字节报文 ----
     void drainUdp() {
         while (sock.hasPendingDatagrams()) {
             QByteArray buf;

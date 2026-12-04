@@ -1,6 +1,12 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.6
+// 无线体感游戏摇杆系统 —— 固件 v0.7
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
+//
+// v0.7 相对 v0.6 的改动：
+//   4) readMvStable()：同一 ADC 通道连读 3 次、只取末次，压 KY-023 高源阻抗带来的
+//      跨通道串扰。单路耗时约 ×3，setup 里的耗时自测循环 N 由 200 降到 70；
+//      每秒统计行的 cost= 必须与自测同一种读法，否则耗时会偏小约 3 倍。
+//      串扰改善幅度与新的单次采齐耗时均待上板实测，不写死预期值。
 //
 // v0.6 相对 v0.5 的三处结构性改动：
 //   1) 采样从 loop() 轮询搬到 esp_timer 周期回调（200 Hz，5 ms），抖动由固件自测并每秒打印；
@@ -229,7 +235,7 @@ void setup() {
   pkt.magic = PACKET_MAGIC;
   pkt.id    = DEVICE_ID;
 
-  Serial.printf("# DWGC joystick v0.6 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms\r\n",
+  Serial.printf("# DWGC joystick v0.7 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS,
                 js_group_delay_ms(g_alpha, (float)SAMPLE_HZ));
   Serial.printf("# center L=%.0f/%.0f R=%.0f/%.0f T=%.0f mV | sample_cost=%lu us | AP=%s IP=%s\r\n",
