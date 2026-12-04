@@ -13,15 +13,18 @@
     scan    生成当日快照，判定有无进展（默认）。退出码 2=有进展，0=无进展
     commit  提交并推送（仅在确认有进展后调用）
     init    首次初始化：建目录、补 .gitignore
+    status  查看当前/最近一次巡检的进度条、阶段、耗时与判定
+    watch   实时盯进度，每 2 秒刷新，直到本轮结束
 
 .EXAMPLE
     .\daily_update.ps1 scan
     .\daily_update.ps1 commit -Message "2026-12-03 巡检：v0.7 接线表与固件更新"
 #>
 param(
-    [ValidateSet('scan', 'commit', 'init')]
+    [ValidateSet('scan', 'commit', 'init', 'status', 'watch')]
     [string]$Mode = 'scan',
-    [string]$Message = ''
+    [string]$Message = '',
+    [int]$IntervalSec = 2
 )
 
 $ErrorActionPreference = 'Stop'
@@ -38,6 +41,57 @@ foreach ($d in @($LogDir, $SnapDir, $Inbox)) {
 
 $Now = Get-Date
 $Today = $Now.ToString('yyyy-MM-dd')
+
+# ============ 进度显示 ============
+# 22:00 由定时任务在后台调用，控制台不可见，所以进度同时写两处：
+#   1) 控制台进度条 —— 手动执行时当场看得见
+#   2) 进度.json —— 随时用 status 查，或双击 _daily\看进度.cmd
+# 百分比不按耗时均分：scan 只有秒级，真正耗时的是 Agent 改八份文档那一段。
+# 所以 scan 结束只推到 55%，把 55%—80% 整段标成「文档更新中」，
+# 让人一眼能分辨「停在 55% 是在改文档」而不是「卡死了」。
+$ProgressFile = Join-Path $LogDir '进度.json'
+$script:RunStarted = $Now
+$script:StageSw = [System.Diagnostics.Stopwatch]::StartNew()
+
+function Format-Bar {
+    param([int]$Percent, [int]$Width = 28)
+    if ($Percent -lt 0) { $Percent = 0 }
+    if ($Percent -gt 100) { $Percent = 100 }
+    $fill = [int][math]::Round($Width * $Percent / 100.0)
+    return '[' + ('#' * $fill) + ('.' * ($Width - $fill)) + ']'
+}
+
+function Set-Progress {
+    param(
+        [string]$Stage,
+        [int]$Percent,
+        [string]$Verdict = '',
+        [switch]$Finished
+    )
+    $cur = Get-Date
+    $obj = [ordered]@{
+        run_started = $script:RunStarted.ToString('yyyy-MM-dd HH:mm:ss')
+        mode        = $Mode
+        stage       = $Stage
+        percent     = $Percent
+        updated_at  = $cur.ToString('yyyy-MM-dd HH:mm:ss')
+        elapsed_s   = [int]($cur - $script:RunStarted).TotalSeconds
+        finished    = [bool]$Finished
+        verdict     = $Verdict
+        pid         = $PID
+    }
+    try {
+        $obj | ConvertTo-Json | Set-Content -LiteralPath $ProgressFile -Encoding UTF8
+    } catch { }
+    try { Write-Host ("{0} {1,3}%  {2}" -f (Format-Bar $Percent), $Percent, $Stage) -ForegroundColor Cyan } catch { }
+    try {
+        if ($Finished) {
+            Write-Progress -Activity "DWGC 每日巡检 [$Mode]" -Status $Stage -PercentComplete 100 -Completed
+        } else {
+            Write-Progress -Activity "DWGC 每日巡检 [$Mode]" -Status $Stage -PercentComplete $Percent
+        }
+    } catch { }
+}
 
 # 扫描起点取「上一次巡检的快照时间」，而不是今天零点。
 # 今天零点会漏掉前一晚 22:00 巡检之后到午夜之间的改动——那段时间没有任何一次扫描覆盖过，
@@ -115,10 +169,13 @@ function Get-WorkingProxy {
 }
 
 function Invoke-Scan {
+    Set-Progress -Stage '加载上一次快照与排除规则' -Percent 10
     $signals = @()
     $inboxItems = @()
 
+    Set-Progress -Stage '递归扫描工作区文件' -Percent 25
     $all = Get-ChildItem -LiteralPath $Root -Recurse -File -Force -ErrorAction SilentlyContinue
+    Set-Progress -Stage '逐个比对时间戳与排除规则' -Percent 35
     foreach ($f in $all) {
         $rel = Get-RelPath $f.FullName
         if (Test-Excluded $rel) { continue }
@@ -134,6 +191,8 @@ function Invoke-Scan {
         $signals += $item
         if ($isInbox) { $inboxItems += $item }
     }
+
+    Set-Progress -Stage '统计 git 分支、未提交数与区间提交' -Percent 45
 
     $gitInfo = [pscustomobject]@{
         is_repo = $false; branch = ''; dirty_files = 0
@@ -204,10 +263,12 @@ function Invoke-Scan {
     Add-Content -LiteralPath (Join-Path $LogDir '巡检日志.tsv') -Value $logLine -Encoding UTF8
 
     if (-not $hasProgress) {
+        Set-Progress -Stage '判定无进展，本轮结束' -Percent 100 -Verdict 'NO_PROGRESS' -Finished
         Write-Output ''
         Write-Output '[NO_PROGRESS] 今日无进展，不更新任何文档。'
         exit 0
     }
+    Set-Progress -Stage '判定有进展：等 Agent 更新八份文档（此段最慢）' -Percent 55 -Verdict 'HAS_PROGRESS'
     exit 2
 }
 
@@ -225,13 +286,16 @@ function Invoke-Commit {
     }
     if ([string]::IsNullOrWhiteSpace($Msg)) { $Msg = "$Today 归档：当日代码与文档进展" }
 
+    Set-Progress -Stage '暂存全部变更' -Percent 65
     & $Git -C $Root add -A
     $staged = @(& $Git -C $Root diff --cached --name-only 2>$null) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
     if (@($staged).Count -eq 0) {
         Write-Output '[SKIP] 没有可提交的变更'
         Write-RunLog 'COMMIT_SKIP 无变更'
+        Set-Progress -Stage '没有可提交的变更，结束' -Percent 100 -Verdict 'SKIP' -Finished
         exit 0
     }
+    Set-Progress -Stage '生成提交' -Percent 72
     & $Git -C $Root commit -m $Msg | Out-Null
     Write-Output '[OK] 已提交：'
     & $Git -C $Root log --oneline -1
@@ -246,6 +310,7 @@ function Invoke-Commit {
     if (-not $url) {
         Write-Output '[WARN] 未配置远程仓库，本次只提交到本地'
         Write-RunLog 'PUSH_SKIP 无远程'
+        Set-Progress -Stage '未配置远程，只提交到本地' -Percent 100 -Verdict 'LOCAL_ONLY' -Finished
         exit 0
     }
 
@@ -274,6 +339,7 @@ function Invoke-Commit {
     # 所以推送段必须临时切到 SilentlyContinue（不中断、也不刷一屏假报错），
     # 用结果文件 + $LASTEXITCODE 判断成败。
     $pushOut = Join-Path $LogDir 'push_result.txt'
+    Set-Progress -Stage '推送远程（失败会自动换通道重试一次）' -Percent 85
     $prevEa = $ErrorActionPreference
     $ErrorActionPreference = 'SilentlyContinue'
     $pushCode = 1
@@ -299,10 +365,12 @@ function Invoke-Commit {
         Write-Output '       常见原因：SSH 密钥未加到 GitHub 账号；~/.ssh/config 的 443 转发被删；'
         Write-Output '       https 模式下则是 DNS 污染复发、代理节点失效或凭据过期。'
         Write-RunLog "PUSH_FAIL mode=$usedMode proxy=$proxy"
+        Set-Progress -Stage '推送失败，本地提交已保留' -Percent 100 -Verdict 'PUSH_FAIL' -Finished
         exit 1
     }
     Write-Output "[OK] 推送完成（方式：$usedMode）"
     Write-RunLog "PUSH_OK mode=$usedMode proxy=$proxy"
+    Set-Progress -Stage "全部完成：已提交并推送（$usedMode）" -Percent 100 -Verdict 'PUSH_OK' -Finished
 }
 
 function Invoke-Init {
@@ -325,8 +393,77 @@ function Invoke-Init {
     }
 }
 
+# 读取进度文件并渲染；被 status 和 watch 共用
+function Show-ProgressSnapshot {
+    if (-not (Test-Path -LiteralPath $ProgressFile)) {
+        Write-Host '  还没有进度记录：这只脚本今天还没跑过。' -ForegroundColor Yellow
+        return $null
+    }
+    try {
+        $p = Get-Content -LiteralPath $ProgressFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    } catch {
+        Write-Host "  进度文件读不出来（可能写到一半）：$ProgressFile" -ForegroundColor Red
+        return $null
+    }
+    if ($null -eq $p) { return $null }
+
+    $updated = $null
+    try { $updated = [datetime]::ParseExact($p.updated_at, 'yyyy-MM-dd HH:mm:ss', $null) } catch { }
+    $ageMin = if ($updated) { ((Get-Date) - $updated).TotalMinutes } else { 9999 }
+
+    $alive = $false
+    try { $alive = [bool](Get-Process -Id $p.pid -ErrorAction Stop) } catch { $alive = $false }
+
+    $pct = [int]$p.percent
+    Write-Host ''
+    Write-Host ("  {0} {1,3}%" -f (Format-Bar $pct 30), $pct) -ForegroundColor Green
+    Write-Host ("  阶段    {0}" -f $p.stage)
+    Write-Host ("  模式    {0}" -f $p.mode) -ForegroundColor DarkGray
+    Write-Host ("  开始    {0}" -f $p.run_started) -ForegroundColor DarkGray
+    if ($updated) {
+        Write-Host ("  更新    {0}（{1:N0} 分钟前）" -f $p.updated_at, $ageMin) -ForegroundColor DarkGray
+    }
+    if ($p.verdict) { Write-Host ("  判定    {0}" -f $p.verdict) -ForegroundColor Cyan }
+
+    if ($p.finished) {
+        Write-Host ("  状态    已完成，本次耗时 {0} 秒" -f $p.elapsed_s) -ForegroundColor Green
+    } elseif ($alive) {
+        Write-Host '  状态    正在运行' -ForegroundColor Yellow
+    } elseif ($ageMin -gt 90) {
+        Write-Host '  状态    可能已中断（超过 90 分钟没有更新）' -ForegroundColor Red
+    } elseif ($pct -ge 55 -and $pct -lt 65) {
+        Write-Host '  状态    scan 已结束，Agent 正在改八份文档（这一段最慢）' -ForegroundColor Yellow
+    } else {
+        Write-Host '  状态    脚本已退出，本轮流程继续中' -ForegroundColor Yellow
+    }
+    return $p
+}
+
+function Invoke-Status {
+    Show-ProgressSnapshot | Out-Null
+    Write-Host ''
+}
+
+function Invoke-Watch {
+    param([int]$Sec = 2)
+    if ($Sec -lt 1) { $Sec = 1 }
+    while ($true) {
+        try { Clear-Host } catch { }
+        Write-Host '  DWGC 每日巡检 · 实时进度' -ForegroundColor White
+        $p = Show-ProgressSnapshot
+        if ($p -and $p.finished) {
+            Write-Host '  本轮已结束，停止监视。' -ForegroundColor Green
+            Write-Host ''
+            break
+        }
+        Start-Sleep -Seconds $Sec
+    }
+}
+
 switch ($Mode) {
-    'scan' { Invoke-Scan }
-    'init' { Invoke-Init }
+    'scan'   { Invoke-Scan }
+    'init'   { Invoke-Init }
     'commit' { Invoke-Commit -Msg $Message }
+    'status' { Invoke-Status }
+    'watch'  { Invoke-Watch -Sec $IntervalSec }
 }
