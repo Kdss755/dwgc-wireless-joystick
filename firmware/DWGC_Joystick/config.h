@@ -12,9 +12,22 @@
 #define TELEMETRY_HZ 100  // UDP 上报率（每 2 个采样帧发 1 包）
 
 // —— 摇杆 / 扳机 ——
-#define ADC_MAX_MV 3300   // 3.3V 参考
-#define JOY_CENTER_MV 1650 // 中位理论值，实测后按需修正（固件 c 键可重标）；左右摇杆共用
-#define DEADZONE_MV 120   // 中位死区 ±120 mV（约 3.6% 满量程）
+#define ADC_MAX_MV 3300   // ADC 理论参考电压（仅作记录，不参与轴归一化）
+// 11 dB 衰减下 analogReadMilliVolts 实际到约 3100 mV 就饱和（实测满值 3097）。
+// 轴归一化若按 3300 算，正向永远只能到 87.7% 且上下不对称 —— 必须按实际可读上限。
+#define ADC_SAT_MV 3100   // ADC 实际可读上限（轴归一化与扳机跨度都用它）
+#define ADC_MIN_MV 0      // ADC 实际可读下限
+#define JOY_CENTER_MV 1650      // 中位理论值，实测后按需修正（固件 c 键可重标）；左右摇杆共用
+#define JOY_CENTER_REF_MV 1650  // 标称中位，仅用于把死区 mV 换算成归一化半径
+// M6 要求死区半径 3%—8% 可调、默认 5%。按正向行程 1450 mV 算，5% ≈ 73 mV；
+// 原值 120 mV 在 3100 饱和口径下已经是 8.3%，顶到 M6 上限之外。
+#define DEADZONE_MV 75    // **圆形**死区半径（两轴联合判定；75/1450 ≈ 5.2%，对齐 M6 的默认 5%）
+
+// —— 分段线性映射（任务书 3(3)：经分段线性映射输出归一化坐标）——
+// 内圈斜率 = CURVE_LOW_GAIN / CURVE_KNEE_NORM = 0.15/0.30 = 0.50（细调）
+// 外圈斜率 = (1-0.15)/(1-0.30) = 1.21（快调）；两端锚在 0 与 1，满偏不损失行程。
+#define CURVE_KNEE_NORM 0.30f
+#define CURVE_LOW_GAIN  0.15f
 // 扳机改为第三只 KY-023 摇杆的 RY 轴（左右摇杆占掉四轴后，单独一只作扳机），双向、以中位为 0：
 //   前推 → 0…+1000，回拉 → 0…−1000，两侧各自按实测跨度归一化。
 // 中心值取 1650 mV（3V3 供电时的理论中位）；两侧跨度先各填 1450 mV（约 3100 mV 满偏）；
@@ -22,7 +35,9 @@
 #define TRIGGER_CENTER_MV   1650
 #define TRIGGER_SPAN_MV     1450  // 前推侧跨度（中心 → 前推满偏）
 #define TRIGGER_SPAN_NEG_MV 1450  // 回拉侧跨度（中心 → 回拉满偏），两侧不对称时分别填
-#define TRIGGER_DEAD_MV     120   // 扳机中位防误触死区，与摇杆同值
+#define TRIGGER_DEAD_MV     25     // 扳机中位死区。不能沿用摇杆的 120：实测扳机跨度只有
+                                   // 527 mV，120 相当于 23% 行程，扣完几乎没法用。25 ≈ 4.7%
+#define TRIGGER_CURVE       0      // 0 = 线性（M10 线性度 ≤3% 是必达项）；1 = 与摇杆同用两段折线
 #define TRIGGER_FULL        1000  // 每侧满偏输出幅值（前推 +1000，回拉 −1000）
 #define TRIGGER_INVERT      0     // 0 = 前推电压升高；若实测相反改为 1，不必改接线
 // —— 一阶低通：用时间常数定义，不再手填 alpha ——
@@ -43,10 +58,44 @@
 // —— OLED（0.96" SSD1306，I2C）——
 // 实物背面有 IIC 地址选择：0x78 → 7 位地址 0x3C（默认），0x7A → 0x3D
 #define OLED_I2C_ADDR 0x3C
+#define OLED_ENABLE     1        // 0 = 不编译显示代码（没接屏时省 Flash 与 RAM）
+#define OLED_I2C_HZ     400000L  // 1 KB 帧缓冲 @400 kHz 约 25 ms，500 ms 刷一次留足余量
+#define OLED_REFRESH_MS 500      // 全屏刷新周期；采样在 esp_timer 任务里跑，不受阻塞影响
 
-// —— 电源检测（分压 1:1，读数 ×2 得电池电压）——
+// —— 电源检测（3V3 经 1 kΩ×2 分压 1:1，读数 ×2 得 3V3 轨电压）——
+// 2026-12-04：分压上端由 5V 改接 3V3 —— 排针 5V 经防反灌二极管，带不动 2 kΩ 负载。
+// 分压比没变（仍 1:1），所以还原倍数仍是 ×2，只改低电阈值。
+// 代价：3V3 在 5V > 3.6 V 时恒定，测不出 M27 的 4.6 V 细粒度低压预警，只能测"供电中断"。
 #define VBAT_DIVIDER 2.0f
-#define VBAT_LOW_MV 4600  // 5V 供电低于此值判为掉电预警
+#define VBAT_LOW_MV 2900  // 3V3 轨低于 2.9 V 判供电异常（原 4600 是按 5V 轨写的）
+
+// —— 电量显示（任务书 1(6)：显示电量）——
+// 这一处必须说清口径，否则"显示电量"就是假话：
+//   VBAT_SRC 0 = 分压接 3V3 轨（当前接法）。LDO 输出恒定，读数只能回答"供电在不在"，
+//               换算不出电池剩余容量；OLED 显示供电电压与 EXT/LOW 状态，不显示百分比。
+//   VBAT_SRC 1 = 分压改接电池正极（须换 100 kΩ/20 kΩ 高阻分压，见 docs/接线表.md）。
+//               这时才按 3.3 V(0%)—4.2 V(100%) 算百分比。
+#define VBAT_SRC        0
+#define BAT_EMPTY_MV    3300   // 单节锂电截止电压（仅 VBAT_SRC=1 时有意义）
+#define BAT_FULL_MV     4200   // 单节锂电满电
+
+// —— 无操作休眠与自动关机（任务书 1(6)）——
+// "无操作"的判据：四轴都在死区内、三个按键都没按、无 HID 与 UDP 需求。
+// 两段策略：先待机（关屏 + 降采样，一动手就醒），再关机（深度休眠）。
+// 30 s 这条线对齐方案书 M28「无操作 30 s 进入休眠」——写 120 s 时它就是个不可达标的指标，
+// 而这条指标本身是任务书 1(6) 原文要求的，所以改实现不改指标。
+#define IDLE_SLEEP_MS     30000UL     // 30 s 无操作 → 待机：关屏、停数据流
+#define IDLE_POWEROFF_MS  900000UL    // 15 min 无操作 → 自动关机：深度休眠，约 10 µA
+// 深度休眠唤醒：①EXT1 三按键任意拉低（注意 S3 深睡时内部上拉关闭，模块若无外部
+// 10 kΩ 上拉这一路会失效）；②RTC 定时器兜底，到点自动醒一次 —— 保证设备不会变砖。
+#define POWEROFF_ENABLE        1
+#define POWEROFF_WAKE_PERIOD_S 600    // 兜底唤醒周期（s）；醒来即复位重启，走的还是本份代码
+
+// —— 参数持久化（任务书 1(7)：校准参数与运行配置断电保存，上电自动加载）——
+// 用 NVS 的 Preferences。命名空间与键名都要短：NVS 键名上限 15 字符。
+// 版本号用于识别旧格式：改字段集合必须同时 +1，否则会读到错位的旧数据。
+#define NVS_NAMESPACE   "dwgc"
+#define PARAM_VERSION   1
 
 // —— 网络 ——
 #define WIFI_SSID "DWGC-AP"
@@ -61,5 +110,26 @@
 #define PACKET_SIZE 16
 #define PACKET_MAGIC 0xA5
 #define PACKET_VERSION 2
+
+// —— 心跳帧（任务书 1(4)：心跳维持；方案书 M18：100 ms ±10 ms）——
+// 与数据帧同端口，用不同 magic 分流，避免上位机把心跳当数据画进波形。
+#define HB_MAGIC      0xA6
+#define HB_PERIOD_MS  100
+#define HB_SIZE       16
+
+// —— 链路与漂移（任务书 1(4)(5)）——
+// 断线判定有两种判据，固件自动选：
+//   ① 上位机按规范每 100 ms 回一个 ack 包（magic 0xA7）：300 ms（= 连续丢 3 个心跳）
+//      收不到就判为断线，对应方案书 M15 的「≤300 ms」。
+//      为什么不用 softAPgetStationNum() 做这个：AP 客户端射频断开时，station 表要等
+//      AP 的 inactivity 超时才更新（默认可达数分钟），根本判不出 300 ms 级的断线。
+//   ② 从没收到过 ack（例如只跑 tools/udp_recv.py 收包）：退回「无客户端 + 3 s」判据。
+//      这条兜底保证老上位机不会因为不发 ack 就被判成断线、轴值全变 0。
+#define ACK_MAGIC           0xA7
+#define ACK_TIMEOUT_MS      300
+#define LINK_LOST_MS        3000    // 仅用于判据②（AP 客户端数兜底）
+#define LINK_CHK_MS         100     // 链路判定周期：要分辨 300 ms，不能再用 1 s
+#define DRIFT_WIN_MS        60000   // 漂移统计窗口（M24：静置 60 s）
+#define DRIFT_THRESH_MV     60.0f   // 中位漂移阈值 ≈ 2% 满量程（2900 mV），单位 mV
 
 #endif // CONFIG_H

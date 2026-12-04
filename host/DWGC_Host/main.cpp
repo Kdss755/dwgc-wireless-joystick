@@ -1,5 +1,5 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 上位机 v0.3
+// 无线体感游戏摇杆系统 —— 上位机 v0.4
 //
 // 三种数据源，同一套解析与绘图：
 //   1) UDP 4210   —— 板子实跑（16 字节定长报文）
@@ -8,10 +8,15 @@
 //
 // 五条通道分开画（LX/LY/RX/RY 量程 ±2100，T 量程 ±1100 双向），避免量纲混在一起。
 // 统计栏给出：包数、丢包率、实际刷新率、间隔抖动 σ。
+//
+// v0.4 起本程序要回 ack：每收到一个心跳（magic 0xA6）就回 2 字节 {0xA7,0x01}。
+// 固件靠它做 300 ms 级断线判定（方案书 M15）—— AP 的 station 表要等 inactivity
+// 超时才更新，判不出这么短的断线，只能由上位机主动证明"我还在"。
 // ============================================================
 #include <QApplication>
 #include <QWidget>
 #include <QUdpSocket>
+#include <QNetworkDatagram>
 #include <QTimer>
 #include <QPainter>
 #include <QPainterPath>
@@ -45,6 +50,28 @@ struct Packet {
 };
 #pragma pack(pop)
 static_assert(sizeof(Packet) == 16, "报文必须 16 字节，与固件一致");
+
+// 心跳帧（固件每 100 ms 一发，magic 0xA6）。本端收到就回 ack，让固件能判链路。
+#pragma pack(push, 1)
+struct Heartbeat {
+    quint8  magic;      // 0xA6
+    quint8  id;
+    quint16 seq;
+    quint32 uptime_ms;
+    quint16 rail_mv;
+    quint8  bat_low;
+    quint8  mode;       // 0=BOTH 1=HID 2=UDP
+    quint8  clients;
+    quint8  drift;
+    quint8  flags;
+    quint8  rsv;
+};
+#pragma pack(pop)
+static_assert(sizeof(Heartbeat) == 16, "心跳帧必须 16 字节，与固件一致");
+
+// ack：2 字节。magic 0xA7 + 版本号。做到最小是为了 10 Hz 下几乎不占带宽，
+// 也避免上位机自己发的包被自己的 drainUdp 当成数据帧。
+static const quint8 ACK_MAGIC = 0xA7;
 
 // ---------------- 数据点 ----------------
 struct Sample {
@@ -176,7 +203,7 @@ private:
 class HostWindow : public QWidget {
 public:
     explicit HostWindow(QWidget *parent = nullptr) : QWidget(parent) {
-        setWindowTitle("DWGC 体感摇杆 —— 上位机 v0.3");
+        setWindowTitle("DWGC 体感摇杆 —— 上位机 v0.4");
         resize(1000, 720);
 
         plot = new TracePlot(this);
@@ -190,6 +217,9 @@ public:
         statLabel = new QLabel("等待数据…");
         statLabel->setStyleSheet("color:#cfd6e4;font-family:Consolas,monospace;font-size:12px");
         statLabel->setWordWrap(true);
+
+        linkLabel = new QLabel("链路 等待心跳…");
+        linkLabel->setStyleSheet("font-family:Consolas,monospace;font-size:12px;color:#8a94a6");
 
         numLabel = new QLabel("X 0    Y 0    T 0");
         QFont nf = numLabel->font();
@@ -209,6 +239,7 @@ public:
         lay->addLayout(bar);
         lay->addWidget(numLabel);
         lay->addWidget(plot, 1);
+        lay->addWidget(linkLabel);
         lay->addWidget(statLabel);
 
         connect(combo, &QComboBox::currentIndexChanged, this, [this](int i) { switchSource(i); });
@@ -223,6 +254,10 @@ public:
 
         csvTimer.setInterval(20);
         connect(&csvTimer, &QTimer::timeout, this, [this] { tickCsv(); });
+
+        linkTimer.setInterval(250);
+        connect(&linkTimer, &QTimer::timeout, this, [this] { tickLink(); });
+        linkTimer.start();
 
         clock.start();
         switchSource(0);
@@ -249,6 +284,8 @@ private:
         haveLast = false;
         lastTick = 0;
         intervals.clear();
+        haveHb = false; hbCount = 0; hbSeq = 0; hbRail = 0; hbClients = 0;
+        hbLow = hbDrift = false; hbMode = 0; hbUptime = 0;
         statLabel->setText("等待数据…");
         numLabel->setText("X 0    Y 0    T 0");
     }
@@ -281,17 +318,44 @@ private:
         csvTimer.start();
     }
 
-    // ---- UDP：16 字节报文 ----
+    // ---- UDP：16 字节报文，magic 0xA5=数据、0xA6=心跳（回 ack）----
     void drainUdp() {
         while (sock.hasPendingDatagrams()) {
-            QByteArray buf;
-            buf.resize(int(sock.pendingDatagramSize()));
-            sock.readDatagram(buf.data(), buf.size());
-            if (buf.size() < int(sizeof(Packet))) continue;
+            // 用 receiveDatagram：它连同发送方地址一起返回，回 ack 需要这个。
+            // （readDatagram + pendingDatagramSenderAddress 在 Qt 里不存在该方法）
+            const QNetworkDatagram dg = sock.receiveDatagram();
+            const QByteArray buf = dg.data();
+            const QHostAddress from = dg.senderAddress();
+            const quint16 fromPort = dg.senderPort();
+            if (buf.size() < 2) continue;
+
+            const quint8 magic = quint8(buf.constData()[0]);
+
+            // —— 心跳：立刻回 ack（任务书 1(4)，方案书 M15 ≤300 ms 断线判定的前提）——
+            if (magic == 0xA6) {
+                if (buf.size() >= int(sizeof(Heartbeat))) {
+                    Heartbeat h{};
+                    std::memcpy(&h, buf.constData(), sizeof(Heartbeat));
+                    hbSeq   = h.seq;
+                    hbUptime = h.uptime_ms;
+                    hbRail  = h.rail_mv;
+                    hbLow   = h.bat_low != 0;
+                    hbMode  = h.mode;
+                    hbDrift = h.drift != 0;
+                    hbClients = h.clients;
+                }
+                const quint8 ack[2] = { ACK_MAGIC, 0x01 };
+                sock.writeDatagram(reinterpret_cast<const char *>(ack), 2, from, fromPort);
+                ++hbCount;
+                lastHbMs   = clock.elapsed();
+                haveHb     = true;
+                continue;
+            }
+
+            if (magic != 0xA5 || buf.size() < int(sizeof(Packet))) continue;
 
             Packet p{};
             std::memcpy(&p, buf.constData(), sizeof(Packet));
-            if (p.magic != 0xA5) continue;
 
             if (haveLast) {
                 quint16 gap = quint16(p.seq - lastSeq);
@@ -305,6 +369,27 @@ private:
             s.seq = p.seq; s.buttons = p.buttons;
             s.ts = double(clock.elapsed());
             accept(s);
+        }
+    }
+
+    // ---- 链路状态栏：250 ms 刷一次，判据与固件一致（心跳超 300 ms 即断）----
+    void tickLink() {
+        if (src != 0) { linkLabel->setText("链路 —（非 UDP 源）"); return; }
+        if (!haveHb) { linkLabel->setText("链路 等待心跳…"); return; }
+        const qint64 age = clock.elapsed() - lastHbMs;
+        if (age > 300) {
+            linkLabel->setText(QString("链路 断链 %1 ms（心跳停）  已发 ack %2")
+                                   .arg(age).arg(hbCount));
+            linkLabel->setStyleSheet("font-family:Consolas,monospace;font-size:12px;color:#ff6b6b");
+        } else {
+            linkLabel->setText(QString("链路 正常  心跳 %1  供电 %2.%3 V%4  mode=%5  ack 已回 %6")
+                                   .arg(hbSeq)
+                                   .arg(hbRail / 1000)
+                                   .arg((hbRail % 1000) / 10, 2, 10, QLatin1Char('0'))
+                                   .arg(hbLow ? " LOW!" : "")
+                                   .arg(hbMode)
+                                   .arg(hbCount));
+            linkLabel->setStyleSheet("font-family:Consolas,monospace;font-size:12px;color:#3ddc97");
         }
     }
 
@@ -378,8 +463,9 @@ private:
     QComboBox *combo{};
     QLabel *statLabel{};
     QLabel *numLabel{};
+    QLabel *linkLabel{};
     QUdpSocket sock;
-    QTimer demoTimer, csvTimer;
+    QTimer demoTimer, csvTimer, linkTimer;
     QFile csvFile;
     QElapsedTimer clock;
 
@@ -390,6 +476,18 @@ private:
     bool haveLast = false;
     double lastTick = 0;
     QVector<double> intervals;
+
+    // 心跳/ack 状态（链路判定用）
+    bool      haveHb   = false;
+    qint64    lastHbMs = 0;
+    quint64   hbCount  = 0;
+    quint16   hbSeq    = 0;
+    quint32   hbUptime = 0;
+    quint16   hbRail   = 0;
+    quint8    hbMode   = 0;
+    quint8    hbClients = 0;
+    bool      hbLow    = false;
+    bool      hbDrift  = false;
 };
 
 int main(int argc, char **argv) {

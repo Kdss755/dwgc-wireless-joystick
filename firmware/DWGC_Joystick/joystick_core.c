@@ -5,6 +5,9 @@
 #include "joystick_core.h"
 #include <math.h>
 
+/* 前向声明：js_pair_out() 定义在 curve_apply() 之前 */
+static float curve_apply(float t, const JsConfig *cfg);
+
 float js_alpha_from_tau(float tau_ms, float sample_hz) {
     if (tau_ms <= 0.0f || sample_hz <= 0.0f) return 1.0f;  /* 退化时不过滤 */
     float ts_ms = 1000.0f / sample_hz;
@@ -42,14 +45,107 @@ int16_t js_axis_out(float mv, float center_mv, float dead_mv,
     float d = mv - center_mv;
     if (fabsf(d) < dead_mv) return 0;
 
-    /* 两个方向的可用行程不同：向上只剩 adc_max - center，向下只有 center */
+    /* 两个方向的可用行程不同：向上只剩 adc_max - center，向下只有 center。
+     * 分母同样扣掉死区，否则满偏到不了 full（扣 120 时只剩 91.7%）。 */
     float span = (d > 0.0f) ? (adc_max_mv - center_mv) : center_mv;
+    span -= dead_mv;
     if (span < 1.0f) return 0;                    /* 防除零：中位填错时的兜底 */
 
-    float v = (d / span) * (float)full;
+    float v = ((d > 0.0f ? d : -d) - dead_mv) / span * (float)full;
+    if (d < 0.0f) v = -v;
     if (v >  (float)full) v =  (float)full;
     if (v < -(float)full) v = -(float)full;
     return (int16_t)(v >= 0.0f ? (v + 0.5f) : (v - 0.5f));
+}
+
+/* 环形死区必须是 mV 空间里的真圆，不能在归一化空间判。
+ *
+ * 原因：ADC 量程是 0—3100 mV、中位 1650 mV，正向只剩 1450 mV 行程、负向有 1650 mV，
+ * 天然不对称（这是物理事实，不是参数问题）。若先按归一化再判 r≤dz：
+ *   正向 75 mV → 75/1450 = 0.0517；负向 75 mV → 75/1650 = 0.0455。
+ * 同一个 dz 阈值在负向就等于 85 mV，死区被拉成椭圆/水滴形，与任务书 3(2)
+ * 「圆形死区」不符。所以在 mV 空间做 dx²+dy² 与半径比较，得到物理意义上的圆。
+ *
+ * 满偏与曲线仍在"沿方向的物理行程"上做：算出该方向上两轴谁先到边（r_max），
+ * t=(r_mv-dz)/(r_max-dz) 天然落在 0..1，两端均可精确到达满量程，
+ * 且方向角直接取 mV 空间单位矢量，推到任何方向都不偏转。 */
+
+/* 取某一轴的实测边界：标定过的用实测极值，没标定过的退回 ADC 标称量程。
+ * 任务书 1(5) 要"补偿器件个体差异"——10 kΩ 电位器两端往往到不了 0/3100，
+ * 用标称量程算跨度会让推到边只剩 85%，用实测端点才真是满偏。 */
+static void axis_bounds(const JsConfig *cfg, int i, float *lo, float *hi) {
+    float l = cfg->ax_min_mv[i];
+    float h = cfg->ax_max_mv[i];
+    if (h - l >= JS_EXT_MIN_SPAN_MV) {
+        *lo = l;
+        *hi = h;
+    } else {
+        *lo = cfg->adc_min_mv;
+        *hi = cfg->adc_max_mv;
+    }
+}
+
+void js_pair_out(float mx, float my, float cx, float cy, int pair,
+                 const JsConfig *cfg, int16_t *ox, int16_t *oy) {
+    *ox = 0;
+    *oy = 0;
+    if (pair < 0 || pair > 1) pair = 0;                 /* 防越界 */
+
+    float dx = mx - cx;
+    float dy = my - cy;
+    float r  = sqrtf(dx * dx + dy * dy);
+    float dz = cfg->joy_deadzone_mv;
+    if (dz < 0.0f) dz = 0.0f;
+    if (r <= dz) return;                                /* 圆内整体归零 */
+
+    /* 单位方向（mV 空间），用于算该方向的物理可用行程 */
+    float ux = dx / r;
+    float uy = dy / r;
+
+    float xlo, xhi, ylo, yhi;
+    axis_bounds(cfg, pair * 2,     &xlo, &xhi);
+    axis_bounds(cfg, pair * 2 + 1, &ylo, &yhi);
+
+    /* 两轴各自"沿该方向走到实测边界"的距离，取先到的那个 */
+    float sx, sy;
+    if      (ux >  1e-6f) sx = (xhi - cx) / ux;
+    else if (ux < -1e-6f) sx = (cx - xlo) / (-ux);
+    else                  sx = 1e9f;                    /* 该轴不动，不构成边界 */
+    if      (uy >  1e-6f) sy = (yhi - cy) / uy;
+    else if (uy < -1e-6f) sy = (cy - ylo) / (-uy);
+    else                  sy = 1e9f;
+    float r_max = (sx < sy) ? sx : sy;
+    if (r_max <= dz + 1.0f) return;                     /* 行程比死区还小：配置有误 */
+
+    float t = (r - dz) / (r_max - dz);                  /* 0..1，两端精确 */
+    if (t > 1.0f) t = 1.0f;
+    float mag = curve_apply(t, cfg) * (float)JS_AXIS_FULL;
+
+    /* 方向不变，只按曲线改幅度；对角推到底时每轴 70.7%、合成矢量才满偏 */
+    float vx = ux * mag;
+    float vy = uy * mag;
+    if (vx >  (float)JS_AXIS_FULL) vx =  (float)JS_AXIS_FULL;
+    if (vx < -(float)JS_AXIS_FULL) vx = -(float)JS_AXIS_FULL;
+    if (vy >  (float)JS_AXIS_FULL) vy =  (float)JS_AXIS_FULL;
+    if (vy < -(float)JS_AXIS_FULL) vy = -(float)JS_AXIS_FULL;
+
+    *ox = (int16_t)(vx >= 0.0f ? vx + 0.5f : vx - 0.5f);
+    *oy = (int16_t)(vy >= 0.0f ? vy + 0.5f : vy - 0.5f);
+}
+
+/* 两段折线：输入 t∈0..1 → 输出 0..1；t = knee 处输出 low_gain。
+ * 内圈斜率 = low_gain/knee（小 → 细调），外圈斜率 = (1-low_gain)/(1-knee)（大 → 快调）。
+ * 两端固定为 (0,0) 与 (1,1)，所以满偏仍然到满量程，不损失行程。 */
+static float curve_apply(float t, const JsConfig *cfg) {
+    float k = cfg->curve_knee_norm;
+    float g = cfg->curve_low_gain;
+    if (t <= 0.0f) return 0.0f;
+    if (t >= 1.0f) return 1.0f;
+    if (k <= 0.01f || k >= 0.99f) return t;        /* 拐点非法 → 退化为单段线性 */
+    if (g <= 0.0f) g = 0.01f;
+    if (g >= 1.0f) g = 0.99f;
+    if (t <= k) return t * (g / k);
+    return g + (t - k) * ((1.0f - g) / (1.0f - k));
 }
 
 int16_t js_trigger_out(float mv, const JsCalib *c, const JsConfig *cfg) {
@@ -60,17 +156,27 @@ int16_t js_trigger_out(float mv, const JsCalib *c, const JsConfig *cfg) {
     if (d < cfg->trig_dead_mv) return 0;
     if (span < 1.0f) span = 1.0f;                 /* 防除零 */
 
-    float v = (d / span) * cfg->trig_full;
-    if (v > cfg->trig_full) v = cfg->trig_full;
+    /* 死区先扣掉，分母也必须把死区扣掉。
+     * 原实现 t = (d - dead) / span：满偏时 t = (span-25)/span = 0.983，
+     * 永远到不了 ±1000，等于白白损失 1.7% 行程；分母同步扣死区后满偏精确到 1000。
+     * 默认走线性：M10 要求扳机全行程线性度 ≤3%，叠两段折线会把这条指标做坏。
+     * 曲线只对摇杆用（摇杆没有线性度指标，细调/快调更有价值）。 */
+    float span_eff = span - cfg->trig_dead_mv;
+    if (span_eff < 1.0f) span_eff = 1.0f;
+    float t = (d - cfg->trig_dead_mv) / span_eff;
+    if (t > 1.0f) t = 1.0f;
+
+    float u = cfg->trig_curve ? curve_apply(t, cfg) : t;
+    float v = u * cfg->trig_full;
 
     int16_t out = (int16_t)(v + 0.5f);
     return neg ? (int16_t)(-out) : out;
 }
 void js_map(const JsFilter *f, const JsCalib *c, const JsConfig *cfg, JsAxes *out) {
-    out->x    = js_axis_out(f->x,    c->off_x,  cfg->joy_deadzone_mv, cfg->adc_max_mv, JS_AXIS_FULL);
-    out->y    = js_axis_out(f->y,    c->off_y,  cfg->joy_deadzone_mv, cfg->adc_max_mv, JS_AXIS_FULL);
-    out->x2   = js_axis_out(f->x2,   c->off_x2, cfg->joy_deadzone_mv, cfg->adc_max_mv, JS_AXIS_FULL);
-    out->y2   = js_axis_out(f->y2,   c->off_y2, cfg->joy_deadzone_mv, cfg->adc_max_mv, JS_AXIS_FULL);
+    /* 每只摇杆的两轴必须联合处理：死区是圆的，单轴各判会变成方形死区，
+     * 斜向小幅推动时两个轴都越限、输出一个假的斜向小值，方向还会在四角跳变。 */
+    js_pair_out(f->x,  f->y,  c->off_x,  c->off_y,  0, cfg, &out->x,  &out->y);
+    js_pair_out(f->x2, f->y2, c->off_x2, c->off_y2, 1, cfg, &out->x2, &out->y2);
     out->trig = js_trigger_out(f->trig, c, cfg);
 }
 int8_t js_to_hid(int16_t v, int16_t full) {

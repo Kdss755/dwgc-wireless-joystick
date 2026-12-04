@@ -23,12 +23,27 @@ extern "C" {
 
 /* —— 配置：一次标定后不再变化 —— */
 typedef struct {
-    float adc_max_mv;       /* ADC 参考满量程，ESP32-S3 用 3300 mV */
-    float joy_deadzone_mv;  /* 摇杆中位死区，mV */
+    float adc_min_mv;       /* ADC 可读最低 mV，通常 0 */
+    float adc_max_mv;       /* ADC 可读最高 mV：11 dB 实测饱和约 3100，不是理论 3300 */
+    float center_ref_mv;    /* 标称中位（1650）。v0.8 起死区已在 mV 空间判定，此字段仅作记录 */
+    float joy_deadzone_mv;  /* 环形死区半径（二维联合判定），mV */
+    float curve_knee_norm;  /* 分段线性拐点，归一化半径 0..1；<=0 或 >=1 退化为单段 */
+    float curve_low_gain;   /* 拐点处的输出幅度 0..1，决定内圈斜率（细调/快调分界） */
     float trig_dead_mv;     /* 扳机中位死区，mV */
     float trig_full;        /* 扳机单侧输出幅值（1000 = 单侧满偏） */
+    int   trig_curve;       /* 0 = 扳机走线性（M10 要求线性度 ≤3%）；1 = 与摇杆同用两段折线 */
     int   trig_invert;      /* 0 = 电压升高为正，1 = 反转 */
+
+    /* 任务书 1(5)：一键校准采到的每轴实测极值，顺序 lx, ly, rx, ry。
+     * 器件个体差异主要体现在两端到不了理想值（有的只到 2900 / 只到 150），
+     * 用实测端点替代标称量程，才能让"推到边"在游戏里真的等于满偏。
+     * 跨度小于 JS_EXT_MIN_SPAN_MV 表示该轴没标定过，js_pair_out 自动退回 adc_min/adc_max。 */
+    float ax_min_mv[4];
+    float ax_max_mv[4];
 } JsConfig;
+
+/* 极值有效判据：实测跨度小于此值视为未标定（只剩噪声，用它会做出一个陡得没法玩的曲线） */
+#define JS_EXT_MIN_SPAN_MV 200.0f
 
 /* —— 标定：中位与实测跨度 —— */
 typedef struct {
@@ -65,9 +80,17 @@ void js_filter_reset(JsFilter *f, const float raw[6]);
 /* 单步滤波。raw[6] 顺序：lx, ly, rx, ry, trig, vbat（均为 mV） */
 void js_filter_update(JsFilter *f, const float raw[6], float alpha);
 
-/* 摇杆单轴：去中位 → 死区 → 按该方向实际跨度归一化 → 截断 */
+/* 摇杆单轴：去中位 → 死区 → 按该方向实际跨度归一化 → 截断（保留给单轴场景） */
 int16_t js_axis_out(float mv, float center_mv, float dead_mv,
                     float adc_max_mv, int16_t full);
+
+/* 摇杆一对轴：环形死区 + 分段线性映射。
+ * 与 js_axis_out 的区别：死区按二维半径联合判定（任务书要求的"圆形死区"），
+ * 幅度走两段折线（内圈细调、外圈快调），方向角保持不变。
+ * mx/my 为滤波后 mV，cx/cy 为各自中位。
+ * pair：0 = 左杆（ax_*[0..1]），1 = 右杆（ax_*[2..3]），决定该对轴用哪组实测极值。 */
+void js_pair_out(float mx, float my, float cx, float cy, int pair,
+                 const JsConfig *cfg, int16_t *ox, int16_t *oy);
 
 /* 扳机：双向映射，中位为 0，两侧按各自实测跨度归一化 */
 int16_t js_trigger_out(float mv, const JsCalib *c, const JsConfig *cfg);
