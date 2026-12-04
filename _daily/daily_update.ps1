@@ -38,7 +38,27 @@ foreach ($d in @($LogDir, $SnapDir, $Inbox)) {
 
 $Now = Get-Date
 $Today = $Now.ToString('yyyy-MM-dd')
-$DayStart = (Get-Date).Date
+
+# 扫描起点取「上一次巡检的快照时间」，而不是今天零点。
+# 今天零点会漏掉前一晚 22:00 巡检之后到午夜之间的改动——那段时间没有任何一次扫描覆盖过，
+# 第二天再扫时文件时间已落在昨天，这些真实进展就永久丢失。
+# 没有历史快照（首次运行或快照被清）时，退回今天零点。
+$Since = (Get-Date).Date
+$prevSnaps = @()
+if (Test-Path -LiteralPath $SnapDir) {
+    $prevSnaps = @(Get-ChildItem -LiteralPath $SnapDir -Filter '*.json' -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^\d{4}-\d{2}-\d{2}\.json$' } |
+        Sort-Object LastWriteTime -Descending)
+}
+if ($prevSnaps.Count -gt 0) {
+    try {
+        $prevSnap = Get-Content -LiteralPath $prevSnaps[0].FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($prevSnap.scanned_at) {
+            $prevTime = [datetime]::ParseExact($prevSnap.scanned_at, 'yyyy-MM-dd HH:mm:ss', $null)
+            if ($prevTime -lt $Now) { $Since = $prevTime }
+        }
+    } catch { }
+}
 
 # 不算项目进展的路径：只读资料、归档、缓存、构建产物、本机制自身
 $ExcludeDirs = @(
@@ -51,7 +71,7 @@ $ExcludePatterns = @(
     '^_daily\\日志',
     '^_daily\\快照',
     '^_daily\\[^\\]+\.(ps1|py|md)$',
-    # 以下六份是巡检的输出物，改它们不能算「项目进展」，否则次日自我触发
+    # 以下几份是巡检的输出物，改它们不能算「项目进展」，否则次日自我触发
     '^项目配置指令\.md$',
     '^项目数据记录与理论对照\.docx$',
     '^项目问题与解决记录\.docx$',
@@ -59,6 +79,7 @@ $ExcludePatterns = @(
     '^docs\\(项目配置指令|项目数据记录与理论对照|项目问题与解决记录|工程方案与指标量化书)',
     '^docs\\代码变更记录\.md$',
     '^docs\\项目状态\.md$',
+    '^docs\\接线表\.md$',
     '^README\.md$',
     '^\.gitignore$',
     # Office 打开文档时生成的临时锁文件（~$xxx.docx），内容为空壳，不算进展
@@ -101,7 +122,7 @@ function Invoke-Scan {
     foreach ($f in $all) {
         $rel = Get-RelPath $f.FullName
         if (Test-Excluded $rel) { continue }
-        if ($f.LastWriteTime -lt $DayStart) { continue }
+        if ($f.LastWriteTime -lt $Since) { continue }
 
         $isInbox = $rel.StartsWith('_daily\待归档\')
         $item = [pscustomobject]@{
@@ -130,7 +151,7 @@ function Invoke-Scan {
                 if (-not (Test-Excluded ($p -replace '/', '\'))) { $dirty += $p }
             }
             $gitInfo.dirty_files = $dirty.Count
-            $todayCommits = @(& $Git -C $Root log --since "$($DayStart.ToString('yyyy-MM-dd HH:mm:ss'))" --oneline 2>$null)
+            $todayCommits = @(& $Git -C $Root log --since "$($Since.ToString('yyyy-MM-dd HH:mm:ss'))" --oneline 2>$null)
             $gitInfo.today_commits = @($todayCommits | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }).Count
             $url = (& $Git -C $Root remote get-url origin 2>$null | Out-String).Trim()
             if ($url) { $gitInfo.has_remote = $true; $gitInfo.remote_url = $url }
@@ -157,6 +178,7 @@ function Invoke-Scan {
 
     $lines = @()
     $lines += "巡检日期: $Today"
+    $lines += "扫描起点: $($Since.ToString('yyyy-MM-dd HH:mm:ss'))（上一次巡检时间）"
     $lines += "判定: $($result.verdict)"
     $lines += "新增/修改文件: $($signals.Count) 个（其中待归档 $($inboxItems.Count) 个）"
     if ($signals.Count -gt 0) {
@@ -168,7 +190,7 @@ function Invoke-Scan {
     }
     $lines += '--- git ---'
     if ($gitInfo.is_repo) {
-        $lines += ("  分支 {0}｜未提交 {1} 个｜今日提交 {2} 个｜远程 {3}" -f $gitInfo.branch, $gitInfo.dirty_files, $gitInfo.today_commits, $(if ($gitInfo.has_remote) { $gitInfo.remote_url } else { '未配置' }))
+        $lines += ("  分支 {0}｜未提交 {1} 个｜区间提交 {2} 个｜远程 {3}" -f $gitInfo.branch, $gitInfo.dirty_files, $gitInfo.today_commits, $(if ($gitInfo.has_remote) { $gitInfo.remote_url } else { '未配置' }))
         if ($gitInfo.last_commit) { $lines += "  最近提交: $($gitInfo.last_commit)" }
     } else {
         $lines += '  不是 git 仓库'
