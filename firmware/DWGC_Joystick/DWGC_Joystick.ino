@@ -608,6 +608,21 @@ void setup() {
   esp_timer_start_periodic(timer, 1000000ULL / SAMPLE_HZ);
 
   // 热点模式：本机开 AP，上位机连上后固定 IP，避免依赖路由器
+  //
+  // 发射功率压到 11 dBm（ESP32-S3 默认 20 dBm）。2026-12-05 实测：裸板配充电宝
+  // 2 A 输出、三种电源两个 USB 口全部一样，串口日志是每 0.8 s 一次的
+  // `rst:0x1 (POWERON)` 且全程没有任何 BOD 记录——说明电压是被彻底切断而不是
+  // 跌到 2.8 V，属于板载稳压器的过流打嗝。Wi-Fi 起振峰值把 3V3 稳压器顶进保护，
+  // 固件永远走不到 softAP 之后那一行。降到 11 dBm 后峰值约从 350 mA 降到 200 mA。
+  //
+  // 链路余量核算（M12–M14 的 5 m 指标）：2.4 GHz 自由空间损耗
+  // 20log10(2400MHz)+20log10(5m)-147.55 ≈ 66 dB；11 dBm 发射配 -90 dBm 接收灵敏度
+  // 仍有 35 dB 余量，多径和人体遮挡各按 10 dB 扣也够。
+  //
+  // 顺序不能颠倒：setTxPower 在 Wi-Fi 驱动初始化之前调用无效，所以先 mode(AP)
+  // 把驱动拉起来，再限功率，最后才 softAP 广播。
+  WiFi.mode(WIFI_AP);
+  WiFi.setTxPower(WIFI_POWER_11dBm);
   WiFi.softAP(WIFI_SSID, WIFI_PASS);
   udp.begin(UDP_PORT);
 
