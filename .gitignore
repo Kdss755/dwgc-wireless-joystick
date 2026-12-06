@@ -21,6 +21,13 @@ _toolcheck/
 投简历实操手册.html
 GEC-M4预研工作记录.docx
 
+# 学校下发的模板与含个人身份的报告：不进公开仓库。
+# 可行性报告若确需入库，必须先脱敏（去掉姓名与学号）并改名为不含姓名的文件名。
+项目可行性报告内容模板A.doc
+项目可行性报告撰写要点要求*.docx
+项目可行性报告立项意见模板.docx
+李阳-*.docx
+
 # 本地工具链：arduino-cli 等大体积二进制，共 ~59 MB，不入库
 _tools/
 
@@ -47,6 +54,9 @@ __pycache__/
 # 每日巡检机制：脚本与日志不入库，待归档内容入库
 _daily/日志/
 _daily/快照/
+
+# 报告改写过程中的临时工作目录（脚本、切图、备份），不入库
+_tmp_report/
 
 # arduino-cli 在 sketch 目录生成的构建缓存
 firmware/DWGC_Joystick/build/
