@@ -1,0 +1,39 @@
+inline_shapes=2
+body30 cap=表1.1  现有无线摇杆（手柄）方案对比 sz={'21'} jc=center
+body40 cap=图2.1  系统总体结构 sz={'21'} jc=center
+body74 cap=图2.2  终端数据处理流程 sz={'21'} jc=center
+body77 cap=表2.1  引脚分配 sz={'21'} jc=center
+body81 cap=表2.2  上行数据帧格式 sz={'21'} jc=center
+body87 cap=表2.3  主要指标与验证方法 sz={'21'} jc=center
+body93 cap=表3.1  主要工作条件与来源 sz={'21'} jc=center
+T0 fontstat={"(14.0, 'Times New Roman', False)": 9, "(14.0, 'Times New Roman', True)": 1}
+T1 fontstat={"(10.5, 'Times New Roman', True)": 5, "(10.5, 'Times New Roman', False)": 20}
+T2 fontstat={"(10.5, 'Times New Roman', True)": 5, "(10.5, 'Times New Roman', None)": 60}
+T3 fontstat={"(10.5, 'Times New Roman', True)": 3, "(10.5, 'Times New Roman', False)": 27}
+T4 fontstat={"(10.5, 'Times New Roman', True)": 3, "(10.5, 'Times New Roman', False)": 30}
+T5 fontstat={"(10.5, 'Times New Roman', True)": 3, "(10.5, 'Times New Roman', False)": 12}
+T6 fontstat={'(None, None, None)': 2, "(12.0, 'Times New Roman', False)": 1}
+=== citation runs ===
+body13 run='[1]' sup=superscript
+body14 run='[2][3]' sup=superscript
+body16 run='[4]' sup=superscript
+body16 run='[5]' sup=superscript
+body17 run='[6]' sup=superscript
+body23 run='[1]' sup=superscript
+body23 run='[7]' sup=superscript
+body26 run='[8]' sup=superscript
+body26 run='[9]' sup=superscript
+body26 run='[10]' sup=superscript
+body26 run='[11]' sup=superscript
+body27 run='[4]' sup=superscript
+body27 run='[2]' sup=superscript
+body27 run='[3]' sup=superscript
+body27 run='[12]' sup=superscript
+body28 run='[6]' sup=superscript
+body28 run='[5]' sup=superscript
+body28 run='[13]' sup=superscript
+body28 run='[14]' sup=superscript
+body28 run='[15]' sup=superscript
+body33 run='[8][9]' sup=superscript
+body33 run='[5][13]' sup=superscript
+body33 run='[6]' sup=superscript

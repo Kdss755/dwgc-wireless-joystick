@@ -1,0 +1,904 @@
+# Dimension 2: paragraph layout
+source: D:\DWGC\李阳-2025520957-无线体感游戏摇杆系统-项目可行性报告_修订版.docx
+location_base: /word/document.xml/w:body/
+syntax: [P<n> ...] starts a paragraph; listed defaults apply when omitted; other missing attributes are unset/inherited; null overrides a default with unset/inherited.
+defaults: indent={"firstLine":"0"}, part="word/document.xml"
+definitions: @v1 spacing={"before":"0","after":"0","line":"640","lineRule":"exact"}; @v2 indent={"firstLine":"480","firstLineChars":"200"}; @v3 spacing={"before":"120","after":"0","line":"400","lineRule":"exact"}; @v4 spacing={"before":"240","after":"160","line":"480","lineRule":"exact"}; @v5 spacing={"before":"160","after":"120","line":"440","lineRule":"exact"}; @v6 spacing={"before":"0","after":"0","line":"400","lineRule":"exact"}; @v7 spacing={"before":"120","after":"80","line":"360","lineRule":"exact"}; @v8 spacing={"before":"40","after":"40","line":"320","lineRule":"exact"}; @v9 spacing={"before":"0","after":"0","line":"120","lineRule":"exact"}; @v10 spacing={"before":"120","after":"80","line":"240","lineRule":"auto"}; @v11 spacing={"before":"40","after":"160","line":"360","lineRule":"exact"}; @v12 spacing={"before":"120","after":"80","line":"440","lineRule":"exact"}; @v13 indent={"left":"482","hanging":"482"}; @v14 spacing={"before":"0","after":"40","line":"360","lineRule":"exact"}
+text_policy: full text is emitted without truncation.
+omitted: record_type=paragraph; repeated default values; xpath because it equals location; raw XML.
+normalized: loc is body[/row/cell/block] indexes relative to location_base; @v references definitions; line_spacing duplicates spacing.line; border XML is losslessly compacted by tag and attributes.
+
+[P1 section=1 loc=1 align="center" spacing={"before":"1200","after":"0","line":"800","lineRule":"exact"}]
+重庆科技大学
+
+[P2 section=1 loc=2 align="center" spacing={"before":"480","after":"0","line":"1120","lineRule":"exact"}]
+项目可行性报告
+
+[P3 section=1 loc=3 align="center" spacing={"before":"200","after":"1200","line":"400","lineRule":"exact"}]
+<empty/>
+
+[P4 section=1 table=1 row=1 cell=1 loc=4/1/1/2 align="right" spacing=@v1]
+题    目：
+
+[P5 section=1 table=1 row=1 cell=2 loc=4/1/2/2 align="center" spacing=@v1]
+无线体感游戏摇杆系统设计与实现
+
+[P6 section=1 table=1 row=2 cell=1 loc=4/2/1/2 align="right" spacing=@v1]
+学    院：
+
+[P7 section=1 table=1 row=2 cell=2 loc=4/2/2/2 align="center" spacing=@v1]
+计算机科学与工程学院（人工智能学院）
+
+[P8 section=1 table=1 row=3 cell=1 loc=4/3/1/2 align="right" spacing=@v1]
+专业班级：
+
+[P9 section=1 table=1 row=3 cell=2 loc=4/3/2/2 align="center" spacing=@v1]
+物联网2023-01
+
+[P10 section=1 table=1 row=4 cell=1 loc=4/4/1/2 align="right" spacing=@v1]
+学生姓名：
+
+[P11 section=1 table=1 row=4 cell=2 loc=4/4/2/2 align="center" spacing=@v1]
+李阳        学号：2025520957
+
+[P12 section=1 table=1 row=5 cell=1 loc=4/5/1/2 align="right" spacing=@v1]
+指导教师：
+
+[P13 section=1 table=1 row=5 cell=2 loc=4/5/2/2 align="center" spacing=@v1]
+×××（企业方教师）/ ×××
+
+[P14 section=1 loc=5 align="center" spacing={"before":"1800","after":"0","line":"400","lineRule":"exact"}]
+2026 年 12 月 6 日
+
+[P15 section=1 loc=6 align="center" spacing={"before":"0","after":"0","line":"480","lineRule":"exact"} page_break=true]
+项目可行性报告填写要求
+
+[P16 section=1 loc=7 align="both" indent=@v2 spacing=@v3]
+1．学生查阅资料的参考文献不得少于15篇，其中英文文献不少于3篇；英文文献须为近两年发表、可在IEEE Xplore、ScienceDirect、SpringerLink等权威平台检索到（不含辞典、手册）。
+
+[P17 section=1 loc=8 align="both" indent=@v2 spacing=@v3]
+2．“本课题的目的及意义，国内外研究现状分析”至少2000字，其余内容至少1000字。
+
+[P18 section=1 loc=9 align="both" indent=@v2 spacing=@v3]
+3．请认真阅读开题报告填写要求。项目可行性报告的排版要求为：中文字体小四号宋体，英文、数字为Times New Roman，字间距为标准字间距，行间距为固定值20磅；图表的序号、名称以及图表内的文字采用五号宋体。
+
+[P19 section=1 loc=10 align="both" indent=@v2 spacing=@v3]
+4．查阅参考文献不得少于15篇，参考文献应在“3.完成本课题所需工作条件（如工具书、计算机、实验、调研等）及解决办法”处按引用顺序列出，编号与正文上标标注一一对应。
+
+[P20 section=1 loc=11 indent=null]
+<empty/>
+
+[P21 section=2 loc=12 style="3" align="center" spacing=@v4 keep_next=true]
+1.本课题的目的及意义，国内外研究现状分析
+
+[P22 section=2 loc=13 style="4" align="left" spacing=@v5 keep_next=true]
+1.1 本课题目的及意义
+
+[P23 section=2 loc=14 align="both" indent=@v2 spacing=@v6]
+游戏外设是人机交互设备中更新较快的一类。从早期的十字键手柄，到带有模拟摇杆与线性扳机的第六代主机手柄，再到集成陀螺仪、振动与力反馈的体感设备，外设的演进方向始终是让操作意图更完整、更及时地进入虚拟世界。摇杆作为其中最基本的模拟量输入部件，同时承担方向、力度与行程的连续表达，其采样精度、回中一致性与响应延迟会直接反映在射击、竞速、格斗等对微操敏感的游戏体验中[1]。
+
+[P24 section=2 loc=15 align="both" indent=@v2 spacing=@v6]
+从技术条件看，实现这样一套系统的门槛已经明显降低。以ESP32-S3为代表的集成式无线微控制器，片上集成了双核处理器、2.4 GHz Wi-Fi与低功耗蓝牙、12位逐次逼近型ADC、USB-OTG控制器与数兆字节闪存，单芯片即可承担采集、处理、无线上报与USB设备枚举。ESP-IDF与Arduino框架提供了成熟的ADC、定时器、Wi-Fi与NVS接口；Qt提供了成熟的桌面上位机开发框架，Qt for Android可把同一套界面逻辑部署到移动端，相关成果已在仪器监测与点显装置的上位机中得到验证[2][3]。这使“采集—处理—无线—显示—配置”的完整链路可以在数周内完成，适合作为物联网工程专业的综合实训课题。
+
+[P25 section=2 loc=16 align="both" indent=@v2 spacing=@v6]
+本课题的意义首先在于把“输出稳定”这一模糊要求拆解为可测量、可复现的工程指标。摇杆输出的质量由采样精度、滤波群延迟、死区半径、映射误差、链路丢包与断线处理共同决定，任一环节失控都会在游戏操作中被放大为可见的抖动或延迟。课题拟通过固定周期采样、中位值与滑动平均、一阶低通串联、圆形死区与分段线性映射，把未校准中位偏差、回中抖动与端点误差控制在明确的百分比之内；同时用设备与上位机双端时间戳统计端到端延迟的P50与P95，使“低延迟”成为可验收的数值，而不是主观描述。
+
+[P26 section=2 loc=17 align="both" indent=@v2 spacing=@v6]
+其次，课题给出的是开放、可复现的免焊接方案。全部器件采用模块化接插件，装配全程插接；固件、上位机与移动端程序均可编译，通信帧格式与校准流程公开；终端除无线上报外，还可通过原生USB枚举为标准游戏控制器，接入主机后免驱使用[4]。对使用者而言，出现漂移不必更换整只设备，执行一次一键校准即可恢复；对教学与二次开发而言，原始轴值、按键状态、链路质量与供电状态都可实时读取，便于在此基础上比较不同滤波算法、设计映射曲线或进行固件升级验证[5]。
+
+[P27 section=2 loc=18 align="both" indent=@v2 spacing=@v6]
+再次，课题覆盖了物联网工程专业的多门核心课程。硬件侧涉及模拟前端、电阻分压、电平匹配与电源管理；嵌入式侧涉及ADC多通道调度、定时器中断、数字滤波、非易失存储与USB设备枚举；通信侧涉及UDP帧协议设计、心跳与退避重连、丢包与时延统计[6]；应用侧涉及Qt界面、实时曲线绘制与Android端参数下发。与单一功能的小系统相比，本课题更接近真实产品的完整链路，能够较全面地检验从需求分析、方案论证到联调验收的能力。
+
+[P28 section=2 loc=19 align="both" indent=@v2 spacing=@v6]
+从工程训练的角度看，本课题的难点不在单个模块，而在模块之间的时序与口径：采样节拍、滤波延迟、上报周期与断线判定共用一条时间轴，任何一处的估算偏差都会在端到端延迟上累积；同时，模拟前端没有出厂校准数据，必须自行设计校准流程并用实测数据证明精度。这两点决定了课题需要按“先定量、再实现、后验证”的顺序推进，也使难度与工作量集中在联调与测试环节。
+
+[P29 section=2 loc=20 align="both" indent=@v2 spacing=@v6]
+本课题的目的是设计并实现一套可校准、可配置的无线体感游戏摇杆系统。系统以ESP32-S3为主控，外接三只KY-023摇杆（左右摇杆各用两轴，第三只的RY轴作为线性扳机）、三只微动按键与一块0.96英寸OLED，经1∶1电阻分压监测3V3轨电压，由移动电源或USB适配器供电；通过片上Wi-Fi与上位机、移动端组建局域网，按固定周期上报摇杆坐标、按键状态、链路质量与供电状态。
+
+[P30 section=2 loc=21 align="both" indent=@v2 spacing=@v6]
+在功能上，系统需完成四轴与扳机的同步采集、滤波去抖、圆形死区处理与归一化坐标映射，提供USB HID游戏控制器与UDP调试数据流两种输出方式；具备一键校准、漂移检测与辅助校准建议；支持断线判定、轴值回中与自动重连；校准参数与运行配置掉电保存、上电自动加载。最终形成终端样机一套、三端程序与测试记录，并在设计报告中给出各项指标的实测结果与误差分析。
+
+[P31 section=2 loc=22 style="4" align="left" spacing=@v5 keep_next=true]
+1.2 国内外研究现状分析
+
+[P32 section=2 loc=23 align="both" indent=@v2 spacing=@v6]
+国外在游戏外设领域起步较早，产业成熟度较高。微软Xbox、索尼PlayStation与任天堂Switch各自建立了完整的手柄生态，无线手柄通过私有2.4 GHz协议或蓝牙与主机通信，配合专用的HID报告描述符传递轴、扳机与按键状态；Joy-Con等产品进一步引入陀螺仪与红外摄像头，把体感与姿态识别纳入输入通道。这些产品在延迟、续航与手感上已相当成熟，但协议与固件均不公开，第三方只能通过授权或逆向方式接入，校准与映射参数不向用户开放。
+
+[P33 section=2 loc=24 align="both" indent=@v2 spacing=@v6]
+学术研究更多集中在控制性能与应用集成上。Payankan等针对云游戏客户端的输入延迟问题，分析了从输入采集到画面呈现的端到端时延构成，并提出输入预测以补偿链路与渲染带来的滞后，说明输入环节的时延是决定可玩性的关键指标[1]；Lakshmi Priyaa等面向防务场景设计了基于TMS320的CAN总线摇杆接口，把摇杆模拟量转换为总线报文，用于对实时性要求较高的车载设备控制[7]。两类工作说明摇杆的价值在于“模拟量到控制指令”的低延迟转换，但重点在接收端与总线侧，对摇杆自身的采样校准与漂移补偿讨论较少。
+
+[P34 section=2 loc=25 align="both" indent=@v2 spacing=@v6]
+在无线链路侧，无线外设的时延与稳定性主要取决于协议栈与射频环境。商用手柄多采用私有2.4 GHz协议并对报文做精简，以避免通用协议栈的握手与重传开销；开放式方案若直接使用Wi-Fi或蓝牙通用协议，则需要自行处理信道选择、省电策略与丢包补偿。这一取舍说明，小帧、高频的上报业务并不追求峰值吞吐，而更看重确定性：固定信道、关闭省电模式与缩短帧长，通常比提高发射功率更能降低时延抖动。
+
+[P35 section=2 loc=26 align="both" indent=@v2 spacing=@v6]
+标准层面，USB实施者论坛发布的HID类规范定义了游戏控制器等设备的上报格式与描述符结构，为“设备免驱接入主机”提供了依据。规范的成熟意味着自研设备不必重新开发驱动，只需按报告描述符描述自身的数据布局即可被通用主机识别，这为本课题的双模输出提供了可行性基础。
+
+[P36 section=2 loc=27 align="both" indent=@v2 spacing=@v6]
+国内相关研究近几年增长较快，主流路线是以ESP32或STM32作为采集核心，配合Wi-Fi或蓝牙完成数据回传。周嘉驰等设计了基于ESP32的环境监测系统，验证了片上ADC与Wi-Fi在低成本采集场景下的可用性[8]；于丽平等进一步把多类传感器接入ESP32，讨论了通道切换、采样周期与数据打包的组织方式[9]；程智博等以PVDF压电薄膜为敏感元件设计无线数据采集系统，重点解决了微弱信号的调理与无线发送[10]；Alkhoury等则给出基于ESP32-C3的紧凑型无线多模态采集平台，以开源硬件方式公开了多通道采集与无线传输的完整设计[11]。这些工作与本题在“多路模拟量采集加无线上报”上同构，但其被测对象多为缓变量，对采样同步性与毫秒级延迟的要求远低于游戏输入。
+
+[P37 section=2 loc=28 align="both" indent=@v2 spacing=@v6]
+在设备接入与上位机侧，陈胤等基于嵌入式平台实现了USB HID鼠标模拟，给出了报告描述符配置与端点收发的具体做法，说明以微控制器原生USB模拟标准输入设备在工程上可行[4]；杜义豪等以Qt开发水质在线监测仪上位机，实现了串口通信、实时曲线与数据存储[2]；邹成洋等针对盲文点显装置设计上位机，重点解决了多设备连接与状态同步[3]；林可等则在STM32与ESP32双系统方案中讨论了任务划分与无线回传的配合[12]。这些成果为本课题上位机的界面组织与通信处理提供了可直接借鉴的实现路径。
+
+[P38 section=2 loc=29 align="both" indent=@v2 spacing=@v6]
+围绕链路质量与可维护性，陈文峰对火电厂物联网无线传输的时延优化进行了分析，指出轮询周期、重传次数与信道占用是时延波动的主要来源[6]；黄河等基于HTTP协议实现了STM32的IAP远程升级，给出了升级包校验与异常回滚的处理思路[5]。在信号处理与电源侧，高俊鹏等针对微电磁力平衡传感器提出混合滤波算法，比较了滑动平均与低通滤波的组合效果[13]；林煜生在按键驱动中采用计数消抖，以软件方式替代硬件电容[14]；王慧明等从低功耗角度讨论了锂电池管理与电量估算[15]。这些方法分别对应本课题的滤波、去抖、供电监测与固件升级环节。
+
+[P39 section=2 loc=30 align="both" indent=@v2 spacing=@v6]
+把上述方案按输出方式、校准能力与开放程度对比，可以看出各自的适用边界，如表1.1所示。
+
+[P40 section=2 loc=31 align="center" spacing=@v7]
+表1.1  现有无线摇杆（手柄）方案对比
+
+[P41 section=2 table=2 row=1 cell=1 loc=32/1/1/2 align="center" spacing=@v8]
+方案类型
+
+[P42 section=2 table=2 row=1 cell=2 loc=32/1/2/2 align="center" spacing=@v8]
+典型实现
+
+[P43 section=2 table=2 row=1 cell=3 loc=32/1/3/2 align="center" spacing=@v8]
+输出方式
+
+[P44 section=2 table=2 row=1 cell=4 loc=32/1/4/2 align="center" spacing=@v8]
+校准与配置
+
+[P45 section=2 table=2 row=1 cell=5 loc=32/1/5/2 align="center" spacing=@v8]
+主要局限
+
+[P46 section=2 table=2 row=2 cell=1 loc=32/2/1/2 align="center" spacing=@v8]
+商用无线手柄
+
+[P47 section=2 table=2 row=2 cell=2 loc=32/2/2/2 align="left" spacing=@v8]
+Xbox、PlayStation、Switch原厂手柄
+
+[P48 section=2 table=2 row=2 cell=3 loc=32/2/3/2 align="left" spacing=@v8]
+私有2.4 GHz或蓝牙HID
+
+[P49 section=2 table=2 row=2 cell=4 loc=32/2/4/2 align="left" spacing=@v8]
+产线校准，用户不可调
+
+[P50 section=2 table=2 row=2 cell=5 loc=32/2/5/2 align="left" spacing=@v8]
+协议封闭，漂移后只能整机更换
+
+[P51 section=2 table=2 row=3 cell=1 loc=32/3/1/2 align="center" spacing=@v8]
+开源DIY手柄
+
+[P52 section=2 table=2 row=3 cell=2 loc=32/3/2/2 align="left" spacing=@v8]
+基于nRF52或ESP32的自制手柄
+
+[P53 section=2 table=2 row=3 cell=3 loc=32/3/3/2 align="left" spacing=@v8]
+蓝牙HID或串口
+
+[P54 section=2 table=2 row=3 cell=4 loc=32/3/4/2 align="left" spacing=@v8]
+需重新烧录固件修改参数
+
+[P55 section=2 table=2 row=3 cell=5 loc=32/3/5/2 align="left" spacing=@v8]
+延迟与抖动偏大，缺少诊断手段
+
+[P56 section=2 table=2 row=4 cell=1 loc=32/4/1/2 align="center" spacing=@v8]
+无线数据采集系统
+
+[P57 section=2 table=2 row=4 cell=2 loc=32/4/2/2 align="left" spacing=@v8]
+ESP32加传感器加上位机
+
+[P58 section=2 table=2 row=4 cell=3 loc=32/4/3/2 align="left" spacing=@v8]
+UDP或TCP自定义帧
+
+[P59 section=2 table=2 row=4 cell=4 loc=32/4/4/2 align="left" spacing=@v8]
+上位机可配置，终端少有校准
+
+[P60 section=2 table=2 row=4 cell=5 loc=32/4/5/2 align="left" spacing=@v8]
+面向缓变量，未处理死区与映射
+
+[P61 section=2 table=2 row=5 cell=1 loc=32/5/1/2 align="center" spacing=@v8]
+本课题方案
+
+[P62 section=2 table=2 row=5 cell=2 loc=32/5/2/2 align="left" spacing=@v8]
+ESP32-S3加三只KY-023加Qt与Android
+
+[P63 section=2 table=2 row=5 cell=3 loc=32/5/3/2 align="left" spacing=@v8]
+USB HID与UDP双模
+
+[P64 section=2 table=2 row=5 cell=4 loc=32/5/4/2 align="left" spacing=@v8]
+一键校准、四套配置掉电保存、OneNET档案备份、漂移检测
+
+[P65 section=2 table=2 row=5 cell=5 loc=32/5/5/2 align="left" spacing=@v8]
+单套样机，未验证量产一致性
+
+[P66 section=2 loc=33 align="both" spacing=@v9]
+<empty/>
+
+[P67 section=2 loc=34 align="both" indent=@v2 spacing=@v6]
+综合来看，现有研究提供了三点可借鉴的经验：一是以集成无线微控制器单芯片完成采集与通信，可显著降低硬件复杂度[8][9]；二是把校准参数与映射曲线保存在终端侧、由上位机下发，比在应用层做补偿更稳定[5][13]；三是无线链路的稳定性主要取决于信道选择与省电策略，而不是发射功率[6]。
+
+[P68 section=2 loc=35 align="both" indent=@v2 spacing=@v6]
+同时也存在明显不足。商用产品封闭，无法获取原始数据，也不允许用户校准；开源DIY方案多停留在“能连通”的层面，缺少对采样同步、滤波延迟、死区形状与映射误差的系统处理，指标常以“流畅”“不卡”描述，难以复现；面向缓变量的采集系统则未考虑回中抖动、扳机线性度等游戏场景特有的问题。发展趋势上，外设正从封闭成品走向开放可编程，从单一输出走向HID与数据流双模，从出厂校准走向用户自助校准与在线诊断，性能评价也从主观手感转向可测量的时延、丢包与抖动。
+
+[P69 section=2 loc=36 align="both" indent=@v2 spacing=@v6]
+据此，本课题不以提升硬件规格为目标，而把重点放在“小帧高频上报条件下的稳定性”与“少仪器条件下的可校准性”两点：用固定周期采样与两级滤波抑制抖动，用圆形死区与分段线性映射改善边缘跳变，用双端时间戳把延迟拆解到环节，用一键校准与漂移检测替代返厂维修。这既区别于封闭的商用方案，也补上了开源方案在指标与诊断上的空白。
+
+[P70 section=2 loc=37 style="3" align="center" spacing=@v4 keep_next=true page_break=true]
+2.本课题的任务、重点内容、实现途径
+
+[P71 section=2 loc=38 style="4" align="left" spacing=@v5 keep_next=true]
+2.1 本课题的任务
+
+[P72 section=2 loc=39 align="both" indent=@v2 spacing=@v6]
+本课题的任务来自选题任务书，并在阅读任务书、核对器件手册与试接电路的基础上作了细化。任务书把系统划分为终端采集层、无线链路层、上位机与移动端层、云平台配置层四个部分：终端负责信号采集、滤波与本地输出，链路负责数据上报与断线维持，上位机与移动端负责显示、配置与调试，云平台负责配置档案与升级包的保存；各部分相对独立，链路中断时终端仍可本地输出。第四层由OneNET物联网开放平台承担：终端上电联网后经MQTT把四套配置档案上报到物模型数据流，换机时按设备名从云端拉取恢复；升级包托管在平台固件升级通道，终端经HTTP分片下载、校验通过后写入。考虑到校园网普遍开启客户端隔离、终端须以AP模式为上位机提供局域网，实时数据通路仍走本地UDP，云端不参与实时控制，只负责档案与升级包的保存和分发；云端不可达时终端回落到本地JSON档案与NVS分区，功能不中断，详见2.3.3与3.2。系统总体结构如图2.1所示。
+
+[P73 section=2 loc=40 align="center" spacing=@v10 keep_next=true special=[{"tag":"w:drawing","location":"/w:document/w:body/w:p[38]/w:r/w:drawing"}]]
+<empty/>
+
+[P74 section=2 loc=41 align="center" spacing=@v11]
+图2.1  系统总体结构
+
+[P75 section=2 loc=42 align="both" indent=@v2 spacing=@v6]
+按此划分，终端部分需完成以下七项功能。
+
+[P76 section=2 loc=43 align="both" indent=@v2 spacing=@v6]
+（1）摇杆与扳机采集。以定时器触发ADC1对左右摇杆的四个轴与扳机通道轮流采样，采样周期固定为5 ms，同时扫描三路按键的开关量，使同一帧内的轴值与按键状态来自同一次采样。
+
+[P77 section=2 loc=44 align="both" indent=@v2 spacing=@v6]
+（2）滤波与死区处理。对原始码值先做中位值滤波与三点滑动平均，再经一阶低通平滑；以中位为圆心设置半径可调的圆形死区，消除回中抖动与斜向推杆时的边缘跳变。
+
+[P78 section=2 loc=45 align="both" indent=@v2 spacing=@v6]
+（3）坐标映射与双模输出。按校准得到的零点与极值做分段线性映射，输出−1000至+1000的归一化坐标；通过USB HID枚举为标准游戏控制器，或以UDP数据流输出处理前后的轴值，两种模式可在线切换。
+
+[P79 section=2 loc=46 align="both" indent=@v2 spacing=@v6]
+（4）无线传输与链路保持。按100帧/s上报坐标、按键与供电状态，另以10帧/s发送心跳；连续丢失三个心跳即判定断线，终端在1帧内把轴值回中，并按200 ms、400 ms、800 ms三级退避尝试重连。
+
+[P80 section=2 loc=47 align="both" indent=@v2 spacing=@v6]
+（5）校准模式。依次采集四轴的中位与四向极值、扳机的中位与前推回拉极值，生成校准曲线写入非易失存储；整个过程由上位机或移动端引导，单次不超过30 s。
+
+[P81 section=2 loc=48 align="both" indent=@v2 spacing=@v6]
+（6）电源与异常管理。用两只1 kΩ电阻串联作1∶1分压监测3V3供电轨（5 V排针经防反灌二极管后带不动2 kΩ负载，故分压上端接3V3），OLED显示供电电压与链路状态；轨压低于2.9 V时给出提示，无操作30 s进入休眠，15 min无操作自动关机，无线异常时在本地以指示灯提示。
+
+[P82 section=2 loc=49 align="both" indent=@v2 spacing=@v6]
+（7）参数存储。校准参数、死区半径、映射曲线与按键配置共保存四套（任务书要求不少于3套），掉电不丢失，上电自动加载最近使用的一套。
+
+[P83 section=2 loc=50 align="both" indent=@v2 spacing=@v6]
+上位机与移动端需完成以下五项功能。
+
+[P84 section=2 loc=51 align="both" indent=@v2 spacing=@v6]
+（1）实时显示。以不低于60帧/s刷新摇杆坐标、按键状态、采样周期、链路质量与供电状态，并提供原始码值与归一化值的对照视图。
+
+[P85 section=2 loc=52 align="both" indent=@v2 spacing=@v6]
+（2）按键映射与宏定义。支持单键重映射与组合宏，配置可保存、导入导出与多套切换，修改后即时下发到终端。
+
+[P86 section=2 loc=53 align="both" indent=@v2 spacing=@v6]
+（3）移动端配置与引导。完成参数下发、分步校准引导、配置备份与固件升级，界面按校准流程给出每一步的操作提示。
+
+[P87 section=2 loc=54 align="both" indent=@v2 spacing=@v6]
+（4）配置档案管理。四套配置档案与升级包同时保存在终端NVS、上位机本地文件与OneNET三处：终端与上位机保证断网可用，云端负责换机恢复，新设备按设备名即可拉取；升级包由云端下发，终端分片下载后校验写入，校验失败自动回退到上一版本。
+
+[P88 section=2 loc=55 align="both" indent=@v2 spacing=@v6]
+（5）辅助诊断。基于一段时间的输出数据统计中位漂移、端点利用率与死区占比，对非线性、死区过大、单侧行程不足等问题给出修正建议。
+
+[P89 section=2 loc=56 align="both" indent=@v2 spacing=@v6]
+测试与验收方面，需围绕任务书的功能要求设计测试用例，覆盖正常操作、断线、异常供电与长时间运行四类场景，形成采样、延迟、丢包、重连、校准与续航的测试记录，并在设计报告中给出指标实测值与误差分析。
+
+[P90 section=2 loc=57 style="4" align="left" spacing=@v5 keep_next=true]
+2.2  本课题的重点内容
+
+[P91 section=2 loc=58 align="both" indent=@v2 spacing=@v6]
+本课题的重点内容不是把各模块连通，而是在免焊接、单套样机的约束下，让“稳定、低延迟、可校准”三类要求同时成立。归纳起来有六个关键问题。
+
+[P92 section=2 loc=59 style="5" align="left" spacing=@v12 keep_next=true]
+2.2.1  多路模拟量的同步采集与精度控制
+
+[P93 section=2 loc=60 align="both" indent=@v2 spacing=@v6]
+ESP32-S3的ADC1可用通道有限，四轴加扳机共五路模拟量需要在同一采样周期内完成转换。若采用阻塞式逐通道读取，通道间的转换时间差会引入坐标畸变，快速推杆时表现为斜向偏移；若采样与上报共用一次循环，Wi-Fi发送的阻塞又会拉长采样周期。拟用定时器中断触发采样，中断内只置标志、不做阻塞读，把采样与发送解耦到不同任务，并以固件时间戳统计实际周期。精度方面需按器件手册给出的有效行程折算有效码数，避免把理论12位当成实际精度：片上ADC在11 dB衰减下约3100 mV即饱和，KY-023两端还存在约0.1—0.2 V的死行程，实际可用码数约3840，等效约11.9位，这是判定采集精度的基础。
+
+[P94 section=2 loc=61 style="5" align="left" spacing=@v12 keep_next=true]
+2.2.2  滤波与死区的折中
+
+[P95 section=2 loc=62 align="both" indent=@v2 spacing=@v6]
+平滑与延迟是一对矛盾。滑动平均点数越多，静态抖动越小，但群延迟越大；一阶低通的截止频率越低，曲线越平滑，快速换向时的拖尾越明显。游戏输入对延迟的敏感度高，拟采用三点滑动平均串联一阶低通（按时间常数τ=7 ms反算，200 Hz采样下α≈0.51）的组合，把群延迟控制在7 ms以内（估算约4.8 ms），同时把静置标准差压到0.5个码值以内。死区形状同样影响手感：方形死区在斜向推杆时会出现“先横后斜”的折角，圆形死区按半径判定，各方向一致，但半径过大会吃掉微操行程。拟默认取5%、允许2%至10%分档调整，并把阈值换算成码值写入配置，以便在报告中给出对照曲线。
+
+[P96 section=2 loc=63 style="5" align="left" spacing=@v12 keep_next=true]
+2.2.3  校准与坐标映射
+
+[P97 section=2 loc=64 align="both" indent=@v2 spacing=@v6]
+同型号摇杆的零点与极值分散度较大，出厂标定无法覆盖个体差异，这是“换一只就不准”的根源。拟设计五点校准：四轴各采集一次中位与四个方向的极值，扳机采集中位、前推满偏与回拉满偏，据此为每个轴生成独立的零点与正负半程量程。映射采用以中位为分界的分段线性，正负半程分别归一化，避免电位器两端非线性造成的端点压缩。校准结果与时间戳一并写入NVS，报告中以校准前后的中位偏差与端点误差对比说明效果。
+
+[P98 section=2 loc=65 style="5" align="left" spacing=@v12 keep_next=true]
+2.2.4  无线链路的低延迟与断线处理
+
+[P99 section=2 loc=66 align="both" indent=@v2 spacing=@v6]
+无线环节的难点在延迟的尾部而不是均值。UDP本身无重传，正常情况下的单向延迟只有几毫秒，但信道争用、终端省电与驱动调度会造成偶发的数十毫秒尖峰，表现为操作“顿一下”。拟从三方面控制：帧长固定为16 B，减少分片；关闭Wi-Fi省电模式并固定信道，避免跳信道带来的切换开销；上报周期与心跳分离，心跳同时用于链路质量统计。断线处理采用“连续丢失三个心跳即判定”的策略，判定后立即把轴值回中，防止角色持续移动；重连按三级退避执行，最坏1.4 s恢复。任务书要求自动重连不超过3 s，本设计按2 s验收，留有裕量。
+
+[P100 section=2 loc=67 style="5" align="left" spacing=@v12 keep_next=true]
+2.2.5  双模输出与协议兼容
+
+[P101 section=2 loc=68 align="both" indent=@v2 spacing=@v6]
+任务书要求同时提供游戏控制器与调试数据流两种输出。HID方式的难点在报告描述符：轴的数量、位宽、逻辑极值与按键位域必须与描述符严格一致，否则主机会把设备识别为普通手柄或直接枚举失败。拟基于ESP32 Arduino core内置的TinyUSB，按1 ms轮询、8位轴（−127…+127）的内置描述符实现，轴值由16位归一化值降位得到，先用USB抓包确认报告长度与字段顺序，再接入游戏验证；若后续需要更高分辨率，再切换ESP-IDF自研复合描述符。UDP方式的难点在字节序与帧同步：帧头、序号与定长字段需在两端严格对齐，接收端按序号缺口统计丢包。两种输出共用同一套处理结果，切换时不影响终端的本地显示与校准状态。
+
+[P102 section=2 loc=69 style="5" align="left" spacing=@v12 keep_next=true]
+2.2.6  参数存储、电源与异常管理
+
+[P103 section=2 loc=70 align="both" indent=@v2 spacing=@v6]
+参数存储要求“掉电不丢、写入不卡”。NVS分区在写入时会擦除扇区，若在采样任务中同步写入会阻塞数十毫秒，造成可见卡顿。拟把写入放到独立任务，采用双份副本加校验和的方式，写入完成后再切换有效标志。电源侧没有电池管理芯片，1∶1分压只能监测3V3轨电压，据此判断供电中断与轨压跌落，不能换算剩余电量百分比，OLED相应显示轨电压与EXT/LOW状态。休眠与唤醒需要在保持连接与降低功耗之间取舍，拟在无操作30 s后降低上报频率并关闭OLED，唤醒后立即恢复全速上报。云端档案与本地双副本互为兜底：联网时按版本号增量同步，断网时只写本地，恢复联网后自动补齐差异。
+
+[P104 section=2 loc=71 style="4" align="left" spacing=@v5 keep_next=true]
+2.3 本课题的实现途径
+
+[P105 section=2 loc=72 style="5" align="left" spacing=@v12 keep_next=true]
+2.3.1  总体技术路线
+
+[P106 section=2 loc=73 align="both" indent=@v2 spacing=@v6]
+系统按“终端采集—无线链路—上位机与移动端—云平台配置层”四层组织，数据自下而上单向上报，配置自上而下按需下发，终端在链路中断时保持本地输出。终端固件采用Arduino框架（esp32 core 3.3.x）开发，理由是ADC、Wi-Fi、USB HID与NVS均有成熟示例，且USB协议栈基于内置TinyUSB，可在四周内完成联调；若HID描述符需要更精细的控制，再切换到ESP-IDF 5.x。上位机采用Qt 6与C++，图表使用QtCharts；移动端复用同一套界面代码，通过Qt for Android部署；延迟统计与图表绘制由Python脚本完成。云端选用OneNET物联网开放平台，设备以MQTT接入，配置档案写入物模型数据流，升级包经平台固件升级通道下发；平台只承担档案与升级包的分发，不进入实时数据通路。终端内部的数据处理流程如图2.2所示。
+
+[P107 section=2 loc=74 align="center" spacing=@v10 keep_next=true special=[{"tag":"w:drawing","location":"/w:document/w:body/w:p[72]/w:r/w:drawing"}]]
+<empty/>
+
+[P108 section=2 loc=75 align="center" spacing=@v11]
+图2.2  终端数据处理流程
+
+[P109 section=2 loc=76 style="5" align="left" spacing=@v12 keep_next=true]
+2.3.2  硬件部分
+
+[P110 section=2 loc=77 align="both" indent=@v2 spacing=@v6]
+主控选用YD-ESP32-S3开发板（模组ESP32-S3-WROOM-1-N8R2），板载两路Type-C：一路为USB-UART，用于烧录与串口日志；一路为原生USB，用于HID输出。摇杆选用三只KY-023五脚模块，工作在3.3 V（模块丝印标注5 V，实际须接3.3 V以匹配ADC量程）：左摇杆X、Y接GPIO1、GPIO2，右摇杆X、Y接GPIO4、GPIO6，第三只仅取RY接GPIO7作为扳机，各模块的SW引脚不接。三只微动按键模块的S端分别接GPIO18、GPIO21、GPIO47，启用MCU内部上拉，按下时拉低；模块自带10 kΩ外部上拉，用于深度休眠时的按键唤醒。显示采用0.96英寸SSD1306（IIC地址0x3C），SDA、SCL接GPIO8、GPIO9；GPIO16是板载WS2812指示灯的数据脚，不能复用作I2C。供电检测用两只1 kΩ电阻串联分压，中点接GPIO5（ADC1_CH4），上端接3V3轨而非5 V排针，分压比1∶1，固件按×2还原轨电压。全部器件插在830孔面包板上，用母对母杜邦线连接，全程不焊接；供电由5 V/2.4 A适配器或10000 mAh移动电源提供。各信号引脚与ADC通道的对应关系如表2.1所示。
+
+[P111 section=2 loc=78 align="center" spacing=@v7]
+表2.1  引脚分配
+
+[P112 section=2 table=3 row=1 cell=1 loc=79/1/1/2 align="center" indent=null]
+信号
+
+[P113 section=2 table=3 row=1 cell=2 loc=79/1/2/2 align="center" indent=null]
+开发板引脚
+
+[P114 section=2 table=3 row=1 cell=3 loc=79/1/3/2 align="center" indent=null]
+功能
+
+[P115 section=2 table=3 row=1 cell=4 loc=79/1/4/2 align="center" indent=null]
+ADC通道
+
+[P116 section=2 table=3 row=1 cell=5 loc=79/1/5/2 align="center" indent=null]
+说明
+
+[P117 section=2 table=3 row=2 cell=1 loc=79/2/1/2 align="left" indent=null]
+左摇杆 X
+
+[P118 section=2 table=3 row=2 cell=2 loc=79/2/2/2 align="center" indent=null]
+GPIO1
+
+[P119 section=2 table=3 row=2 cell=3 loc=79/2/3/2 align="center" indent=null]
+模拟输入
+
+[P120 section=2 table=3 row=2 cell=4 loc=79/2/4/2 align="center" indent=null]
+ADC1_CH0
+
+[P121 section=2 table=3 row=2 cell=5 loc=79/2/5/2 align="left" indent=null]
+KY-023，VCC接3V3
+
+[P122 section=2 table=3 row=3 cell=1 loc=79/3/1/2 align="left" indent=null]
+左摇杆 Y
+
+[P123 section=2 table=3 row=3 cell=2 loc=79/3/2/2 align="center" indent=null]
+GPIO2
+
+[P124 section=2 table=3 row=3 cell=3 loc=79/3/3/2 align="center" indent=null]
+模拟输入
+
+[P125 section=2 table=3 row=3 cell=4 loc=79/3/4/2 align="center" indent=null]
+ADC1_CH1
+
+[P126 section=2 table=3 row=3 cell=5 loc=79/3/5/2 align="left" indent=null]
+同上
+
+[P127 section=2 table=3 row=4 cell=1 loc=79/4/1/2 align="left" indent=null]
+右摇杆 X
+
+[P128 section=2 table=3 row=4 cell=2 loc=79/4/2/2 align="center" indent=null]
+GPIO4
+
+[P129 section=2 table=3 row=4 cell=3 loc=79/4/3/2 align="center" indent=null]
+模拟输入
+
+[P130 section=2 table=3 row=4 cell=4 loc=79/4/4/2 align="center" indent=null]
+ADC1_CH3
+
+[P131 section=2 table=3 row=4 cell=5 loc=79/4/5/2 align="left" indent=null]
+同上
+
+[P132 section=2 table=3 row=5 cell=1 loc=79/5/1/2 align="left" indent=null]
+右摇杆 Y
+
+[P133 section=2 table=3 row=5 cell=2 loc=79/5/2/2 align="center" indent=null]
+GPIO6
+
+[P134 section=2 table=3 row=5 cell=3 loc=79/5/3/2 align="center" indent=null]
+模拟输入
+
+[P135 section=2 table=3 row=5 cell=4 loc=79/5/4/2 align="center" indent=null]
+ADC1_CH5
+
+[P136 section=2 table=3 row=5 cell=5 loc=79/5/5/2 align="left" indent=null]
+同上
+
+[P137 section=2 table=3 row=6 cell=1 loc=79/6/1/2 align="left" indent=null]
+扳机（第三只RY）
+
+[P138 section=2 table=3 row=6 cell=2 loc=79/6/2/2 align="center" indent=null]
+GPIO7
+
+[P139 section=2 table=3 row=6 cell=3 loc=79/6/3/2 align="center" indent=null]
+模拟输入
+
+[P140 section=2 table=3 row=6 cell=4 loc=79/6/4/2 align="center" indent=null]
+ADC1_CH6
+
+[P141 section=2 table=3 row=6 cell=5 loc=79/6/5/2 align="left" indent=null]
+双向，前推+1000/回拉−1000
+
+[P142 section=2 table=3 row=7 cell=1 loc=79/7/1/2 align="left" indent=null]
+供电检测
+
+[P143 section=2 table=3 row=7 cell=2 loc=79/7/2/2 align="center" indent=null]
+GPIO5
+
+[P144 section=2 table=3 row=7 cell=3 loc=79/7/3/2 align="center" indent=null]
+模拟输入
+
+[P145 section=2 table=3 row=7 cell=4 loc=79/7/4/2 align="center" indent=null]
+ADC1_CH4
+
+[P146 section=2 table=3 row=7 cell=5 loc=79/7/5/2 align="left" indent=null]
+1 kΩ×2分压，上端接3V3，读数×2
+
+[P147 section=2 table=3 row=8 cell=1 loc=79/8/1/2 align="left" indent=null]
+按键 A/B/C
+
+[P148 section=2 table=3 row=8 cell=2 loc=79/8/2/2 align="center" indent=null]
+GPIO18/21/47
+
+[P149 section=2 table=3 row=8 cell=3 loc=79/8/3/2 align="center" indent=null]
+数字输入
+
+[P150 section=2 table=3 row=8 cell=4 loc=79/8/4/2 align="center" indent=null]
+—
+
+[P151 section=2 table=3 row=8 cell=5 loc=79/8/5/2 align="left" indent=null]
+内部上拉，按下为低
+
+[P152 section=2 table=3 row=9 cell=1 loc=79/9/1/2 align="left" indent=null]
+OLED SDA
+
+[P153 section=2 table=3 row=9 cell=2 loc=79/9/2/2 align="center" indent=null]
+GPIO8
+
+[P154 section=2 table=3 row=9 cell=3 loc=79/9/3/2 align="center" indent=null]
+I2C数据
+
+[P155 section=2 table=3 row=9 cell=4 loc=79/9/4/2 align="center" indent=null]
+—
+
+[P156 section=2 table=3 row=9 cell=5 loc=79/9/5/2 align="left" indent=null]
+SSD1306，地址0x3C
+
+[P157 section=2 table=3 row=10 cell=1 loc=79/10/1/2 align="left" indent=null]
+OLED SCL
+
+[P158 section=2 table=3 row=10 cell=2 loc=79/10/2/2 align="center" indent=null]
+GPIO9
+
+[P159 section=2 table=3 row=10 cell=3 loc=79/10/3/2 align="center" indent=null]
+I2C时钟
+
+[P160 section=2 table=3 row=10 cell=4 loc=79/10/4/2 align="center" indent=null]
+—
+
+[P161 section=2 table=3 row=10 cell=5 loc=79/10/5/2 align="left" indent=null]
+400 kHz
+
+[P162 section=2 table=3 row=11 cell=1 loc=79/11/1/2 align="left" indent=null]
+板载RGB指示
+
+[P163 section=2 table=3 row=11 cell=2 loc=79/11/2/2 align="center" indent=null]
+GPIO16
+
+[P164 section=2 table=3 row=11 cell=3 loc=79/11/3/2 align="center" indent=null]
+数字输出
+
+[P165 section=2 table=3 row=11 cell=4 loc=79/11/4/2 align="center" indent=null]
+—
+
+[P166 section=2 table=3 row=11 cell=5 loc=79/11/5/2 align="left" indent=null]
+低电、断链与漂移提示，不可复用作I2C
+
+[P167 section=2 table=3 row=12 cell=1 loc=79/12/1/2 align="left" indent=null]
+原生USB D−/D+
+
+[P168 section=2 table=3 row=12 cell=2 loc=79/12/2/2 align="center" indent=null]
+GPIO19/20
+
+[P169 section=2 table=3 row=12 cell=3 loc=79/12/3/2 align="center" indent=null]
+USB 2.0
+
+[P170 section=2 table=3 row=12 cell=4 loc=79/12/4/2 align="center" indent=null]
+—
+
+[P171 section=2 table=3 row=12 cell=5 loc=79/12/5/2 align="left" indent=null]
+HID游戏控制器，Windows免驱
+
+[P172 section=2 table=3 row=13 cell=1 loc=79/13/1/2 align="left" indent=null]
+模块供电
+
+[P173 section=2 table=3 row=13 cell=2 loc=79/13/2/2 align="center" indent=null]
+3V3
+
+[P174 section=2 table=3 row=13 cell=3 loc=79/13/3/2 align="center" indent=null]
+电源
+
+[P175 section=2 table=3 row=13 cell=4 loc=79/13/4/2 align="center" indent=null]
+—
+
+[P176 section=2 table=3 row=13 cell=5 loc=79/13/5/2 align="left" indent=null]
+摇杆、按键、OLED一律接3V3，禁止接5 V
+
+[P177 section=2 loc=80 style="5" align="left" spacing=@v12 keep_next=true]
+2.3.3  软件部分
+
+[P178 section=2 loc=81 align="both" indent=@v2 spacing=@v6]
+终端软件分为四个任务：采样任务由定时器以5 ms周期触发，完成五路ADC与三路GPIO读取，写入环形缓冲区；处理任务从缓冲区取数，依次执行中位值、滑动平均、一阶低通、圆形死区与分段线性映射，得到归一化坐标；通信任务按100帧/s组帧并经UDP发送，同时以10帧/s发送心跳，检测到连续丢包时执行回中与重连；显示与存储任务负责OLED刷新、供电监测与NVS写入。上行数据帧固定为16 B，字段定义如表2.2所示，两端按小端解析；心跳帧以独立magic 0xA6区分，同为16 B，携带上电时间、轨电压、低电标志、输出模式与在线客户端数。
+
+[P179 section=2 loc=82 align="center" spacing=@v7]
+表2.2  上行数据帧格式
+
+[P180 section=2 table=4 row=1 cell=1 loc=83/1/1/2 align="center" spacing=@v8]
+字段
+
+[P181 section=2 table=4 row=1 cell=2 loc=83/1/2/2 align="center" spacing=@v8]
+长度/B
+
+[P182 section=2 table=4 row=1 cell=3 loc=83/1/3/2 align="center" spacing=@v8]
+说明
+
+[P183 section=2 table=4 row=2 cell=1 loc=83/2/1/2 align="center" spacing=@v8]
+帧头
+
+[P184 section=2 table=4 row=2 cell=2 loc=83/2/2/2 align="center" spacing=@v8]
+1
+
+[P185 section=2 table=4 row=2 cell=3 loc=83/2/3/2 align="center" spacing=@v8]
+固定为0xA5，用于帧同步；心跳帧用0xA6区分
+
+[P186 section=2 table=4 row=3 cell=1 loc=83/3/1/2 align="center" spacing=@v8]
+设备号
+
+[P187 section=2 table=4 row=3 cell=2 loc=83/3/2/2 align="center" spacing=@v8]
+1
+
+[P188 section=2 table=4 row=3 cell=3 loc=83/3/3/2 align="center" spacing=@v8]
+设备ID，多终端时用于区分
+
+[P189 section=2 table=4 row=4 cell=1 loc=83/4/1/2 align="center" spacing=@v8]
+序号
+
+[P190 section=2 table=4 row=4 cell=2 loc=83/4/2/2 align="center" spacing=@v8]
+2
+
+[P191 section=2 table=4 row=4 cell=3 loc=83/4/3/2 align="center" spacing=@v8]
+逐帧递增，接收端按缺口统计丢包
+
+[P192 section=2 table=4 row=5 cell=1 loc=83/5/1/2 align="center" spacing=@v8]
+左摇杆X、Y
+
+[P193 section=2 table=4 row=5 cell=2 loc=83/5/2/2 align="center" spacing=@v8]
+4
+
+[P194 section=2 table=4 row=5 cell=3 loc=83/5/3/2 align="center" spacing=@v8]
+两个int16，去中位后为±2000
+
+[P195 section=2 table=4 row=6 cell=1 loc=83/6/1/2 align="center" spacing=@v8]
+右摇杆X、Y
+
+[P196 section=2 table=4 row=6 cell=2 loc=83/6/2/2 align="center" spacing=@v8]
+4
+
+[P197 section=2 table=4 row=6 cell=3 loc=83/6/3/2 align="center" spacing=@v8]
+两个int16，范围同上
+
+[P198 section=2 table=4 row=7 cell=1 loc=83/7/1/2 align="center" spacing=@v8]
+扳机
+
+[P199 section=2 table=4 row=7 cell=2 loc=83/7/2/2 align="center" spacing=@v8]
+2
+
+[P200 section=2 table=4 row=7 cell=3 loc=83/7/3/2 align="center" spacing=@v8]
+int16，中位为0，前推与回拉分别取正负（±1000）
+
+[P201 section=2 table=4 row=8 cell=1 loc=83/8/1/2 align="center" spacing=@v8]
+按键
+
+[P202 section=2 table=4 row=8 cell=2 loc=83/8/2/2 align="center" spacing=@v8]
+1
+
+[P203 section=2 table=4 row=8 cell=3 loc=83/8/3/2 align="center" spacing=@v8]
+位域，低三位对应三只按键
+
+[P204 section=2 table=4 row=9 cell=1 loc=83/9/1/2 align="center" spacing=@v8]
+供电电压
+
+[P205 section=2 table=4 row=9 cell=2 loc=83/9/2/2 align="center" spacing=@v8]
+1
+
+[P206 section=2 table=4 row=9 cell=3 loc=83/9/3/2 align="center" spacing=@v8]
+单位0.1 V（如33表示3.3 V），由1∶1分压读数×2换算
+
+[P207 section=2 table=4 row=10 cell=1 loc=83/10/1/2 align="center" spacing=@v8]
+合计
+
+[P208 section=2 table=4 row=10 cell=2 loc=83/10/2/2 align="center" spacing=@v8]
+16
+
+[P209 section=2 table=4 row=10 cell=3 loc=83/10/3/2 align="center" spacing=@v8]
+定长小端，不含校验与填充；心跳帧同为16 B
+
+[P210 section=2 loc=84 align="both" spacing=@v9]
+<empty/>
+
+[P211 section=2 loc=85 align="both" indent=@v2 spacing=@v6]
+上位机以Qt Widgets实现主窗口，左侧为坐标十字与按键指示灯，右侧为实时曲线与参数面板；网络层用QUdpSocket在4210端口收发数据（终端以AP模式开启DWGC-AP热点，上位机连入后固定地址为192.168.4.2，收发同端口）；曲线用QtCharts绘制最近10 s的轴值，同时把原始帧写入CSV供离线分析。移动端复用同一套界面逻辑，按触控习惯调整控件尺寸，通过同一端口完成参数下发与校准引导。配置档案以JSON文件保存，字段与终端NVS中的结构一一对应，导入时逐项校验后再写入。云端同步由终端侧MQTT客户端完成：上电联网后从NVS读取产品标识与设备密钥，按物模型属性上报四套档案的版本号与摘要，仅在档案变更时上传全文，以控制免费额度的消息数；换机时新终端上报设备名，从云端拉取档案并按本地校验规则逐项核对后写入NVS。升级包不走MQTT，改用HTTP分片拉取：终端按偏移请求固定长度分片，边下边写升级分区，完成后比对整包CRC与版本号，通过才切换启动分区，失败则回退旧分区。
+
+[P212 section=2 loc=86 style="5" align="left" spacing=@v12 keep_next=true]
+2.3.4  测试与验证
+
+[P213 section=2 loc=87 align="both" indent=@v2 spacing=@v6]
+测试在5 m同房间、无隔墙、常温20—26 ℃、固定信道（1、6、11之一）的条件下进行，设备与上位机先做一次往返校时，把偏差控制在1 ms以内。延迟用双端时间戳统计1000帧的P50、P95与最大值；丢包用Wireshark按序号缺口统计10 min（任务书要求连续5 min）；采样周期用逻辑分析仪测标志翻转，或以固件打点日志替代；功耗用USB电压电流表测量；校准重复性通过连续三次校准的结果比对。主要指标与验证方法如表2.3所示，测试数据按“日期—工况—指标编号”命名存档，保证报告中的每个数值都能回查到原始记录。
+
+[P214 section=2 loc=88 align="center" spacing=@v7]
+表2.3  主要指标与验证方法
+
+[P215 section=2 table=5 row=1 cell=1 loc=89/1/1/2 align="center" spacing=@v8]
+任务书条款
+
+[P216 section=2 table=5 row=1 cell=2 loc=89/1/2/2 align="center" spacing=@v8]
+任务书底线
+
+[P217 section=2 table=5 row=1 cell=3 loc=89/1/3/2 align="center" spacing=@v8]
+本课题目标值与验证方法
+
+[P218 section=2 table=5 row=2 cell=1 loc=89/2/1/2 align="center" spacing=@v8]
+采样与输出 3(1)
+
+[P219 section=2 table=5 row=2 cell=2 loc=89/2/2/2 align="center" spacing=@v8]
+采样周期≤10 ms（≥100 Hz）；UDP上报≥50帧/s；HID报告周期1 ms，Windows免驱识别
+
+[P220 section=2 table=5 row=2 cell=3 loc=89/2/3/2 align="center" spacing=@v8]
+5 ms±0.2 ms（200 Hz）；100帧/s；HID 1 ms轮询、8位轴免驱识别。逻辑分析仪测采样标志翻转，上位机统计10 s收帧数，USB抓包核对报告间隔
+
+[P221 section=2 table=5 row=3 cell=1 loc=89/3/1/2 align="center" spacing=@v8]
+采集与映射精度 3(2)
+
+[P222 section=2 table=5 row=3 cell=2 loc=89/3/2/2 align="center" spacing=@v8]
+ADC有效量化≥10 bit；未校准中位偏差≤5%满量程，校准后≤1%；端点映射误差≤2%，中点≤1.5%
+
+[P223 section=2 table=5 row=3 cell=3 loc=89/3/3/2 align="center" spacing=@v8]
+逐项按任务书底线执行，不降级。静置与满偏各采1000点统计码值跨度；五点校准后与量程尺比对
+
+[P224 section=2 table=5 row=4 cell=1 loc=89/4/1/2 align="center" spacing=@v8]
+滤波与死区 3(3)
+
+[P225 section=2 table=5 row=4 cell=2 loc=89/4/2/2 align="center" spacing=@v8]
+滑动平均加一阶低通组合滤波，等效群延迟≤15 ms；死区半径2%—10%可调，默认5%
+
+[P226 section=2 table=5 row=4 cell=3 loc=89/4/3/2 align="center" spacing=@v8]
+τ=7 ms、α≈0.51，群延迟约4.8 ms（≤7 ms）；死区2%—10%分档，默认5%。阶跃输入测输出50%时刻；逐档测刚好触发输出的偏移量
+
+[P227 section=2 table=5 row=5 cell=1 loc=89/5/1/2 align="center" spacing=@v8]
+端到端延迟 3(4)
+
+[P228 section=2 table=5 row=5 cell=2 loc=89/5/2/2 align="center" spacing=@v8]
+P50≤20 ms，P95≤30 ms，单帧最大≤50 ms
+
+[P229 section=2 table=5 row=5 cell=3 loc=89/5/3/2 align="center" spacing=@v8]
+P50≤15 ms，P95≤22 ms，单帧最大≤35 ms。双端时间戳统计1000帧
+
+[P230 section=2 table=5 row=6 cell=1 loc=89/6/1/2 align="center" spacing=@v8]
+链路质量 3(5)
+
+[P231 section=2 table=5 row=6 cell=2 loc=89/6/2/2 align="center" spacing=@v8]
+连续5 min丢包≤1%；断线判定≤500 ms；自动重连≤3 s；断线期间轴值1帧内回中
+
+[P232 section=2 table=5 row=6 cell=3 loc=89/6/3/2 align="center" spacing=@v8]
+连续10 min丢包≤0.5%；判定≤300 ms；重连≤2 s（退避最坏1.4 s）；回中≤1帧。Wireshark按序号缺口统计，断网10次记录恢复时间
+
+[P233 section=2 table=5 row=7 cell=1 loc=89/7/1/2 align="center" spacing=@v8]
+校准与诊断 3(6)
+
+[P234 section=2 table=5 row=7 cell=2 loc=89/7/2/2 align="center" spacing=@v8]
+一键校准≤60 s；静置60 s内中位漂移>3%满量程时给出提示与修正建议
+
+[P235 section=2 table=5 row=7 cell=3 loc=89/7/3/2 align="center" spacing=@v8]
+校准≤30 s（四轴五点、扳机三点）；漂移阈值2%、窗口60 s。秒表计时；连续1 h静置统计误报
+
+[P236 section=2 table=5 row=8 cell=1 loc=89/8/1/2 align="center" spacing=@v8]
+配置与存储 3(7)
+
+[P237 section=2 table=5 row=8 cell=2 loc=89/8/2/2 align="center" spacing=@v8]
+不少于3套配置可保存、导入导出与切换；断电不丢失，上电自动加载
+
+[P238 section=2 table=5 row=8 cell=3 loc=89/8/3/2 align="center" spacing=@v8]
+4套，终端NVS双副本加校验和、上位机JSON与OneNET三处同步；云端同步≤10 s、离线导出≤5 s；断电不丢、上电加载。反复上下电20次与断网切换各2轮逐项核对
+
+[P239 section=2 table=5 row=9 cell=1 loc=89/9/1/2 align="center" spacing=@v8]
+电源与续航 3(8)
+
+[P240 section=2 table=5 row=9 cell=2 loc=89/9/2/2 align="center" spacing=@v8]
+5 V移动电源供电；整机功耗≤2 W；连续工作≥6 h；提供供电电压显示与低电压提示
+
+[P241 section=2 table=5 row=9 cell=3 loc=89/9/3/2 align="center" spacing=@v8]
+功耗≤1.5 W（5 V/300 mA）；续航≥8 h（10000 mAh级，100帧/s）；OLED显示3V3轨电压，低于2.9 V报警。USB电压电流表测量，满电运行至关机
+
+[P242 section=2 table=5 row=10 cell=1 loc=89/10/1/2 align="center" spacing=@v8]
+上位机与手机端 3(9)
+
+[P243 section=2 table=5 row=10 cell=2 loc=89/10/2/2 align="center" spacing=@v8]
+上位机刷新≥30帧/s，显示四轴、按键、采样周期、链路质量与电量；手机端连接成功≤10 s
+
+[P244 section=2 table=5 row=10 cell=3 loc=89/10/3/2 align="center" spacing=@v8]
+上位机≥60帧/s；手机端≤5 s。帧计数打点；秒表与日志时间戳
+
+[P245 section=2 table=5 row=11 cell=1 loc=89/11/1/2 align="center" spacing=@v8]
+测试条件
+
+[P246 section=2 table=5 row=11 cell=2 loc=89/11/2/2 align="center" spacing=@v8]
+自备2.4 GHz局域网，5 m同房间无遮挡，常温；延迟不含界面渲染
+
+[P247 section=2 table=5 row=11 cell=3 loc=89/11/3/2 align="center" spacing=@v8]
+终端AP热点DWGC-AP，固定信道1/6/11，常温20—26 ℃；双端往返校时偏差≤1 ms
+
+[P248 section=2 loc=90 align="both" spacing=@v9]
+<empty/>
+
+[P249 section=2 loc=91 style="3" align="center" spacing=@v4 keep_next=true page_break=true]
+3.完成本课题所需工作条件（如工具书、计算机、实验、调研等）及解决办法
+
+[P250 section=2 loc=92 style="4" align="left" spacing=@v5 keep_next=true]
+3.1 工作条件
+
+[P251 section=2 loc=93 align="both" indent=@v2 spacing=@v6]
+完成本课题需要工具书、软件、硬件与测试仪器四类条件，具体配置与来源如表3.1所示。
+
+[P252 section=2 loc=94 align="center" spacing=@v7]
+表3.1  主要工作条件与来源
+
+[P253 section=2 table=6 row=1 cell=1 loc=95/1/1/2 align="center" spacing=@v8]
+类别
+
+[P254 section=2 table=6 row=1 cell=2 loc=95/1/2/2 align="center" spacing=@v8]
+内容
+
+[P255 section=2 table=6 row=1 cell=3 loc=95/1/3/2 align="center" spacing=@v8]
+来源
+
+[P256 section=2 table=6 row=2 cell=1 loc=95/2/1/2 align="center" spacing=@v8]
+工具书
+
+[P257 section=2 table=6 row=2 cell=2 loc=95/2/2/2 align="left" spacing=@v8]
+ESP32-S3技术参考手册与模组规格书、USB HID类规范、C/C++与嵌入式教材、Qt开发文档、模拟电路与传感器资料
+
+[P258 section=2 table=6 row=2 cell=3 loc=95/2/3/2 align="left" spacing=@v8]
+学校图书馆、乐鑫与USB-IF官方文档
+
+[P259 section=2 table=6 row=3 cell=1 loc=95/3/1/2 align="center" spacing=@v8]
+软件
+
+[P260 section=2 table=6 row=3 cell=2 loc=95/3/2/2 align="left" spacing=@v8]
+Arduino IDE 2.3.11与esp32 core 3.3.10（ESP-IDF 5.3备选）、Qt 6.10.3与Qt Creator、MinGW 13.1、Qt for Android与JDK 21、Wireshark、网络调试助手、SSCOM、Python 3.13及numpy与matplotlib、OneNET物联网开放平台
+
+[P261 section=2 table=6 row=3 cell=3 loc=95/3/3/2 align="left" spacing=@v8]
+开源软件与官方安装包
+
+[P262 section=2 table=6 row=4 cell=1 loc=95/4/1/2 align="center" spacing=@v8]
+硬件
+
+[P263 section=2 table=6 row=4 cell=2 loc=95/4/2/2 align="left" spacing=@v8]
+YD-ESP32-S3开发板1块、KY-023摇杆3只、微动按键3只、0.96英寸SSD1306 1块、1 kΩ电阻2只、830孔面包板与杜邦线1套、5 V/2.4 A适配器
+
+[P264 section=2 table=6 row=4 cell=3 loc=95/4/3/2 align="left" spacing=@v8]
+已有模块与自购耗材
+
+[P265 section=2 table=6 row=5 cell=1 loc=95/5/1/2 align="center" spacing=@v8]
+仪器
+
+[P266 section=2 table=6 row=5 cell=2 loc=95/5/2/2 align="left" spacing=@v8]
+计算机、手机、10000 mAh移动电源、2.4 GHz热点（终端AP供局域网，手机热点供云端）、逻辑分析仪、USB电压电流表、万用表、卷尺与电子秤
+
+[P267 section=2 table=6 row=5 cell=3 loc=95/5/3/2 align="left" spacing=@v8]
+实验室借用与自备
+
+[P268 section=2 loc=96 align="both" spacing=@v9]
+<empty/>
+
+[P269 section=2 loc=97 align="both" indent=@v2 spacing=@v6]
+工具书主要用于管脚定义、ADC电气参数、报告描述符结构与滤波算法的查证。软件条件覆盖固件、上位机、移动端与测试分析四个环节，其中Wireshark用于按序号缺口统计丢包，网络调试助手用于手工构造边界帧与异常帧，Python脚本用于生成延迟直方图与统计表。硬件条件中，除整机物料外，还需要一台能接入2.4 GHz网络的计算机与手机，并确认三者同在终端DWGC-AP热点网段内；测试仪器用于采样周期、功耗与重量的判定。其中ADC电气参数与分压电路的带载能力必须以规格书和实测为准：5 V排针经防反灌二极管后带不动2 kΩ负载，分压上端须接3V3，这类结论只在规格书与实测同时支持时才写入报告。云端条件只需一条能访问OneNET的网络出口（手机热点即可），平台账号与产品在该阶段创建，设备密钥写入NVS，不进入固件源码。
+
+[P270 section=2 loc=98 style="4" align="left" spacing=@v5 keep_next=true]
+3.2 解决办法
+
+[P271 section=2 loc=99 align="both" indent=@v2 spacing=@v6]
+器件的可获得性通过“复用现有模块、只补耗材”解决。主控板、三只摇杆、按键、OLED、面包板与杜邦线均已到货并可逐件核对；装配全程插接，不购置焊接工具，也不做PCB打样，既简化了装配，也避免了焊接不良带来的偶发故障。器件到货后按《模块采购清单》分档核验：通断档核对GND、量VCC—GND电阻排除内部短路、上电测摇杆中位电压、按住测按键电平，四项通过后才接入系统，核验记录随测试数据一并归档。
+
+[P272 section=2 loc=100 align="both" indent=@v2 spacing=@v6 special=[{"tag":"w:bookmarkStart","attrs":{"w:id":"0","w:name":"_GoBack"},"location":"/w:document/w:body/w:p[94]/w:bookmarkStart"},{"tag":"w:bookmarkEnd","attrs":{"w:id":"0"},"location":"/w:document/w:body/w:p[94]/w:bookmarkEnd"}]]
+网络条件的限制通过“终端自建热点”解决。校园网普遍开启客户端隔离，终端、上位机与手机之间无法互访，因此由ESP32-S3以AP模式开启DWGC-AP热点（2.4 GHz，固定信道），上位机与手机连入该热点，网关地址192.168.4.2，收发端口统一为4210；上位机首次运行需在防火墙中放行UDP入站，更换端口后重新放行，否则会出现“发得出去、收不回来”的现象。云端同步另需一条访问外网的通路：终端以AP与STA双模工作，AP继续为上位机提供局域网，STA接入手机热点访问OneNET。同一射频分时复用，AP与STA强制同信道，故手机热点须关闭自动选信道、固定在实验用的1、6、11信道之一；上行负载只有配置档案与升级包，不影响主链路100帧/s的帧率。
+
+[P273 section=2 loc=101 align="both" indent=@v2 spacing=@v6]
+技术风险通过“分阶段验证与预案”解决。第一周只做ADC与按键，第二周完成滤波、映射与HID，第三周联调无线链路与上位机；第三周末若Wi-Fi与HID仍未同时跑通，则改用“UDP上报加串口转HID”的备用路径，指标不变、实现方式调整。第四周完成一键校准、辅助诊断、电源管理与整机测试，并汇总数据撰写报告。固件版本在开工时锁定，避免因core升级导致时序参数变化、此前实测数据失效。云端同步若因平台配额或网络条件无法按期完成，则退回纯本地方案，仅保留档案的导出与导入，指标相应放宽并在报告中如实说明。
+
+[P274 section=2 loc=102 align="both" indent=@v2 spacing=@v6]
+时间与文档风险通过“节点冻结”解决。四周内按周冻结指标与参数，测试数据当日归档，报告中的图表直接由脚本从原始数据生成；开发环境、版本号与安装路径记入附录，保证换机或重装后能够复现实验条件。
+
+[P275 section=2 loc=103 align="both" indent=@v2 spacing=@v6]
+第四层按“双路兜底”设计，云端与终端不是强依赖关系：云端可达时按设备名自动拉取档案，不可达时由上位机导出JSON文件、经局域网或USB写入终端，两条路径都能完成换机恢复，因此答辩现场不联网也能演示完整流程。指标上以“云端档案同步不超过10 s、离线导入不超过5 s、换机恢复不超过30 s”约束；设备密钥存放在NVS中，不写入固件源码与报告正文，避免密钥泄露后他人冒用设备身份。
+
+[P276 section=2 loc=104 style="4" align="left" spacing=@v5 keep_next=true]
+3.3  参考文献
+
+[P277 section=2 loc=105 align="left" indent=@v13 spacing=@v14]
+[1]  Payankan G G, Singal N, Saxena S. Latency reduction and input prediction for cloud gaming clients[C]//2025 International Conference on Transformative Computing Technologies (ICTCT). IEEE, 2025: 30-34.
+
+[P278 section=2 loc=106 align="left" indent=@v13 spacing=@v14]
+[2]  杜义豪, 吴嘉缙, 刘长宇. 基于Qt的水质在线监测仪的上位机设计与实现[J]. 工业控制计算机, 2026, 39(7): 78-79+82.
+
+[P279 section=2 loc=107 align="left" indent=@v13 spacing=@v14]
+[3]  邹成洋, 梁宏博, 毛扬, 等. 基于嵌入式盲文点显装置上位机的设计与实现[J]. 计算机与数字工程, 2026, 54(9): 2627-2633.
+
+[P280 section=2 loc=108 align="left" indent=@v13 spacing=@v14]
+[4]  陈胤, 邵翔, 吕成超, 等. 嵌入式平台USB HID模拟鼠标的设计[J]. 电子制作, 2026, 34(10): 66-69.
+
+[P281 section=2 loc=109 align="left" indent=@v13 spacing=@v14]
+[5]  黄河, 黄大池. 一种基于HTTP协议的STM32 IAP远程升级系统设计[J]. 通信与信息技术, 2026(3): 97-102.
+
+[P282 section=2 loc=110 align="left" indent=@v13 spacing=@v14]
+[6]  陈文峰. 火电厂自动化物联网无线传输时延优化策略研究[J]. 中国宽带, 2025, 21(9): 97-99.
+
+[P283 section=2 loc=111 align="left" indent=@v13 spacing=@v14]
+[7]  Lakshmi Priyaa N S, Balasubramanian A, Tejeswar G, et al. Real-time CAN bus joystick interface with TMS320 32-bit microcontroller for defence applications[J]. IEEE Access, 2025, 13: 166729-166739.
+
+[P284 section=2 loc=112 align="left" indent=@v13 spacing=@v14]
+[8]  周嘉驰, 刘晓芳, 薛骏诚, 等. 基于ESP32的环境监测系统的设计与实现[J]. 自动化应用, 2026, 67(21): 275-280.
+
+[P285 section=2 loc=113 align="left" indent=@v13 spacing=@v14]
+[9]  于丽平, 张建雷. 基于ESP32与物联网的多传感器环境数据采集系统设计[J]. 机电工程技术, 2026, 55(19): 45-49.
+
+[P286 section=2 loc=114 align="left" indent=@v13 spacing=@v14]
+[10]  程智博, 方永锋, 班雷. 基于PVDF的无线数据采集系统[J]. 现代信息科技, 2026, 10(20): 188-192.
+
+[P287 section=2 loc=115 align="left" indent=@v13 spacing=@v14]
+[11]  Alkhoury L, Moore T, Swissler P, et al. TinZr: A compact wireless ESP32-C3 platform for multi-modal physiological sensor integration and data acquisition[J]. HardwareX, 2026, 28: e00833.
+
+[P288 section=2 loc=116 align="left" indent=@v13 spacing=@v14]
+[12]  林可, 张双双, 许家城, 等. 基于STM32与ESP32双系统的智能轮椅设计[J]. 物联网技术, 2026, 16(15): 109-115.
+
+[P289 section=2 loc=117 align="left" indent=@v13 spacing=@v14]
+[13]  高俊鹏, 陈星燎, 高恩辉, 等. 一种面向微电磁力平衡传感器混合滤波算法[J]. 仪表技术与传感器, 2026(10): 23-31.
+
+[P290 section=2 loc=118 align="left" indent=@v13 spacing=@v14]
+[14]  林煜生, 李蕴婷, 池枫. 基于计数消抖的按键驱动程序设计[J]. 电子技术, 2025, 54(8): 96-99.
+
+[P291 section=2 loc=119 align="left" indent=@v13 spacing=@v14]
+[15]  王慧明, 刘俊翔, 刘最亮, 等. 面向煤矿物联网应用的低功耗锂电池管理系统设计[J]. 电子设计工程, 2026, 34(20): 56-61.
+
+[P292 section=2 loc=120 indent=null]
+
+
+
+[P293 section=2 table=7 row=1 cell=1 loc=121/1/1/2 indent=null]
+指导教师意见：（对本课题的深度、广度及工作量的意见、对设计结果的预测，并明确是否可以开题）
+
+[P294 section=2 table=7 row=2 cell=1 loc=121/2/1/2 align="both" indent=@v2 spacing={"line":"400","lineRule":"exact","after":"0"}]
+该生通过分析任务书，并与指导老师反复沟通，对课题中所涉及到的摇杆信号采集与滤波映射、无线链路与断线回中、上位机与移动端显示等功能模块，以及12位ADC多通道同步采样、一阶低通与圆形死区、分段线性映射、ESP32-S3双模无线与USB HID复合设备、NVS参数持久化等核心技术点进行了较为深入地研究，对课题的任务和重点内容基本明确，对课题的实现途径、工作条件以及解决问题的方法阐述基本合理。课题以单套免焊接样机为界，工作量适中，涉及模拟电路、实时信号处理、无线通信与上位机开发等多个环节，技术较为全面；报告对各项指标给出了验收方法与数据来源，预期成果可以核验。预计该生能够在老师的指导和自身的努力下，顺利地完成任务书中所规定的各项任务，实现各项指标。综上，同意开题。
+
+[P295 section=2 table=7 row=2 cell=1 loc=121/2/1/3 indent=null]
+<empty/>
+
+[P296 section=2 table=7 row=2 cell=1 loc=121/2/1/4 indent=null]
+<empty/>
+
+[P297 section=2 table=7 row=2 cell=1 loc=121/2/1/5 align="right" indent=null]
+指导教师（签字）：                              年    月    日
+
+[P298 section=2 loc=122 indent=null]
+<empty/>

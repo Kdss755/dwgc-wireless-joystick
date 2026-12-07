@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "operations": [
+    {
+      "op": "number",
+      "entries": [
+        {
+          "text": "Payankan G G, Singal N, Saxena S. Latency reduction and input prediction for cloud gaming clients[C]//2025 International Conference on Transformative Computing Technologies (ICTCT). IEEE, 2025: 30-34.",
+          "bookmark": "Ref01"
+        },
+        {
+          "text": "杜义豪, 吴嘉缙, 刘长宇. 基于Qt的水质在线监测仪的上位机设计与实现[J]. 工业控制计算机, 2026, 39(7): 78-79+82.",
+          "bookmark": "Ref02"
+        },
+        {
+          "text": "邹成洋, 梁宏博, 毛扬, 等. 基于嵌入式盲文点显装置上位机的设计与实现[J]. 计算机与数字工程, 2026, 54(9): 2627-2633.",
+          "bookmark": "Ref03"
+        },
+        {
+          "text": "陈胤, 邵翔, 吕成超, 等. 嵌入式平台USB HID模拟鼠标的设计[J]. 电子制作, 2026, 34(10): 66-69.",
+          "bookmark": "Ref04"
+        },
+        {
+          "text": "黄河, 黄大池. 一种基于HTTP协议的STM32 IAP远程升级系统设计[J]. 通信与信息技术, 2026(3): 97-102.",
+          "bookmark": "Ref05"
+        },
+        {
+          "text": "陈文峰. 火电厂自动化物联网无线传输时延优化策略研究[J]. 中国宽带, 2025, 21(9): 97-99.",
+          "bookmark": "Ref06"
+        },
+        {
+          "text": "Lakshmi Priyaa N S, Balasubramanian A, Tejeswar G, et al. Real-time CAN bus joystick interface with TMS320 32-bit microcontroller for defence applications[J]. IEEE Access, 2025, 13: 166729-166739.",
+          "bookmark": "Ref07"
+        },
+        {
+          "text": "周嘉驰, 刘晓芳, 薛骏诚, 等. 基于ESP32的环境监测系统的设计与实现[J]. 自动化应用, 2026, 67(21): 275-280.",
+          "bookmark": "Ref08"
+        },
+        {
+          "text": "于丽平, 张建雷. 基于ESP32与物联网的多传感器环境数据采集系统设计[J]. 机电工程技术, 2026, 55(19): 45-49.",
+          "bookmark": "Ref09"
+        },
+        {
+          "text": "程智博, 方永锋, 班雷. 基于PVDF的无线数据采集系统[J]. 现代信息科技, 2026, 10(20): 188-192.",
+          "bookmark": "Ref10"
+        },
+        {
+          "text": "Alkhoury L, Moore T, Swissler P, et al. TinZr: A compact wireless ESP32-C3 platform for multi-modal physiological sensor integration and data acquisition[J]. HardwareX, 2026, 28: e00833.",
+          "bookmark": "Ref11"
+        },
+        {
+          "text": "林可, 张双双, 许家城, 等. 基于STM32与ESP32双系统的智能轮椅设计[J]. 物联网技术, 2026, 16(15): 109-115.",
+          "bookmark": "Ref12"
+        },
+        {
+          "text": "高俊鹏, 陈星燎, 高恩辉, 等. 一种面向微电磁力平衡传感器混合滤波算法[J]. 仪表技术与传感器, 2026(10): 23-31.",
+          "bookmark": "Ref13"
+        },
+        {
+          "text": "林煜生, 李蕴婷, 池枫. 基于计数消抖的按键驱动程序设计[J]. 电子技术, 2025, 54(8): 96-99.",
+          "bookmark": "Ref14"
+        },
+        {
+          "text": "王慧明, 刘俊翔, 刘最亮, 等. 面向煤矿物联网应用的低功耗锂电池管理系统设计[J]. 电子设计工程, 2026, 34(20): 56-61.",
+          "bookmark": "Ref15"
+        }
+      ]
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref01",
+      "anchor": {
+        "text": "微操敏感的游戏体验中",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref03",
+      "anchor": {
+        "text": "置的上位机中得到验证",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref02",
+      "anchor": {
+        "text": "置的上位机中得到验证",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref04",
+      "anchor": {
+        "text": "，接入主机后免驱使用",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref05",
+      "anchor": {
+        "text": "线或进行固件升级验证",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref06",
+      "anchor": {
+        "text": "重连、丢包与时延统计",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref01",
+      "anchor": {
+        "text": "决定可玩性的关键指标",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref07",
+      "anchor": {
+        "text": "求较高的车载设备控制",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref08",
+      "anchor": {
+        "text": "本采集场景下的可用性",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref09",
+      "anchor": {
+        "text": "与数据打包的组织方式",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref10",
+      "anchor": {
+        "text": "信号的调理与无线发送",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref11",
+      "anchor": {
+        "text": "与无线传输的完整设计",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref04",
+      "anchor": {
+        "text": "输入设备在工程上可行",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref02",
+      "anchor": {
+        "text": "、实时曲线与数据存储",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref03",
+      "anchor": {
+        "text": "多设备连接与状态同步",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref12",
+      "anchor": {
+        "text": "划分与无线回传的配合",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref06",
+      "anchor": {
+        "text": "是时延波动的主要来源",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref05",
+      "anchor": {
+        "text": "与异常回滚的处理思路",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref13",
+      "anchor": {
+        "text": "与低通滤波的组合效果",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref14",
+      "anchor": {
+        "text": "软件方式替代硬件电容",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref15",
+      "anchor": {
+        "text": "锂电池管理与电量估算",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref09",
+      "anchor": {
+        "text": "可显著降低硬件复杂度",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref08",
+      "anchor": {
+        "text": "可显著降低硬件复杂度",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref13",
+      "anchor": {
+        "text": "在应用层做补偿更稳定",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref05",
+      "anchor": {
+        "text": "在应用层做补偿更稳定",
+        "position": "after"
+      },
+      "superscript": true
+    },
+    {
+      "op": "cite",
+      "bookmark": "Ref06",
+      "anchor": {
+        "text": "策略，而不是发射功率",
+        "position": "after"
+      },
+      "superscript": true
+    }
+  ]
+}

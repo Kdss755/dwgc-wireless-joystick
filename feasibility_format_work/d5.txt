@@ -1,0 +1,491 @@
+# Dimension 5: table structure
+source: D:\DWGC\李阳-2025520957-无线体感游戏摇杆系统-项目可行性报告_修订版.docx
+location_base: /word/document.xml/w:body/
+syntax: [T<n>] starts a table, [R<n>] a row, and [C<n>] a cell; listed defaults apply when omitted; null means unset/inherited.
+layout: layout_type reports the direct OOXML declaration: floating (w:tblpPr present), inline (absent), or unknown (not extracted). Word may ignore this declaration when rendering. positioning preserves the original w:tblpPr attribute values. For tblpX, tblpY and *FromText, unitless integers are in twips. Values with a unit suffix use that unit. overlap is the literal w:tblOverlap/@w:val.
+table_defaults: borders=w:tblBorders(w:top(w:val="single",w:color="auto",w:sz="4",w:space="0"),w:left(w:val="single",w:color="auto",w:sz="4",w:space="0"),w:bottom(w:val="single",w:color="auto",w:sz="4",w:space="0"),w:right(w:val="single",w:color="auto",w:sz="4",w:space="0"),w:insideH(w:val="single",w:color="auto",w:sz="4",w:space="0"),w:insideV(w:val="single",w:color="auto",w:sz="4",w:space="0")), cell_margin=w:tblCellMar(w:top(w:w="0",w:type="dxa"),w:left(w:w="108",w:type="dxa"),w:bottom(w:w="0",w:type="dxa"),w:right(w:w="108",w:type="dxa")), nesting_level=0, part="word/document.xml", section_index=2, style="33", width={"w":"9070","type":"dxa"}
+row_defaults: cant_split=true
+cell_defaults: paragraphs=1, valign="center"
+definitions: @v1 cell.width={"w":"2041","type":"dxa"}; @v2 cell.borders=w:tcBorders(w:top(w:val="single",w:sz="4",w:space="0",w:color="000000"),w:left(w:val="single",w:sz="4",w:space="0",w:color="000000"),w:bottom(w:val="single",w:sz="4",w:space="0",w:color="000000"),w:right(w:val="single",w:sz="4",w:space="0",w:color="000000")); @v3 cell.width={"w":"5329","type":"dxa"}; @v4 cell.width={"w":"1701","type":"dxa"}; @v5 cell.shading={"val":"clear","color":"auto","fill":"F2F2F2"}; @v6 cell.width={"w":"2268","type":"dxa"}; @v7 cell.width={"w":"1928","type":"dxa"}; @v8 cell.width={"w":"1247","type":"dxa"}; @v9 cell.width={"w":"1077","type":"dxa"}; @v10 cell.width={"w":"2948","type":"dxa"}; @v11 cell.width={"w":"1814","type":"dxa"}; @v12 cell.width={"w":"1474","type":"dxa"}; @v13 cell.width={"w":"5783","type":"dxa"}; @v14 cell.width={"w":"3061","type":"dxa"}; @v15 cell.width={"w":"3969","type":"dxa"}; @v16 cell.width={"w":"1361","type":"dxa"}; @v17 cell.width={"w":"5443","type":"dxa"}; @v18 cell.width={"w":"8901","type":"dxa"}
+text_policy: full text is emitted without truncation.
+omitted: record_type=table; repeated defaults; table text because it is the ordered concatenation of cell text; raw table XML.
+normalized: loc is relative to location_base; @v references definitions; border and margin XML are losslessly compacted by tag and attributes.
+
+[T1 loc=4 layout_type=inline section_index=1 style="32" width={"w":"0","type":"auto"} borders=w:tblBorders(w:top(w:val="single",w:sz="4",w:space="0",w:color="000000"),w:left(w:val="single",w:sz="4",w:space="0",w:color="000000"),w:bottom(w:val="single",w:sz="4",w:space="0",w:color="000000"),w:right(w:val="single",w:sz="4",w:space="0",w:color="000000"),w:insideH(w:val="single",w:sz="4",w:space="0",w:color="000000"),w:insideV(w:val="single",w:sz="4",w:space="0",w:color="000000")) cell_margin=w:tblCellMar(w:top(w:w="60",w:type="dxa"),w:left(w:w="108",w:type="dxa"),w:bottom(w:w="60",w:type="dxa"),w:right(w:w="108",w:type="dxa")) grid=[{"w":"2041"},{"w":"5329"}]]
+
+[R1]
+[C1 width=@v1 borders=@v2]
+题    目：
+[C2 width=@v3 borders=@v2]
+无线体感游戏摇杆系统设计与实现
+
+[R2]
+[C1 width=@v1 borders=@v2]
+学    院：
+[C2 width=@v3 borders=@v2]
+计算机科学与工程学院（人工智能学院）
+
+[R3]
+[C1 width=@v1 borders=@v2]
+专业班级：
+[C2 width=@v3 borders=@v2]
+物联网2023-01
+
+[R4]
+[C1 width=@v1 borders=@v2]
+学生姓名：
+[C2 width=@v3 borders=@v2]
+李阳        学号：2025520957
+
+[R5]
+[C1 width=@v1 borders=@v2]
+指导教师：
+[C2 width=@v3 borders=@v2]
+×××（企业方教师）/ ×××
+
+[T2 loc=32 layout_type=inline grid=[{"w":"1701"},{"w":"2268"},{"w":"1928"},{"w":"1928"},{"w":"1247"}]]
+
+[R1 header=true]
+[C1 width=@v4 shading=@v5]
+方案类型
+[C2 width=@v6 shading=@v5]
+典型实现
+[C3 width=@v7 shading=@v5]
+输出方式
+[C4 width=@v7 shading=@v5]
+校准与配置
+[C5 width=@v8 shading=@v5]
+主要局限
+
+[R2]
+[C1 width=@v4]
+商用无线手柄
+[C2 width=@v6]
+Xbox、PlayStation、Switch原厂手柄
+[C3 width=@v7]
+私有2.4 GHz或蓝牙HID
+[C4 width=@v7]
+产线校准，用户不可调
+[C5 width=@v8]
+协议封闭，漂移后只能整机更换
+
+[R3]
+[C1 width=@v4]
+开源DIY手柄
+[C2 width=@v6]
+基于nRF52或ESP32的自制手柄
+[C3 width=@v7]
+蓝牙HID或串口
+[C4 width=@v7]
+需重新烧录固件修改参数
+[C5 width=@v8]
+延迟与抖动偏大，缺少诊断手段
+
+[R4]
+[C1 width=@v4]
+无线数据采集系统
+[C2 width=@v6]
+ESP32加传感器加上位机
+[C3 width=@v7]
+UDP或TCP自定义帧
+[C4 width=@v7]
+上位机可配置，终端少有校准
+[C5 width=@v8]
+面向缓变量，未处理死区与映射
+
+[R5]
+[C1 width=@v4]
+本课题方案
+[C2 width=@v6]
+ESP32-S3加三只KY-023加Qt与Android
+[C3 width=@v7]
+USB HID与UDP双模
+[C4 width=@v7]
+一键校准、四套配置掉电保存、OneNET档案备份、漂移检测
+[C5 width=@v8]
+单套样机，未验证量产一致性
+
+[T3 loc=79 layout_type=inline width={"w":"0","type":"auto"} grid=[{"w":"1701"},{"w":"1701"},{"w":"1077"},{"w":"1701"},{"w":"2948"}]]
+
+[R1 header=true]
+[C1 width=@v4]
+信号
+[C2 width=@v4]
+开发板引脚
+[C3 width=@v9]
+功能
+[C4 width=@v4]
+ADC通道
+[C5 width=@v10]
+说明
+
+[R2]
+[C1 width=@v4]
+左摇杆 X
+[C2 width=@v4]
+GPIO1
+[C3 width=@v9]
+模拟输入
+[C4 width=@v4]
+ADC1_CH0
+[C5 width=@v10]
+KY-023，VCC接3V3
+
+[R3]
+[C1 width=@v4]
+左摇杆 Y
+[C2 width=@v4]
+GPIO2
+[C3 width=@v9]
+模拟输入
+[C4 width=@v4]
+ADC1_CH1
+[C5 width=@v10]
+同上
+
+[R4]
+[C1 width=@v4]
+右摇杆 X
+[C2 width=@v4]
+GPIO4
+[C3 width=@v9]
+模拟输入
+[C4 width=@v4]
+ADC1_CH3
+[C5 width=@v10]
+同上
+
+[R5]
+[C1 width=@v4]
+右摇杆 Y
+[C2 width=@v4]
+GPIO6
+[C3 width=@v9]
+模拟输入
+[C4 width=@v4]
+ADC1_CH5
+[C5 width=@v10]
+同上
+
+[R6]
+[C1 width=@v4]
+扳机（第三只RY）
+[C2 width=@v4]
+GPIO7
+[C3 width=@v9]
+模拟输入
+[C4 width=@v4]
+ADC1_CH6
+[C5 width=@v10]
+双向，前推+1000/回拉−1000
+
+[R7]
+[C1 width=@v4]
+供电检测
+[C2 width=@v4]
+GPIO5
+[C3 width=@v9]
+模拟输入
+[C4 width=@v4]
+ADC1_CH4
+[C5 width=@v10]
+1 kΩ×2分压，上端接3V3，读数×2
+
+[R8]
+[C1 width=@v4]
+按键 A/B/C
+[C2 width=@v4]
+GPIO18/21/47
+[C3 width=@v9]
+数字输入
+[C4 width=@v4]
+—
+[C5 width=@v10]
+内部上拉，按下为低
+
+[R9]
+[C1 width=@v4]
+OLED SDA
+[C2 width=@v4]
+GPIO8
+[C3 width=@v9]
+I2C数据
+[C4 width=@v4]
+—
+[C5 width=@v10]
+SSD1306，地址0x3C
+
+[R10]
+[C1 width=@v4]
+OLED SCL
+[C2 width=@v4]
+GPIO9
+[C3 width=@v9]
+I2C时钟
+[C4 width=@v4]
+—
+[C5 width=@v10]
+400 kHz
+
+[R11]
+[C1 width=@v4]
+板载RGB指示
+[C2 width=@v4]
+GPIO16
+[C3 width=@v9]
+数字输出
+[C4 width=@v4]
+—
+[C5 width=@v10]
+低电、断链与漂移提示，不可复用作I2C
+
+[R12]
+[C1 width=@v4]
+原生USB D−/D+
+[C2 width=@v4]
+GPIO19/20
+[C3 width=@v9]
+USB 2.0
+[C4 width=@v4]
+—
+[C5 width=@v10]
+HID游戏控制器，Windows免驱
+
+[R13]
+[C1 width=@v4]
+模块供电
+[C2 width=@v4]
+3V3
+[C3 width=@v9]
+电源
+[C4 width=@v4]
+—
+[C5 width=@v10]
+摇杆、按键、OLED一律接3V3，禁止接5 V
+
+[T4 loc=83 layout_type=inline grid=[{"w":"1814"},{"w":"1474"},{"w":"5783"}]]
+
+[R1 header=true]
+[C1 width=@v11 shading=@v5]
+字段
+[C2 width=@v12 shading=@v5]
+长度/B
+[C3 width=@v13 shading=@v5]
+说明
+
+[R2]
+[C1 width=@v11]
+帧头
+[C2 width=@v12]
+1
+[C3 width=@v13]
+固定为0xA5，用于帧同步；心跳帧用0xA6区分
+
+[R3]
+[C1 width=@v11]
+设备号
+[C2 width=@v12]
+1
+[C3 width=@v13]
+设备ID，多终端时用于区分
+
+[R4]
+[C1 width=@v11]
+序号
+[C2 width=@v12]
+2
+[C3 width=@v13]
+逐帧递增，接收端按缺口统计丢包
+
+[R5]
+[C1 width=@v11]
+左摇杆X、Y
+[C2 width=@v12]
+4
+[C3 width=@v13]
+两个int16，去中位后为±2000
+
+[R6]
+[C1 width=@v11]
+右摇杆X、Y
+[C2 width=@v12]
+4
+[C3 width=@v13]
+两个int16，范围同上
+
+[R7]
+[C1 width=@v11]
+扳机
+[C2 width=@v12]
+2
+[C3 width=@v13]
+int16，中位为0，前推与回拉分别取正负（±1000）
+
+[R8]
+[C1 width=@v11]
+按键
+[C2 width=@v12]
+1
+[C3 width=@v13]
+位域，低三位对应三只按键
+
+[R9]
+[C1 width=@v11]
+供电电压
+[C2 width=@v12]
+1
+[C3 width=@v13]
+单位0.1 V（如33表示3.3 V），由1∶1分压读数×2换算
+
+[R10]
+[C1 width=@v11]
+合计
+[C2 width=@v12]
+16
+[C3 width=@v13]
+定长小端，不含校验与填充；心跳帧同为16 B
+
+[T5 loc=89 layout_type=inline grid=[{"w":"2041"},{"w":"3061"},{"w":"3969"}]]
+
+[R1 header=true]
+[C1 width=@v1 shading=@v5]
+任务书条款
+[C2 width=@v14 shading=@v5]
+任务书底线
+[C3 width=@v15 shading=@v5]
+本课题目标值与验证方法
+
+[R2]
+[C1 width=@v1]
+采样与输出 3(1)
+[C2 width=@v14]
+采样周期≤10 ms（≥100 Hz）；UDP上报≥50帧/s；HID报告周期1 ms，Windows免驱识别
+[C3 width=@v15]
+5 ms±0.2 ms（200 Hz）；100帧/s；HID 1 ms轮询、8位轴免驱识别。逻辑分析仪测采样标志翻转，上位机统计10 s收帧数，USB抓包核对报告间隔
+
+[R3]
+[C1 width=@v1]
+采集与映射精度 3(2)
+[C2 width=@v14]
+ADC有效量化≥10 bit；未校准中位偏差≤5%满量程，校准后≤1%；端点映射误差≤2%，中点≤1.5%
+[C3 width=@v15]
+逐项按任务书底线执行，不降级。静置与满偏各采1000点统计码值跨度；五点校准后与量程尺比对
+
+[R4]
+[C1 width=@v1]
+滤波与死区 3(3)
+[C2 width=@v14]
+滑动平均加一阶低通组合滤波，等效群延迟≤15 ms；死区半径2%—10%可调，默认5%
+[C3 width=@v15]
+τ=7 ms、α≈0.51，群延迟约4.8 ms（≤7 ms）；死区2%—10%分档，默认5%。阶跃输入测输出50%时刻；逐档测刚好触发输出的偏移量
+
+[R5]
+[C1 width=@v1]
+端到端延迟 3(4)
+[C2 width=@v14]
+P50≤20 ms，P95≤30 ms，单帧最大≤50 ms
+[C3 width=@v15]
+P50≤15 ms，P95≤22 ms，单帧最大≤35 ms。双端时间戳统计1000帧
+
+[R6]
+[C1 width=@v1]
+链路质量 3(5)
+[C2 width=@v14]
+连续5 min丢包≤1%；断线判定≤500 ms；自动重连≤3 s；断线期间轴值1帧内回中
+[C3 width=@v15]
+连续10 min丢包≤0.5%；判定≤300 ms；重连≤2 s（退避最坏1.4 s）；回中≤1帧。Wireshark按序号缺口统计，断网10次记录恢复时间
+
+[R7]
+[C1 width=@v1]
+校准与诊断 3(6)
+[C2 width=@v14]
+一键校准≤60 s；静置60 s内中位漂移>3%满量程时给出提示与修正建议
+[C3 width=@v15]
+校准≤30 s（四轴五点、扳机三点）；漂移阈值2%、窗口60 s。秒表计时；连续1 h静置统计误报
+
+[R8]
+[C1 width=@v1]
+配置与存储 3(7)
+[C2 width=@v14]
+不少于3套配置可保存、导入导出与切换；断电不丢失，上电自动加载
+[C3 width=@v15]
+4套，终端NVS双副本加校验和、上位机JSON与OneNET三处同步；云端同步≤10 s、离线导出≤5 s；断电不丢、上电加载。反复上下电20次与断网切换各2轮逐项核对
+
+[R9]
+[C1 width=@v1]
+电源与续航 3(8)
+[C2 width=@v14]
+5 V移动电源供电；整机功耗≤2 W；连续工作≥6 h；提供供电电压显示与低电压提示
+[C3 width=@v15]
+功耗≤1.5 W（5 V/300 mA）；续航≥8 h（10000 mAh级，100帧/s）；OLED显示3V3轨电压，低于2.9 V报警。USB电压电流表测量，满电运行至关机
+
+[R10]
+[C1 width=@v1]
+上位机与手机端 3(9)
+[C2 width=@v14]
+上位机刷新≥30帧/s，显示四轴、按键、采样周期、链路质量与电量；手机端连接成功≤10 s
+[C3 width=@v15]
+上位机≥60帧/s；手机端≤5 s。帧计数打点；秒表与日志时间戳
+
+[R11]
+[C1 width=@v1]
+测试条件
+[C2 width=@v14]
+自备2.4 GHz局域网，5 m同房间无遮挡，常温；延迟不含界面渲染
+[C3 width=@v15]
+终端AP热点DWGC-AP，固定信道1/6/11，常温20—26 ℃；双端往返校时偏差≤1 ms
+
+[T6 loc=95 layout_type=inline grid=[{"w":"1361"},{"w":"5443"},{"w":"2268"}]]
+
+[R1 header=true]
+[C1 width=@v16 shading=@v5]
+类别
+[C2 width=@v17 shading=@v5]
+内容
+[C3 width=@v6 shading=@v5]
+来源
+
+[R2]
+[C1 width=@v16]
+工具书
+[C2 width=@v17]
+ESP32-S3技术参考手册与模组规格书、USB HID类规范、C/C++与嵌入式教材、Qt开发文档、模拟电路与传感器资料
+[C3 width=@v6]
+学校图书馆、乐鑫与USB-IF官方文档
+
+[R3]
+[C1 width=@v16]
+软件
+[C2 width=@v17]
+Arduino IDE 2.3.11与esp32 core 3.3.10（ESP-IDF 5.3备选）、Qt 6.10.3与Qt Creator、MinGW 13.1、Qt for Android与JDK 21、Wireshark、网络调试助手、SSCOM、Python 3.13及numpy与matplotlib、OneNET物联网开放平台
+[C3 width=@v6]
+开源软件与官方安装包
+
+[R4]
+[C1 width=@v16]
+硬件
+[C2 width=@v17]
+YD-ESP32-S3开发板1块、KY-023摇杆3只、微动按键3只、0.96英寸SSD1306 1块、1 kΩ电阻2只、830孔面包板与杜邦线1套、5 V/2.4 A适配器
+[C3 width=@v6]
+已有模块与自购耗材
+
+[R5]
+[C1 width=@v16]
+仪器
+[C2 width=@v17]
+计算机、手机、10000 mAh移动电源、2.4 GHz热点（终端AP供局域网，手机热点供云端）、逻辑分析仪、USB电压电流表、万用表、卷尺与电子秤
+[C3 width=@v6]
+实验室借用与自备
+
+[T7 loc=121 layout_type=inline width={"w":"0","type":"auto"} grid=[{"w":"9072"}]]
+
+[R1]
+[C1 width=@v18 valign=null]
+指导教师意见：（对本课题的深度、广度及工作量的意见、对设计结果的预测，并明确是否可以开题）
+
+[R2]
+[C1 paragraphs=4 width=@v18 valign=null]
+该生通过分析任务书，并与指导老师反复沟通，对课题中所涉及到的摇杆信号采集与滤波映射、无线链路与断线回中、上位机与移动端显示等功能模块，以及12位ADC多通道同步采样、一阶低通与圆形死区、分段线性映射、ESP32-S3双模无线与USB HID复合设备、NVS参数持久化等核心技术点进行了较为深入地研究，对课题的任务和重点内容基本明确，对课题的实现途径、工作条件以及解决问题的方法阐述基本合理。课题以单套免焊接样机为界，工作量适中，涉及模拟电路、实时信号处理、无线通信与上位机开发等多个环节，技术较为全面；报告对各项指标给出了验收方法与数据来源，预期成果可以核验。预计该生能够在老师的指导和自身的努力下，顺利地完成任务书中所规定的各项任务，实现各项指标。综上，同意开题。
+
+
+指导教师（签字）：                              年    月    日
