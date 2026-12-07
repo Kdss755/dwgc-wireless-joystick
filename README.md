@@ -43,6 +43,8 @@ KY-023 ×3（左右摇杆四轴 + 扳机） ┐
 ├── firmware/
 │   ├── DWGC_Joystick/      主固件：.ino + config.h + pins.h + joystick_core.c/.h
 │   ├── I2CScan/            I2C 扫描小工具
+│   ├── WifiDiag/           Wi-Fi 复位/关联诊断（RTC 启动计数、事件回调、功率回读，纯 ASCII 日志）
+│   ├── WifiCheck/          最小热点固件（只开 AP 打 station 数，12-07 起停用，改用 WifiDiag）
 │   └── ModuleCheck/        六路上电自检
 ├── host/DWGC_Host/         Qt 6 Widgets 上位机（CMake）：UDP 实时波形、丢包、抖动
 ├── tools/                  收包落盘、抖动统计、串口转 UDP、标定与自检脚本
@@ -107,9 +109,11 @@ python tools/serial_bridge.py --port COMx      # 无 Qt SerialPort 时，串口�
 | 采样率 | 200 Hz，`dt_us` 均值 5000 |
 | 周期抖动 | −474 / +526 µs（未达自定 ±0.2 ms） |
 | 单次采齐六路 | 303 µs（v0.6 单读） |
+| 单次采齐六路（v0.9.1 上板） | `cost=892 µs`（周期 5000 µs，占 17.8%），12 s 原始日志 `_t/serial_capture.txt` |
 | UDP 速率 | 100.0 帧/秒（按 seq 增量核） |
 | 轴极值（LX/LY） | 0–3097 mV（≈3842 码≈11.9 bit） |
-| 编译占用（v0.9 当前） | Flash 1018955 B / 77%；RAM 90904 B / 27% |
+| 上电稳定性（v0.9.1） | 20 dBm 满功率 + 电脑 USB 供电连跑 10 min 30 s，`boot#` 恒为 1、零复位；客户端 `STA JOIN` → `DHCP OK 192.168.4.2` → `rssi −37 dBm` |
+| 编译占用（v0.9.1 当前） | Flash 1021625 B / 77%；RAM 90764 B / 27%（烧录回执 `Wrote 1021872 bytes`、Hash verified） |
 
 ## 7. 已知限制
 
@@ -120,7 +124,7 @@ python tools/serial_bridge.py --port COMx      # 无 Qt SerialPort 时，串口�
 - 校准是**零点 + 极值**（极值由采样回调持续累计，`c` 一键写入），不是严格的五点：只校端点与零点，不校中段非线性。电位器若中段非线性大需退回多点标定。
 - **电量只能显示"供电在不在"**：分压接 3V3 轨（LDO 恒定），测不出 4.6 V 级跌落，也算不出电池百分比。OLED 因此显示 `PWR x.xxV EXT OK` 而不是数字百分比；要真电量须换 100 kΩ/20 kΩ 分压接电池、把 `VBAT_SRC` 置 1（见 `docs/接线表.md`）。
 - **深度休眠唤醒可能失效**：S3 深睡时内部上拉关闭，按键若无外部 10 kΩ 上拉，EXT1 唤醒不成立；已配 10 min RTC 定时器兜底，保证设备不变砖。
-- **默认 20 dBm 会反复复位**：Wi-Fi 起振峰值电流把板载 3V3 稳压器顶进过流保护，串口每 0.8 s 一次 `rst:0x1 (POWERON)`、且无 BOD 记录；三种电源两个 USB 口表现一致，换供电无效。已限 `WIFI_POWER_11dBm`，调用顺序必须是 `mode(AP)` → `setTxPower` → `softAP`。限功率后是否彻底不复位**待复测**。
+- **「热点能搜到却连不上」多数在客户端侧（2026-12-07 定位）**：测试固件 SSID 从 `ESP32-S3_Hotspot` 改成 `DWGC-AP` 后，电脑/手机仍用旧配置去连，Windows 不报密码错、只报「无法连接到此网络」；手机连到无外网出口的独立 AP 会判「无 Internet」并在几秒后自动切回移动数据，表现为「连上就掉」。排查用 `firmware/WifiDiag/`（ASCII 日志 + RTC 启动计数 + `STA JOIN`/`DROP reason` 码），不要再用 `WifiCheck`。
 - 截至 2026-12-04：左摇杆、扳机已接入并实测；电量分压在 3V3 上已打通；右摇杆、OLED（GPIO8/9）、三只按键待接线验证。
 - 云端（OneNET）仅作配置档案与升级包托管，实时链路仍走局域网 UDP。
 

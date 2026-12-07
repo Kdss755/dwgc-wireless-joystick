@@ -1,8 +1,8 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9
+// 无线体感游戏摇杆系统 —— 固件 v0.9.1
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
 //
-// v0.9 相对 v0.8 的改动（2026-12-04，逐条对齐《课题任务书》第三部分 1(1)—1(7)）：
+// v0.9.1 相对 v0.8 的改动（2026-12-04，逐条对齐《课题任务书》第三部分 1(1)—1(7)）：
 //   1) 任务书 1(3) 双模可切换：新增输出模式三档 BOTH/HID/UDP，串口 m 键循环切换；
 //      原来两路同时输出，虽然都能用，但"同时"不等于任务书要求的"可切换使用"。
 //   2) 任务书 1(4) 心跳/断线/回中：新增 16 B 心跳帧（magic 0xA6，100 ms 一发）；
@@ -428,7 +428,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9");
+  g_oled.println("DWGC joystick v0.9.1");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -462,7 +462,7 @@ static void oledDraw() {
 
   const char *md = (g_outMode == OUT_HID) ? "HID "
                  : (g_outMode == OUT_UDP) ? "UDP " : "BOTH";
-  g_oled.printf("DWGC v0.9   out=%s\n", md);
+  g_oled.printf("DWGC v0.9.1  out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -609,20 +609,23 @@ void setup() {
 
   // 热点模式：本机开 AP，上位机连上后固定 IP，避免依赖路由器
   //
-  // 发射功率压到 11 dBm（ESP32-S3 默认 20 dBm）。2026-12-05 实测：裸板配充电宝
-  // 2 A 输出、三种电源两个 USB 口全部一样，串口日志是每 0.8 s 一次的
-  // `rst:0x1 (POWERON)` 且全程没有任何 BOD 记录——说明电压是被彻底切断而不是
-  // 跌到 2.8 V，属于板载稳压器的过流打嗝。Wi-Fi 起振峰值把 3V3 稳压器顶进保护，
-  // 固件永远走不到 softAP 之后那一行。降到 11 dBm 后峰值约从 350 mA 降到 200 mA。
+  // 发射功率保持 ESP32-S3 默认满功率（约 20 dBm），不做限功率。
+  // 2026-12-05 曾把 `softAP` 之前每 0.8 s 一次的 `rst:0x1 (POWERON)` 归因于
+  // Wi-Fi 起振峰值（约 350 mA）把板载 3V3 稳压器顶进过流保护，并加过
+  // `setTxPower(WIFI_POWER_11dBm)` 做兜底。2026-12-07 用 `firmware/WifiDiag`
+  // （RTC 启动计数 + WiFi/IP 事件回调 + 功率回读）复测：20 dBm 满功率、电脑 USB 口
+  // 供电连跑 10 min 30 s，boot# 恒为 1、零复位，客户端 STA JOIN → DHCP OK 192.168.4.2
+  // → rssi=-37 dBm 全通，说明稳压器余量足够，原归因不成立，故撤掉限功率。
+  // 如果以后在某个特定电源/线材上再观察到复位，按下面顺序恢复（顺序不能颠倒，
+  // 驱动没起来时 setTxPower 无效）：
+  //   WiFi.mode(WIFI_AP);
+  //   WiFi.setTxPower(WIFI_POWER_11dBm);   // 峰值约从 350 mA 降到 200 mA
+  //   WiFi.softAP(WIFI_SSID, WIFI_PASS);
   //
   // 链路余量核算（M12–M14 的 5 m 指标）：2.4 GHz 自由空间损耗
-  // 20log10(2400MHz)+20log10(5m)-147.55 ≈ 66 dB；11 dBm 发射配 -90 dBm 接收灵敏度
-  // 仍有 35 dB 余量，多径和人体遮挡各按 10 dB 扣也够。
-  //
-  // 顺序不能颠倒：setTxPower 在 Wi-Fi 驱动初始化之前调用无效，所以先 mode(AP)
-  // 把驱动拉起来，再限功率，最后才 softAP 广播。
+  // 20log10(2400MHz)+20log10(5m)-147.55 ≈ 66 dB；20 dBm 发射配 -90 dBm 接收灵敏度
+  // 约 44 dB 余量（11 dBm 时约 35 dB），多径与人体遮挡各按 10 dB 扣都够。
   WiFi.mode(WIFI_AP);
-  WiFi.setTxPower(WIFI_POWER_11dBm);
   WiFi.softAP(WIFI_SSID, WIFI_PASS);
   udp.begin(UDP_PORT);
 
@@ -636,7 +639,7 @@ void setup() {
   pkt.magic = PACKET_MAGIC;
   pkt.id    = DEVICE_ID;
 
-  Serial.printf("# DWGC joystick v0.9 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms\r\n",
+  Serial.printf("# DWGC joystick v0.9.1 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS,
                 js_group_delay_ms(g_alpha, (float)SAMPLE_HZ));
   Serial.printf("# center L=%.0f/%.0f R=%.0f/%.0f T=%.0f mV | sample_cost=%lu us | AP=%s IP=%s\r\n",
