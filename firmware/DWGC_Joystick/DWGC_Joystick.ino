@@ -1,6 +1,15 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.1
+// 无线体感游戏摇杆系统 —— 固件 v0.9.3
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
+//
+// v0.9.3 相对 v0.9.2 的唯一改动（2026-12-08）：
+//   HID 的 changed 判据补上按键。原来只比五个轴，按键靠 100 ms 心跳兜底，
+//   短于 100 ms 的快按可能整个落在两次心跳之间而上位机收不到（"点了没反应"）。
+//
+// v0.9.2 相对 v0.9.1 的唯一改动（2026-12-08）：
+//   串口 CSV 由打印 rx..rt 改为打印原始滤波值 s.x..s.trig。原写法继承"断线回中"，
+//   无客户端连 AP 时 g_linkLost=1，CSV 五轴恒为 0，串口无法用于满量程标定
+//   （每次量程都得先把电脑连上 AP，而连上就断外网）。断线回中仍只作用于 UDP/HID。
 //
 // v0.9.1 相对 v0.8 的改动（2026-12-04，逐条对齐《课题任务书》第三部分 1(1)—1(7)）：
 //   1) 任务书 1(3) 双模可切换：新增输出模式三档 BOTH/HID/UDP，串口 m 键循环切换；
@@ -428,7 +437,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.1");
+  g_oled.println("DWGC joystick v0.9.3");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -462,7 +471,7 @@ static void oledDraw() {
 
   const char *md = (g_outMode == OUT_HID) ? "HID "
                  : (g_outMode == OUT_UDP) ? "UDP " : "BOTH";
-  g_oled.printf("DWGC v0.9.1  out=%s\n", md);
+  g_oled.printf("DWGC v0.9.3  out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -639,7 +648,7 @@ void setup() {
   pkt.magic = PACKET_MAGIC;
   pkt.id    = DEVICE_ID;
 
-  Serial.printf("# DWGC joystick v0.9.1 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms\r\n",
+  Serial.printf("# DWGC joystick v0.9.3 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS,
                 js_group_delay_ms(g_alpha, (float)SAMPLE_HZ));
   Serial.printf("# center L=%.0f/%.0f R=%.0f/%.0f T=%.0f mV | sample_cost=%lu us | AP=%s IP=%s\r\n",
@@ -693,7 +702,12 @@ void loop() {
 #if HID_ENABLE
       if (g_outMode != OUT_UDP) {
         // HID 手柄：值变化就发，不变时按心跳补发
+        // 2026-12-08（v0.9.3）：把按键也放进 changed 判据。
+        //   原来只比五个轴，按键完全靠 100 ms 心跳兜底：按住不放能在 100 ms 内传到，
+        //   但一次短于 100 ms 的快按若整个落在两次心跳之间，上位机一次都收不到，
+        //   游戏里表现就是"点了没反应"。按键属于离散事件，必须和轴值一样即时上报。
         static int8_t hx = 0, hy = 0, hz = 0, hrz = 0, htrig = 0;
+        static uint32_t hBtn = 0;
         static uint32_t tLastHid = 0;
         static bool hidSent = false;
         int8_t nx = js_to_hid(s.x,    JS_AXIS_FULL);
@@ -706,10 +720,12 @@ void loop() {
         if (s.buttons & 0x02) btns |= (1UL << BUTTON_B);
         if (s.buttons & 0x04) btns |= (1UL << BUTTON_C);
 
-        bool changed = (nx != hx) || (ny != hy) || (nz != hz) || (nrz != hrz) || (nt != htrig);
+        bool changed = (nx != hx) || (ny != hy) || (nz != hz) || (nrz != hrz) ||
+                       (nt != htrig) || (btns != hBtn);
         if (!hidSent || changed || (millis() - tLastHid) >= HID_HEARTBEAT_MS) {
           Gamepad.send(nx, ny, nz, nrz, nt, 0, HAT_CENTER, btns);
           hx = nx; hy = ny; hz = nz; hrz = nrz; htrig = nt;
+          hBtn = btns;
           tLastHid = millis();
           hidSent = true;
         }
@@ -718,9 +734,13 @@ void loop() {
 
       // CSV 半速打印（50 Hz）；缓冲区不足时跳过该行，避免阻塞主循环连带拖慢采样
       // 注意：USB CDC 的发送缓冲只有 64 B，判据不能写 >80，否则永远进不去
+      // 2026-12-08：CSV 改打原始轴值 s.x 而不是 rx。
+      //   原来打 rx 会继承"断线回中"——没有客户端连 AP 时 g_linkLost=1，rx..rt 全被置 0，
+      //   串口调试看到的永远是 0，无法测满量程。断线回中只该作用于 UDP/HID 这两条对外输出，
+      //   调试口必须能看到真实值，否则每次量程都要先把电脑连上 AP（会断外网）。
       if (csvOn && !g_standby && g_outMode != OUT_HID && (seq & 1) && Serial.availableForWrite() >= 48) {
         Serial.printf("%lu,%d,%d,%d,%d,%d,%u,%u,%u\r\n",
-                      (unsigned long)s.t_us, rx, ry, rx2, ry2, rt,
+                      (unsigned long)s.t_us, s.x, s.y, s.x2, s.y2, s.trig,
                       s.buttons, s.vbat, pkt.seq);
       }
     } else if (now - tLastSend > SEND_PERIOD_US * 4) {

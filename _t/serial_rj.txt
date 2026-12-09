@@ -1,0 +1,27 @@
+1797565748,0,0,0,0,0,0,32,42900
+# hz=200 dt_us min=4975 avg=4999 max=5025 cost=894 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
+1797585748,0,0,0,0,0,0,32,42902
+1797605749,0,0,0,0,0,0,32,42904
+1797625748,0,0,0,0,0,0,32,42906
+1797645748,0,0,0,0,0,0,32,42908
+1797665748,0,0,0,0,0,0,32,42910
+1797685748,0,0,0,0,0,0,32,42912
+1797705749,0,0,0,0,0,0,32,42914
+1797725748,0,0,0,0,0,0,32,42916
+1797745749,0,0,0,0,0,0,32,42918
+1797765749,0,0,0,0,0,0,32,42920
+# csv=off
+# csv=on
+# csv=off
+# hz=200 dt_us min=4990 avg=5000 max=5010 cost=894 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
+# hz=200 dt_us min=4990 avg=5000 max=5010 cost=894 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
+# hz=200 dt_us min=4977 avg=5000 max=5023 cost=894 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
+# hz=200 dt_us min=4978 avg=5000 max=5018 cost=894 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
+# hz=200 dt_us min=4977 avg=5000 max=5023 cost=894 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
+# hz=200 dt_us min=4799 avg=4999 max=5201 cost=894 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
+# hz=200 dt_us min=4989 avg=5000 max=5010 cost=894 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
+# hz=200 dt_us min=4991 avg=5000 max=5009 cost=894 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
+# hz=200 dt_us min=4979 avg=5000 max=5021 cost=894 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
+# hz=200 dt_us min=4988 avg=5000 max=5012 cost=894 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
+# hz=200 dt_us min=4979 avg=4999 max=5021 cost=894 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
+# hz=200 dt_us min=4989 avg=5000 max=5011 cost=894 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
