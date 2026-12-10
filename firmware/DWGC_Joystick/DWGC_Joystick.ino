@@ -1,6 +1,39 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.3
+// 无线体感游戏摇杆系统 —— 固件 v0.9.6
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
+//
+// v0.9.6 的改动（2026-12-09，针对"softAP 报成功但射频不发信标"）：
+//   根因已定位：Wi-Fi 驱动的持久化配置（NVS 命名空间 nvs.net80211）或 PHY 校准数据
+//   （命名空间 phy）在半写状态下损坏。驱动据此初始化，AP 状态机成立、softAP() 返回
+//   true、AP_START 事件照发，但射频不发信标，手机和电脑一个都搜不到。全片 erase-flash
+//   让 NVS 重建后立即恢复。反证：同一块板当 STA 去连手机热点，能关联并拿到 IP，
+//   说明 PA 与天线都是好的。成因最可能是 12-05 那次每 0.8 s 的复位循环
+//   （或任何一次写 NVS 时被拔电）把持久化配置写到一半打断。
+//   四处改动：
+//     1) setup 里先 WiFi.setPersistent(false) 再 WiFi.mode(WIFI_AP)。SSID 与密码是
+//        编译期常量（config.h），本就不需要跨重启保存；置 false 等价于
+//        esp_wifi_set_storage(WIFI_STORAGE_RAM)，此后驱动不再往 NVS 写 Wi-Fi 配置，
+//        从源头掐掉这条损坏路径（依据：ESP-IDF esp_wifi_set_storage 文档，
+//        "The default value is WIFI_STORAGE_FLASH"）。
+//     2) 新增串口命令 p：清掉 nvs.net80211 与 phy 两个命名空间后自动重启，让
+//        esp_wifi_init 读到空配置并重跑 PHY 校准。只动这两个系统命名空间，
+//        不碰 "dwgc" 里的摇杆标定 —— 这正是它比 erase-flash 强的地方。
+//     3) 标定参数改为双份快照（cfgA/cfgB）+ CRC16 + 写入序号：每次覆盖较旧的那份，
+//        上电取 CRC 正确且序号最大的那份；写坏一份不影响开机，两份都坏才回落默认值。
+//     4) 写 NVS 前检查 3V3 轨电压，低于 3.0 V 直接拒写 —— 弱电是半写的第一诱因。
+//
+// v0.9.5 相对 v0.9.4 的唯一改动（2026-12-09）：
+//   g_idleEn 默认值由 1 改为 0 —— AP 不可见的排查期，先把 30 s 待机与 15 min
+//   深度休眠整段关掉，排除"休眠导致 WiFi 掉线"这个假设。复位后也不再自动进待机。
+//   排查结束时必须改回 1（任务书 1(6) 与 M28 依赖该默认值）。
+//
+// v0.9.4 相对 v0.9.3 的唯一改动（2026-12-09）：
+//   AP 启动结果可见。原代码 `WiFi.softAP(...)` 的返回值被丢掉，而横幅里的
+//   `AP=... IP=192.168.4.1` 取自 softAPIP()——那是 netif 上配置的静态地址，
+//   softAP 启动失败也照样返回 192.168.4.1，于是出现了和 `# oled: ok` 同类的假阳性：
+//   串口说 AP 正常，手机和电脑却一个信标都收不到。改动：
+//     1) setup 里保存 softAP 的 bool，横幅后补一行 `# ap: softap=? ch=? mode=?`
+//     2) 新增串口命令 w：当场重试一次 softAP 并打印结果，不必断电重启
 //
 // v0.9.3 相对 v0.9.2 的唯一改动（2026-12-08）：
 //   HID 的 changed 判据补上按键。原来只比五个轴，按键靠 100 ms 心跳兜底，
@@ -69,7 +102,9 @@
 //   m = 循环切换输出模式 BOTH → HID → UDP（任务书 1(3)）
 //   q = 开/关 CSV 打印
 //   i = 网络信息（IP / 客户端数 / 剩余堆）
-//   s = 开/关无操作待机与自动关机（默认开；装机、长跑数据时关掉，不落盘）
+//   s = 开/关无操作待机与自动关机（默认关，见 v0.9.5 说明；敲 s 是打开）
+//   p = Wi-Fi NVS 急救：清 nvs.net80211 与 phy 两个命名空间后自动重启（v0.9.6）
+//       遇到"softAP=1 但手机电脑都搜不到"时先敲这个，别再 erase-flash 全片重烧
 //   + / - = 死区半径 ±15 mV（钳在正向跨度的 3%—8%，任务书对应方案书 M6）
 // 报文：16 B 数据帧（magic 0xA5）+ 16 B 心跳帧（0xA6）+ 2 B ack（0xA7，上位机→设备）
 //       三种同端口 4210，按首字节 magic 分流
@@ -77,6 +112,7 @@
 #include <WiFi.h>
 #include <WiFiUdp.h>
 #include <Preferences.h>
+#include "nvs.h"
 #include "USB.h"
 #include "USBHIDGamepad.h"
 #include "esp_timer.h"
@@ -147,7 +183,8 @@ static volatile uint8_t g_batLow = 0;
 // 由采样回调刷新（只要有任一轴出死区或有按键按下），主循环只读。
 static volatile uint32_t g_lastActivityMs = 0;
 static volatile uint8_t  g_standby = 0;    // 1 = 待机：关屏、停上报
-static uint8_t           g_idleEn  = 1;    // 1 = 允许无操作待机/自动关机；串口 s 键可临时关掉（装机演示用）
+static uint8_t           g_idleEn  = 0;    // 2026-12-09 临时置 0：AP 排查期关闭待机/自动关机，复位后也不睡。
+                                           // 排查结束后必须改回 1 —— 任务书 1(6) 与 M28 依赖它，改回前不得交付。
 
 // OLED 状态显示（任务书 1(6)：显示电量、无线异常本地提示）
 #if OLED_ENABLE
@@ -324,69 +361,167 @@ static volatile uint8_t  g_driftAlarm = 0;   // M24 漂移告警
 // 从 NVS 下发反而会造成"板上参数与代码不一致"，是最难查的一类问题。
 static Preferences g_nvs;
 
+// v0.9.6：双份快照 + CRC16 + 写入序号。
+// 背景：NVS 库对"掉电时正在写的那条"有保护，但整页被判定 Corrupted 时该页条目会一起
+// 不可访问（ESP-IDF nvs_flash 文档 "Corrupted" 节）。自己再叠一层冗余，代价只有 92 B。
+#define PARAM_MAGIC   0x44574743UL      // 'DWGC'
+#define PARAM_SLOT_A  "cfgA"
+#define PARAM_SLOT_B  "cfgB"
+#define PARAM_RAIL_MIN_WRITE_MV  3000.0f   // 低于 3.0 V 拒写
+
+typedef struct __attribute__((packed)) {
+  uint32_t magic;
+  uint16_t ver;
+  uint16_t crc;                            // 覆盖 crc 之后的全部字节
+  uint32_t seq;                            // 写入序号，越大越新
+  float cx, cy, cx2, cy2, tc, tsp, tsn;    // 四轴中位 + 扳机中位与两侧跨度
+  float dz, tdead, knee, gain;             // 死区与折线
+  float lo[4], hi[4];                      // 四轴实测极值
+  uint8_t mode;
+  uint8_t pad[3];
+} ParamBlob;
+
+static uint16_t crc16_ccitt(const uint8_t *p, size_t n) {
+  uint16_t c = 0xFFFF;
+  while (n--) {
+    c ^= (uint16_t)(*p++) << 8;
+    for (uint8_t i = 0; i < 8; i++)
+      c = (c & 0x8000) ? (uint16_t)((c << 1) ^ 0x1021) : (uint16_t)(c << 1);
+  }
+  return c;
+}
+
+// 注意：这三个函数的形参一律用 void*，不用 ParamBlob&。
+// Arduino 的构建流程会把函数原型自动插到文件前部（实测插在 include 之后、本结构体之前），
+// 原型里若出现 ParamBlob 就会"未声明"。用 void* 把类型信息留在函数体内，即可绕开。
+static uint16_t blobCrc(const void *raw) {
+  const ParamBlob *b = (const ParamBlob *)raw;
+  const uint8_t *p = (const uint8_t *)b + offsetof(ParamBlob, seq);
+  return crc16_ccitt(p, sizeof(ParamBlob) - offsetof(ParamBlob, seq));
+}
+
+static void fillBlob(void *raw) {
+  ParamBlob &b = *(ParamBlob *)raw;
+  memset(&b, 0, sizeof(b));
+  b.magic = PARAM_MAGIC;
+  b.ver   = PARAM_VERSION;
+  b.cx  = g_cal.off_x;   b.cy  = g_cal.off_y;
+  b.cx2 = g_cal.off_x2;  b.cy2 = g_cal.off_y2;
+  b.tc  = g_cal.trig_center_mv;
+  b.tsp = g_cal.trig_span_pos_mv;
+  b.tsn = g_cal.trig_span_neg_mv;
+  b.dz   = g_cfg.joy_deadzone_mv;
+  b.tdead = g_cfg.trig_dead_mv;
+  b.knee = g_cfg.curve_knee_norm;
+  b.gain = g_cfg.curve_low_gain;
+  for (int i = 0; i < 4; i++) {
+    b.lo[i] = g_cfg.ax_min_mv[i];
+    b.hi[i] = g_cfg.ax_max_mv[i];
+  }
+  b.mode = g_outMode;
+}
+
+// 读一份快照；magic/版本/CRC 任一不符即视为无效
+static bool readSlot(const char *key, void *outRaw) {
+  ParamBlob &out = *(ParamBlob *)outRaw;
+  if (!g_nvs.begin(NVS_NAMESPACE, true)) return false;
+  size_t len = g_nvs.getBytesLength(key);
+  bool got = (len == sizeof(ParamBlob)) &&
+             (g_nvs.getBytes(key, &out, sizeof(ParamBlob)) == sizeof(ParamBlob));
+  g_nvs.end();
+  if (!got) return false;
+  if (out.magic != PARAM_MAGIC || out.ver != PARAM_VERSION) return false;
+  return blobCrc(&out) == out.crc;
+}
+
 static void saveParams() {
+  // 弱电保护：轨电压偏低时宁可不保存，也不写坏
+  if (g_railMv > 500.0f && g_railMv < PARAM_RAIL_MIN_WRITE_MV) {
+    Serial.printf("# nvs: rail=%.2f V < %.2f V, refuse to write\r\n",
+                  g_railMv / 1000.0f, PARAM_RAIL_MIN_WRITE_MV / 1000.0f);
+    return;
+  }
+
+  // 覆盖"较旧"的那一份，保证任何时刻至少有一份是完整的
+  ParamBlob a, b;
+  uint32_t sA = readSlot(PARAM_SLOT_A, &a) ? a.seq : 0;
+  uint32_t sB = readSlot(PARAM_SLOT_B, &b) ? b.seq : 0;
+  const char *key = (sA <= sB) ? PARAM_SLOT_A : PARAM_SLOT_B;
+
+  ParamBlob out;
+  fillBlob(&out);
+  out.seq = (sA > sB ? sA : sB) + 1;
+  out.crc = blobCrc(&out);
+
   if (!g_nvs.begin(NVS_NAMESPACE, false)) {
     Serial.println("# nvs: open for write failed");
     return;
   }
-  g_nvs.putUShort("ver", PARAM_VERSION);
-  g_nvs.putFloat("cx",   g_cal.off_x);
-  g_nvs.putFloat("cy",   g_cal.off_y);
-  g_nvs.putFloat("cx2",  g_cal.off_x2);
-  g_nvs.putFloat("cy2",  g_cal.off_y2);
-  g_nvs.putFloat("tc",   g_cal.trig_center_mv);
-  g_nvs.putFloat("tsp",  g_cal.trig_span_pos_mv);
-  g_nvs.putFloat("tsn",  g_cal.trig_span_neg_mv);
-  g_nvs.putFloat("dz",   g_cfg.joy_deadzone_mv);
-  g_nvs.putFloat("tdead", g_cfg.trig_dead_mv);
-  g_nvs.putFloat("knee", g_cfg.curve_knee_norm);
-  g_nvs.putFloat("gain", g_cfg.curve_low_gain);
-  g_nvs.putUChar("mode", g_outMode);
-  // 每轴实测极值（任务书 1(5)）。键名极短，NVS 键最长 15 字符
-  const char *klo[4] = {"xl0", "xl1", "xl2", "xl3"};
-  const char *khi[4] = {"xh0", "xh1", "xh2", "xh3"};
-  for (int i = 0; i < 4; i++) {
-    g_nvs.putFloat(klo[i], g_cfg.ax_min_mv[i]);
-    g_nvs.putFloat(khi[i], g_cfg.ax_max_mv[i]);
-  }
+  size_t w = g_nvs.putBytes(key, &out, sizeof(out));
   g_nvs.end();
-  Serial.println("# nvs: params saved");
+
+  if (w == sizeof(out))
+    Serial.printf("# nvs: saved %s seq=%lu crc=%04X\r\n", key, (unsigned long)out.seq, out.crc);
+  else
+    Serial.printf("# nvs: WRITE FAILED %s (%u/%u bytes)\r\n",
+                  key, (unsigned)w, (unsigned)sizeof(out));
 }
 
-// 返回 true 表示成功读到本版本的有效参数
+// 返回 true 表示成功读到有效参数
 static bool loadParams() {
-  if (!g_nvs.begin(NVS_NAMESPACE, true)) {
-    Serial.println("# nvs: no stored params, using compile-time defaults");
+  ParamBlob a, b;
+  bool va = readSlot(PARAM_SLOT_A, &a);
+  bool vb = readSlot(PARAM_SLOT_B, &b);
+  if (!va && !vb) {
+    Serial.println("# nvs: no valid param blob, using compile-time defaults");
     return false;
   }
-  uint16_t ver = g_nvs.getUShort("ver", 0);
-  if (ver != PARAM_VERSION) {
-    g_nvs.end();
-    Serial.printf("# nvs: version %u != %u, using compile-time defaults\r\n",
-                  (unsigned)ver, (unsigned)PARAM_VERSION);
-    return false;
-  }
-  g_cal.off_x  = g_nvs.getFloat("cx",   g_cal.off_x);
-  g_cal.off_y  = g_nvs.getFloat("cy",   g_cal.off_y);
-  g_cal.off_x2 = g_nvs.getFloat("cx2",  g_cal.off_x2);
-  g_cal.off_y2 = g_nvs.getFloat("cy2",  g_cal.off_y2);
-  g_cal.trig_center_mv   = g_nvs.getFloat("tc",   g_cal.trig_center_mv);
-  g_cal.trig_span_pos_mv = g_nvs.getFloat("tsp",  g_cal.trig_span_pos_mv);
-  g_cal.trig_span_neg_mv = g_nvs.getFloat("tsn",  g_cal.trig_span_neg_mv);
-  g_cfg.joy_deadzone_mv  = g_nvs.getFloat("dz",   g_cfg.joy_deadzone_mv);
-  g_cfg.trig_dead_mv     = g_nvs.getFloat("tdead", g_cfg.trig_dead_mv);
-  g_cfg.curve_knee_norm  = g_nvs.getFloat("knee", g_cfg.curve_knee_norm);
-  g_cfg.curve_low_gain   = g_nvs.getFloat("gain", g_cfg.curve_low_gain);
-  g_outMode              = g_nvs.getUChar("mode", g_outMode);
-  const char *klo[4] = {"xl0", "xl1", "xl2", "xl3"};
-  const char *khi[4] = {"xh0", "xh1", "xh2", "xh3"};
+  bool useA = va && (!vb || a.seq >= b.seq);
+  const ParamBlob &v = useA ? a : b;
+
+  g_cal.off_x  = v.cx;
+  g_cal.off_y  = v.cy;
+  g_cal.off_x2 = v.cx2;
+  g_cal.off_y2 = v.cy2;
+  g_cal.trig_center_mv   = v.tc;
+  g_cal.trig_span_pos_mv = v.tsp;
+  g_cal.trig_span_neg_mv = v.tsn;
+  g_cfg.joy_deadzone_mv  = v.dz;
+  g_cfg.trig_dead_mv     = v.tdead;
+  g_cfg.curve_knee_norm  = v.knee;
+  g_cfg.curve_low_gain   = v.gain;
+  g_outMode              = v.mode;
   for (int i = 0; i < 4; i++) {
-    g_cfg.ax_min_mv[i] = g_nvs.getFloat(klo[i], g_cfg.ax_min_mv[i]);
-    g_cfg.ax_max_mv[i] = g_nvs.getFloat(khi[i], g_cfg.ax_max_mv[i]);
+    g_cfg.ax_min_mv[i] = v.lo[i];
+    g_cfg.ax_max_mv[i] = v.hi[i];
   }
-  g_nvs.end();
-  Serial.println("# nvs: stored params loaded");
+
+  if (va != vb)
+    Serial.printf("# nvs: one slot invalid (A=%d B=%d), used %s\r\n",
+                  (int)va, (int)vb, useA ? PARAM_SLOT_A : PARAM_SLOT_B);
+  Serial.printf("# nvs: stored params loaded (%s seq=%lu)\r\n",
+                useA ? PARAM_SLOT_A : PARAM_SLOT_B, (unsigned long)v.seq);
   return true;
+}
+
+// ---------------- Wi-Fi NVS 急救（v0.9.6） ----------------
+// 用于"softAP() 返回 true、AP_START 事件也到，但射频不发信标、手机电脑都搜不到"。
+// 只清 Wi-Fi 驱动自己的两个命名空间，摇杆标定（"dwgc"）原样保留。
+static void purgeWifiNvs() {
+  const char *nsList[2] = {"nvs.net80211", "phy"};
+  for (int i = 0; i < 2; i++) {
+    nvs_handle_t h = 0;
+    esp_err_t e = nvs_open(nsList[i], NVS_READWRITE, &h);
+    if (e != ESP_OK) {
+      Serial.printf("# purge %s: open failed (%d)\r\n", nsList[i], (int)e);
+      continue;
+    }
+    esp_err_t e2 = nvs_erase_all(h);
+    esp_err_t e3 = nvs_commit(h);
+    nvs_close(h);
+    Serial.printf("# purge %s: erase=%d commit=%d\r\n", nsList[i], (int)e2, (int)e3);
+  }
+  Serial.println("# purge: done, restarting in 1 s");
 }
 
 // ---------------- 一键校准：把累计到的极值写进校准（任务书 1(5)） ----------------
@@ -437,7 +572,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.3");
+  g_oled.println("DWGC joystick v0.9.6");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -471,7 +606,7 @@ static void oledDraw() {
 
   const char *md = (g_outMode == OUT_HID) ? "HID "
                  : (g_outMode == OUT_UDP) ? "UDP " : "BOTH";
-  g_oled.printf("DWGC v0.9.3  out=%s\n", md);
+  g_oled.printf("DWGC v0.9.6  out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -634,8 +769,14 @@ void setup() {
   // 链路余量核算（M12–M14 的 5 m 指标）：2.4 GHz 自由空间损耗
   // 20log10(2400MHz)+20log10(5m)-147.55 ≈ 66 dB；20 dBm 发射配 -90 dBm 接收灵敏度
   // 约 44 dB 余量（11 dBm 时约 35 dB），多径与人体遮挡各按 10 dB 扣都够。
+  // v0.9.6：先关持久化再开热点。
+  // SSID/密码是编译期常量，不需要跨重启保存；而 Wi-Fi 配置默认写 NVS
+  // （esp_wifi_set_storage 默认 WIFI_STORAGE_FLASH），一旦写入时掉电就会留下半写状态，
+  // 之后可能"softAP=1 但一个信标都发不出来"。置 false 等价 WIFI_STORAGE_RAM，
+  // 驱动从此只把配置放内存。必须在 WiFi.mode() 之前调用（core 在首次 mode() 时才 init）。
+  WiFi.persistent(false);
   WiFi.mode(WIFI_AP);
-  WiFi.softAP(WIFI_SSID, WIFI_PASS);
+  bool apOk = WiFi.softAP(WIFI_SSID, WIFI_PASS);   // v0.9.4：返回值必须留，softAPIP() 判不了成败
   udp.begin(UDP_PORT);
 
   // 本地显示：OLED 找不到不会中止启动，只是把显示功能降级掉
@@ -648,9 +789,13 @@ void setup() {
   pkt.magic = PACKET_MAGIC;
   pkt.id    = DEVICE_ID;
 
-  Serial.printf("# DWGC joystick v0.9.3 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms\r\n",
+  Serial.printf("# DWGC joystick v0.9.6 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS,
                 js_group_delay_ms(g_alpha, (float)SAMPLE_HZ));
+  // v0.9.4：AP 真假判定行。softap=1 且 ch 合理才是真的起来了；
+  // softap=0 说明射频没起（供电跌落/驱动初始化失败），此时 WiFi 列表里必然搜不到。
+  Serial.printf("# ap: softap=%d ch=%d mode=%d txp=%d\r\n",
+                apOk ? 1 : 0, WiFi.channel(), (int)WiFi.getMode(), (int)WiFi.getTxPower());
   Serial.printf("# center L=%.0f/%.0f R=%.0f/%.0f T=%.0f mV | sample_cost=%lu us | AP=%s IP=%s\r\n",
                 g_cal.off_x, g_cal.off_y, g_cal.off_x2, g_cal.off_y2,
                 g_cal.trig_center_mv, (unsigned long)cost,
@@ -946,7 +1091,8 @@ void loop() {
   }
 
   // 串口指令：c=一键校准(quick cal)，r=清极值，m=切输出模式，q=开关 CSV，i=网络信息，
-  //           s=开关无操作待机/自动关机，+=死区增，-=死区减
+  //           w=重开热点，p=Wi-Fi NVS 急救（v0.9.6），s=开关无操作待机/自动关机，
+  //           +=死区增，-=死区减
   while (Serial.available()) {
     char c = Serial.read();
     if (c == 'c') {
@@ -991,6 +1137,21 @@ void loop() {
                     WiFi.softAPIP().toString().c_str(),
                     WiFi.softAPgetStationNum(),
                     (unsigned long)ESP.getFreeHeap());
+    } else if (c == 'w') {
+      // v0.9.4：AP 重试 + 状态回读。若启动时 softap=0（射频没起），
+      // 敲一次 w 当场重试，不必拔电重启；重试成功即刻开始发信标。
+      bool ok = WiFi.softAP(WIFI_SSID, WIFI_PASS);
+      Serial.printf("# ap: softap=%d ch=%d mode=%d txp=%d clients=%d ip=%s\r\n",
+                    ok ? 1 : 0, WiFi.channel(), (int)WiFi.getMode(),
+                    (int)WiFi.getTxPower(), WiFi.softAPgetStationNum(),
+                    WiFi.softAPIP().toString().c_str());
+    } else if (c == 'p') {
+      // v0.9.6：Wi-Fi NVS 急救。清 nvs.net80211 与 phy 两个命名空间后重启，
+      // 让 esp_wifi_init 读到空配置并重新跑 PHY 校准。摇杆标定（"dwgc"）不受影响。
+      Serial.println("# purge: wifi nvs reset requested");
+      purgeWifiNvs();
+      delay(1200);
+      ESP.restart();
     } else if (c == 's') {
       // 无操作待机/自动关机的总开关。默认开（任务书 1(6) 要求休眠与自动关机）。
       // 装机调试、要连续长跑采数据时按一下关掉，免得 30 s 后自己睡过去。

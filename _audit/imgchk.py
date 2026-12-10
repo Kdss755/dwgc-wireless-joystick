@@ -1,7 +1,8 @@
-import pymupdf
-for tag in ("wps","word"):
-    d = pymupdf.open(r"D:\DWGC\_audit\f_%s.pdf" % tag)
-    for i, p in enumerate(d):
-        ims = p.get_images(full=True)
-        if ims:
-            print(tag, "page", i+1, [(x[2], x[3]) for x in ims])
+import zipfile, io
+from PIL import Image
+p = r"D:\DWGC\王阳-2025520957-李阳-物联网（3+2）-2023-01.docx"
+z = zipfile.ZipFile(p)
+for name in ("word/media/image1.png", "word/media/image2.png"):
+    im = Image.open(io.BytesIO(z.read(name)))
+    print(name, im.size, im.info.get("dpi"))
+    im.save(r"D:\DWGC\_audit\chk_%s" % name.split("/")[-1])

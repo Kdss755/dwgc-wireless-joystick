@@ -1,0 +1,45 @@
+# 2026-12-09 esptool erase-flash 后重烧 WifiDiag，AP 恢复
+# 处置：esptool --chip esp32s3 -p COM14 erase-flash（10.3 s）→ arduino-cli upload WifiDiag
+# 结论：NVS 重建后 DWGC-AP 立即出现在扫描中，2.4 GHz / ch1 / 802.11n
+
+##### SKETCH: WifiDiag.ino (ASCII build) #####
+ASCII-CHECK 0123456789 abcdefghijklmnopqrstuvwxyz
+===== BOOT-SEP =====
+[boot] #1  reason=1 POWERON  (supply cut / re-plug)  uptime=517ms
+[chip] ESP32-S3  cores=2  heap=325244
+[evt] handler register: wifi=0x0 ip=0x0
+[evt] wifi event id=13
+[evt] AP_START  beacon on
+[ap] softAP("DWGC-AP") -> OK (after full restart)
+[ap] readback ssid="DWGC-AP" ch=1 auth=3 maxconn=4
+[ap] channel=1  txpower=20.00dBm
+[ap] ip=192.168.4.1  ap-mac=12:BD:A3:63:00:9C  (esp_wifi_get_mac=0x0)
+===== WAIT-FOR-CLIENT =====
+[beat] up=2s boot#=1 sta=0 heap=267420
+[beat] up=4s boot#=1 sta=0 heap=267776
+[beat] up=6s boot#=1 sta=0 heap=267784
+[beat] up=8s boot#=1 sta=0 heap=267776
+[beat] up=10s boot#=1 sta=0 heap=267784
+[beat] up=12s boot#=1 sta=0 heap=267776
+[beat] up=14s boot#=1 sta=0 heap=267776
+[beat] up=16s boot#=1 sta=0 heap=267776
+[beat] up=18s boot#=1 sta=0 heap=267776
+
+--- Windows WlanScan ---
+visible networks: 29
+HIT: "DWGC-AP" quality=93% connectable=True
+HIT: "DWGC-AP" quality=93% connectable=True
+
+--- netsh wlan show networks mode=bssid ---
+SSID 1 : DWGC-AP
+      Authentication          : WPA2-Personal
+      Encryption              : CCMP
+      BSSID 1                 : 12:bd:a3:63:00:9c
+           Signal             : 93%
+           Radio type         : 802.11n
+           Band               : 2.4 GHz
+           Channel            : 1
+
+--- 主固件恢复后复测 ---
+重烧 DWGC_Joystick v0.9.5（1019968 B / Hash verified），DWGC-AP 扫描质量 97%，connectable=True。
+注：主固件 CDCOnBoot=cdc，Serial 走原生 USB CDC，CH343 的 COM14 看不到日志；发 c 标定须用原生 USB 口对应的 COM 口。

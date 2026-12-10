@@ -105,7 +105,9 @@ static void onWifiEvent(void* arg, esp_event_base_t base, int32_t id, void* data
         Serial.printf(" reason=%d %s\n", e->reason, reasonName(e->reason));
         break;
       }
-      default: break;
+      default:
+        Serial.printf("[evt] wifi event id=%d\n", (int)id);
+        break;
     }
   } else if (base == IP_EVENT && id == IP_EVENT_AP_STAIPASSIGNED) {
     auto* e = (ip_event_ap_staipassigned_t*)data;
@@ -135,16 +137,25 @@ void setup() {
   Serial.printf("[chip] %s  cores=%d  heap=%lu\n",
                 ESP.getChipModel(), ESP.getChipCores(), (unsigned long)ESP.getFreeHeap());
 
-  // ---- 顺序很重要：先 mode() 把驱动拉起来，setTxPower 才生效 ----
+  // ---- 1) 先把驱动拉起来：mode() 内部会 esp_wifi_start()，并创建默认事件循环 ----
   WiFi.mode(WIFI_AP);
   WiFi.setTxPower((wifi_power_t)(TX_POWER_DBM * 4));   // 单位 0.25 dBm
 
-  // 注册事件回调（在 softAP 之前注册，才不会漏掉第一条事件）
-  esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, onWifiEvent, nullptr);
-  esp_event_handler_register(IP_EVENT,  IP_EVENT_AP_STAIPASSIGNED, onWifiEvent, nullptr);
+  // ---- 2) 默认事件循环已存在，这时候注册才有效 ----
+  // 2026-12-09：原来在 mode() 之前注册，循环还没建，注册失败且没人查返回值；
+  // mode() 之后再注册，并把返回值打出来。
+  esp_err_t ev1 = esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, onWifiEvent, nullptr);
+  esp_err_t ev2 = esp_event_handler_register(IP_EVENT, IP_EVENT_AP_STAIPASSIGNED, onWifiEvent, nullptr);
+  Serial.printf("[evt] handler register: wifi=0x%x ip=0x%x\n", (unsigned)ev1, (unsigned)ev2);
 
+  // ---- 3) 熄一次再开：让 AP_START 在回调已就位的情况下重新发一遍 ----
+  // 同时验证"驱动卡在某个状态、重新 init 能否恢复"。
+  WiFi.mode(WIFI_OFF);
+  delay(500);
+  WiFi.mode(WIFI_AP);
+  WiFi.setTxPower((wifi_power_t)(TX_POWER_DBM * 4));
   bool ok = WiFi.softAP(AP_SSID, AP_PASS, AP_CHANNEL, 0, AP_MAX_CONN);
-  Serial.printf("[ap] softAP(\"%s\") -> %s\n", AP_SSID, ok ? "OK" : "FAIL");
+  Serial.printf("[ap] softAP(\"%s\") -> %s (after full restart)\n", AP_SSID, ok ? "OK" : "FAIL");
 
   // 回读驱动里真正的状态：配置值不等于生效值
   wifi_config_t conf;
@@ -160,9 +171,13 @@ void setup() {
   esp_wifi_get_max_tx_power(&maxTx);
   Serial.printf("[ap] channel=%d  txpower=%.2fdBm\n", primary, maxTx / 4.0);
 
-  Serial.printf("[ap] ip=%s  mac=%s\n",
+  // 注意：WiFi.macAddress() 读的是 STA 网卡，AP-only 模式下未启动会返回全 0，
+  // 不能当"MAC 没烧"的证据。AP 的 MAC 要读 softAPmacAddress() 或 WIFI_IF_AP。
+  uint8_t apmac[6] = {0};
+  esp_err_t macErr = esp_wifi_get_mac(WIFI_IF_AP, apmac);
+  Serial.printf("[ap] ip=%s  ap-mac=%s  (esp_wifi_get_mac=0x%x)\n",
                 WiFi.softAPIP().toString().c_str(),
-                WiFi.macAddress().c_str());
+                WiFi.softAPmacAddress().c_str(), (unsigned)macErr);
   Serial.println("===== WAIT-FOR-CLIENT =====");
 }
 

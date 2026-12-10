@@ -1,0 +1,20 @@
+# 2026-12-09 反向链路测试 StaJoinTest
+# 目标热点：DWGC-TEST（手机临时热点，2.4 GHz / ch11 / WPA2，密码为一次性测试值）
+# 结论：关联 + DHCP 成功，证明 ESP32 的 PA、天线与收发链路均正常
+
+##### StaJoinTest  reverse-link TX test #####
+[chip] ESP32-S3  heap=324576
+[cfg] target SSID="DWGC-TEST"  (password hidden)
+[sta] ready, will scan every 5 s when idle
+[evt] wifi id=43
+[evt] STA_START
+[sta] scanning...
+[evt] SCAN_DONE
+[sta] FOUND "DWGC-TEST"  rssi=-29 dBm  ch=11  -> begin()
+[sta] connecting... status=6
+[evt] wifi id=43
+[evt] STA_CONNECTED  (assoc ok)
+[sta] connecting... status=0
+[evt] GOT_IP 10.77.105.111  <== TX+RX both OK
+[sta] CONNECTED ip=10.77.105.111 gw=10.77.105.236 rssi=-28 ch=11
+（此后每 1 s 打印一次 CONNECTED，rssi -28…-31，持续 30 s 以上）
