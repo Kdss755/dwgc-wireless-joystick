@@ -149,9 +149,15 @@ static float curve_apply(float t, const JsConfig *cfg) {
 }
 
 int16_t js_trigger_out(float mv, const JsCalib *c, const JsConfig *cfg) {
-    float d = cfg->trig_invert ? (c->trig_center_mv - mv) : (mv - c->trig_center_mv);
+    /* v0.9.11 修：跨度必须按"电压相对中位的物理方向"选，不能按翻转后的符号选。
+     * 两侧行程本来就不对称（实测 center 1666 → 下 20 用掉 1646 mV，上 3135 只有 1469 mV），
+     * 翻转符号后若仍拿 pos 跨度去归一化"往下推"的那一侧，会把 1469 当满行程，
+     * 推到底时 t 冲过 1 被截断 —— 表现是提前饱和、后段没有分辨率，
+     * 反方向又永远到不了满偏。 */
+    float raw  = mv - c->trig_center_mv;
+    float span = (raw < 0.0f) ? c->trig_span_neg_mv : c->trig_span_pos_mv;
+    float d    = cfg->trig_invert ? -raw : raw;
     int neg = (d < 0.0f);
-    float span = neg ? c->trig_span_neg_mv : c->trig_span_pos_mv;
     if (neg) d = -d;
     if (d < cfg->trig_dead_mv) return 0;
     if (span < 1.0f) span = 1.0f;                 /* 防除零 */
@@ -178,6 +184,14 @@ void js_map(const JsFilter *f, const JsCalib *c, const JsConfig *cfg, JsAxes *ou
     js_pair_out(f->x,  f->y,  c->off_x,  c->off_y,  0, cfg, &out->x,  &out->y);
     js_pair_out(f->x2, f->y2, c->off_x2, c->off_y2, 1, cfg, &out->x2, &out->y2);
     out->trig = js_trigger_out(f->trig, c, cfg);
+
+    /* 输出符号翻转放在最后、统一做：死区/跨度/曲线都已在 mV 或幅值域算完，
+     * 这里只改方向，不影响任何标定结果。覆盖范围是全部下游
+     * （OLED、CSV、UDP 报文、HID 报告）。 */
+    if (cfg->axis_inv & 0x01) out->x  = (int16_t)(-out->x);
+    if (cfg->axis_inv & 0x02) out->y  = (int16_t)(-out->y);
+    if (cfg->axis_inv & 0x04) out->x2 = (int16_t)(-out->x2);
+    if (cfg->axis_inv & 0x08) out->y2 = (int16_t)(-out->y2);
 }
 int8_t js_to_hid(int16_t v, int16_t full) {
     if (full <= 0) return 0;

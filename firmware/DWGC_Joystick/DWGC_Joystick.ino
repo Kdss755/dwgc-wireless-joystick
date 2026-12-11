@@ -1,6 +1,62 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.6
+// 无线体感游戏摇杆系统 —— 固件 v0.9.15
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
+//
+// v0.9.15 的改动（2026-12-10，标定防呆）：
+//   事故：摇杆/扳机悬空时 ADC 五路同时读满 3135 mV，此时按 z 把"悬空满值"
+//   当中位存进 NVS，重启后整机标定全废。
+//   ① readSlot() 加 calSane()：中位不在 0.2—2.95 V、扳机行程 <50 mV、
+//      死区不在 10—400 mV 的槽一律判无效，自动回落到另一槽。
+//   ② saveParams() 写前同判据，不合理直接拒写，不再覆盖好的那份。
+//   ③ 新增 v 命令：回读六路原始 mV + 当前中位，接线脱开一眼可见。
+//
+// v0.9.14 的改动（2026-12-10，待机终于能进）：
+//   ① 根因：扳机静止残差实测 −8（中位漂移约 37 mV，越过 25 mV 死区），
+//      采样回调每 5 ms 刷一次"有人在用"，30 s 待机永远不触发。
+//      g_idleEn 改成 1 也没用，问题在活动判据而不在开关。
+//   ② 活动判据加 ACTIVITY_MIN=16 计数（摇杆 0.8%、扳机 1.6% 满量程）。
+//   ③ 新增 z 命令：只重取五路中位，不动实测量程。
+//      （c 会连极值一起写，上电没推到底就用 c 会把实测端点退回标称。）
+//
+// v0.9.13 的改动（2026-12-10，恢复必达项）：
+//   g_idleEn 0→1。v0.9.5 关掉待机是为了排查"休眠把 WiFi 弄掉"，
+//   而 AP 不可见的真因是 NVS 半写（erase-flash 后恢复），与休眠无关。
+//   排查已闭合，恢复 30 s 待机 + 15 min 深度休眠（任务书 1(6)、M28）。
+//   横幅加 idle= 回读，避免以后再出现"以为开着其实关着"。
+//
+// v0.9.12 的改动（2026-12-10，极性定稿）：
+//   ① TRIGGER_INVERT 1→0。上机实测：本机扳机推下时电压是升高的，
+//      置 1 反而让推下变负；串口 t 切到 0 后方向正确，这里固化为默认值。
+//   ② 启动横幅加 tinv=/axinv= 回读，烧完不用再推一遍才知道极性。
+//   摇杆 X 的 JS_AXIS_INV_MASK=0x05 经实测正确，保持不变。
+//
+// v0.9.11 的改动（2026-12-10）：
+//   ① js_trigger_out() 的跨度选侧修正：原先 invert=1 时"-d"的符号决定用哪侧跨度，
+//      而物理行程是 center→下 1646 mV、center→上 1469 mV，不对称。
+//      结果推到底提前饱和、另一侧永远到不了满偏。改为按 raw 的物理方向选 span。
+//   ② 新增串口 t 命令：运行时翻转扳机方向，不必改宏重烧（不落盘）。
+//
+// v0.9.10 的改动（2026-12-10，按实测方向翻转符号）：
+//   ① 两只摇杆的 X 翻符号：JS_AXIS_INV_MASK=0x05（bit0 左X、bit2 右X）。
+//   ② 扳机翻符号：TRIGGER_INVERT 0→1，推下 T 由负变正。
+//   翻转统一放在 js_map() 末尾，一处覆盖 OLED/CSV/UDP/HID，不动中位与跨度。
+//
+// v0.9.9 的改动（2026-12-10，修 OLED 轴值恒为 0）：
+//   oledDraw() 原来画 pkt.x/pkt.y/pkt.trig，而 pkt 是断链回中后的对外报文。
+//   裸板无客户端时 g_linkLost=1，屏幕上五个通道全显示 0，看起来像推杆失灵；
+//   实际 ADC 与 UDP/CSV 数据一直正常。改为直接读环形缓冲里最新一帧原始值。
+//
+// v0.9.8 的改动（2026-12-10，针对"AP 模式省电导致的信标停发 + 主循环被 endPacket 钉住"）：
+//   WiFi.setSleep(false)（等价 esp_wifi_set_ps(WIFI_PS_NONE)）：AP 场景关掉 modem sleep，
+//     信标不再间歇停发，握手不再卡在 authenticating；串口 ap 行新增 ps= 回读。
+//   发送周期自适应：有客户端 100 Hz（指标口径不变），无客户端降到 10 Hz 保活，
+//     避免对着空口灌 100 Hz 把 TX 队列堵死。
+//   endPacket() 计时：单次阻塞 >20 ms 计入 g_txStall，串口 hz 行新增 stall= / stallmax_ms=。
+//
+// v0.9.7 的改动（2026-12-10，针对 100 帧/秒 UDP 在 2.4GHz 上大面积丢包）：
+//   现场信道扫描：ch1 有 8 个 AP、ch6 有 5 个、ch11 只有 2 个。AP 原用默认信道 1，
+//   1m 距离实测双向到达率只有 35%-40%（ack 700 个只回 245，UDP 丢 59%）。
+//   改为固定信道 11、最多 2 个客户端。信道由 config.h 的 WIFI_CHANNEL 控制。
 //
 // v0.9.6 的改动（2026-12-09，针对"softAP 报成功但射频不发信标"）：
 //   根因已定位：Wi-Fi 驱动的持久化配置（NVS 命名空间 nvs.net80211）或 PHY 校准数据
@@ -25,7 +81,7 @@
 // v0.9.5 相对 v0.9.4 的唯一改动（2026-12-09）：
 //   g_idleEn 默认值由 1 改为 0 —— AP 不可见的排查期，先把 30 s 待机与 15 min
 //   深度休眠整段关掉，排除"休眠导致 WiFi 掉线"这个假设。复位后也不再自动进待机。
-//   排查结束时必须改回 1（任务书 1(6) 与 M28 依赖该默认值）。
+//   v0.9.13 已改回 1：AP 根因是 NVS 半写、与休眠无关，排查结论落定，恢复必达项。
 //
 // v0.9.4 相对 v0.9.3 的唯一改动（2026-12-09）：
 //   AP 启动结果可见。原代码 `WiFi.softAP(...)` 的返回值被丢掉，而横幅里的
@@ -183,7 +239,8 @@ static volatile uint8_t g_batLow = 0;
 // 由采样回调刷新（只要有任一轴出死区或有按键按下），主循环只读。
 static volatile uint32_t g_lastActivityMs = 0;
 static volatile uint8_t  g_standby = 0;    // 1 = 待机：关屏、停上报
-static uint8_t           g_idleEn  = 0;    // 2026-12-09 临时置 0：AP 排查期关闭待机/自动关机，复位后也不睡。
+static uint8_t           g_idleEn  = 1;    // v0.9.13 恢复默认开：任务书 1(6)/M28 依赖它。
+                                           // 装机调试或长跑采数据时按串口 s 临时关掉。
                                            // 排查结束后必须改回 1 —— 任务书 1(6) 与 M28 依赖它，改回前不得交付。
 
 // OLED 状态显示（任务书 1(6)：显示电量、无线异常本地提示）
@@ -195,6 +252,12 @@ static uint32_t tLastOled = 0;
 #endif
 
 const uint32_t SEND_PERIOD_US = 1000000UL / TELEMETRY_HZ;
+// v0.9.8：没有客户端时的发送周期。有人听 100 Hz，没人听降到 10 Hz。
+// 2026-12-10 复核 udp_log.csv 发现 4 次主循环卡 2 s、seq 完全停滞，
+// 原因是空口没有接收方确认时 udp.endPacket() 会把 TX 队列堵住。
+const uint32_t SEND_PERIOD_IDLE_US = 100000UL;   // 无客户端保活 10 Hz
+const uint32_t CLIENT_GRACE_MS     = 1500UL;     // 客户端掉线后仍按 100 Hz 发多久
+const uint32_t TX_STALL_LOG_US     = 20000UL;    // 单次 endPacket 超过 20 ms 记一次
 uint32_t tLastSend = 0;
 uint32_t tLastStat = 0;
 bool csvOn = true;
@@ -293,9 +356,16 @@ static void onSampleTimer(void *arg) {
   js_map(&g_filt, &g_cal, &g_cfg, &ax);
   ax.buttons = readButtons();
 
-  // 无操作计时（任务书 1(6)）：任一轴出死区或任一按键按下，都算"有人在用"。
-  // ax.* 已经是死区后的值，非 0 即说明越过了死区，不需要再比阈值。
-  if (ax.buttons != 0 || ax.x != 0 || ax.y != 0 || ax.x2 != 0 || ax.y2 != 0 || ax.trig != 0) {
+  // 无操作计时（任务书 1(6)）：任一轴有明显动作或任一按键按下，才算"有人在用"。
+  // v0.9.14：判据原来只要 ax 非 0 就算动作，但轴值过死区不等于"有人在动"——
+  // 本机扳机静止残差实测 −8（中位漂移约 37 mV，已越过 25 mV 死区），
+  // 采样回调每 5 ms 就刷新一次计时，30 s 待机永远进不去（M28 直接测不出）。
+  // 改成要求幅值 ≥ ACTIVITY_MIN（摇杆满量程的 0.8%、扳机的 1.6%），
+  // 真人推一下立刻超，静止残差过不去。
+  if (ax.buttons != 0 ||
+      abs((int)ax.x)    >= ACTIVITY_MIN || abs((int)ax.y)  >= ACTIVITY_MIN ||
+      abs((int)ax.x2)   >= ACTIVITY_MIN || abs((int)ax.y2) >= ACTIVITY_MIN ||
+      abs((int)ax.trig) >= ACTIVITY_MIN) {
     g_lastActivityMs = millis();
   }
 
@@ -353,6 +423,9 @@ static volatile uint32_t g_lastAckMs  = 0;   // 最近一次收到上位机 ack 
 static volatile uint8_t  g_ackSeen   = 0;    // 1 = 本局上位机发过 ack，此后以 ack 判链路
 static volatile uint32_t g_ackCnt    = 0;    // 累计收到的 ack 数，串口统计行用来确认上位机版本
 static volatile uint8_t  g_linkLost  = 0;    // 1 = 断线，数据帧轴值回中
+static volatile uint32_t g_lastClientMs = 0; // 最近一次有客户端在线的时刻（决定发送周期）
+static volatile uint32_t g_txStall   = 0;    // endPacket 阻塞超过 TX_STALL_LOG_US 的次数
+static volatile uint32_t g_txStallMaxUs = 0; // 最长的一次 endPacket 耗时
 static volatile uint8_t  g_driftAlarm = 0;   // M24 漂移告警
 
 // ---------------- 参数持久化（任务书 1(7)：断电保存、上电自动加载） ----------------
@@ -421,7 +494,35 @@ static void fillBlob(void *raw) {
   b.mode = g_outMode;
 }
 
-// 读一份快照；magic/版本/CRC 任一不符即视为无效
+// v0.9.15：标定合理性校验。
+// 2026-12-10 踩过一次真实事故：摇杆/扳机悬空时 ADC 五路同时读满（3135 mV），
+// 此时按 z 会把"悬空满值"当成中位存进 NVS，重启后整机标定全废、推杆没反应。
+// 3V3 供电下真实中位只可能落在 0.2—2.95 V 之间，落在外面一律判为无效。
+#define CAL_SANE_LO 200.0f
+#define CAL_SANE_HI 2950.0f
+static bool calSane(const void *raw) {
+  const ParamBlob &v = *(const ParamBlob *)raw;
+  const float c[5] = { v.cx, v.cy, v.cx2, v.cy2, v.tc };
+  for (int i = 0; i < 5; i++) {
+    if (c[i] < CAL_SANE_LO || c[i] > CAL_SANE_HI) return false;
+  }
+  if (v.tsp < 50.0f || v.tsn < 50.0f) return false;   // 扳机两侧行程不可能这么小
+  if (v.dz < 10.0f || v.dz > 400.0f) return false;    // 摇杆死区 10—400 mV
+  return true;
+}
+
+// 五路中位是否落在合理区间：c / z 赋值前先过这一关。
+// 悬空时五路会同时读到 3135 mV，一旦赋给 g_cal 就当场把在跑的标定弄废
+// （NVS 那边虽然会拒写，但 RAM 里的值已经脏了，必须重启才能恢复）。
+static bool centersOk(float lx, float ly, float rx, float ry, float t) {
+  const float a[5] = { lx, ly, rx, ry, t };
+  for (int i = 0; i < 5; i++) {
+    if (a[i] < CAL_SANE_LO || a[i] > CAL_SANE_HI) return false;
+  }
+  return true;
+}
+
+// 读一份快照；magic/版本/CRC/合理性任一不符即视为无效
 static bool readSlot(const char *key, void *outRaw) {
   ParamBlob &out = *(ParamBlob *)outRaw;
   if (!g_nvs.begin(NVS_NAMESPACE, true)) return false;
@@ -431,7 +532,12 @@ static bool readSlot(const char *key, void *outRaw) {
   g_nvs.end();
   if (!got) return false;
   if (out.magic != PARAM_MAGIC || out.ver != PARAM_VERSION) return false;
-  return blobCrc(&out) == out.crc;
+  if (blobCrc(&out) != out.crc) return false;
+  if (!calSane(&out)) {
+    Serial.printf("# nvs: slot %s failed sanity check, ignored\r\n", key);
+    return false;
+  }
+  return true;
 }
 
 static void saveParams() {
@@ -450,6 +556,13 @@ static void saveParams() {
 
   ParamBlob out;
   fillBlob(&out);
+  // v0.9.15：写得进也要写得住。中位明显不合理（悬空、断线、按着杆标定）时直接拒写，
+  // 免得一次误操作把两份槽都覆盖成废数据、重启后才发现在也回不去。
+  if (!calSane(&out)) {
+    Serial.printf("# nvs: center implausible (L=%.0f/%.0f R=%.0f/%.0f T=%.0f), refuse to write\r\n",
+                  out.cx, out.cy, out.cx2, out.cy2, out.tc);
+    return;
+  }
   out.seq = (sA > sB ? sA : sB) + 1;
   out.crc = blobCrc(&out);
 
@@ -572,7 +685,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.6");
+  g_oled.println("DWGC joystick v0.9.15");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -599,6 +712,13 @@ static uint8_t batPercent() {
 // 主循环延迟 25 ms 也远小于环形缓冲的 256 帧余量。
 static void oledDraw() {
   if (!g_oledOk || !g_oledOn) return;
+  // v0.9.9：改画原始采样值，不再画 pkt.*。
+  // pkt 是对外发送的报文，断链（g_linkLost=1）时轴值被强制回中成 0；
+  // 裸板调试没有客户端，屏幕上 X/Y/X2/Y2/T 就永远是 0，看着像"推杆没反应"。
+  // 断线回中只该作用于 UDP/HID 两条对外输出，本地显示必须看真实值 ——
+  // 2026-12-08 的 CSV 已经这样改过，这次把 OLED 补齐。
+  uint32_t wrNow = g_wr;
+  SampleRec s = g_ring[(wrNow - 1) & (RING_CAP - 1)];
   g_oled.clearDisplay();
   g_oled.setTextSize(1);
   g_oled.setTextColor(SSD1306_WHITE);
@@ -606,7 +726,7 @@ static void oledDraw() {
 
   const char *md = (g_outMode == OUT_HID) ? "HID "
                  : (g_outMode == OUT_UDP) ? "UDP " : "BOTH";
-  g_oled.printf("DWGC v0.9.6  out=%s\n", md);
+  g_oled.printf("DWGC v0.9.15 out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -621,12 +741,12 @@ static void oledDraw() {
   g_oled.printf("LNK %d %s %s\n", n, g_ackSeen ? "ack" : "stn",
                 g_linkLost ? "LOST" : "ok");
 
-  g_oled.printf("X %5d  Y %5d\n", pkt.x, pkt.y);
-  g_oled.printf("X2%5d  Y2%5d\n", pkt.x2, pkt.y2);
-  g_oled.printf("T %4d  btn %c%c%c\n", pkt.trig,
-                (pkt.buttons & 0x01) ? 'A' : '-',
-                (pkt.buttons & 0x02) ? 'B' : '-',
-                (pkt.buttons & 0x04) ? 'C' : '-');
+  g_oled.printf("X %5d  Y %5d\n", s.x, s.y);
+  g_oled.printf("X2%5d  Y2%5d\n", s.x2, s.y2);
+  g_oled.printf("T %4d  btn %c%c%c\n", s.trig,
+                (s.buttons & 0x01) ? 'A' : '-',
+                (s.buttons & 0x02) ? 'B' : '-',
+                (s.buttons & 0x04) ? 'C' : '-');
   g_oled.printf("dz %dmV  drift %s\n", (int)(g_cfg.joy_deadzone_mv + 0.5f),
                 g_driftAlarm ? "ALARM" : "ok");
   g_oled.printf("idle %lus %s\n",
@@ -677,6 +797,7 @@ void setup() {
   g_cfg.trig_full       = (float)TRIGGER_FULL;
   g_cfg.trig_curve      = TRIGGER_CURVE;
   g_cfg.trig_invert     = TRIGGER_INVERT;
+  g_cfg.axis_inv        = JS_AXIS_INV_MASK;
 
   // 极值先退回标称 ADC 量程；c 键标定时会被实测端点覆盖。
   // 必须放在 loadParams() 之前：loadParams 用这里当前值作 getFloat 的缺省参数，
@@ -776,7 +897,11 @@ void setup() {
   // 驱动从此只把配置放内存。必须在 WiFi.mode() 之前调用（core 在首次 mode() 时才 init）。
   WiFi.persistent(false);
   WiFi.mode(WIFI_AP);
-  bool apOk = WiFi.softAP(WIFI_SSID, WIFI_PASS);   // v0.9.4：返回值必须留，softAPIP() 判不了成败
+  bool apOk = WiFi.softAP(WIFI_SSID, WIFI_PASS, WIFI_CHANNEL, 0, WIFI_MAX_CONN);   // v0.9.4：返回值必须留，softAPIP() 判不了成败
+  // v0.9.8：关掉 modem sleep。AP 模式下开着省电会让信标间歇停发、TX 排队阻塞，
+  // 现象就是"扫描时有时无""握手到 authenticating 就断"以及主循环被 endPacket 卡住数秒。
+  // 等价 esp_wifi_set_ps(WIFI_PS_NONE)，对应 ESP-FAQ「disconnections → disable Modem-sleep」。
+  WiFi.setSleep(false);
   udp.begin(UDP_PORT);
 
   // 本地显示：OLED 找不到不会中止启动，只是把显示功能降级掉
@@ -789,13 +914,17 @@ void setup() {
   pkt.magic = PACKET_MAGIC;
   pkt.id    = DEVICE_ID;
 
-  Serial.printf("# DWGC joystick v0.9.6 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms\r\n",
+  // v0.9.13：横幅再带回 idle=，待机总开关是开着还是关着一眼可见
+  // （1 = 30 s 进待机、15 min 深度休眠；串口 s 可切）。
+  Serial.printf("# DWGC joystick v0.9.15 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS,
-                js_group_delay_ms(g_alpha, (float)SAMPLE_HZ));
+                js_group_delay_ms(g_alpha, (float)SAMPLE_HZ),
+                g_cfg.trig_invert, g_cfg.axis_inv, g_idleEn);
   // v0.9.4：AP 真假判定行。softap=1 且 ch 合理才是真的起来了；
   // softap=0 说明射频没起（供电跌落/驱动初始化失败），此时 WiFi 列表里必然搜不到。
-  Serial.printf("# ap: softap=%d ch=%d mode=%d txp=%d\r\n",
-                apOk ? 1 : 0, WiFi.channel(), (int)WiFi.getMode(), (int)WiFi.getTxPower());
+  Serial.printf("# ap: softap=%d ch=%d mode=%d txp=%d ps=%d\r\n",
+                apOk ? 1 : 0, WiFi.channel(), (int)WiFi.getMode(), (int)WiFi.getTxPower(),
+                (int)WiFi.getSleep());
   Serial.printf("# center L=%.0f/%.0f R=%.0f/%.0f T=%.0f mV | sample_cost=%lu us | AP=%s IP=%s\r\n",
                 g_cal.off_x, g_cal.off_y, g_cal.off_x2, g_cal.off_y2,
                 g_cal.trig_center_mv, (unsigned long)cost,
@@ -808,7 +937,16 @@ void setup() {
 void loop() {
   uint32_t now = (uint32_t)micros();
 
-  if (now - tLastSend >= SEND_PERIOD_US) {
+  // v0.9.8：发送周期按"有没有客户端"自适应。
+  //   有人听（station 在线，或刚掉线 1.5 s 内）→ 100 Hz，指标口径不变；
+  //   没人听 → 10 Hz 保活，避免对着空口 100 Hz 灌包把 TX 队列堵死、把主循环钉住。
+  uint8_t staNum = WiFi.softAPgetStationNum();
+  uint32_t mnow = millis();
+  if (staNum > 0) g_lastClientMs = mnow;
+  bool clientAlive = (staNum > 0) || (mnow - g_lastClientMs < CLIENT_GRACE_MS);
+  uint32_t sendPeriod = clientAlive ? SEND_PERIOD_US : SEND_PERIOD_IDLE_US;
+
+  if (now - tLastSend >= sendPeriod) {
     uint32_t wr = g_wr, rd = g_rd;
 
     if (wr != rd) {
@@ -838,9 +976,18 @@ void loop() {
         pkt.vbat    = s.vbat;
 
         // UDP 上报（16 B，100 帧/s = 1.6 kB/s）
+        // v0.9.8：夹一次计时。断链时空口没人确认，endPacket() 可能阻塞几百 ms 到数秒；
+        // 阻塞本身取消不掉，但至少要能被统计出来（串口 hz 行的 stall / stallmax），
+        // 而不是像 v0.9.6 那样只表现为 seq 停滞、被上位机误记成丢包。
+        uint32_t tTx = micros();
         udp.beginPacket(HOST_IP, UDP_PORT);
         udp.write((uint8_t *)&pkt, PACKET_SIZE);
         udp.endPacket();
+        uint32_t txUs = micros() - tTx;
+        if (txUs > TX_STALL_LOG_US) {
+          g_txStall++;
+          if (txUs > g_txStallMaxUs) g_txStallMaxUs = txUs;
+        }
       }
 
       // —— 游戏控制器输出（任务书 1(3) 的另一条）——
@@ -1076,7 +1223,7 @@ void loop() {
     tLastStat = millis();
     uint32_t n = g_dt_n;
     uint32_t avg = n ? (g_dt_sum / n) : 0;
-    Serial.printf("# hz=%lu dt_us min=%lu avg=%lu max=%lu cost=%lu drop=%lu bat=%.2fV low=%u drift=%u link=%u ack=%lu\r\n",
+    Serial.printf("# hz=%lu dt_us min=%lu avg=%lu max=%lu cost=%lu drop=%lu bat=%.2fV low=%u drift=%u link=%u ack=%lu stall=%lu stallmax_ms=%lu\r\n",
                   (unsigned long)g_hz_count,
                   (unsigned long)(g_dt_min == 0xFFFFFFFF ? 0 : g_dt_min),
                   (unsigned long)avg, (unsigned long)g_dt_max,
@@ -1084,7 +1231,8 @@ void loop() {
                   (unsigned long)g_drop,
                   (double)(g_railMv / 1000.0f),
                   (unsigned)g_batLow, (unsigned)g_driftAlarm,
-                  (unsigned)g_linkLost, (unsigned long)g_ackCnt);
+                  (unsigned)g_linkLost, (unsigned long)g_ackCnt,
+                  (unsigned long)g_txStall, (unsigned long)(g_txStallMaxUs / 1000UL));
     g_hz_count = 0;
     g_dt_n = 0; g_dt_sum = 0;
     g_dt_min = 0xFFFFFFFF; g_dt_max = 0;
@@ -1092,13 +1240,18 @@ void loop() {
 
   // 串口指令：c=一键校准(quick cal)，r=清极值，m=切输出模式，q=开关 CSV，i=网络信息，
   //           w=重开热点，p=Wi-Fi NVS 急救（v0.9.6），s=开关无操作待机/自动关机，
-  //           +=死区增，-=死区减
+  //           +=死区增，-=死区减，t=扳机方向取反（v0.9.11，不落盘），z=只重取中位（v0.9.14），v=原始 mV 回读（v0.9.15）
   while (Serial.available()) {
     char c = Serial.read();
     if (c == 'c') {
       uint32_t wr = g_wr;
       if (wr != g_rd) {
         SampleRec s = g_ring[(wr - 1) & (RING_CAP - 1)];
+        if (!centersOk(s.raw[0], s.raw[1], s.raw[2], s.raw[3], s.raw[4])) {
+          Serial.printf("# cal: refused, raw LX=%.0f LY=%.0f RX=%.0f RY=%.0f T=%.0f mV look disconnected\r\n",
+                        s.raw[0], s.raw[1], s.raw[2], s.raw[3], s.raw[4]);
+          continue;
+        }
         g_cal.off_x  = s.raw[0];
         g_cal.off_y  = s.raw[1];
         g_cal.off_x2 = s.raw[2];
@@ -1111,6 +1264,29 @@ void loop() {
                       g_cal.trig_center_mv);
         applyExtremes();   // 任务书 1(5)：零点 + 极值 → 完整校准曲线
         saveParams();      // 任务书 1(7)：校准结果立即落盘，断电不丢
+      }
+    } else if (c == 'z') {
+      // v0.9.14：只重取中位，不动实测量程。
+      // c 会把极值一起写，而极值只认"本次上电后真正推到的端点"——
+      // 上电后没把每根轴推到底就按 c，会把 54..3135 这类实测端点退回标称 0..3100，
+      // 等于把标定做坏一次。中位漂移（松手还有几到几十 mV 输出、待机进不去）时用 z。
+      uint32_t wr = g_wr;
+      if (wr != g_rd) {
+        SampleRec s = g_ring[(wr - 1) & (RING_CAP - 1)];
+        if (!centersOk(s.raw[0], s.raw[1], s.raw[2], s.raw[3], s.raw[4])) {
+          Serial.printf("# zero: refused, raw LX=%.0f LY=%.0f RX=%.0f RY=%.0f T=%.0f mV look disconnected\r\n",
+                        s.raw[0], s.raw[1], s.raw[2], s.raw[3], s.raw[4]);
+          continue;
+        }
+        g_cal.off_x  = s.raw[0];
+        g_cal.off_y  = s.raw[1];
+        g_cal.off_x2 = s.raw[2];
+        g_cal.off_y2 = s.raw[3];
+        g_cal.trig_center_mv = s.raw[4];
+        Serial.printf("# zero: center L=%.0f/%.0f R=%.0f/%.0f T=%.0f mV (spans untouched)\r\n",
+                      g_cal.off_x, g_cal.off_y, g_cal.off_x2, g_cal.off_y2,
+                      g_cal.trig_center_mv);
+        saveParams();
       }
     } else if (c == 'r') {
       // 极值重新学习：换了电位器、或发现曲线被一次误操作带偏时用
@@ -1140,10 +1316,11 @@ void loop() {
     } else if (c == 'w') {
       // v0.9.4：AP 重试 + 状态回读。若启动时 softap=0（射频没起），
       // 敲一次 w 当场重试，不必拔电重启；重试成功即刻开始发信标。
-      bool ok = WiFi.softAP(WIFI_SSID, WIFI_PASS);
-      Serial.printf("# ap: softap=%d ch=%d mode=%d txp=%d clients=%d ip=%s\r\n",
+      bool ok = WiFi.softAP(WIFI_SSID, WIFI_PASS, WIFI_CHANNEL, 0, WIFI_MAX_CONN);
+      WiFi.setSleep(false);     // v0.9.8：重开热点也把 modem sleep 关掉
+      Serial.printf("# ap: softap=%d ch=%d mode=%d txp=%d ps=%d clients=%d ip=%s\r\n",
                     ok ? 1 : 0, WiFi.channel(), (int)WiFi.getMode(),
-                    (int)WiFi.getTxPower(), WiFi.softAPgetStationNum(),
+                    (int)WiFi.getTxPower(), (int)WiFi.getSleep(), WiFi.softAPgetStationNum(),
                     WiFi.softAPIP().toString().c_str());
     } else if (c == 'p') {
       // v0.9.6：Wi-Fi NVS 急救。清 nvs.net80211 与 phy 两个命名空间后重启，
@@ -1169,6 +1346,25 @@ void loop() {
                     g_idleEn ? "on" : "off",
                     (unsigned long)(IDLE_SLEEP_MS / 1000UL),
                     (unsigned long)(IDLE_POWEROFF_MS / 1000UL));
+    } else if (c == 't') {
+      // v0.9.11：扳机方向运行时切换。方向这种东西只能上手试，试错一次重编烧录要两分钟，
+      // 现场按一个字符就翻，比改 TRIGGER_INVERT 重烧划算。
+      // 不落盘：重启回到 config.h 的 TRIGGER_INVERT，避免"手滑按一下"被永久记住。
+      g_cfg.trig_invert = !g_cfg.trig_invert;
+      Serial.printf("# trig: invert=%d (push down -> %s)\r\n",
+                    g_cfg.trig_invert, g_cfg.trig_invert ? "+1000" : "-1000");
+    } else if (c == 'v') {
+      // v0.9.15：原始 mV 回读。判断"接线脱开/ADC 悬空"最直接的手段：
+      // 五路同时接近 3135 mV 就是悬空（输入被拉到 3V3），不是杆子推到边了。
+      uint32_t wr = g_wr;
+      if (wr != g_rd) {
+        SampleRec s = g_ring[(wr - 1) & (RING_CAP - 1)];
+        Serial.printf("# raw mV: LX=%.0f LY=%.0f RX=%.0f RY=%.0f T=%.0f VBAT=%.1f\r\n",
+                      s.raw[0], s.raw[1], s.raw[2], s.raw[3], s.raw[4], s.raw[5]);
+        Serial.printf("# zero mV: LX=%.0f LY=%.0f RX=%.0f RY=%.0f T=%.0f\r\n",
+                      g_cal.off_x, g_cal.off_y, g_cal.off_x2, g_cal.off_y2,
+                      g_cal.trig_center_mv);
+      }
     } else if (c == '+' || c == '-') {
       // M6 要求死区半径 3%—8% 可调、默认 5%。原来只能是编译期常量，改一次要重编烧写，
       // 现场根本没法调到合适的值。这里给运行时步进：每步 15 mV ≈ 1%，

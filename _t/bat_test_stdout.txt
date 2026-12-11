@@ -1,0 +1,13 @@
+============================================================
+  DWGC UDP Receiver  v0.5
+  listen : 0.0.0.0:4210
+  output : D:\DWGC\_t\udp_log.csv
+------------------------------------------------------------
+  [net] lines containing 192.168.4 (expect exactly one):
+------------------------------------------------------------
+  Wait for: listening 0.0.0.0:4210
+  Then one line per second: recv / lost / rate
+  Press Ctrl+C to stop.
+============================================================
+
+监听 0.0.0.0:4210 -> _t\udp_log.csv（Ctrl+C 结束）

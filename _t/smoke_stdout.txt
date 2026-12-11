@@ -1,0 +1,5 @@
+[09:49:58] serial open, capturing 6 s ...
+[09:50:04] done: udp frames=-1, serial lines=6
+files:
+  D:\DWGC\_t\udp_smoke.csv
+  D:\DWGC\_t\serial_smoke.log

@@ -1,6 +1,8 @@
-$app = New-Object -ComObject KWps.Application
-$app.Visible = $false
+﻿$ErrorActionPreference = "Continue"
+$app = [Runtime.InteropServices.Marshal]::GetActiveObject("Kwps.Application")
+if ($app -eq $null) { "no-app"; exit }
 foreach ($d in $app.Documents) {
-  if ($d.FullName -like "*模板版*") { Write-Output ("closing " + $d.FullName); $d.Close(0) }
+    "doc:" + $d.FullName
+    if ($d.FullName -like "*王阳-2025520957*") { $d.Close(0); "closed" }
 }
-$app.Quit()
+foreach ($d in $app.Documents) { "left:" + $d.FullName }

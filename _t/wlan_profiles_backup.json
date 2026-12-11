@@ -1,0 +1,78 @@
+[
+  {
+    "Name": "Turbo3",
+    "Mode": "Connect manually"
+  },
+  {
+    "Name": "DWGC-AP",
+    "Mode": "Connect manually"
+  },
+  {
+    "Name": "CQUST",
+    "Mode": "Connect manually"
+  },
+  {
+    "Name": "LAPTOP-9VKBJL17 8983",
+    "Mode": "Connect automatically"
+  },
+  {
+    "Name": "CQUST-M-3331",
+    "Mode": "Connect manually"
+  },
+  {
+    "Name": "ESP32-S3_Hotspot",
+    "Mode": "Connect manually"
+  },
+  {
+    "Name": "2203873",
+    "Mode": "Connect manually"
+  },
+  {
+    "Name": "CQUST-T",
+    "Mode": "Connect manually"
+  },
+  {
+    "Name": "CQUST-M-3330",
+    "Mode": "Connect manually"
+  },
+  {
+    "Name": "17-6",
+    "Mode": "Connect automatically"
+  },
+  {
+    "Name": "CQUST-M-3429",
+    "Mode": "Connect manually"
+  },
+  {
+    "Name": "iPhone",
+    "Mode": "Connect manually"
+  },
+  {
+    "Name": "cqtbi",
+    "Mode": "Connect manually"
+  },
+  {
+    "Name": "K70",
+    "Mode": "unknown"
+  },
+  {
+    "Name": "Redmi Turbo 3",
+    "Mode": "Connect automatically"
+  },
+  {
+    "Name": "TP-LINK_00B4",
+    "Mode": "Connect manually"
+  },
+  {
+    "Name": "Redmi 7",
+    "Mode": "Connect manually"
+  },
+  {
+    "Name": "Shady",
+    "Mode": "Connect manually"
+  },
+  {
+    "Name": "CMCC-mgY3",
+    "Mode": "Connect automatically"
+  }
+]

@@ -1,0 +1,12 @@
+# calibrated center L=1551/1559 R=1577/1543 T=1569 mV
+# ext LX: 54..3135 mV  center 1551  -> use 54..3135
+# ext LY: 1403..2167 mV  center 1559  -> use 1403..2167
+# ext RX: 70..3135 mV  center 1577  -> use 70..3135
+# ext RY: 1153..1805 mV  center 1543  -> use 1153..1805
+# ext TRIG: 20..3135 mV center 1569 -> span -1549/+1566
+# nvs: saved cfgA seq=3 crc=3B99
+# hz=200 dt_us min=4704 avg=5000 max=5296 cost=907 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
+# hz=200 dt_us min=4781 avg=5000 max=5215 cost=907 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
+# hz=200 dt_us min=4800 avg=5000 max=5193 cost=907 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
+# hz=200 dt_us min=4884 avg=4999 max=5116 cost=907 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0
+

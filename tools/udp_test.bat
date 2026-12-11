@@ -1,24 +1,37 @@
 @echo off
-chcp 65001 >nul
-title DWGC UDP 接收端
+title DWGC UDP Receiver
 cd /d D:\DWGC
 
+set "PY=python"
+where python >nul 2>nul
+if errorlevel 1 goto try_path
+goto run
+
+:try_path
+set "PY=%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
+if exist "%PY%" goto run
+echo [ERROR] Python not found. Install Python 3 or add it to PATH.
+echo Try: "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" --version
+pause
+exit /b 1
+
+:run
 echo ============================================================
-echo   DWGC UDP 接收端  v0.3
-echo   监听     : 0.0.0.0:4210
-echo   期望来源 : 192.168.4.1（DWGC-AP 网关）
-echo   本机 IP  : 192.168.4.2（若不是，请先 ipconfig 检查）
-echo   保存到   : D:\DWGC\_t\udp_log.csv
+echo   DWGC UDP Receiver  v0.5
+echo   listen : 0.0.0.0:4210
+echo   output : D:\DWGC\_t\udp_log.csv
 echo ------------------------------------------------------------
-echo   用法：连上 DWGC-AP 后运行本窗口，推杆按按键约 60 秒，
-echo         然后按 Ctrl+C 停止（会正常关闭文件），再按一次退出。
+echo   [net] lines containing 192.168.4 (expect exactly one):
+%SystemRoot%\System32\ipconfig.exe | %SystemRoot%\System32\findstr.exe /C:"192.168.4"
+echo ------------------------------------------------------------
+echo   Wait for: listening 0.0.0.0:4210
+echo   Then one line per second: recv / lost / rate
+echo   Press Ctrl+C to stop.
 echo ============================================================
 echo.
-
-python -u tools\udp_recv.py _t\udp_log.csv
-
+"%PY%" -u tools\udp_recv.py _t\udp_log.csv
 echo.
 echo ------------------------------------------------------------
-echo 接收端已退出。数据已写入 D:\DWGC\_t\udp_log.csv
+echo Receiver stopped. Data written to D:\DWGC\_t\udp_log.csv
 echo ------------------------------------------------------------
 pause

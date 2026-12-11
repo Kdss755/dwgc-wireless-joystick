@@ -1,22 +1,26 @@
-"""DWGC 体感摇杆 —— UDP 数据落盘工具 v0.3
+"""DWGC 体感摇杆 —— UDP 数据落盘工具 v0.4
 
-监听 UDP 4210，把 16 字节定长报文按行写入 CSV，并在控制台按秒打印
-收包率 / 丢包率 / 序号跳变。CSV 可直接给 latency_stats.py 出图。
+监听 UDP 4210，把 16 字节定长报文按行写入 CSV，并给出收包率 / 丢包归因。
 
-报文布局（小端 packed，PACKET_VERSION 2）：
-magic(u8) id(u8) seq(u16) x(i16) y(i16) x2(i16) y2(i16) trig(i16) buttons(u8) vbat(u8)
-x/y = 左摇杆，x2/y2 = 右摇杆，均为 ±2000；trig 为 ±1000，中位 0。
-
-v0.3 起本工具也回 ack：收到心跳（magic 0xA6）就回 2 字节 {0xA7,0x01}。
-固件靠这个 300 ms 级的 ack 判为断线（方案书 M15）。不回 ack 的老工具仍能用，
-固件会自动退回「无客户端 + 3 s」的兜底判据，只是达不到 M15 的口径。
+v0.4 相对 v0.3 的改动（2026-12-10，针对 udp_log.csv 复核发现的问题）：
+  1) 时间轴改用单调时钟 time.perf_counter()，CSV 末尾新增 t_mono_ms 列；
+     t_ms 仍是墙钟（兼容旧脚本），但任何间隔/抖动计算都用 t_mono_ms。
+  2) socket 接收缓冲提到 2 MB，避免秒级卡顿就把内核队列冲爆。
+  3) 收包循环只做 recv + 入队，落盘/统计/打印全部交给独立线程。
+     v0.3 在循环里每秒 flush + print，控制台被点选（QuickEdit）或杀软扫盘
+     就会把整个循环冻住几秒，表现成"同一毫秒里 seq 突然跳掉"的假丢包。
+  4) 丢包归因：区分"同毫秒跳变"（dt<=0.5 ms，收端缓冲丢）与"真断流"（dt 大）。
+  5) gap 上限保护：>5000 的跳变视为乱序/重连，单独计入乱序，不再一口气
+     记 65535 个丢包。
 
 用法：python udp_recv.py [输出文件] [监听端口]
 """
 import csv
+import queue
 import socket
 import struct
 import sys
+import threading
 import time
 
 MAGIC = 0xA5
@@ -26,8 +30,54 @@ ACK = bytes([ACK_MAGIC, 0x01])
 FMT = "<BBHhhhhhBB"        # magic id seq x y x2 y2 trig buttons vbat
 SIZE = struct.calcsize(FMT)
 assert SIZE == 16, "报文必须 16 字节，与固件 PACKET_SIZE 一致"
-HB_FMT = "<BBHIHBBBBBB"    # 心跳：magic id seq uptime rail_mv bat_low mode clients drift flags rsv
+HB_FMT = "<BBHIHBBBBBB"
 assert struct.calcsize(HB_FMT) == 16, "心跳必须 16 字节，与固件 HB_SIZE 一致"
+
+HEADER = ["t_ms", "seq", "x", "y", "x2", "y2", "trig", "buttons", "vbat", "lost", "t_mono_ms"]
+GAP_GUARD = 5000          # 超过这个跳变一律当乱序/重连，不计入丢包
+RCVBUF_BYTES = 2 * 1024 * 1024
+
+stats = {
+    "total": 0, "lost": 0, "lost_zero_dt": 0, "lost_flow": 0,
+    "reorder": 0, "hb": 0, "dup": 0, "last_mono": None,
+}
+stats_lock = threading.Lock()
+stop_flag = threading.Event()
+
+
+def writer_loop(path: str, q: "queue.Queue", t_start: float) -> None:
+    """唯一写盘/打印线程：recv 循环永远不会因为磁盘或控制台阻塞。"""
+    with open(path, "w", newline="", encoding="utf-8", buffering=1 << 20) as fh:
+        w = csv.writer(fh)
+        w.writerow(HEADER)
+        last_flush = time.perf_counter()
+        last_print = last_flush
+        while not stop_flag.is_set() or not q.empty():
+            try:
+                item = q.get(timeout=0.2)
+            except queue.Empty:
+                item = None
+            if item is not None:
+                w.writerow(item)
+            now = time.perf_counter()
+            if now - last_flush >= 2.0:
+                fh.flush()                  # 2 s 落一次盘，进程被杀最多丢 2 s
+                last_flush = now
+            if now - last_print >= 2.0:
+                last_print = now
+                with stats_lock:
+                    s = dict(stats)
+                tot = s["total"]
+                lost = s["lost"]
+                silent = 0.0 if s["last_mono"] is None else (now - s["last_mono"])
+                print(
+                    "收 %d 包  丢 %d 包  丢包率 %.2f%%  | 同毫秒丢 %d  真断流丢 %d"
+                    "  | ack %d  乱序 %d  重复 %d  静默 %.1fs  运行 %.0fs"
+                    % (tot, lost, 100.0 * lost / max(tot + lost, 1),
+                       s["lost_zero_dt"], s["lost_flow"],
+                       s["hb"], s["reorder"], s["dup"], silent, now - t_start),
+                    flush=True,
+                )
 
 
 def main() -> None:
@@ -35,33 +85,40 @@ def main() -> None:
     port = int(sys.argv[2]) if len(sys.argv) > 2 else 4210
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, RCVBUF_BYTES)
+        real_buf = sock.getsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF)
+    except OSError:
+        real_buf = 0
     sock.bind(("0.0.0.0", port))
-    sock.settimeout(1.0)
+    sock.settimeout(0.5)
 
-    print(f"监听 0.0.0.0:{port} -> {out}（Ctrl+C 结束）")
+    print(f"监听 0.0.0.0:{port} -> {out}（接收缓冲 {real_buf // 1024} KB，Ctrl+C 结束）")
 
-    total, lost, last_seq, last_t = 0, 0, None, time.time()
-    hb_n, hb_last_t = 0, 0.0
-    with open(out, "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
-        w.writerow(["t_ms", "seq", "x", "y", "x2", "y2", "trig", "buttons", "vbat", "lost"])
+    q: "queue.Queue" = queue.Queue()
+    t_start = time.perf_counter()
+    th = threading.Thread(target=writer_loop, args=(out, q, t_start), daemon=True)
+    th.start()
 
+    last_seq = None
+    last_mono = None
+    try:
         while True:
             try:
-                pkt, addr = sock.recvfrom(64)
+                pkt, addr = sock.recvfrom(2048)
             except socket.timeout:
                 continue
             if len(pkt) < 2:
                 continue
 
-            # 心跳：立刻回 ack，让固件能判 300 ms 级断线（M15）
+            # 心跳：立刻回 ack，固件靠这个判 300 ms 级断线（M15）
             if pkt[0] == HB_MAGIC:
                 try:
                     sock.sendto(ACK, addr)
                 except OSError:
                     pass
-                hb_n += 1
-                hb_last_t = time.time()
+                with stats_lock:
+                    stats["hb"] += 1
                 continue
 
             if len(pkt) < SIZE:
@@ -70,28 +127,43 @@ def main() -> None:
             if magic != MAGIC:
                 continue
 
-            if last_seq is not None:
-                gap = (seq - last_seq) & 0xFFFF
-                if gap > 1:
-                    lost += gap - 1
-            last_seq = seq
-            total += 1
+            mono = time.perf_counter()
+            dt_ms = 0.0 if last_mono is None else (mono - last_mono) * 1000.0
 
-            w.writerow([round(time.time() * 1000, 1), seq, x, y, x2, y2, trig, btn,
-                        round(vbat / 10.0, 1), lost])
+            with stats_lock:
+                if last_seq is not None:
+                    gap = (seq - last_seq) & 0xFFFF
+                    if gap == 0:
+                        stats["dup"] += 1
+                    elif gap == 1:
+                        pass
+                    elif gap > GAP_GUARD:
+                        stats["reorder"] += 1       # 乱序/重连，不当丢包
+                    else:
+                        stats["lost"] += gap - 1
+                        if dt_ms <= 0.5:
+                            stats["lost_zero_dt"] += gap - 1
+                        else:
+                            stats["lost_flow"] += gap - 1
+                stats["total"] += 1
+                stats["last_mono"] = mono
+                lost_total = stats["lost"]
+                last_seq = seq
+                last_mono = mono
 
-            now = time.time()
-            if now - last_t >= 1.0:
-                fh.flush()          # 每秒落盘一次，进程被强制结束时最多丢 1 秒
-                hb_rate = "心跳停" if (not hb_last_t or now - hb_last_t > 0.5) else "心跳正常"
-                print(f"收 {total} 包  丢 {lost} 包  丢包率 {lost / max(total + lost, 1):.2%}"
-                      f"  ack 已回 {hb_n}  {hb_rate}",
-                      flush=True)
-                last_t = now
+            q.put((round(time.time() * 1000, 1), seq, x, y, x2, y2, trig, btn,
+                   round(vbat / 10.0, 1), lost_total, round(mono * 1000, 3)))
+    except KeyboardInterrupt:
+        pass
+    finally:
+        stop_flag.set()
+        th.join(timeout=5)
+        try:
+            sock.close()
+        except OSError:
+            pass
+        print("\n已停止，数据已写入文件。")
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except KeyboardInterrupt:
-        print("\n已停止，数据已写入文件。")
+    main()
