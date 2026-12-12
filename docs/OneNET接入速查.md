@@ -67,7 +67,7 @@ Payload：
 
 
 ```
-{"id":"1","version":"1.0","params":{"fw_ver":{"value":"v0.9.15"}}}
+{"id":"1","version":"1.0","params":{"fw_ver":{"value":"v0.9.23"}}}
 ```
 
 期望回执：
@@ -99,7 +99,7 @@ Payload：
 
 
 ```
-{"id":"2","version":"1.0","params":{"ev_boot":{"value":{"fw_ver":"v0.9.15","boot_cnt":1}}}}
+{"id":"2","version":"1.0","params":{"ev_boot":{"value":{"fw_ver":"v0.9.23","boot_cnt":1}}}}
 ```
 
 期望回执：
@@ -154,7 +154,7 @@ Payload：
 回复：$sys/061JZQe2c5/DWGC-01/thing/service/{identifier}/invoke_reply
 ```
 
-固件 v0.9.15 尚未实现 `set_reply` / `invoke_reply`，平台会显示 "下发失败"，属正常现象。做 OneNET 旁路托管时按 `cfg_pull`、`cfg_push`、`cfg_reset`、`ota_start`、`reboot` 五个服务逐个补。
+固件（当前 v0.9.23）尚未实现 `set_reply` / `invoke_reply`，平台会显示 "下发失败"，属正常现象。做 OneNET 旁路托管时按 `cfg_pull`、`cfg_push`、`cfg_reset`、`ota_start`、`reboot` 五个服务逐个补。
 
 注意：OneNET 新旧两版文档的 serve 主题形态不一致，一版是 `.../thing/service/{identifier}`，另一版是 `.../thing/service/{identifier}/invoke`。实现前以控制台「Topic 管理 → 物模型 Topic」里实际列出的为准，不要照抄博客。
 

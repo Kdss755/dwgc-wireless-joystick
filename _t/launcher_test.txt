@@ -1,0 +1,15 @@
+[launcher] C:\Users\Admin\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\pwsh\pwsh.exe
+
+==================================================================
+  DWGC M12/M13 延迟采集（1 m，RTT/2 口径）
+==================================================================
+
+  串口      : COM16
+  当前不在 DWGC-AP，正在连接...
+  本机 IP   : 192.168.4.2（板子 HOST_IP = 192.168.4.2）
+  Qt 运行库 : D:\QT\6.10.3\mingw_64\bin
+  上位机    : 启动 DWGC_Host.exe（它负责回 ack）
+
+  环境检查通过（-CheckOnly，未采集）
+
+---- finished. press any key to close ----

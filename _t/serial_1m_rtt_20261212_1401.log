@@ -1,0 +1,29 @@
+﻿# hz=200 dt_us min=4943 avg=5000 max=5040 cost=910 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4766 avg=4999 max=5259 cost=910 drop=0 bat=3.24V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4756 avg=5000 max=5249 cost=910 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4447 avg=5000 max=5585 cost=910 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4771 avg=4999 max=5201 cost=910 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4956 avg=5000 max=5041 cost=910 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4777 avg=4999 max=5257 cost=910 drop=0 bat=3.24V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4744 avg=5000 max=5231 cost=910 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4802 avg=5000 max=5231 cost=910 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4777 avg=4999 max=5224 cost=910 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4940 avg=5000 max=5052 cost=910 drop=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4783 avg=5000 max=5220 cost=910 drop=0 bat=3.24V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4794 avg=5000 max=5229 cost=910 drop=0 bat=3.24V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# drift: ALARM - still point moved, press c to recalibrate
+# hz=200 dt_us min=4195 avg=4999 max=5884 cost=910 drop=0 bat=3.24V low=0 drift=1 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4777 avg=5000 max=5221 cost=910 drop=0 bat=3.24V low=0 drift=1 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4961 avg=4999 max=5043 cost=910 drop=0 bat=3.24V low=0 drift=1 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4786 avg=5000 max=5204 cost=910 drop=0 bat=3.25V low=0 drift=1 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4746 avg=4999 max=5284 cost=910 drop=0 bat=3.25V low=0 drift=1 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4756 avg=5000 max=5234 cost=910 drop=0 bat=3.25V low=0 drift=1 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4711 avg=5000 max=5298 cost=910 drop=0 bat=3.25V low=0 drift=1 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4959 avg=4999 max=5042 cost=910 drop=0 bat=3.25V low=0 drift=1 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4779 avg=4999 max=5255 cost=910 drop=0 bat=3.25V low=0 drift=1 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4718 avg=5000 max=5277 cost=910 drop=0 bat=3.24V low=0 drift=1 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4779 avg=5000 max=5221 cost=910 drop=0 bat=3.24V low=0 drift=1 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4830 avg=4999 max=5211 cost=910 drop=0 bat=3.25V low=0 drift=1 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4961 avg=5000 max=5040 cost=910 drop=0 bat=3.25V low=0 drift=1 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4800 avg=4999 max=5227 cost=910 drop=0 bat=3.25V low=0 drift=1 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4721 avg=5000 max=5249 cost=910 drop=0 bat=3.
