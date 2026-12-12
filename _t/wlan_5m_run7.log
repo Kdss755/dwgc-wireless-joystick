@@ -1,0 +1,13 @@
+[15:10:05] START ip=192.168.4.2 ssid=DWGC-AP      SSID                   : DWGC-AP |     AP BSSID               : 12:bd:a3:63:00:9c |     Channel                : 1 |     Receive rate (Mbps)    : 150 |     Signal                 : 91%  |     Rssi                   : -47
+[15:10:15]  10s rows=1068 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 135 | Signal                 : 90% | Rssi                   : -47
+[15:10:25]  20s rows=1796 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 108 | Signal                 : 91% | Rssi                   : -47
+[15:10:35]  30s rows=2504 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 91% | Rssi                   : -47
+[15:10:46]  40s rows=3425 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 121.5 | Signal                 : 91% | Rssi                   : -47
+[15:10:55]  50s rows=4404 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 91% | Rssi                   : -47
+[15:11:05]  60s rows=5317 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 121.5 | Signal                 : 91% | Rssi                   : -47
+[15:11:15]  70s rows=6100 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 135 | Signal                 : 90% | Rssi                   : -47
+[15:11:26]  80s rows=6744 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 90% | Rssi                   : -47
+[15:11:35]  90s rows=7269 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 121.5 | Signal                 : 90% | Rssi                   : -47
+[15:11:45] 100s rows=8126 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 90% | Rssi                   : -47
+[15:11:55] 110s rows=8831 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 90% | Rssi                   : -47
+[15:12:06] 120s rows=9439 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 135 | Signal                 : 91% | Rssi                   : -47
