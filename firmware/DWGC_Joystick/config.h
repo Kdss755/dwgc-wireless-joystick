@@ -114,7 +114,7 @@
 // —— 网络 ——
 #define WIFI_SSID "DWGC-AP"
 #define WIFI_PASS "dwgc1234"
-#define WIFI_CHANNEL 1         // 2.4GHz 信道：ch1 最挤(8 个 AP)但兼容性最好；ch11(2 个 AP) 本机 AX201 握手失败，已退回
+#define WIFI_CHANNEL 11        // 2.4GHz 信道：12-11 实测 ch1 有 6 个强 AP(全≥81%)、ch6 有 11 个、ch11 只有 2 个；本次换 ch11 复测（旧注称 ch11 握手失败，疑为当时 softAP 未起，非信道问题）
 #define WIFI_MAX_CONN 2        // AP 最多允许 2 个客户端
 #define UDP_PORT 4210
 #define HOST_IP "192.168.4.2"   // 上位机固定 IP（AP 模式）

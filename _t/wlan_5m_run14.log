@@ -1,0 +1,13 @@
+[15:42:51] START ip=192.168.4.2 ssid=DWGC-AP      SSID                   : DWGC-AP |     AP BSSID               : 12:bd:a3:63:00:9c |     Channel                : 1 |     Receive rate (Mbps)    : 121.5 |     Signal                 : 93%  |     Rssi                   : -40
+[15:43:01]  10s rows=406 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 94% | Rssi                   : -39
+[15:43:11]  20s rows=713 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 65 | Signal                 : 93% | Rssi                   : -40
+[15:43:21]  30s rows=1109 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 93% | Rssi                   : -40
+[15:43:31]  40s rows=1469 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 93% | Rssi                   : -40
+[15:43:41]  50s rows=1842 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 93% | Rssi                   : -40
+[15:43:51]  60s rows=2287 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 94% | Rssi                   : -40
+[15:44:01]  70s rows=2678 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 95% | Rssi                   : -40
+[15:44:11]  80s rows=3508 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 95% | Rssi                   : -40
+[15:44:21]  90s rows=3892 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 121.5 | Signal                 : 95% | Rssi                   : -40
+[15:44:31] 100s rows=4062 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 46%
+[15:44:41] 110s rows=4190 ip=192.168.4.2 
+[15:44:51] 120s rows=4190 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 92% | Rssi                   : -44

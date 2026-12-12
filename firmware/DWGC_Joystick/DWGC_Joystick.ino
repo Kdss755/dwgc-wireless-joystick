@@ -1,6 +1,15 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.15
+// 无线体感游戏摇杆系统 —— 固件 v0.9.16
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
+//
+// v0.9.16 的改动（2026-12-11，RTT 观测）：
+//   M12/M13 要的是"端到端延迟"，而 16 B 报文没有时间戳，上位机只知道"什么时候收到"。
+//   加时间戳也解决不了：两端时钟无共同原点，50 ppm 晶振偏差 10 min 漂 30 ms，
+//   正好是 M12 上限（35 ms）的量级。故改用往返时间：心跳发出记 micros()，
+//   收到 ack 相减，单向延迟 ≈ RTT/2。
+//   ① hz 行新增 rtt_us min/avg/max/n（每秒一段统计窗）。
+//   ② 新增 l 命令：逐包打印 # rtt=x.xxx ms，用于导出分布算 P50/P95/σ。
+//   ③ 不动报文格式，PACKET_SIZE 仍 16、PACKET_VERSION 仍 2，上位机与所有脚本无需改。
 //
 // v0.9.15 的改动（2026-12-10，标定防呆）：
 //   事故：摇杆/扳机悬空时 ADC 五路同时读满 3135 mV，此时按 z 把"悬空满值"
@@ -428,6 +437,21 @@ static volatile uint32_t g_txStall   = 0;    // endPacket 阻塞超过 TX_STALL_
 static volatile uint32_t g_txStallMaxUs = 0; // 最长的一次 endPacket 耗时
 static volatile uint8_t  g_driftAlarm = 0;   // M24 漂移告警
 
+// ---------------- v0.9.16：心跳→ack 往返时间（M12/M13 的延迟口径） ----------------
+// 为什么不在 16 B 报文里加时间戳：设备 esp_timer 与 PC 时钟没有共同原点，单程时间戳必须
+// 先估 offset 并持续跟踪；而 50 ppm 的晶振偏差跑 10 min 就漂 30 ms，正好是 M12 上限的量级，
+// 一次校准的 offset 到测试末尾已经不可用。往返时间不需要时钟同步：发出时刻与收到时刻都在
+// 本机取，单向延迟 ≈ RTT/2（假设上下行路径对称）。
+// micros() 71 min 回绕，用无符号相减即可，只要 delta < 71 min 就正确。
+static volatile uint32_t g_hbSentUs  = 0;
+static volatile uint8_t  g_hbPending = 0;    // 1 = 已发心跳、等 ack
+static volatile uint32_t g_rttLastUs = 0;
+static volatile uint32_t g_rttMinUs  = 0xFFFFFFFFUL;
+static volatile uint32_t g_rttMaxUs  = 0;
+static volatile uint32_t g_rttSumUs  = 0;
+static volatile uint32_t g_rttN      = 0;    // 本统计窗内的样本数
+static uint8_t g_rttLog = 0;                 // 串口 'l' 开关：逐包打印 # rtt=，用于导出分布算 P50/P95
+
 // ---------------- 参数持久化（任务书 1(7)：断电保存、上电自动加载） ----------------
 // 存：四轴中位、扳机中位与两侧跨度、死区、折线参数、输出模式。
 // 不存：ADC 基准、滤波时间常数 —— 这些是硬件/算法常量，改了必须重编译，
@@ -685,7 +709,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.15");
+  g_oled.println("DWGC joystick v0.9.16");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -726,7 +750,7 @@ static void oledDraw() {
 
   const char *md = (g_outMode == OUT_HID) ? "HID "
                  : (g_outMode == OUT_UDP) ? "UDP " : "BOTH";
-  g_oled.printf("DWGC v0.9.15 out=%s\n", md);
+  g_oled.printf("DWGC v0.9.16 out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -916,7 +940,7 @@ void setup() {
 
   // v0.9.13：横幅再带回 idle=，待机总开关是开着还是关着一眼可见
   // （1 = 30 s 进待机、15 min 深度休眠；串口 s 可切）。
-  Serial.printf("# DWGC joystick v0.9.15 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d\r\n",
+  Serial.printf("# DWGC joystick v0.9.16 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS,
                 js_group_delay_ms(g_alpha, (float)SAMPLE_HZ),
                 g_cfg.trig_invert, g_cfg.axis_inv, g_idleEn);
@@ -1060,6 +1084,11 @@ void loop() {
       udp.beginPacket(HOST_IP, UDP_PORT);
       udp.write((uint8_t *)&hb, HB_SIZE);
       udp.endPacket();
+      // v0.9.16：记下"这一帧真的发出去了"的时刻，ack 回来时算往返。
+      // 放在 endPacket 之后而不是之前：endPacket 本身可能阻塞（stall 统计就是抓它），
+      // 记在之前会把阻塞时间算进 RTT，虚高且不稳定。
+      g_hbSentUs  = micros();
+      g_hbPending = 1;
     }
   }
 
@@ -1074,6 +1103,21 @@ void loop() {
       g_lastAckMs = millis();
       g_ackSeen   = 1;
       g_ackCnt++;
+      // v0.9.16：这条 ack 对应最近一次心跳，算出往返时间。
+      // 只算"有待确认心跳"的那些，避免把上位机连发/重复的 ack 当样本（会拉低均值、骗出好看的数）。
+      if (g_hbPending) {
+        uint32_t rtt = micros() - g_hbSentUs;
+        g_hbPending = 0;
+        g_rttLastUs = rtt;
+        g_rttSumUs += rtt;
+        g_rttN++;
+        if (rtt < g_rttMinUs) g_rttMinUs = rtt;
+        if (rtt > g_rttMaxUs) g_rttMaxUs = rtt;
+        if (g_rttLog) {
+          Serial.printf("# rtt=%lu.%03lu ms\r\n",
+                        (unsigned long)(rtt / 1000UL), (unsigned long)(rtt % 1000UL));
+        }
+      }
     }
   }
 
@@ -1223,7 +1267,9 @@ void loop() {
     tLastStat = millis();
     uint32_t n = g_dt_n;
     uint32_t avg = n ? (g_dt_sum / n) : 0;
-    Serial.printf("# hz=%lu dt_us min=%lu avg=%lu max=%lu cost=%lu drop=%lu bat=%.2fV low=%u drift=%u link=%u ack=%lu stall=%lu stallmax_ms=%lu\r\n",
+    uint32_t rttN = g_rttN;
+    uint32_t rttAvg = rttN ? (uint32_t)(g_rttSumUs / rttN) : 0;
+    Serial.printf("# hz=%lu dt_us min=%lu avg=%lu max=%lu cost=%lu drop=%lu bat=%.2fV low=%u drift=%u link=%u ack=%lu rtt_us min=%lu avg=%lu max=%lu n=%lu stall=%lu stallmax_ms=%lu\r\n",
                   (unsigned long)g_hz_count,
                   (unsigned long)(g_dt_min == 0xFFFFFFFF ? 0 : g_dt_min),
                   (unsigned long)avg, (unsigned long)g_dt_max,
@@ -1232,10 +1278,14 @@ void loop() {
                   (double)(g_railMv / 1000.0f),
                   (unsigned)g_batLow, (unsigned)g_driftAlarm,
                   (unsigned)g_linkLost, (unsigned long)g_ackCnt,
+                  (unsigned long)(g_rttMinUs == 0xFFFFFFFFUL ? 0 : g_rttMinUs),
+                  (unsigned long)rttAvg, (unsigned long)g_rttMaxUs, (unsigned long)rttN,
                   (unsigned long)g_txStall, (unsigned long)(g_txStallMaxUs / 1000UL));
     g_hz_count = 0;
     g_dt_n = 0; g_dt_sum = 0;
     g_dt_min = 0xFFFFFFFF; g_dt_max = 0;
+    // RTT 统计窗同步清零：每秒一段，导出后按窗算 P50/P95 或直接看 min/avg/max
+    g_rttMinUs = 0xFFFFFFFFUL; g_rttMaxUs = 0; g_rttSumUs = 0; g_rttN = 0;
   }
 
   // 串口指令：c=一键校准(quick cal)，r=清极值，m=切输出模式，q=开关 CSV，i=网络信息，
@@ -1365,6 +1415,12 @@ void loop() {
                       g_cal.off_x, g_cal.off_y, g_cal.off_x2, g_cal.off_y2,
                       g_cal.trig_center_mv);
       }
+    } else if (c == 'l') {
+      // v0.9.16：RTT 明细开关。默认只进 hz 行（每秒一行，看得到趋势）；
+      // 要算 P50/P95/σ 时打开，逐包打印 # rtt=，串口落盘后用 Python 统计。
+      // 不落盘：重启回默认关，避免长期 10 行/s 的日志灌爆串口缓冲、反过来影响采样节拍。
+      g_rttLog = !g_rttLog;
+      Serial.printf("# rttlog=%s\r\n", g_rttLog ? "on (每个 ack 一行)" : "off (仅 hz 行汇总)");
     } else if (c == '+' || c == '-') {
       // M6 要求死区半径 3%—8% 可调、默认 5%。原来只能是编译期常量，改一次要重编烧写，
       // 现场根本没法调到合适的值。这里给运行时步进：每步 15 mV ≈ 1%，

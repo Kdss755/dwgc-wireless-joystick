@@ -1,0 +1,61 @@
+﻿[14:31:34] START ip=192.168.4.2 ssid=DWGC-AP      SSID                   : DWGC-AP |     AP BSSID               : 12:bd:a3:63:00:9c |     Channel                : 1 |     Receive rate (Mbps)    : 81 |     Signal                 : 82%  |     Rssi                   : -60
+[14:31:45]  10s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 81 | Signal                 : 82% | Rssi                   : -60
+[14:31:55]  20s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 81 | Signal                 : 82% | Rssi                   : -60
+[14:32:05]  30s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 81 | Signal                 : 82% | Rssi                   : -60
+[14:32:15]  40s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 81 | Signal                 : 82% | Rssi                   : -60
+[14:32:24]  50s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 82% | Rssi                   : -60
+[14:32:35]  60s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 82% | Rssi                   : -60
+[14:32:45]  70s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 81 | Signal                 : 82% | Rssi                   : -60
+[14:32:55]  80s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 82% | Rssi                   : -60
+[14:33:05]  90s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 54 | Signal                 : 82% | Rssi                   : -60
+[14:33:15] 100s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 54 | Signal                 : 82% | Rssi                   : -60
+[14:33:25] 110s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 81% | Rssi                   : -60
+[14:33:35] 120s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 81% | Rssi                   : -60
+[14:33:45] 130s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 81% | Rssi                   : -60
+[14:33:55] 140s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 82% | Rssi                   : -61
+[14:34:05] 150s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 54 | Signal                 : 82% | Rssi                   : -61
+[14:34:14] 160s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 82% | Rssi                   : -61
+[14:34:25] 170s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 54 | Signal                 : 83% | Rssi                   : -61
+[14:34:35] 180s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 54 | Signal                 : 83% | Rssi                   : -61
+[14:34:45] 190s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 54 | Signal                 : 83% | Rssi                   : -61
+[14:34:54] 200s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 150 | Signal                 : 82% | Rssi                   : -61
+[14:35:05] 210s rows=0 ip=192.168.4.2 Channel                : 1 | Receive rate (Mbps)    : 135 | Signal                 : 80%
+[14:35:15] 220s rows=0 ip=192.168.4.2 
+[14:35:25] 230s rows=0 ip=192.168.4.2 
+[14:35:35] 240s rows=0 ip=192.168.4.2 
+[14:35:45] 250s rows=0 ip=192.168.4.2 
+[14:35:55] 260s rows=0 ip=192.168.4.2 
+[14:36:05] 270s rows=0 ip=192.168.4.2 
+[14:36:15] 280s rows=0 ip=192.168.4.2 
+[14:36:25] 290s rows=0 ip=192.168.4.2 
+[14:36:34] 300s rows=0 ip=192.168.4.2 
+[14:36:45] 310s rows=0 ip=192.168.4.2 
+[14:36:54] 320s rows=0 ip=192.168.4.2 
+[14:37:05] 330s rows=0 ip=192.168.4.2 
+[14:37:15] 340s rows=0 ip=192.168.4.2 
+[14:37:25] 350s rows=0 ip=192.168.4.2 
+[14:37:35] 360s rows=0 ip=192.168.4.2 
+[14:37:45] 370s rows=0 ip=192.168.4.2 
+[14:37:55] 380s rows=0 ip=192.168.4.2 
+[14:38:05] 390s rows=0 ip=192.168.4.2 
+[14:38:15] 400s rows=0 ip=192.168.4.2 
+[14:38:25] 410s rows=0 ip=192.168.4.2 
+[14:38:35] 420s rows=0 ip=192.168.4.2 
+[14:38:44] 430s rows=0 ip=192.168.4.2 
+[14:38:55] 440s rows=0 ip=192.168.4.2 
+[14:39:04] 450s rows=0 ip=192.168.4.2 
+[14:39:15] 460s rows=0 ip=192.168.4.2 
+[14:39:25] 470s rows=0 ip=192.168.4.2 
+[14:39:35] 480s rows=0 ip=192.168.4.2 
+[14:39:45] 490s rows=0 ip=192.168.4.2 
+[14:39:55] 500s rows=0 ip=192.168.4.2 
+[14:40:05] 510s rows=0 ip=192.168.4.2 
+[14:40:15] 520s rows=0 ip=192.168.4.2 
+[14:40:24] 530s rows=0 ip=192.168.4.2 
+[14:40:35] 540s rows=0 ip=192.168.4.2 
+[14:40:44] 550s rows=0 ip=192.168.4.2 
+[14:40:55] 560s rows=0 ip=192.168.4.2 
+[14:41:04] 570s rows=0 ip=192.168.4.2 
+[14:41:15] 580s rows=0 ip=192.168.4.2 
+[14:41:24] 590s rows=0 ip=192.168.4.2 
+[14:41:35] 600s rows=0 ip=192.168.4.2 
