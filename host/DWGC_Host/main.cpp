@@ -1,5 +1,5 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 上位机 v0.4
+// 无线体感游戏摇杆系统 —— 上位机 v0.5
 //
 // 三种数据源，同一套解析与绘图：
 //   1) UDP 4210   —— 板子实跑（16 字节定长报文）
@@ -7,7 +7,12 @@
 //   3) 演示模式    —— 无硬件时合成正弦+噪声，先把界面与统计跑通
 //
 // 五条通道分开画（LX/LY/RX/RY 量程 ±2100，T 量程 ±1100 双向），避免量纲混在一起。
-// 统计栏给出：包数、丢包率、实际刷新率、间隔抖动 σ。
+// 统计栏给出：包数、丢包率、数据到达率、间隔抖动 σ。
+//
+// v0.5（2026-12-12 夜，为补测 M20 上位机刷新率）：
+//   统计栏新增「重绘 xx Hz」——原来那个「刷新率」其实是**数据到达率**（1000/平均间隔），
+//   不等于界面真正重绘的次数，M20（≥60 fps）要的是后者。现在由 TracePlot 自己在
+//   paintEvent 里计数，每秒折算一次，两者分开显示，不再混为一谈。
 //
 // v0.4 起本程序要回 ack：每收到一个心跳（magic 0xA6）就回 2 字节 {0xA7,0x01}。
 // 固件靠它做 300 ms 级断线判定（方案书 M15）—— AP 的 station 表要等 inactivity
@@ -88,6 +93,7 @@ struct Sample {
 // ---------------- 三条通道的绘图区 ----------------
 class TracePlot : public QWidget {
 public:
+    quint64 paintCount = 0;   // v0.5：paintEvent 累计次数，M20 判「界面刷新率」用
     explicit TracePlot(QWidget *parent = nullptr) : QWidget(parent) {
         setMinimumHeight(320);
         setAutoFillBackground(true);
@@ -108,6 +114,7 @@ public:
 
 protected:
     void paintEvent(QPaintEvent *) override {
+        ++paintCount;   // v0.5：M20 用，界面真正重绘的次数（不等于数据到达次数）
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing, true);
         p.fillRect(rect(), QColor("#12161d"));
@@ -258,6 +265,24 @@ public:
         linkTimer.setInterval(250);
         connect(&linkTimer, &QTimer::timeout, this, [this] { tickLink(); });
         linkTimer.start();
+
+        // v0.5（M20）：每秒折算一次界面真正的重绘率。
+        // 注意与 accept() 里的「到达率」区分：那个是 1000/平均帧间隔，受丢包影响。
+        paintTimer.setInterval(1000);
+        connect(&paintTimer, &QTimer::timeout, this, [this] {
+            qint64 nowMs = clock.elapsed();
+            quint64 n = plot->paintCount;
+            if (paintLastMs > 0 && nowMs > paintLastMs) {
+                paintRate = double(n - lastPaintCount) * 1000.0 / double(nowMs - paintLastMs);
+            }
+            lastPaintCount = n;
+            paintLastMs = nowMs;
+            // 每秒把瞬时值也打到标准输出，便于脚本抓（无 GUI 时也能取）
+            if (paintRate > 0)
+                printf("paint %.1f Hz\n", paintRate);
+            fflush(stdout);
+        });
+        paintTimer.start();
 
         clock.start();
         switchSource(0);
@@ -450,12 +475,13 @@ private:
                 sd = std::sqrt(sd / intervals.size());
             }
             double rate = mean > 0 ? 1000.0 / mean : 0.0;
-            statLabel->setText(QString("包数 %1    丢包 %2（%3）    刷新率 %4 Hz    间隔 %5 ms    抖动 σ %6 ms")
+            statLabel->setText(QString("包数 %1    丢包 %2（%3）    到达率 %4 Hz    重绘 %7 Hz    间隔 %5 ms    抖动 σ %6 ms")
                                    .arg(total).arg(lost)
                                    .arg(total + lost > 0 ? QString::number(100.0 * lost / (total + lost), 'f', 2) + "%" : "-")
                                    .arg(rate, 0, 'f', 1)
                                    .arg(mean, 0, 'f', 1)
-                                   .arg(sd, 0, 'f', 2));
+                                   .arg(sd, 0, 'f', 2)
+                                   .arg(paintRate, 0, 'f', 1));
         }
     }
 
@@ -465,7 +491,10 @@ private:
     QLabel *numLabel{};
     QLabel *linkLabel{};
     QUdpSocket sock;
-    QTimer demoTimer, csvTimer, linkTimer;
+    QTimer demoTimer, csvTimer, linkTimer, paintTimer;
+    double paintRate = 0.0;          // v0.5：界面重绘率（Hz），M20 判据 ≥60
+    quint64 lastPaintCount = 0;
+    qint64 paintLastMs = 0;
     QFile csvFile;
     QElapsedTimer clock;
 

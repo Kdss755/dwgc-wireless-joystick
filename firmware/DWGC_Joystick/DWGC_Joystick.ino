@@ -1,6 +1,30 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.16
+// 无线体感游戏摇杆系统 —— 固件 v0.9.24
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
+//
+// v0.9.24 的改动（2026-12-12 夜，M14 对照实验 + 横幅版本号补齐）：
+//   ① config.h 新增 WIFI_LEGACY_ONLY，置 1 时 softAP 之后调
+//      esp_wifi_set_protocol(WIFI_IF_AP, 11B|11G)，AP 只跑传统速率，不开 11n，
+//      从而关掉 A-MPDU 聚合与块确认。用途：验证 12-12 的 5 m 长尾（max 40+ ms、
+//      偶发 60 s 黑洞）是否来自聚合重传。横幅新增 `# wifi: legacy_only=1 ...` 一行作证据。
+//   ② 横幅与 OLED 的版本号此前停在 v0.9.19（v0.9.20—v0.9.23 只改了日志文案没升版），
+//      本次统一报到 v0.9.24 —— 以后靠横幅就能确认板上到底跑的是哪一版。
+//
+// v0.9.18 的改动（2026-12-12，按键响应 M11）：
+//   M11 要求按键响应 ≤20 ms，此前零样本。口径：采样回调发现 buttons 跳变即记 micros()，
+//   该帧 endPacket() 返回后算差值 —— "按键被采样到 → 报文出队"。不含物理按下到被采样
+//   （≤5 ms，200 Hz）与空口传输（1 m 约 2—5 ms），报告须写明。
+//   ① 采样回调加跳变打点（prevBtn 比较），主循环发帧后结算。
+//   ② hz 行新增 key_n / key_avg_us / key_max_us / key_last_us（按秒开窗，last 保留）。
+//   ③ 报文格式不变，上位机与脚本无需改。
+//
+// v0.9.17 的改动（2026-12-12，M2 帧率）：
+//   实测只有 95 fps，而采样侧 dt_us avg=5000、drop=0 一直干净。定位在发送相位：
+//   原来发完一帧写 tLastSend = now，把主循环每轮的固定迟到（OLED + 统计 + Wi-Fi 轮询，
+//   0.5—1 ms）全额累加进每个周期且永不补偿，10000/(10000+~500) ≈ 95 Hz，与实测吻合。
+//   ① 改为相位累加 tLastSend += sendPeriod，落后超 4 个周期才重锚，平均正好 100 Hz。
+//   ② hz 行新增 tx=（每秒实发数据帧数），M2 由串口自证，不再靠上位机数帧（混丢包）。
+//   ③ 报文格式不变，PACKET_SIZE 16、PACKET_VERSION 2，上位机与脚本无需改。
 //
 // v0.9.16 的改动（2026-12-11，RTT 观测）：
 //   M12/M13 要的是"端到端延迟"，而 16 B 报文没有时间戳，上位机只知道"什么时候收到"。
@@ -181,6 +205,8 @@
 #include "USB.h"
 #include "USBHIDGamepad.h"
 #include "esp_timer.h"
+#include "driver/rtc_io.h"   // v0.9.23：深睡前把按键上拉搬到 RTC 域，否则睡下去立刻被"按下"叫醒
+#include "esp_wifi.h"        // v0.9.24：WIFI_LEGACY_ONLY 用 esp_wifi_set_protocol 关掉 11n
 #include "esp_sleep.h"
 #include "pins.h"
 #include "config.h"
@@ -325,6 +351,23 @@ static void trackExtremes() {
   if (g_filt.trig > g_extTrigHi) g_extTrigHi = g_filt.trig;
 }
 
+// ---------------- v0.9.18：按键响应时延（M11 判据 ≤20 ms） ----------------
+// 口径：采样回调里发现 buttons 跳变就记 micros()（采样时刻，物理按下最多比它早 5 ms），
+//   该帧 endPacket() 返回后再算差值 —— 得到"按键被采样到 → 报文出队"的耗时。
+//   不含空口传输（1 m 实测 RTT/2 约 2—5 ms）与上位机渲染，报告必须写明。
+//   一旦有客户端，发送周期 10 ms，故理论最坏 ≈ 5（采样量化）+ 10（等发送）+ 发送耗时 ≈ 15 ms。
+static volatile uint32_t g_keyEdgeUs = 0;
+static volatile uint8_t  g_keyPend   = 0;
+static volatile uint32_t g_keyN      = 0;    // 本统计窗内计到的按键跳变次数
+static volatile uint32_t g_keySumUs  = 0;
+static volatile uint32_t g_keyMaxUs  = 0;
+static volatile uint32_t g_keyLastUs = 0;
+static volatile uint8_t  g_keyLog    = 0;    // 1 = 逐次打印 # key=（算 P50/P95 用），默认关
+
+// v0.9.22：最后一次被判为"有人在动"的轴值，唤醒时打印出来定位是谁把待机打断的
+static volatile int16_t  g_actX = 0, g_actY = 0, g_actTrig = 0;
+static volatile uint8_t  g_actBtn = 0;
+
 // ---------------- 采样回调（esp_timer 任务上下文，非中断） ----------------
 // 只做三件事：读 6 路 ADC、滤波映射、写环形缓冲。不打印、不联网、不阻塞。
 static void onSampleTimer(void *arg) {
@@ -365,16 +408,34 @@ static void onSampleTimer(void *arg) {
   js_map(&g_filt, &g_cal, &g_cfg, &ax);
   ax.buttons = readButtons();
 
+  // v0.9.18：按键跳变打点（M11）。放在采样回调里，记的是"这一拍看到按键变了"的时刻。
+  static uint8_t prevBtn = 0;
+  if (ax.buttons != prevBtn) {
+    g_keyEdgeUs = now;
+    g_keyPend   = 1;     // 已在等下一帧把新状态发出去，帧一发出就结算时延
+    prevBtn     = ax.buttons;
+  }
+
   // 无操作计时（任务书 1(6)）：任一轴有明显动作或任一按键按下，才算"有人在用"。
-  // v0.9.14：判据原来只要 ax 非 0 就算动作，但轴值过死区不等于"有人在动"——
-  // 本机扳机静止残差实测 −8（中位漂移约 37 mV，已越过 25 mV 死区），
-  // 采样回调每 5 ms 就刷新一次计时，30 s 待机永远进不去（M28 直接测不出）。
-  // 改成要求幅值 ≥ ACTIVITY_MIN（摇杆满量程的 0.8%、扳机的 1.6%），
-  // 真人推一下立刻超，静止残差过不去。
-  if (ax.buttons != 0 ||
+  // v0.9.14：判据原来只要 ax 非 0 就算动作，但轴值过死区不等于"有人在动"。
+  // v0.9.22（12-12 实测第三次才定稿）：静止时仍会有**单点尖峰**冒充动作。
+  //   实测 17:53:49 进待机后，18:05:13 被一次“resumed”打断，15 min 计时清零，
+  //   深休眠永远到不了。扳机自己也在慢漂（raw 1656→1886 mV，映射 82—137），偶尔冲过门槛。
+  //   改法：要求**连续 3 拍（15 ms）**都超阈值才算动作 —— 尖峰过不去，真推杆一秒两百多拍，
+  //   第一拍就记下时间，不会漏。同时记下最后一次超阈值的值，供唤醒时打印定位。
+  static uint8_t actCnt = 0;
+  bool actNow =
+      (ax.buttons != 0) ||
       abs((int)ax.x)    >= ACTIVITY_MIN || abs((int)ax.y)  >= ACTIVITY_MIN ||
       abs((int)ax.x2)   >= ACTIVITY_MIN || abs((int)ax.y2) >= ACTIVITY_MIN ||
-      abs((int)ax.trig) >= ACTIVITY_MIN) {
+      abs((int)ax.trig) >= ACTIVITY_MIN_TRIG;
+  if (actNow) {
+    if (actCnt < 3) actCnt++;
+    g_actX = ax.x; g_actY = ax.y; g_actTrig = ax.trig; g_actBtn = ax.buttons;
+  } else {
+    actCnt = 0;
+  }
+  if (actCnt >= 3) {
     g_lastActivityMs = millis();
   }
 
@@ -435,6 +496,8 @@ static volatile uint8_t  g_linkLost  = 0;    // 1 = 断线，数据帧轴值回�
 static volatile uint32_t g_lastClientMs = 0; // 最近一次有客户端在线的时刻（决定发送周期）
 static volatile uint32_t g_txStall   = 0;    // endPacket 阻塞超过 TX_STALL_LOG_US 的次数
 static volatile uint32_t g_txStallMaxUs = 0; // 最长的一次 endPacket 耗时
+static volatile uint32_t g_txCnt     = 0;    // 每秒实际发出的数据帧数（M2 判据用，串口自证）
+
 static volatile uint8_t  g_driftAlarm = 0;   // M24 漂移告警
 
 // ---------------- v0.9.16：心跳→ack 往返时间（M12/M13 的延迟口径） ----------------
@@ -709,10 +772,12 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.16");
+  g_oled.println("DWGC joystick v0.9.24");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
+  // v0.9.19：刷新任务放在 OLED 初始化之后起，先有设备再谈刷屏
+  xTaskCreatePinnedToCore(oledTask, "oled", 4096, nullptr, 1, nullptr, 0);
 }
 #endif
 
@@ -736,6 +801,7 @@ static uint8_t batPercent() {
 // 主循环延迟 25 ms 也远小于环形缓冲的 256 帧余量。
 static void oledDraw() {
   if (!g_oledOk || !g_oledOn) return;
+  if (g_wr == 0) return;   // v0.9.19：任务一起来就跑，环形缓冲还没有样本时先不画
   // v0.9.9：改画原始采样值，不再画 pkt.*。
   // pkt 是对外发送的报文，断链（g_linkLost=1）时轴值被强制回中成 0；
   // 裸板调试没有客户端，屏幕上 X/Y/X2/Y2/T 就永远是 0，看着像"推杆没反应"。
@@ -750,7 +816,7 @@ static void oledDraw() {
 
   const char *md = (g_outMode == OUT_HID) ? "HID "
                  : (g_outMode == OUT_UDP) ? "UDP " : "BOTH";
-  g_oled.printf("DWGC v0.9.16 out=%s\n", md);
+  g_oled.printf("DWGC v0.9.24 out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -778,7 +844,45 @@ static void oledDraw() {
                 g_standby ? "STANDBY" : "");
   g_oled.display();
 }
+
+// v0.9.19：OLED 刷新搬到独立任务。
+//   原来在主循环里每 500 ms 调一次 oledDraw()，一次全屏 = 1 KB I2C @400 kHz ≈ 25 ms，
+//   这 25 ms 里主循环（含发送判定）整段停住 —— 12-12 实测 M11 按键时延 max 26.1 ms，
+//   与这个数完全吻合（占空 5%，64 次按键撞 2—3 次）。
+//   搬到 core 0 的低优先级任务后，主循环只剩发送与统计，按键最坏 ≈ 采样 5 ms + 发送周期 10 ms。
+//   I2C 只有 OLED 一个设备，无需加锁；g_ring 是单生产者多读者，读快照安全。
+static void oledTask(void *arg) {
+  (void)arg;
+  for (;;) {
+    oledDraw();
+    vTaskDelay(pdMS_TO_TICKS(OLED_REFRESH_MS));
+  }
+}
 #endif
+
+// ---------------- 深度休眠入口（v0.9.23） ----------------
+// 自动关机与串口 o 命令共用这一处，避免两处逻辑漂移。
+static void doDeepSleep() {
+#if OLED_ENABLE
+  if (g_oledOk) { g_oled.clearDisplay(); g_oled.display(); }
+#endif
+  neopixelWrite(PIN_RGB, 0, 0, 0);
+  // 关键（12-12 实测踩到）：S3 深睡会关掉数字域的内部上拉。本机三只按键是纯 INPUT_PULLUP、
+  // 没有外部电阻，睡眠瞬间引脚悬空变低 → EXT1 ANY_LOW 立刻判成"按下" → **睡 1 秒就醒**
+  // （日志：18:48:21 auto power off，18:48:22 端口就回来了，18:48:52 重新进待机）。
+  // 所以在 RTC 域把 A/B 重新拉高，睡眠期间一直保持。
+  // 代价：RTC 上拉约 45 kΩ，两路合计多约 150 µA 静态电流，报告里的"≈10 µA"要按实测口径改写。
+  rtc_gpio_pullup_en((gpio_num_t)PIN_BTN_A);
+  rtc_gpio_pulldown_dis((gpio_num_t)PIN_BTN_A);
+  rtc_gpio_pullup_en((gpio_num_t)PIN_BTN_B);
+  rtc_gpio_pulldown_dis((gpio_num_t)PIN_BTN_B);
+  // 唤醒源 1：按键 A(18) / B(21) 任意拉低。C 键 GPIO47 不在 RTC 域（仅 0—21），不能做唤醒源。
+  const uint64_t mask = (1ULL << PIN_BTN_A) | (1ULL << PIN_BTN_B);
+  esp_sleep_enable_ext1_wakeup_io(mask, ESP_EXT1_WAKEUP_ANY_LOW);
+  // 唤醒源 2：RTC 定时器兜底。醒来等于复位重启，走一遍 setup —— 保证设备不会变砖。
+  esp_sleep_enable_timer_wakeup((uint64_t)POWEROFF_WAKE_PERIOD_S * 1000000ULL);
+  esp_deep_sleep_start();
+}
 
 // 板载 RGB 指示灯：没有 OLED 也有本地提示（任务书 1(6) 低电量提醒 / 无线异常本地提示）。
 // 亮度刻意压低，长时间盯着不刺眼；待机全灭。
@@ -790,6 +894,18 @@ static void ledUpdate() {
   else if (g_driftAlarm) { b = 255; r = 64; }    // 漂移：紫
   else                   { g = 24; }             // 正常：暗绿
   neopixelWrite(PIN_RGB, r, g, b);
+}
+
+// ---------------- v0.9.24：M14 对照实验的协议限制 ----------------
+// WIFI_LEGACY_ONLY=1 时把 AP 限定在 11b/11g，关掉 11n 与它的 A-MPDU 聚合，
+// 用于验证 5 m 长尾（成串丢包）是否来自聚合重传。softAP() 每次重开都会重置
+// 协议配置，所以 setup 与串口 w 重试两条路径都必须调用本函数。
+static void applyWifiProtocol() {
+#if WIFI_LEGACY_ONLY
+  esp_err_t err = esp_wifi_set_protocol(WIFI_IF_AP, WIFI_PROTOCOL_11B | WIFI_PROTOCOL_11G);
+  Serial.printf("# wifi: legacy_only=1 set_protocol=%s\r\n",
+                err == ESP_OK ? "ok" : esp_err_to_name(err));
+#endif
 }
 
 // ---------------- 初始化 ----------------
@@ -926,6 +1042,7 @@ void setup() {
   // 现象就是"扫描时有时无""握手到 authenticating 就断"以及主循环被 endPacket 卡住数秒。
   // 等价 esp_wifi_set_ps(WIFI_PS_NONE)，对应 ESP-FAQ「disconnections → disable Modem-sleep」。
   WiFi.setSleep(false);
+  applyWifiProtocol();   // v0.9.24：WIFI_LEGACY_ONLY 时只留 11b/11g（M14 对照）
   udp.begin(UDP_PORT);
 
   // 本地显示：OLED 找不到不会中止启动，只是把显示功能降级掉
@@ -940,7 +1057,7 @@ void setup() {
 
   // v0.9.13：横幅再带回 idle=，待机总开关是开着还是关着一眼可见
   // （1 = 30 s 进待机、15 min 深度休眠；串口 s 可切）。
-  Serial.printf("# DWGC joystick v0.9.16 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d\r\n",
+  Serial.printf("# DWGC joystick v0.9.24 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS,
                 js_group_delay_ms(g_alpha, (float)SAMPLE_HZ),
                 g_cfg.trig_invert, g_cfg.axis_inv, g_idleEn);
@@ -976,7 +1093,16 @@ void loop() {
     if (wr != rd) {
       SampleRec s = g_ring[(wr - 1) & (RING_CAP - 1)];  // 取最新一帧，保证延迟最低
       g_rd = wr;
-      tLastSend = now;
+
+      // v0.9.17：发送相位改成"累加"，不再重置到当前时刻。
+      //   原来 tLastSend = now 会把主循环每轮的固定迟到（OLED 刷新 + 统计 + Wi-Fi 轮询，
+      //   0.5—1 ms）全额累加进每一个发送周期，永远不会被补回来：
+      //   10000/(10000+~500) ≈ 95 Hz —— 正是 M2 实测 95 fps 的来源，空口与采样都没问题
+      //   （同期 dt_us avg=5000、drop=0 一直干净）。
+      //   累加后迟到会在下一周期被吃掉，平均正好 100 Hz；落后超过 4 个周期（待机恢复、
+      //   断链重连后的连发风险）就重锚，避免一次性补发一串。
+      tLastSend += sendPeriod;
+      if (now - tLastSend > sendPeriod * 4) tLastSend = now;
 
       // 断线回中（任务书 1(4)）：AP 下一个客户端都没有时，轴值强制归零。
       // 否则上位机重连后会先看到"卡在最后位置"的假输入 —— 手已经松开了，
@@ -1007,6 +1133,22 @@ void loop() {
         udp.beginPacket(HOST_IP, UDP_PORT);
         udp.write((uint8_t *)&pkt, PACKET_SIZE);
         udp.endPacket();
+        g_txCnt++;   // 只统计真的发出去了的帧，M2 由此可自证
+
+        // v0.9.18：这一帧把按键新状态带出去了，结算 M11 时延
+        if (g_keyPend) {
+          uint32_t d = (uint32_t)micros() - g_keyEdgeUs;
+          g_keyN++; g_keySumUs += d;
+          if (d > g_keyMaxUs) g_keyMaxUs = d;
+          g_keyLastUs = d;
+          g_keyPend   = 0;
+          // v0.9.19：逐次明细，按 k 打开。按键是离散事件，实际使用中一秒能按好几次，
+          // 所以不能默认常开，否则会灌满 CDC 缓冲、反过来拖慢主循环。
+          if (g_keyLog) {
+            Serial.printf("# key=%.2f ms btn=%u seq=%u\r\n",
+                          d / 1000.0f, (unsigned)s.buttons, (unsigned)pkt.seq);
+          }
+        }
         uint32_t txUs = micros() - tTx;
         if (txUs > TX_STALL_LOG_US) {
           g_txStall++;
@@ -1180,7 +1322,9 @@ void loop() {
       ledUpdate();
     } else if (g_standby && idle < IDLE_SLEEP_MS) {
       g_standby = 0;
-      Serial.println("# idle: resumed");
+      // v0.9.22：把触发唤醒的轴值一起打出来，下一次被打断能直接定位是哪一路
+      Serial.printf("# idle: resumed (x=%d y=%d trig=%d btn=%u)\r\n",
+                    (int)g_actX, (int)g_actY, (int)g_actTrig, (unsigned)g_actBtn);
 #if OLED_ENABLE
       g_oledOn = true;
 #endif
@@ -1193,19 +1337,7 @@ void loop() {
     if (idle >= IDLE_POWEROFF_MS) {
       Serial.println("# idle: auto power off (deep sleep)");
       Serial.flush();
-#if OLED_ENABLE
-      if (g_oledOk) { g_oled.clearDisplay(); g_oled.display(); }
-#endif
-      neopixelWrite(PIN_RGB, 0, 0, 0);
-      // 唤醒源 1：按键 A(18) / B(21) 任意拉低。
-      //   注意两件事：①C 键接 GPIO47，不在 S3 的 RTC GPIO 域（仅 0—21），深睡做不了唤醒源；
-      //   ②S3 深睡时内部上拉关闭，模块若没有外部 10 kΩ 上拉，这一路本身也不成立。
-      //   所以下面必须保留定时器兜底，否则设备变成砖。
-      const uint64_t mask = (1ULL << PIN_BTN_A) | (1ULL << PIN_BTN_B);
-      esp_sleep_enable_ext1_wakeup_io(mask, ESP_EXT1_WAKEUP_ANY_LOW);
-      // 唤醒源 2：RTC 定时器兜底。到点醒来等于复位重启，走一遍 setup 即可。
-      esp_sleep_enable_timer_wakeup((uint64_t)POWEROFF_WAKE_PERIOD_S * 1000000ULL);
-      esp_deep_sleep_start();
+      doDeepSleep();
     }
 #endif
   }
@@ -1217,10 +1349,7 @@ void loop() {
     ledUpdate();
   }
 #if OLED_ENABLE
-  if (millis() - tLastOled >= OLED_REFRESH_MS) {
-    tLastOled = millis();
-    oledDraw();
-  }
+  // v0.9.19：屏幕刷新已搬到 oledTask（core 0），主循环里不再调用 oledDraw()
 #endif
 
   // —— 漂移检测（任务书 1(5) 的延伸，方案书 M24）——
@@ -1259,6 +1388,11 @@ void loop() {
       Serial.printf("# drift: %s\r\n",
                     any ? "ALARM - still point moved, press c to recalibrate"
                         : "cleared");
+      // 12-12：漂移不止是"角色自己走"，它还会抬高空载轴值，让待机与自动关机失效
+      // （ACTIVITY_MIN 已提到 60 兜住小漂移，但漂到 3% 以上仍会打死待机）。
+      if (any) {
+        Serial.println("# hint: 零点已偏出 ACTIVITY_MIN 的余量，待机/自动关机可能不再触发，按 z 重取中位");
+      }
     }
   }
 
@@ -1269,12 +1403,17 @@ void loop() {
     uint32_t avg = n ? (g_dt_sum / n) : 0;
     uint32_t rttN = g_rttN;
     uint32_t rttAvg = rttN ? (uint32_t)(g_rttSumUs / rttN) : 0;
-    Serial.printf("# hz=%lu dt_us min=%lu avg=%lu max=%lu cost=%lu drop=%lu bat=%.2fV low=%u drift=%u link=%u ack=%lu rtt_us min=%lu avg=%lu max=%lu n=%lu stall=%lu stallmax_ms=%lu\r\n",
+    uint32_t keyN = g_keyN;
+    uint32_t keyAvg = keyN ? (uint32_t)(g_keySumUs / keyN) : 0;
+    Serial.printf("# hz=%lu dt_us min=%lu avg=%lu max=%lu cost=%lu drop=%lu tx=%lu key_n=%lu key_avg_us=%lu key_max_us=%lu key_last_us=%lu bat=%.2fV low=%u drift=%u link=%u ack=%lu rtt_us min=%lu avg=%lu max=%lu n=%lu stall=%lu stallmax_ms=%lu\r\n",
                   (unsigned long)g_hz_count,
                   (unsigned long)(g_dt_min == 0xFFFFFFFF ? 0 : g_dt_min),
                   (unsigned long)avg, (unsigned long)g_dt_max,
                   (unsigned long)g_sampleCost,
                   (unsigned long)g_drop,
+                  (unsigned long)g_txCnt,
+                  (unsigned long)keyN, (unsigned long)keyAvg,
+                  (unsigned long)g_keyMaxUs, (unsigned long)g_keyLastUs,
                   (double)(g_railMv / 1000.0f),
                   (unsigned)g_batLow, (unsigned)g_driftAlarm,
                   (unsigned)g_linkLost, (unsigned long)g_ackCnt,
@@ -1282,6 +1421,8 @@ void loop() {
                   (unsigned long)rttAvg, (unsigned long)g_rttMaxUs, (unsigned long)rttN,
                   (unsigned long)g_txStall, (unsigned long)(g_txStallMaxUs / 1000UL));
     g_hz_count = 0;
+    g_txCnt = 0;          // 每秒窗口清零，hz 行的 tx= 就是这一秒实发帧数
+    g_keyN = 0; g_keySumUs = 0; g_keyMaxUs = 0;   // 按键时延同样按秒开窗，key_last_us 保留
     g_dt_n = 0; g_dt_sum = 0;
     g_dt_min = 0xFFFFFFFF; g_dt_max = 0;
     // RTT 统计窗同步清零：每秒一段，导出后按窗算 P50/P95 或直接看 min/avg/max
@@ -1368,6 +1509,7 @@ void loop() {
       // 敲一次 w 当场重试，不必拔电重启；重试成功即刻开始发信标。
       bool ok = WiFi.softAP(WIFI_SSID, WIFI_PASS, WIFI_CHANNEL, 0, WIFI_MAX_CONN);
       WiFi.setSleep(false);     // v0.9.8：重开热点也把 modem sleep 关掉
+      applyWifiProtocol();      // v0.9.24：重开热点会重置协议，仅 11b/g 时要再设一次
       Serial.printf("# ap: softap=%d ch=%d mode=%d txp=%d ps=%d clients=%d ip=%s\r\n",
                     ok ? 1 : 0, WiFi.channel(), (int)WiFi.getMode(),
                     (int)WiFi.getTxPower(), (int)WiFi.getSleep(), WiFi.softAPgetStationNum(),
@@ -1421,6 +1563,18 @@ void loop() {
       // 不落盘：重启回默认关，避免长期 10 行/s 的日志灌爆串口缓冲、反过来影响采样节拍。
       g_rttLog = !g_rttLog;
       Serial.printf("# rttlog=%s\r\n", g_rttLog ? "on (每个 ack 一行)" : "off (仅 hz 行汇总)");
+    } else if (c == 'k') {
+      // v0.9.19：逐次打印按键时延（M11）。hz 行只有每秒的 n/avg/max，
+      // 要算 P50/P95 就必须有逐次明细；但按键在使用中很密，默认关。
+      g_keyLog = !g_keyLog;
+      Serial.printf("# keylog=%s\r\n", g_keyLog ? "on (每次按键一行)" : "off (仅 hz 行汇总)");
+    } else if (c == 'o') {
+      // v0.9.23：手动立刻进深睡。自动关机要等 15 min，现场验证唤醒源根本等不起；
+      // 这条命令让"睡下去会不会秒醒 / 按 A 能不能醒"十秒内就能验完。
+      // 不落盘，也不改任何状态：醒来即复位重启。
+      Serial.println("# manual power off (deep sleep)");
+      Serial.flush();
+      doDeepSleep();
     } else if (c == '+' || c == '-') {
       // M6 要求死区半径 3%—8% 可调、默认 5%。原来只能是编译期常量，改一次要重编烧写，
       // 现场根本没法调到合适的值。这里给运行时步进：每步 15 mV ≈ 1%，
