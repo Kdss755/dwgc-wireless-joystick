@@ -1,0 +1,7 @@
+长段落行距分布: [('None', 51), ('倍数1.0', 28), ('倍数162560', 15)]
+含数字run字体(前8): [('ascii=None ea=None size=None', 92), ('ascii=宋体 ea=None size=10.5', 80), ('ascii=黑体 ea=黑体 size=None', 18), ('ascii=None ea=宋体 size=10.5', 3), ('ascii=None ea=None size=14.0', 3), ('ascii=宋体 ea=None size=None', 2), ('ascii=Times New Roman ea=宋体 size=9.0', 2)]
+全部run字体(前8): [('ascii=宋体 ea=None size=10.5', 172), ('ascii=None ea=None size=None', 132), ('ascii=黑体 ea=黑体 size=None', 19), ('ascii=None ea=None size=14.0', 5), ('ascii=None ea=宋体 size=10.5', 3), ('ascii=宋体 ea=None size=None', 2), ('ascii=Times New Roman ea=宋体 size=9.0', 2), ('ascii=None ea=None size=10.5', 1)]
+续表格 1: rows=7 cols=3
+   | 表2.3  主要指标与验证方 | 表2.3  主要指标与验证方 | 表2.3  主要指标与验证方
+   | 任务书条款 | 任务书底线 | 本课题目标值与验证方法
+   | 校准与诊断 3(6) | 一键校准≤60 s；静置60 | 校准≤45 s（四轴五点、扳
