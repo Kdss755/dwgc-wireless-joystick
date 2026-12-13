@@ -1,0 +1,23 @@
+﻿使用串口 : COM16
+
+确认：五路都松手回中、板子静止。发 c 回读极值……
+  | # calibrated center L=1691/1695 R=1718/1681 T=1709 mV
+  # calibrated center L=1691/1695 R=1718/1681 T=1709 mV
+  | # ext LX: 113..3135 mV  center 1691  -> use 113..3135
+  | # ext LY: 100..3135 mV  center 1695  -> use 100..3135
+  | # ext RX: 19..3135 mV  center 1718  -> use 19..3135
+  | # ext RY: 100..3135 mV  center 1681  -> use 100..3135
+  | # ext TRIG: 115..3135 mV center 1709 -> span -1594/+1426
+  | # nvs: saved cfgB seq=10 crc=5088
+  # nvs: saved cfgB seq=10 crc=5088
+  | # hz=200 dt_us min=4954 avg=5000 max=5045 cost=909 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.26V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+  | # hz=200 dt_us min=4889 avg=5000 max=5111 cost=909 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.26V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+
+========== 极值表 ==========
+  LX      113 ..  3135 mV   span  3022   下端没到底
+  LY      100 ..  3135 mV   span  3035   满载 OK
+  RX       19 ..  3135 mV   span  3116   满载 OK
+  RY      100 ..  3135 mV   span  3035   满载 OK
+  TRIG    115 ..  3135 mV   span  3020   下端没到底
+
+原始日志：D:\DWGC\_t\w0_ext_20261213_152837.log

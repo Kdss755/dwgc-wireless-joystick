@@ -200,9 +200,12 @@ function Run-Udp {
     $csv = Join-Path $tDir ("m5_m18_m19_{0}.csv" -f $stamp)
     Say ''
     Say ("① 开始收包 {0} s：请松手静置，不要碰板子" -f $UdpSec) Yellow
-    $py = Start-Process python -ArgumentList (Join-Path $root 'tools\udp_recv.py'), "`"$csv`"", '4210' `
+    $py = Start-Process python -ArgumentList (Join-Path $root 'tools\udp_recv.py'), "`"$csv`"", '4210', '--sec', "$UdpSec" `
           -PassThru -WindowStyle Hidden
-    Start-Sleep -Seconds $UdpSec
+    # 2026-12-13：改成让 --sec 自己收尾，不再 30 s 到点强杀。
+    #   强杀会跳过 finally 里的 th.join()，写盘线程的队列没排空，CSV 只剩表头
+    #   （12-13 已因此白丢一整轮 270 帧的抓包）。多等 15 s 兜住收尾时间。
+    $py | Wait-Process -Timeout ($UdpSec + 15) -ErrorAction SilentlyContinue
     if (-not $py.HasExited) { Stop-Process -Id $py.Id -Force }
     Start-Sleep -Milliseconds 800
 

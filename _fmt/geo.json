@@ -1,0 +1,89 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": {
+    "command_result": {
+      "occurrences": [
+        {
+          "available_width": 534.5333333333332,
+          "column_min_widths": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "column_widths": [
+            82.42080838323352,
+            158.8332191616766,
+            106.77863473053895,
+            95.7681377245508
+          ],
+          "location": {
+            "story": "body"
+          },
+          "logical_column_widths": [
+            83.4208083832335,
+            158.8332191616766,
+            106.7786347305389,
+            96.76813772455088
+          ],
+          "preferred_width": {
+            "type": "pct50",
+            "value": 4170
+          },
+          "row_heights": [
+            14.666666666666666,
+            44,
+            44,
+            44,
+            44
+          ],
+          "row_min_heights": [
+            14.666666666666666,
+            44,
+            44,
+            44,
+            44
+          ],
+          "row_resize_max_growths": [
+            915.8666666666662,
+            886.5333333333328,
+            886.5333333333328,
+            886.5333333333328,
+            886.5333333333328
+          ],
+          "table_layout": "fixed",
+          "units": {
+            "geometry": "px",
+            "mutation": "twips",
+            "twips_per_px": 15
+          },
+          "update_context_base": {
+            "block_id": "dox6YJ7rAz22MAn5FGEuO0zoS2B",
+            "table_option": {
+              "expected_geometry_fingerprint": "sha256:d1d8f577a920e57a879eff32cff128ef50de4b5478921f94238fa974e893b0dc",
+              "expected_topology_fingerprint": "sha256:cfa7e0c86686fadf50bbc26b86d75a07577fd261b566d01f5d4bef8572ecdda5",
+              "instance": {
+                "block_id": "dox6YJ7rAz22MAn5FGEuO0zoS2B",
+                "instance_id": 45,
+                "story": "body"
+              }
+            }
+          }
+        }
+      ],
+      "read_mode": "table_geometry"
+    },
+    "document": {
+      "document_id": "zJz8OUVp9Fc5TFLT3XL0j9IFXEW",
+      "document_mode": "editing",
+      "document_page_count": 19,
+      "revision_id": 5
+    },
+    "tips": "UNSUPPORTED_PARAMETER_IGNORED: export_option.export_style_attrs was ignored\nUNSUPPORTED_PARAMETER_IGNORED: export_option.export_block_id was ignored",
+    "warnings": [
+      "UNSUPPORTED_PARAMETER_IGNORED: export_option.export_style_attrs was ignored",
+      "UNSUPPORTED_PARAMETER_IGNORED: export_option.export_block_id was ignored"
+    ]
+  }
+}

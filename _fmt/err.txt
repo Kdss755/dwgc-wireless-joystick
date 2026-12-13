@@ -1,0 +1,14 @@
+info: word_local_route {"operation":"update","route":"openapi","reason":"experiment_disabled"}
+info: word_local_request {"operation":"update","route":"openapi","outcome":"error","duration_ms":518,"error_category":"api","subtype":"unknown","api_code":4000031,"log_id":"20261213135624BC0C8AA3F6E2DE643C06"}
+{
+  "ok": false,
+  "identity": "user",
+  "error": {
+    "type": "api",
+    "subtype": "unknown",
+    "code": 4000031,
+    "message": "bookmark state changed during rebase\nbookmark identity changed; fetch the document again",
+    "log_id": "20261213135624BC0C8AA3F6E2DE643C06",
+    "troubleshooter": "排查建议查看(Troubleshooting suggestions): https://open.feishu.cn/search?from=openapi&log_id=20261213135624BC0C8AA3F6E2DE643C06&code=4000031&method_id=7672694018598767797"
+  }
+}
