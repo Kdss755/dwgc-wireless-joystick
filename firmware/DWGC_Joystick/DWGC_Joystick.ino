@@ -1,6 +1,30 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.24
+// 无线体感游戏摇杆系统 —— 固件 v0.9.27
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
+//
+// v0.9.27 的改动（2026-12-13，M8 群延迟实测）：
+//   新增串口 'x' 阶跃自测：向 LX 通道在滤波前注入 1650→2650 mV 理想阶跃
+//   （2 s 上跳、6 s 回落、10 s 结束），走同一条 EMA → 归一化路径，以 200 Hz
+//   逐拍打印 "STEP,el_us,raw_mv,filt_mv"。目的是把 M8 从"按 α 折算的 4.8 ms"
+//   变成实测量 —— 11-30 预研那组 τ=23.2 ms 是 STM32F407/100 Hz 的产物，
+//   τ 与群延迟是两个量，不能直接拿来判 S3 的 M8。
+//   自测期间自动：关 CSV、停极值累计、冻结自动零点跟踪，避免污染标定与测到补偿后的曲线。
+//
+// v0.9.26 的改动（2026-12-13，缺陷 D1 根治）：
+//   ① TRIGGER_DEAD_MV 25 → 70 mV。依据 12-13 静置 30 s 抓包：扳机 1.13% 帧漏出
+//      单发尖峰（最大 −43 码 ≈ 85 mV 输入），25 mV 盖不住。
+//   ② 新增静置自动零点跟踪：四轴都在死区内且连续 2 s 后，以 10 mV/s 把中位
+//      朝实测值微调，上限 ±250 mV。此时输出本来就是 0，挪中位不会造成可见跳变。
+//   ③ 漂移检测（M24）的基准改为"标定零点"g_zeroBase，与跟踪量分离 ——
+//      否则自动补偿会把漂移告警一起抹掉，M24 变成永远不报的假达标。
+//   ④ 串口新增 g 键切换跟踪开关（验证 M24 时要关掉才能看到真实漂移）。
+//
+// v0.9.25 的改动（2026-12-13，M15 断线检出提速）：
+//   ① 12-13 实测：停回 ack 后 338 ms 才回中，超 M15「≤300 ms」判据 38 ms。
+//      根因是 ACK_TIMEOUT_MS=300 与 LINK_CHK_MS=100 叠加 → 理论最坏 400 ms。
+//      改为 200 + 50 → 最坏 250 ms。M17 回中仍是 1 帧，不受影响。
+//   ② 本版 WIFI_LEGACY_ONLY 关回 0：为了把「ack 判据提速」和「11g 对照」
+//      分开归因，M14 的 legacy 对照留到下一版单独做。
 //
 // v0.9.24 的改动（2026-12-12 夜，M14 对照实验 + 横幅版本号补齐）：
 //   ① config.h 新增 WIFI_LEGACY_ONLY，置 1 时 softAP 之后调
@@ -205,8 +229,8 @@
 #include "USB.h"
 #include "USBHIDGamepad.h"
 #include "esp_timer.h"
-#include "driver/rtc_io.h"   // v0.9.23：深睡前把按键上拉搬到 RTC 域，否则睡下去立刻被"按下"叫醒
-#include "esp_wifi.h"        // v0.9.24：WIFI_LEGACY_ONLY 用 esp_wifi_set_protocol 关掉 11n
+#include "driver/rtc_io.h"  // v0.9.23：深睡前把按键上拉搬到 RTC 域，否则睡下去立刻被"按下"叫醒
+#include "esp_wifi.h"       // v0.9.24：WIFI_LEGACY_ONLY 用 esp_wifi_set_protocol 关掉 11n
 #include "esp_sleep.h"
 #include "pins.h"
 #include "config.h"
@@ -220,16 +244,16 @@
 
 // ---------------- 报文结构（必须与上位机一致，按字节对齐） ----------------
 struct __attribute__((packed)) Packet {
-  uint8_t  magic;      // 0xA5
-  uint8_t  id;         // 设备号
-  uint16_t seq;        // 包序号，用于丢包统计
-  int16_t  x;          // 左摇杆 X，已去中位，范围 ±2000
-  int16_t  y;          // 左摇杆 Y
-  int16_t  x2;         // 右摇杆 X
-  int16_t  y2;         // 右摇杆 Y
-  int16_t  trig;       // 扳机行程，中位 0，前推 +1000 / 回拉 −1000
-  uint8_t  buttons;    // bit0=A bit1=B bit2=C
-  uint8_t  vbat;       // 供电电压，单位 0.1 V（120 → 12.0V，表内分压后×2）
+  uint8_t magic;    // 0xA5
+  uint8_t id;       // 设备号
+  uint16_t seq;     // 包序号，用于丢包统计
+  int16_t x;        // 左摇杆 X，已去中位，范围 ±2000
+  int16_t y;        // 左摇杆 Y
+  int16_t x2;       // 右摇杆 X
+  int16_t y2;       // 右摇杆 Y
+  int16_t trig;     // 扳机行程，中位 0，前推 +1000 / 回拉 −1000
+  uint8_t buttons;  // bit0=A bit1=B bit2=C
+  uint8_t vbat;     // 供电电压，单位 0.1 V（120 → 12.0V，表内分压后×2）
 };
 
 // ---------------- 全局对象 ----------------
@@ -239,19 +263,19 @@ Packet pkt;
 uint16_t seq = 0;
 
 // 处理核心的状态（全部在采样回调里写，主循环只读环形缓冲）
-static JsFilter  g_filt;
-static JsCalib   g_cal;
-static JsConfig  g_cfg;
-static float     g_alpha = 1.0f;
+static JsFilter g_filt;
+static JsCalib g_cal;
+static JsConfig g_cfg;
+static float g_alpha = 1.0f;
 
 // ---------------- 采样环形缓冲（单生产者 / 单消费者，无锁） ----------------
 // 生产者 = esp_timer 回调，消费者 = loop()。容量取 2 的幂，索引用掩码。
 #define RING_CAP 256
 typedef struct {
-  uint32_t t_us;                  // 采样时刻
-  int16_t  x, y, x2, y2, trig;    // 已映射的轴值
-  uint8_t  buttons, vbat;
-  float    raw[6];                // 原始 mV，供 'c' 重标定使用
+  uint32_t t_us;               // 采样时刻
+  int16_t x, y, x2, y2, trig;  // 已映射的轴值
+  uint8_t buttons, vbat;
+  float raw[6];  // 原始 mV，供 'c' 重标定使用
 } SampleRec;
 
 static SampleRec g_ring[RING_CAP];
@@ -262,27 +286,27 @@ static volatile uint32_t g_dt_min = 0xFFFFFFFF, g_dt_max = 0;
 static volatile uint32_t g_dt_sum = 0, g_dt_n = 0;
 static volatile uint32_t g_last_us = 0;
 static volatile uint32_t g_hz_count = 0;
-static uint32_t g_sampleCost = 0;   // 单次采齐 6 路 ADC 的实测耗时（µs），setup 里测一次
+static uint32_t g_sampleCost = 0;  // 单次采齐 6 路 ADC 的实测耗时（µs），setup 里测一次
 
 // 供电电压与低压标志（任务书 3(6)：显示电量、低电量提醒）
 // VBAT_LOW_MV 之前只定义未消费，等于"有阈值没告警"，这里补上判定回路。
 // 带回差：低于阈值置位、高于阈值 +100 mV 才清除，避免在边界上每秒翻转。
-static volatile float   g_railMv = 0.0f;   // 3V3 轨电压（分压点 × VBAT_DIVIDER）
+static volatile float g_railMv = 0.0f;  // 3V3 轨电压（分压点 × VBAT_DIVIDER）
 static volatile uint8_t g_batLow = 0;
 
 // 无操作计时（任务书 1(6)：无操作休眠与自动关机）
 // 由采样回调刷新（只要有任一轴出死区或有按键按下），主循环只读。
 static volatile uint32_t g_lastActivityMs = 0;
-static volatile uint8_t  g_standby = 0;    // 1 = 待机：关屏、停上报
-static uint8_t           g_idleEn  = 1;    // v0.9.13 恢复默认开：任务书 1(6)/M28 依赖它。
-                                           // 装机调试或长跑采数据时按串口 s 临时关掉。
-                                           // 排查结束后必须改回 1 —— 任务书 1(6) 与 M28 依赖它，改回前不得交付。
+static volatile uint8_t g_standby = 0;  // 1 = 待机：关屏、停上报
+static uint8_t g_idleEn = 1;            // v0.9.13 恢复默认开：任务书 1(6)/M28 依赖它。
+                                        // 装机调试或长跑采数据时按串口 s 临时关掉。
+                                        // 排查结束后必须改回 1 —— 任务书 1(6) 与 M28 依赖它，改回前不得交付。
 
 // OLED 状态显示（任务书 1(6)：显示电量、无线异常本地提示）
 #if OLED_ENABLE
 static Adafruit_SSD1306 g_oled(128, 64, &Wire, -1);
-static bool     g_oledOk  = false;   // begin() 失败就整块功能降级，不影响摇杆
-static bool     g_oledOn  = true;    // 待机时关屏省电
+static bool g_oledOk = false;  // begin() 失败就整块功能降级，不影响摇杆
+static bool g_oledOn = true;   // 待机时关屏省电
 static uint32_t tLastOled = 0;
 #endif
 
@@ -290,9 +314,9 @@ const uint32_t SEND_PERIOD_US = 1000000UL / TELEMETRY_HZ;
 // v0.9.8：没有客户端时的发送周期。有人听 100 Hz，没人听降到 10 Hz。
 // 2026-12-10 复核 udp_log.csv 发现 4 次主循环卡 2 s、seq 完全停滞，
 // 原因是空口没有接收方确认时 udp.endPacket() 会把 TX 队列堵住。
-const uint32_t SEND_PERIOD_IDLE_US = 100000UL;   // 无客户端保活 10 Hz
-const uint32_t CLIENT_GRACE_MS     = 1500UL;     // 客户端掉线后仍按 100 Hz 发多久
-const uint32_t TX_STALL_LOG_US     = 20000UL;    // 单次 endPacket 超过 20 ms 记一次
+const uint32_t SEND_PERIOD_IDLE_US = 100000UL;  // 无客户端保活 10 Hz
+const uint32_t CLIENT_GRACE_MS = 1500UL;        // 客户端掉线后仍按 100 Hz 发多久
+const uint32_t TX_STALL_LOG_US = 20000UL;       // 单次 endPacket 超过 20 ms 记一次
 uint32_t tLastSend = 0;
 uint32_t tLastStat = 0;
 bool csvOn = true;
@@ -315,17 +339,17 @@ static inline float readMvStable(uint8_t pin) {
 // 2—3 帧不同结果，游戏里表现为"一按多下"或"按下没反应"。
 #define BTN_DEBOUNCE_N 4
 static uint8_t readButtons() {
-  static uint8_t stable = 0;          // bit0=A bit1=B bit2=C
-  static uint8_t cnt[3] = {0, 0, 0};
-  const uint8_t pins[3] = {PIN_BTN_A, PIN_BTN_B, PIN_BTN_C};
+  static uint8_t stable = 0;  // bit0=A bit1=B bit2=C
+  static uint8_t cnt[3] = { 0, 0, 0 };
+  const uint8_t pins[3] = { PIN_BTN_A, PIN_BTN_B, PIN_BTN_C };
   for (uint8_t i = 0; i < 3; i++) {
-    bool raw  = (digitalRead(pins[i]) == LOW);   // 内部上拉，按下接地 = 低有效
+    bool raw = (digitalRead(pins[i]) == LOW);  // 内部上拉，按下接地 = 低有效
     bool curr = ((stable >> i) & 1) != 0;
     if (raw == curr) {
-      cnt[i] = 0;                                // 与稳定态一致：清计数
+      cnt[i] = 0;  // 与稳定态一致：清计数
     } else if (++cnt[i] >= BTN_DEBOUNCE_N) {
       cnt[i] = 0;
-      stable ^= (uint8_t)(1u << i);               // 连续 N 次不同才翻转
+      stable ^= (uint8_t)(1u << i);  // 连续 N 次不同才翻转
     }
   }
   return stable;
@@ -337,8 +361,8 @@ static uint8_t readButtons() {
 // 原始值的毛刺会把端点抬到比真实位置更远，做出来的曲线在端点附近变"软"，
 // 玩家表现是"推到底了但速度上不去"。滤波值只要停住 1 s 就收敛到真实端点。
 // 一直在跑，不额外占运算；串口 r 键清零重学。
-static volatile float g_extLo[4] = {1e9f, 1e9f, 1e9f, 1e9f};
-static volatile float g_extHi[4] = {-1e9f, -1e9f, -1e9f, -1e9f};
+static volatile float g_extLo[4] = { 1e9f, 1e9f, 1e9f, 1e9f };
+static volatile float g_extHi[4] = { -1e9f, -1e9f, -1e9f, -1e9f };
 static volatile float g_extTrigLo = 1e9f, g_extTrigHi = -1e9f;
 
 static void trackExtremes() {
@@ -357,19 +381,28 @@ static void trackExtremes() {
 //   不含空口传输（1 m 实测 RTT/2 约 2—5 ms）与上位机渲染，报告必须写明。
 //   一旦有客户端，发送周期 10 ms，故理论最坏 ≈ 5（采样量化）+ 10（等发送）+ 发送耗时 ≈ 15 ms。
 static volatile uint32_t g_keyEdgeUs = 0;
-static volatile uint8_t  g_keyPend   = 0;
-static volatile uint32_t g_keyN      = 0;    // 本统计窗内计到的按键跳变次数
-static volatile uint32_t g_keySumUs  = 0;
-static volatile uint32_t g_keyMaxUs  = 0;
+static volatile uint8_t g_keyPend = 0;
+static volatile uint32_t g_keyN = 0;  // 本统计窗内计到的按键跳变次数
+static volatile uint32_t g_keySumUs = 0;
+static volatile uint32_t g_keyMaxUs = 0;
 static volatile uint32_t g_keyLastUs = 0;
-static volatile uint8_t  g_keyLog    = 0;    // 1 = 逐次打印 # key=（算 P50/P95 用），默认关
+static volatile uint8_t g_keyLog = 0;  // 1 = 逐次打印 # key=（算 P50/P95 用），默认关
 
 // v0.9.22：最后一次被判为"有人在动"的轴值，唤醒时打印出来定位是谁把待机打断的
-static volatile int16_t  g_actX = 0, g_actY = 0, g_actTrig = 0;
-static volatile uint8_t  g_actBtn = 0;
+static volatile int16_t g_actX = 0, g_actY = 0, g_actTrig = 0;
+static volatile uint8_t g_actBtn = 0;
 
 // ---------------- 采样回调（esp_timer 任务上下文，非中断） ----------------
 // 只做三件事：读 6 路 ADC、滤波映射、写环形缓冲。不打印、不联网、不阻塞。
+// v0.9.27：M8 阶跃自测用的环形缓冲（回调里只写不打印，主循环负责吐）
+#define STEP_LOG_CAP 512
+static volatile uint8_t g_stepMode = 0;
+static volatile uint32_t g_stepT0Us = 0;
+struct StepRec { uint32_t el_us; int16_t raw; int16_t filt; };
+static StepRec g_stepLog[STEP_LOG_CAP];
+static volatile uint16_t g_stepWr = 0, g_stepRd = 0;
+static volatile uint32_t g_stepDrop = 0;
+
 static void onSampleTimer(void *arg) {
   (void)arg;
   uint32_t now = (uint32_t)micros();
@@ -392,8 +425,29 @@ static void onSampleTimer(void *arg) {
   raw[4] = readMvStable(PIN_TRIGGER);
   raw[5] = readMvStable(PIN_VBAT);
 
+  // v0.9.27：M8 阶跃自测——在滤波之前把 LX 覆盖成理想方波。
+  // 只动 raw[0]，其余通道照常，且走的是同一条 EMA → 归一化路径，与预研做法一致。
+  if (g_stepMode) {
+    uint32_t el = now - g_stepT0Us;
+    raw[0] = (el >= (uint32_t)STEP_UP_MS * 1000UL && el < (uint32_t)STEP_DOWN_MS * 1000UL)
+               ? STEP_HI_MV : STEP_LO_MV;
+  }
+
   js_filter_update(&g_filt, raw, g_alpha);
-  trackExtremes();          // 任务书 1(5)：累计各轴实际到过的端点
+
+  if (g_stepMode) {
+    uint16_t w = g_stepWr;
+    if ((uint16_t)(w - g_stepRd) < STEP_LOG_CAP) {
+      g_stepLog[w % STEP_LOG_CAP].el_us = now - g_stepT0Us;
+      g_stepLog[w % STEP_LOG_CAP].raw   = (int16_t)raw[0];
+      g_stepLog[w % STEP_LOG_CAP].filt  = (int16_t)g_filt.x;
+      g_stepWr = w + 1;
+    } else {
+      g_stepDrop++;
+    }
+  } else {
+    trackExtremes();  // 任务书 1(5)：累计各轴实际到过的端点（自测期间不能算，会污染极值）
+  }
 
   // 供电轨判定：分压点 → 轨电压（×VBAT_DIVIDER）；带回差防抖
   float rail = g_filt.vbat * VBAT_DIVIDER;
@@ -412,8 +466,8 @@ static void onSampleTimer(void *arg) {
   static uint8_t prevBtn = 0;
   if (ax.buttons != prevBtn) {
     g_keyEdgeUs = now;
-    g_keyPend   = 1;     // 已在等下一帧把新状态发出去，帧一发出就结算时延
-    prevBtn     = ax.buttons;
+    g_keyPend = 1;  // 已在等下一帧把新状态发出去，帧一发出就结算时延
+    prevBtn = ax.buttons;
   }
 
   // 无操作计时（任务书 1(6)）：任一轴有明显动作或任一按键按下，才算"有人在用"。
@@ -425,13 +479,13 @@ static void onSampleTimer(void *arg) {
   //   第一拍就记下时间，不会漏。同时记下最后一次超阈值的值，供唤醒时打印定位。
   static uint8_t actCnt = 0;
   bool actNow =
-      (ax.buttons != 0) ||
-      abs((int)ax.x)    >= ACTIVITY_MIN || abs((int)ax.y)  >= ACTIVITY_MIN ||
-      abs((int)ax.x2)   >= ACTIVITY_MIN || abs((int)ax.y2) >= ACTIVITY_MIN ||
-      abs((int)ax.trig) >= ACTIVITY_MIN_TRIG;
+    (ax.buttons != 0) || abs((int)ax.x) >= ACTIVITY_MIN || abs((int)ax.y) >= ACTIVITY_MIN || abs((int)ax.x2) >= ACTIVITY_MIN || abs((int)ax.y2) >= ACTIVITY_MIN || abs((int)ax.trig) >= ACTIVITY_MIN_TRIG;
   if (actNow) {
     if (actCnt < 3) actCnt++;
-    g_actX = ax.x; g_actY = ax.y; g_actTrig = ax.trig; g_actBtn = ax.buttons;
+    g_actX = ax.x;
+    g_actY = ax.y;
+    g_actTrig = ax.trig;
+    g_actBtn = ax.buttons;
   } else {
     actCnt = 0;
   }
@@ -441,15 +495,15 @@ static void onSampleTimer(void *arg) {
 
   uint32_t wr = g_wr;
   if (wr - g_rd >= RING_CAP) {
-    g_drop++;                       // 主循环跟不上时丢新样本，计数上报
+    g_drop++;  // 主循环跟不上时丢新样本，计数上报
   } else {
     SampleRec *r = &g_ring[wr & (RING_CAP - 1)];
-    r->t_us    = now;
-    r->x       = ax.x;
-    r->y       = ax.y;
-    r->x2      = ax.x2;
-    r->y2      = ax.y2;
-    r->trig    = ax.trig;
+    r->t_us = now;
+    r->x = ax.x;
+    r->y = ax.y;
+    r->x2 = ax.x2;
+    r->y2 = ax.y2;
+    r->trig = ax.trig;
     r->buttons = ax.buttons;
     float v = g_filt.vbat * VBAT_DIVIDER / 100.0f;
     r->vbat = (uint8_t)(v > 255.0f ? 255.0f : (v < 0.0f ? 0.0f : v));
@@ -464,41 +518,61 @@ static void onSampleTimer(void *arg) {
 // 任务书原文是「提供游戏控制器与调试数据流两种输出方式，可切换使用」。
 // 原实现是两路同时输出，虽然都能用，但①不满足"可切换"②接游戏时 CSV 打印和 Wi-Fi
 // 仍在跑，会白白占用 5 ms 周期的余量。这里给三档，串口 m 键循环。
-#define OUT_BOTH 0   // 双路同时（默认，调试最方便）
-#define OUT_HID  1   // 只出 HID 手柄（接游戏，不跑 UDP/CSV）
-#define OUT_UDP  2   // 只出 UDP + CSV（纯调试数据流）
+#define OUT_BOTH 0  // 双路同时（默认，调试最方便）
+#define OUT_HID 1   // 只出 HID 手柄（接游戏，不跑 UDP/CSV）
+#define OUT_UDP 2   // 只出 UDP + CSV（纯调试数据流）
 static volatile uint8_t g_outMode = OUT_BOTH;
 
 // ---------------- 心跳帧（任务书 1(4)：心跳维持；方案书 M18 要求 100 ms） ----------------
 // 单独一个 16 B 小包，与数据帧同端口，用 magic 0xA6 与数据帧 0xA5 分流。
 // 三个作用：证明设备活着；携带链路与电源状态；数据帧停发时上位机仍能判"在线"。
 struct __attribute__((packed)) Heartbeat {
-  uint8_t  magic;       // 0xA6
-  uint8_t  id;          // 设备号
-  uint16_t seq;         // 心跳序号
-  uint32_t uptime_ms;   // 上电毫秒
-  uint16_t rail_mv;     // 供电轨电压（mV）
-  uint8_t  bat_low;     // 低电量标志
-  uint8_t  mode;        // 输出模式 0/1/2
-  uint8_t  clients;     // AP 在线客户端数
-  uint8_t  drift;       // 漂移告警（M24）
-  uint8_t  flags;       // 预留
-  uint8_t  rsv;         // 预留
+  uint8_t magic;       // 0xA6
+  uint8_t id;          // 设备号
+  uint16_t seq;        // 心跳序号
+  uint32_t uptime_ms;  // 上电毫秒
+  uint16_t rail_mv;    // 供电轨电压（mV）
+  uint8_t bat_low;     // 低电量标志
+  uint8_t mode;        // 输出模式 0/1/2
+  uint8_t clients;     // AP 在线客户端数
+  uint8_t drift;       // 漂移告警（M24）
+  uint8_t flags;       // 预留
+  uint8_t rsv;         // 预留
 };
 
 static Heartbeat hb;
 static uint16_t hbSeq = 0;
-static volatile uint32_t g_lastLinkMs = 0;   // 上次判定"有客户端"的时刻（判据②兜底用）
-static volatile uint32_t g_lastAckMs  = 0;   // 最近一次收到上位机 ack 的时刻（判据①）
-static volatile uint8_t  g_ackSeen   = 0;    // 1 = 本局上位机发过 ack，此后以 ack 判链路
-static volatile uint32_t g_ackCnt    = 0;    // 累计收到的 ack 数，串口统计行用来确认上位机版本
-static volatile uint8_t  g_linkLost  = 0;    // 1 = 断线，数据帧轴值回中
-static volatile uint32_t g_lastClientMs = 0; // 最近一次有客户端在线的时刻（决定发送周期）
-static volatile uint32_t g_txStall   = 0;    // endPacket 阻塞超过 TX_STALL_LOG_US 的次数
-static volatile uint32_t g_txStallMaxUs = 0; // 最长的一次 endPacket 耗时
-static volatile uint32_t g_txCnt     = 0;    // 每秒实际发出的数据帧数（M2 判据用，串口自证）
+static volatile uint32_t g_lastLinkMs = 0;    // 上次判定"有客户端"的时刻（判据②兜底用）
+static volatile uint32_t g_lastAckMs = 0;     // 最近一次收到上位机 ack 的时刻（判据①）
+static volatile uint8_t g_ackSeen = 0;        // 1 = 本局上位机发过 ack，此后以 ack 判链路
+static volatile uint32_t g_ackCnt = 0;        // 累计收到的 ack 数，串口统计行用来确认上位机版本
+static volatile uint8_t g_linkLost = 0;       // 1 = 断线，数据帧轴值回中
+static volatile uint32_t g_lastClientMs = 0;  // 最近一次有客户端在线的时刻（决定发送周期）
+static volatile uint32_t g_txStall = 0;       // endPacket 阻塞超过 TX_STALL_LOG_US 的次数
+static volatile uint32_t g_txStallMaxUs = 0;  // 最长的一次 endPacket 耗时
+static volatile uint32_t g_txCnt = 0;         // 每秒实际发出的数据帧数（M2 判据用，串口自证）
 
-static volatile uint8_t  g_driftAlarm = 0;   // M24 漂移告警
+static volatile uint8_t g_driftAlarm = 0;  // M24 漂移告警
+
+// ---------------- v0.9.26：静置自动零点跟踪（缺陷 D1 根治项） ----------------
+// 关键设计：把"标定零点"与"跟踪零点"分成两层。
+//   g_zeroBase[]  = 按 c/z 标定出来的零点，永不改动 —— 只给漂移检测（M24）当基准用。
+//   g_zeroAdjust[]= 本次上电的跟踪补偿量，叠在 base 上得到实际生效的中位。
+// 这样做的原因：如果直接改 g_cal 再拿它当漂移基准，M24 的告警会被自己抹平
+//   （"漂移"永远测不出来，指标既失真又不可信）。分开之后，输出被补偿、
+//   而漂移检测仍能看到"真实漂了多远"，两项互不干扰。
+static float g_zeroBase[4] = { 0, 0, 0, 0 };    // lx, ly, rx, ry
+static float g_zeroAdjust[4] = { 0, 0, 0, 0 };
+static volatile uint8_t g_autoZeroEn = AUTOZERO_EN;
+
+// 把当前 g_cal 中位当作新的标定基准，并清掉跟踪量（按 c/z 之后必须调一次）
+static void zeroBaseSnapshot() {
+  g_zeroBase[0] = g_cal.off_x;
+  g_zeroBase[1] = g_cal.off_y;
+  g_zeroBase[2] = g_cal.off_x2;
+  g_zeroBase[3] = g_cal.off_y2;
+  for (int i = 0; i < 4; i++) g_zeroAdjust[i] = 0.0f;
+}
 
 // ---------------- v0.9.16：心跳→ack 往返时间（M12/M13 的延迟口径） ----------------
 // 为什么不在 16 B 报文里加时间戳：设备 esp_timer 与 PC 时钟没有共同原点，单程时间戳必须
@@ -506,14 +580,14 @@ static volatile uint8_t  g_driftAlarm = 0;   // M24 漂移告警
 // 一次校准的 offset 到测试末尾已经不可用。往返时间不需要时钟同步：发出时刻与收到时刻都在
 // 本机取，单向延迟 ≈ RTT/2（假设上下行路径对称）。
 // micros() 71 min 回绕，用无符号相减即可，只要 delta < 71 min 就正确。
-static volatile uint32_t g_hbSentUs  = 0;
-static volatile uint8_t  g_hbPending = 0;    // 1 = 已发心跳、等 ack
+static volatile uint32_t g_hbSentUs = 0;
+static volatile uint8_t g_hbPending = 0;  // 1 = 已发心跳、等 ack
 static volatile uint32_t g_rttLastUs = 0;
-static volatile uint32_t g_rttMinUs  = 0xFFFFFFFFUL;
-static volatile uint32_t g_rttMaxUs  = 0;
-static volatile uint32_t g_rttSumUs  = 0;
-static volatile uint32_t g_rttN      = 0;    // 本统计窗内的样本数
-static uint8_t g_rttLog = 0;                 // 串口 'l' 开关：逐包打印 # rtt=，用于导出分布算 P50/P95
+static volatile uint32_t g_rttMinUs = 0xFFFFFFFFUL;
+static volatile uint32_t g_rttMaxUs = 0;
+static volatile uint32_t g_rttSumUs = 0;
+static volatile uint32_t g_rttN = 0;  // 本统计窗内的样本数
+static uint8_t g_rttLog = 0;          // 串口 'l' 开关：逐包打印 # rtt=，用于导出分布算 P50/P95
 
 // ---------------- 参数持久化（任务书 1(7)：断电保存、上电自动加载） ----------------
 // 存：四轴中位、扳机中位与两侧跨度、死区、折线参数、输出模式。
@@ -524,19 +598,19 @@ static Preferences g_nvs;
 // v0.9.6：双份快照 + CRC16 + 写入序号。
 // 背景：NVS 库对"掉电时正在写的那条"有保护，但整页被判定 Corrupted 时该页条目会一起
 // 不可访问（ESP-IDF nvs_flash 文档 "Corrupted" 节）。自己再叠一层冗余，代价只有 92 B。
-#define PARAM_MAGIC   0x44574743UL      // 'DWGC'
-#define PARAM_SLOT_A  "cfgA"
-#define PARAM_SLOT_B  "cfgB"
-#define PARAM_RAIL_MIN_WRITE_MV  3000.0f   // 低于 3.0 V 拒写
+#define PARAM_MAGIC 0x44574743UL  // 'DWGC'
+#define PARAM_SLOT_A "cfgA"
+#define PARAM_SLOT_B "cfgB"
+#define PARAM_RAIL_MIN_WRITE_MV 3000.0f  // 低于 3.0 V 拒写
 
 typedef struct __attribute__((packed)) {
   uint32_t magic;
   uint16_t ver;
-  uint16_t crc;                            // 覆盖 crc 之后的全部字节
-  uint32_t seq;                            // 写入序号，越大越新
-  float cx, cy, cx2, cy2, tc, tsp, tsn;    // 四轴中位 + 扳机中位与两侧跨度
-  float dz, tdead, knee, gain;             // 死区与折线
-  float lo[4], hi[4];                      // 四轴实测极值
+  uint16_t crc;                          // 覆盖 crc 之后的全部字节
+  uint32_t seq;                          // 写入序号，越大越新
+  float cx, cy, cx2, cy2, tc, tsp, tsn;  // 四轴中位 + 扳机中位与两侧跨度
+  float dz, tdead, knee, gain;           // 死区与折线
+  float lo[4], hi[4];                    // 四轴实测极值
   uint8_t mode;
   uint8_t pad[3];
 } ParamBlob;
@@ -564,13 +638,15 @@ static void fillBlob(void *raw) {
   ParamBlob &b = *(ParamBlob *)raw;
   memset(&b, 0, sizeof(b));
   b.magic = PARAM_MAGIC;
-  b.ver   = PARAM_VERSION;
-  b.cx  = g_cal.off_x;   b.cy  = g_cal.off_y;
-  b.cx2 = g_cal.off_x2;  b.cy2 = g_cal.off_y2;
-  b.tc  = g_cal.trig_center_mv;
+  b.ver = PARAM_VERSION;
+  b.cx = g_cal.off_x;
+  b.cy = g_cal.off_y;
+  b.cx2 = g_cal.off_x2;
+  b.cy2 = g_cal.off_y2;
+  b.tc = g_cal.trig_center_mv;
   b.tsp = g_cal.trig_span_pos_mv;
   b.tsn = g_cal.trig_span_neg_mv;
-  b.dz   = g_cfg.joy_deadzone_mv;
+  b.dz = g_cfg.joy_deadzone_mv;
   b.tdead = g_cfg.trig_dead_mv;
   b.knee = g_cfg.curve_knee_norm;
   b.gain = g_cfg.curve_low_gain;
@@ -593,8 +669,8 @@ static bool calSane(const void *raw) {
   for (int i = 0; i < 5; i++) {
     if (c[i] < CAL_SANE_LO || c[i] > CAL_SANE_HI) return false;
   }
-  if (v.tsp < 50.0f || v.tsn < 50.0f) return false;   // 扳机两侧行程不可能这么小
-  if (v.dz < 10.0f || v.dz > 400.0f) return false;    // 摇杆死区 10—400 mV
+  if (v.tsp < 50.0f || v.tsn < 50.0f) return false;  // 扳机两侧行程不可能这么小
+  if (v.dz < 10.0f || v.dz > 400.0f) return false;   // 摇杆死区 10—400 mV
   return true;
 }
 
@@ -614,8 +690,7 @@ static bool readSlot(const char *key, void *outRaw) {
   ParamBlob &out = *(ParamBlob *)outRaw;
   if (!g_nvs.begin(NVS_NAMESPACE, true)) return false;
   size_t len = g_nvs.getBytesLength(key);
-  bool got = (len == sizeof(ParamBlob)) &&
-             (g_nvs.getBytes(key, &out, sizeof(ParamBlob)) == sizeof(ParamBlob));
+  bool got = (len == sizeof(ParamBlob)) && (g_nvs.getBytes(key, &out, sizeof(ParamBlob)) == sizeof(ParamBlob));
   g_nvs.end();
   if (!got) return false;
   if (out.magic != PARAM_MAGIC || out.ver != PARAM_VERSION) return false;
@@ -679,18 +754,27 @@ static bool loadParams() {
   bool useA = va && (!vb || a.seq >= b.seq);
   const ParamBlob &v = useA ? a : b;
 
-  g_cal.off_x  = v.cx;
-  g_cal.off_y  = v.cy;
+  g_cal.off_x = v.cx;
+  g_cal.off_y = v.cy;
   g_cal.off_x2 = v.cx2;
   g_cal.off_y2 = v.cy2;
-  g_cal.trig_center_mv   = v.tc;
+  g_cal.trig_center_mv = v.tc;
   g_cal.trig_span_pos_mv = v.tsp;
   g_cal.trig_span_neg_mv = v.tsn;
-  g_cfg.joy_deadzone_mv  = v.dz;
-  g_cfg.trig_dead_mv     = v.tdead;
-  g_cfg.curve_knee_norm  = v.knee;
-  g_cfg.curve_low_gain   = v.gain;
-  g_outMode              = v.mode;
+  g_cfg.joy_deadzone_mv = v.dz;
+  g_cfg.trig_dead_mv = v.tdead;
+  // v0.9.26：扳机死区在 NVS 里存着旧值（25 mV），直接赋值会把新编的 70 mV 覆盖掉，
+  //   "改了宏却没生效"就是这么来的。这里加一道硬下限：低于 TRIGGER_DEAD_MV 一律抬到
+  //   编译值并回写，保证"宏改了板上就一定是这个数"。
+  if (g_cfg.trig_dead_mv < (float)TRIGGER_DEAD_MV) {
+    g_cfg.trig_dead_mv = (float)TRIGGER_DEAD_MV;
+    Serial.printf("# nvs: trig dead %.0f -> %.0f mV (raised to compile-time floor)\r\n",
+                  (double)v.tdead, (double)g_cfg.trig_dead_mv);
+    saveParams();
+  }
+  g_cfg.curve_knee_norm = v.knee;
+  g_cfg.curve_low_gain = v.gain;
+  g_outMode = v.mode;
   for (int i = 0; i < 4; i++) {
     g_cfg.ax_min_mv[i] = v.lo[i];
     g_cfg.ax_max_mv[i] = v.hi[i];
@@ -708,7 +792,7 @@ static bool loadParams() {
 // 用于"softAP() 返回 true、AP_START 事件也到，但射频不发信标、手机电脑都搜不到"。
 // 只清 Wi-Fi 驱动自己的两个命名空间，摇杆标定（"dwgc"）原样保留。
 static void purgeWifiNvs() {
-  const char *nsList[2] = {"nvs.net80211", "phy"};
+  const char *nsList[2] = { "nvs.net80211", "phy" };
   for (int i = 0; i < 2; i++) {
     nvs_handle_t h = 0;
     esp_err_t e = nvs_open(nsList[i], NVS_READWRITE, &h);
@@ -729,7 +813,7 @@ static void purgeWifiNvs() {
 // 每轴独立判断——只推过一侧的轴，另一侧保留标称边界，不会做出单边曲线。
 static void applyExtremes() {
   const float ctr[4] = { g_cal.off_x, g_cal.off_y, g_cal.off_x2, g_cal.off_y2 };
-  const char *nm[4]  = { "LX", "LY", "RX", "RY" };
+  const char *nm[4] = { "LX", "LY", "RX", "RY" };
   for (int i = 0; i < 4; i++) {
     float lo = g_extLo[i], hi = g_extHi[i];
     if (hi - lo < JS_EXT_MIN_SPAN_MV) {
@@ -772,7 +856,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.24");
+  g_oled.println("DWGC joystick v0.9.27");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -801,7 +885,7 @@ static uint8_t batPercent() {
 // 主循环延迟 25 ms 也远小于环形缓冲的 256 帧余量。
 static void oledDraw() {
   if (!g_oledOk || !g_oledOn) return;
-  if (g_wr == 0) return;   // v0.9.19：任务一起来就跑，环形缓冲还没有样本时先不画
+  if (g_wr == 0) return;  // v0.9.19：任务一起来就跑，环形缓冲还没有样本时先不画
   // v0.9.9：改画原始采样值，不再画 pkt.*。
   // pkt 是对外发送的报文，断链（g_linkLost=1）时轴值被强制回中成 0；
   // 裸板调试没有客户端，屏幕上 X/Y/X2/Y2/T 就永远是 0，看着像"推杆没反应"。
@@ -814,9 +898,10 @@ static void oledDraw() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setCursor(0, 0);
 
-  const char *md = (g_outMode == OUT_HID) ? "HID "
-                 : (g_outMode == OUT_UDP) ? "UDP " : "BOTH";
-  g_oled.printf("DWGC v0.9.24 out=%s\n", md);
+  const char *md = (g_outMode == OUT_HID)   ? "HID "
+                   : (g_outMode == OUT_UDP) ? "UDP "
+                                            : "BOTH";
+  g_oled.printf("DWGC v0.9.27 out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -864,7 +949,10 @@ static void oledTask(void *arg) {
 // 自动关机与串口 o 命令共用这一处，避免两处逻辑漂移。
 static void doDeepSleep() {
 #if OLED_ENABLE
-  if (g_oledOk) { g_oled.clearDisplay(); g_oled.display(); }
+  if (g_oledOk) {
+    g_oled.clearDisplay();
+    g_oled.display();
+  }
 #endif
   neopixelWrite(PIN_RGB, 0, 0, 0);
   // 关键（12-12 实测踩到）：S3 深睡会关掉数字域的内部上拉。本机三只按键是纯 INPUT_PULLUP、
@@ -888,11 +976,19 @@ static void doDeepSleep() {
 // 亮度刻意压低，长时间盯着不刺眼；待机全灭。
 static void ledUpdate() {
   uint8_t r = 0, g = 0, b = 0;
-  if (g_standby)         { r = g = b = 0; }      // 待机：灭
-  else if (g_batLow)     { r = 255; }            // 低电：红
-  else if (g_linkLost)   { r = 128; g = 96; }    // 断链：黄
-  else if (g_driftAlarm) { b = 255; r = 64; }    // 漂移：紫
-  else                   { g = 24; }             // 正常：暗绿
+  if (g_standby) { r = g = b = 0; }  // 待机：灭
+  else if (g_batLow) {
+    r = 255;
+  }  // 低电：红
+  else if (g_linkLost) {
+    r = 128;
+    g = 96;
+  }  // 断链：黄
+  else if (g_driftAlarm) {
+    b = 255;
+    r = 64;
+  }                 // 漂移：紫
+  else { g = 24; }  // 正常：暗绿
   neopixelWrite(PIN_RGB, r, g, b);
 }
 
@@ -927,17 +1023,17 @@ void setup() {
   // 处理参数：满量程、死区、映射曲线、扳机定义
   // adc_max_mv 必须填 ADC_SAT_MV（11 dB 实测饱和约 3100），不能填 ADC_MAX_MV(3300)：
   // 填 3300 会让正向行程被低估，摇杆推到边只输出 87.7% 且上下不对称。
-  g_cfg.adc_min_mv      = (float)ADC_MIN_MV;
-  g_cfg.adc_max_mv      = (float)ADC_SAT_MV;
-  g_cfg.center_ref_mv   = (float)JOY_CENTER_REF_MV;
+  g_cfg.adc_min_mv = (float)ADC_MIN_MV;
+  g_cfg.adc_max_mv = (float)ADC_SAT_MV;
+  g_cfg.center_ref_mv = (float)JOY_CENTER_REF_MV;
   g_cfg.joy_deadzone_mv = DEADZONE_MV;
   g_cfg.curve_knee_norm = CURVE_KNEE_NORM;
-  g_cfg.curve_low_gain  = CURVE_LOW_GAIN;
-  g_cfg.trig_dead_mv    = TRIGGER_DEAD_MV;
-  g_cfg.trig_full       = (float)TRIGGER_FULL;
-  g_cfg.trig_curve      = TRIGGER_CURVE;
-  g_cfg.trig_invert     = TRIGGER_INVERT;
-  g_cfg.axis_inv        = JS_AXIS_INV_MASK;
+  g_cfg.curve_low_gain = CURVE_LOW_GAIN;
+  g_cfg.trig_dead_mv = TRIGGER_DEAD_MV;
+  g_cfg.trig_full = (float)TRIGGER_FULL;
+  g_cfg.trig_curve = TRIGGER_CURVE;
+  g_cfg.trig_invert = TRIGGER_INVERT;
+  g_cfg.axis_inv = JS_AXIS_INV_MASK;
 
   // 极值先退回标称 ADC 量程；c 键标定时会被实测端点覆盖。
   // 必须放在 loadParams() 之前：loadParams 用这里当前值作 getFloat 的缺省参数，
@@ -947,7 +1043,7 @@ void setup() {
     g_cfg.ax_max_mv[i] = (float)ADC_SAT_MV;
   }
 
-  g_cal.trig_center_mv   = TRIGGER_CENTER_MV;
+  g_cal.trig_center_mv = TRIGGER_CENTER_MV;
   g_cal.trig_span_pos_mv = (float)TRIGGER_SPAN_MV;
   g_cal.trig_span_neg_mv = (float)TRIGGER_SPAN_NEG_MV;
 
@@ -962,19 +1058,21 @@ void setup() {
     // 首次上电：取 20 次平均作中位初值，避免上电瞬间抖动带偏
     float sx = 0, sy = 0, sx2 = 0, sy2 = 0;
     for (int i = 0; i < 20; i++) {
-      sx  += readMvStable(PIN_JOY_X);
-      sy  += readMvStable(PIN_JOY_Y);
+      sx += readMvStable(PIN_JOY_X);
+      sy += readMvStable(PIN_JOY_Y);
       sx2 += readMvStable(PIN_JOY2_X);
       sy2 += readMvStable(PIN_JOY2_Y);
       delay(5);
     }
-    g_cal.off_x  = sx  / 20.0f;
-    g_cal.off_y  = sy  / 20.0f;
+    g_cal.off_x = sx / 20.0f;
+    g_cal.off_y = sy / 20.0f;
     g_cal.off_x2 = sx2 / 20.0f;
     g_cal.off_y2 = sy2 / 20.0f;
     g_cal.trig_center_mv = readMvStable(PIN_TRIGGER);
-    saveParams();                       // 首次标定直接落盘，下次开机就不必再标
+    saveParams();  // 首次标定直接落盘，下次开机就不必再标
   }
+  // v0.9.26：把"本次上电生效的中位"固化为漂移检测基准，并清空跟踪量
+  zeroBaseSnapshot();
 
   // 滤波器直接停在当前姿态，避免上电从 0 爬升（否则前 100 ms 轴值是假的）
   float raw0[6];
@@ -1037,12 +1135,12 @@ void setup() {
   // 驱动从此只把配置放内存。必须在 WiFi.mode() 之前调用（core 在首次 mode() 时才 init）。
   WiFi.persistent(false);
   WiFi.mode(WIFI_AP);
-  bool apOk = WiFi.softAP(WIFI_SSID, WIFI_PASS, WIFI_CHANNEL, 0, WIFI_MAX_CONN);   // v0.9.4：返回值必须留，softAPIP() 判不了成败
+  bool apOk = WiFi.softAP(WIFI_SSID, WIFI_PASS, WIFI_CHANNEL, 0, WIFI_MAX_CONN);  // v0.9.4：返回值必须留，softAPIP() 判不了成败
   // v0.9.8：关掉 modem sleep。AP 模式下开着省电会让信标间歇停发、TX 排队阻塞，
   // 现象就是"扫描时有时无""握手到 authenticating 就断"以及主循环被 endPacket 卡住数秒。
   // 等价 esp_wifi_set_ps(WIFI_PS_NONE)，对应 ESP-FAQ「disconnections → disable Modem-sleep」。
   WiFi.setSleep(false);
-  applyWifiProtocol();   // v0.9.24：WIFI_LEGACY_ONLY 时只留 11b/11g（M14 对照）
+  applyWifiProtocol();  // v0.9.24：WIFI_LEGACY_ONLY 时只留 11b/11g（M14 对照）
   udp.begin(UDP_PORT);
 
   // 本地显示：OLED 找不到不会中止启动，只是把显示功能降级掉
@@ -1050,17 +1148,18 @@ void setup() {
   oledBegin();
 #endif
   ledUpdate();
-  g_lastActivityMs = millis();          // 上电开始计无操作时间（任务书 1(6)）
+  g_lastActivityMs = millis();  // 上电开始计无操作时间（任务书 1(6)）
 
   pkt.magic = PACKET_MAGIC;
-  pkt.id    = DEVICE_ID;
+  pkt.id = DEVICE_ID;
 
   // v0.9.13：横幅再带回 idle=，待机总开关是开着还是关着一眼可见
   // （1 = 30 s 进待机、15 min 深度休眠；串口 s 可切）。
-  Serial.printf("# DWGC joystick v0.9.24 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d\r\n",
+  Serial.printf("# DWGC joystick v0.9.27 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS,
                 js_group_delay_ms(g_alpha, (float)SAMPLE_HZ),
-                g_cfg.trig_invert, g_cfg.axis_inv, g_idleEn);
+                g_cfg.trig_invert, g_cfg.axis_inv, g_idleEn, g_autoZeroEn,
+                g_cfg.trig_dead_mv, g_cfg.joy_deadzone_mv);
   // v0.9.4：AP 真假判定行。softap=1 且 ch 合理才是真的起来了；
   // softap=0 说明射频没起（供电跌落/驱动初始化失败），此时 WiFi 列表里必然搜不到。
   Serial.printf("# ap: softap=%d ch=%d mode=%d txp=%d ps=%d\r\n",
@@ -1086,6 +1185,23 @@ void loop() {
   if (staNum > 0) g_lastClientMs = mnow;
   bool clientAlive = (staNum > 0) || (mnow - g_lastClientMs < CLIENT_GRACE_MS);
   uint32_t sendPeriod = clientAlive ? SEND_PERIOD_US : SEND_PERIOD_IDLE_US;
+
+  // —— v0.9.27：M8 阶跃自测吐数 ——
+  // 必须放在发送判据外面：采样 200 Hz、发送只有 100 Hz，若跟着发送节拍吐，
+  // 每轮多积 1 条，512 深的环 5 s 就爆。这里每轮主循环吐 1 条，正好 200 Hz 对齐采样。
+  if (g_stepMode) {
+    if ((uint16_t)(g_stepWr - g_stepRd) > 0 && Serial.availableForWrite() >= 40) {
+      uint16_t r = g_stepRd;
+      StepRec *rec = &g_stepLog[r % STEP_LOG_CAP];
+      Serial.printf("STEP,%lu,%d,%d\r\n", (unsigned long)rec->el_us, (int)rec->raw, (int)rec->filt);
+      g_stepRd = r + 1;   // 只有真吐出去才推进读指针，吐不动就让它积着
+    }
+    if ((uint32_t)(now - g_stepT0Us) >= (uint32_t)STEP_TOTAL_MS * 1000UL) {
+      g_stepMode = 0;
+      csvOn = true;   // 自测期间关掉的 CSV 要恢复，否则下一次抓包会一片空白（12-13 踩过一次）
+      Serial.printf("# step test end (drop=%lu, csv=on)\r\n", (unsigned long)g_stepDrop);
+    }
+  }
 
   if (now - tLastSend >= sendPeriod) {
     uint32_t wr = g_wr, rd = g_rd;
@@ -1116,14 +1232,14 @@ void loop() {
       // —— 调试数据流（任务书 1(3) 的两条输出之一）——
       // 待机（任务书 1(6) 无操作休眠）期间整车停发，省电也省 Wi-Fi 空口占用。
       if (!g_standby && g_outMode != OUT_HID) {
-        pkt.seq     = seq++;
-        pkt.x       = rx;
-        pkt.y       = ry;
-        pkt.x2      = rx2;
-        pkt.y2      = ry2;
-        pkt.trig    = rt;
+        pkt.seq = seq++;
+        pkt.x = rx;
+        pkt.y = ry;
+        pkt.x2 = rx2;
+        pkt.y2 = ry2;
+        pkt.trig = rt;
         pkt.buttons = s.buttons;
-        pkt.vbat    = s.vbat;
+        pkt.vbat = s.vbat;
 
         // UDP 上报（16 B，100 帧/s = 1.6 kB/s）
         // v0.9.8：夹一次计时。断链时空口没人确认，endPacket() 可能阻塞几百 ms 到数秒；
@@ -1133,15 +1249,16 @@ void loop() {
         udp.beginPacket(HOST_IP, UDP_PORT);
         udp.write((uint8_t *)&pkt, PACKET_SIZE);
         udp.endPacket();
-        g_txCnt++;   // 只统计真的发出去了的帧，M2 由此可自证
+        g_txCnt++;  // 只统计真的发出去了的帧，M2 由此可自证
 
         // v0.9.18：这一帧把按键新状态带出去了，结算 M11 时延
         if (g_keyPend) {
           uint32_t d = (uint32_t)micros() - g_keyEdgeUs;
-          g_keyN++; g_keySumUs += d;
+          g_keyN++;
+          g_keySumUs += d;
           if (d > g_keyMaxUs) g_keyMaxUs = d;
           g_keyLastUs = d;
-          g_keyPend   = 0;
+          g_keyPend = 0;
           // v0.9.19：逐次明细，按 k 打开。按键是离散事件，实际使用中一秒能按好几次，
           // 所以不能默认常开，否则会灌满 CDC 缓冲、反过来拖慢主循环。
           if (g_keyLog) {
@@ -1168,21 +1285,24 @@ void loop() {
         static uint32_t hBtn = 0;
         static uint32_t tLastHid = 0;
         static bool hidSent = false;
-        int8_t nx = js_to_hid(s.x,    JS_AXIS_FULL);
-        int8_t ny = js_to_hid(s.y,    JS_AXIS_FULL);
-        int8_t nz = js_to_hid(s.x2,   JS_AXIS_FULL);
-        int8_t nrz= js_to_hid(s.y2,   JS_AXIS_FULL);
+        int8_t nx = js_to_hid(s.x, JS_AXIS_FULL);
+        int8_t ny = js_to_hid(s.y, JS_AXIS_FULL);
+        int8_t nz = js_to_hid(s.x2, JS_AXIS_FULL);
+        int8_t nrz = js_to_hid(s.y2, JS_AXIS_FULL);
         int8_t nt = js_to_hid(s.trig, TRIGGER_FULL);
         uint32_t btns = 0;
         if (s.buttons & 0x01) btns |= (1UL << BUTTON_A);
         if (s.buttons & 0x02) btns |= (1UL << BUTTON_B);
         if (s.buttons & 0x04) btns |= (1UL << BUTTON_C);
 
-        bool changed = (nx != hx) || (ny != hy) || (nz != hz) || (nrz != hrz) ||
-                       (nt != htrig) || (btns != hBtn);
+        bool changed = (nx != hx) || (ny != hy) || (nz != hz) || (nrz != hrz) || (nt != htrig) || (btns != hBtn);
         if (!hidSent || changed || (millis() - tLastHid) >= HID_HEARTBEAT_MS) {
           Gamepad.send(nx, ny, nz, nrz, nt, 0, HAT_CENTER, btns);
-          hx = nx; hy = ny; hz = nz; hrz = nrz; htrig = nt;
+          hx = nx;
+          hy = ny;
+          hz = nz;
+          hrz = nrz;
+          htrig = nt;
           hBtn = btns;
           tLastHid = millis();
           hidSent = true;
@@ -1202,7 +1322,7 @@ void loop() {
                       s.buttons, s.vbat, pkt.seq);
       }
     } else if (now - tLastSend > SEND_PERIOD_US * 4) {
-      tLastSend = now;   // 无新样本时防止时间戳停滞导致突然连发
+      tLastSend = now;  // 无新样本时防止时间戳停滞导致突然连发
     }
   }
 
@@ -1211,17 +1331,17 @@ void loop() {
   static uint32_t tLastHb = 0;
   if (millis() - tLastHb >= HB_PERIOD_MS) {
     tLastHb = millis();
-    hb.magic     = HB_MAGIC;
-    hb.id        = DEVICE_ID;
-    hb.seq       = hbSeq++;
+    hb.magic = HB_MAGIC;
+    hb.id = DEVICE_ID;
+    hb.seq = hbSeq++;
     hb.uptime_ms = millis();
-    hb.rail_mv   = (uint16_t)(g_railMv < 0.0f ? 0.0f : (g_railMv > 65535.0f ? 65535.0f : g_railMv));
-    hb.bat_low   = g_batLow;
-    hb.mode      = g_outMode;
-    hb.clients   = (uint8_t)WiFi.softAPgetStationNum();
-    hb.drift     = g_driftAlarm;
-    hb.flags     = 0;
-    hb.rsv       = 0;
+    hb.rail_mv = (uint16_t)(g_railMv < 0.0f ? 0.0f : (g_railMv > 65535.0f ? 65535.0f : g_railMv));
+    hb.bat_low = g_batLow;
+    hb.mode = g_outMode;
+    hb.clients = (uint8_t)WiFi.softAPgetStationNum();
+    hb.drift = g_driftAlarm;
+    hb.flags = 0;
+    hb.rsv = 0;
     if (!g_standby && g_outMode != OUT_HID) {
       udp.beginPacket(HOST_IP, UDP_PORT);
       udp.write((uint8_t *)&hb, HB_SIZE);
@@ -1229,7 +1349,7 @@ void loop() {
       // v0.9.16：记下"这一帧真的发出去了"的时刻，ack 回来时算往返。
       // 放在 endPacket 之后而不是之前：endPacket 本身可能阻塞（stall 统计就是抓它），
       // 记在之前会把阻塞时间算进 RTT，虚高且不稳定。
-      g_hbSentUs  = micros();
+      g_hbSentUs = micros();
       g_hbPending = 1;
     }
   }
@@ -1243,7 +1363,7 @@ void loop() {
     int rn = udp.read(rxbuf, sizeof(rxbuf));
     if (rn >= 2 && rxbuf[0] == ACK_MAGIC) {
       g_lastAckMs = millis();
-      g_ackSeen   = 1;
+      g_ackSeen = 1;
       g_ackCnt++;
       // v0.9.16：这条 ack 对应最近一次心跳，算出往返时间。
       // 只算"有待确认心跳"的那些，避免把上位机连发/重复的 ack 当样本（会拉低均值、骗出好看的数）。
@@ -1275,14 +1395,14 @@ void loop() {
   static uint8_t lastMode = 0xFF;
   if ((uint8_t)g_outMode != lastMode) {
     lastMode = (uint8_t)g_outMode;
-    g_ackSeen = 0;   // 切模式后重新学习上位机能力，避免 HID-only 模式下沿用旧 ack 判据
+    g_ackSeen = 0;  // 切模式后重新学习上位机能力，避免 HID-only 模式下沿用旧 ack 判据
   }
   static uint32_t tLinkChk = 0;
   if (millis() - tLinkChk >= LINK_CHK_MS) {
     tLinkChk = millis();
     uint32_t mnow = millis();
     int n = WiFi.softAPgetStationNum();
-    if (n > 0) g_lastLinkMs = mnow;    // station 表能说明"链接着"，只是慢，留着做②的输入
+    if (n > 0) g_lastLinkMs = mnow;  // station 表能说明"链接着"，只是慢，留着做②的输入
 
     bool lost;
     if (g_ackSeen) {
@@ -1308,7 +1428,7 @@ void loop() {
   // 两段：先待机（关屏、停上报，动一下摇杆立刻恢复），再关机（深度休眠，约 10 µA）。
   // g_idleEn=0 时整段跳过 —— 串口 s 键可切，装机和长时跑数据时用，避免"演示到一半睡着了"。
   static uint32_t tIdleChk = 0;
-  if (g_idleEn && millis() - tIdleChk >= 250) {   // 250 ms：退出待机要快，1 s 会让"推了没反应"被当成卡死
+  if (g_idleEn && millis() - tIdleChk >= 250) {  // 250 ms：退出待机要快，1 s 会让"推了没反应"被当成卡死
     tIdleChk = millis();
     uint32_t idle = millis() - g_lastActivityMs;
 
@@ -1317,7 +1437,10 @@ void loop() {
       Serial.println("# idle: standby (display off, telemetry paused)");
 #if OLED_ENABLE
       g_oledOn = false;
-      if (g_oledOk) { g_oled.clearDisplay(); g_oled.display(); }
+      if (g_oledOk) {
+        g_oled.clearDisplay();
+        g_oled.display();
+      }
 #endif
       ledUpdate();
     } else if (g_standby && idle < IDLE_SLEEP_MS) {
@@ -1359,25 +1482,78 @@ void loop() {
   // 判据分两层：①只统计静止样本（瞬时值在 2 倍死区内），手在推的时候不算；
   //            ②偏移必须持续 DRIFT_WIN_MS（60 s），过滤掉偶发热漂。
   static uint32_t tDriftChk = 0;
-  static float    stillAvg[4]  = {0, 0, 0, 0};
-  static bool     overStart[4] = {false, false, false, false};
-  static uint32_t overMs[4]    = {0, 0, 0, 0};
+  static float stillAvg[4] = { 0, 0, 0, 0 };
+  static bool overStart[4] = { false, false, false, false };
+  static uint32_t overMs[4] = { 0, 0, 0, 0 };
   if (millis() - tDriftChk >= 100) {
     tDriftChk = millis();
     const float cur[4] = { g_filt.x, g_filt.y, g_filt.x2, g_filt.y2 };
-    const float ctr[4] = { g_cal.off_x, g_cal.off_y, g_cal.off_x2, g_cal.off_y2 };
+    // 漂移基准必须是"标定零点"g_zeroBase，不是被跟踪量挪动过的 g_cal 中位。
+    // 否则自动零点跟踪会把漂移告警一起抹掉，M24 变成永远不报警的假达标。
+    const float ctr[4] = { g_zeroBase[0], g_zeroBase[1], g_zeroBase[2], g_zeroBase[3] };
     const float moveGate = g_cfg.joy_deadzone_mv * 2.0f;
+
+    // —— v0.9.26 静置自动零点跟踪 ——
+    // 只在"四轴全部落在死区内"时才开始计时：此时输出必然为 0，挪中位不会
+    // 在游戏里产生可见跳变。任何一轴超出 moveGate 就视为有人在推，计时清零。
+    static uint32_t quietMs = 0;
+    static uint32_t tQuietChk = 0;
+    static bool quietInit = false;
+    if (!quietInit) { quietInit = true; tQuietChk = millis(); }   // 首次进入别把开机时间算成"静置"
+    if (g_autoZeroEn && !g_stepMode) {   // v0.9.27：自测注入期间不许挪中位，否则等于在测一条被补偿过的曲线
+      bool quiet = true;
+      for (int i = 0; i < 4; i++) {
+        if (fabsf(cur[i] - (g_zeroBase[i] + g_zeroAdjust[i])) > g_cfg.joy_deadzone_mv * 0.9f) {
+          quiet = false;
+          break;
+        }
+      }
+      if (!quiet) {
+        quietMs = 0;
+      } else {
+        uint32_t d = millis() - tQuietChk;
+        tQuietChk = millis();
+        quietMs += d;
+      }
+      if (quiet && quietMs >= AUTOZERO_QUIET_MS) {
+        for (int i = 0; i < 4; i++) {
+          float eff = g_zeroBase[i] + g_zeroAdjust[i];
+          float res = cur[i] - eff;              // 正 = 实测偏大，需要把中位往上挪
+          if (fabsf(res) < AUTOZERO_STEP_MV) continue;   // 已经够准，不再动
+          float step = (res > 0.0f) ? AUTOZERO_STEP_MV : -AUTOZERO_STEP_MV;
+          float adj = g_zeroAdjust[i] + step;
+          if (adj >  AUTOZERO_MAX_MV) adj =  AUTOZERO_MAX_MV;
+          if (adj < -AUTOZERO_MAX_MV) adj = -AUTOZERO_MAX_MV;
+          g_zeroAdjust[i] = adj;
+          /* 中位取"基准 + 跟踪量"，写回转成实际生效值供 js_map 使用。
+           * 不调 saveParams()：跟踪量每次上电重新收敛，避免 100 ms 一次的 flash 擦写。 */
+          switch (i) {
+            case 0: g_cal.off_x  = g_zeroBase[0] + adj; break;
+            case 1: g_cal.off_y  = g_zeroBase[1] + adj; break;
+            case 2: g_cal.off_x2 = g_zeroBase[2] + adj; break;
+            default: g_cal.off_y2 = g_zeroBase[3] + adj; break;
+          }
+        }
+      }
+    } else {
+      quietMs = 0;
+      tQuietChk = millis();
+    }
+
     bool any = false;
     for (int i = 0; i < 4; i++) {
       if (fabsf(cur[i] - ctr[i]) > moveGate) {
         // 手在推：不计入漂移，同时把慢平滑拉回真实位置，避免下次判静止时读到旧值
-        stillAvg[i]  = cur[i];
+        stillAvg[i] = cur[i];
         overStart[i] = false;
         continue;
       }
-      stillAvg[i] = stillAvg[i] * 0.98f + cur[i] * 0.02f;   // 约 5 s 时间常数
+      stillAvg[i] = stillAvg[i] * 0.98f + cur[i] * 0.02f;  // 约 5 s 时间常数
       if (fabsf(stillAvg[i] - ctr[i]) > DRIFT_THRESH_MV) {
-        if (!overStart[i]) { overStart[i] = true; overMs[i] = millis(); }
+        if (!overStart[i]) {
+          overStart[i] = true;
+          overMs[i] = millis();
+        }
         if (millis() - overMs[i] >= DRIFT_WIN_MS) any = true;
       } else {
         overStart[i] = false;
@@ -1421,12 +1597,19 @@ void loop() {
                   (unsigned long)rttAvg, (unsigned long)g_rttMaxUs, (unsigned long)rttN,
                   (unsigned long)g_txStall, (unsigned long)(g_txStallMaxUs / 1000UL));
     g_hz_count = 0;
-    g_txCnt = 0;          // 每秒窗口清零，hz 行的 tx= 就是这一秒实发帧数
-    g_keyN = 0; g_keySumUs = 0; g_keyMaxUs = 0;   // 按键时延同样按秒开窗，key_last_us 保留
-    g_dt_n = 0; g_dt_sum = 0;
-    g_dt_min = 0xFFFFFFFF; g_dt_max = 0;
+    g_txCnt = 0;  // 每秒窗口清零，hz 行的 tx= 就是这一秒实发帧数
+    g_keyN = 0;
+    g_keySumUs = 0;
+    g_keyMaxUs = 0;  // 按键时延同样按秒开窗，key_last_us 保留
+    g_dt_n = 0;
+    g_dt_sum = 0;
+    g_dt_min = 0xFFFFFFFF;
+    g_dt_max = 0;
     // RTT 统计窗同步清零：每秒一段，导出后按窗算 P50/P95 或直接看 min/avg/max
-    g_rttMinUs = 0xFFFFFFFFUL; g_rttMaxUs = 0; g_rttSumUs = 0; g_rttN = 0;
+    g_rttMinUs = 0xFFFFFFFFUL;
+    g_rttMaxUs = 0;
+    g_rttSumUs = 0;
+    g_rttN = 0;
   }
 
   // 串口指令：c=一键校准(quick cal)，r=清极值，m=切输出模式，q=开关 CSV，i=网络信息，
@@ -1443,8 +1626,8 @@ void loop() {
                         s.raw[0], s.raw[1], s.raw[2], s.raw[3], s.raw[4]);
           continue;
         }
-        g_cal.off_x  = s.raw[0];
-        g_cal.off_y  = s.raw[1];
+        g_cal.off_x = s.raw[0];
+        g_cal.off_y = s.raw[1];
         g_cal.off_x2 = s.raw[2];
         g_cal.off_y2 = s.raw[3];
         // 扳机中位必须一起重标：原实现只标四轴，扳机中心一直是编译期常数 1650，
@@ -1453,8 +1636,9 @@ void loop() {
         Serial.printf("# calibrated center L=%.0f/%.0f R=%.0f/%.0f T=%.0f mV\r\n",
                       g_cal.off_x, g_cal.off_y, g_cal.off_x2, g_cal.off_y2,
                       g_cal.trig_center_mv);
-        applyExtremes();   // 任务书 1(5)：零点 + 极值 → 完整校准曲线
-        saveParams();      // 任务书 1(7)：校准结果立即落盘，断电不丢
+        applyExtremes();  // 任务书 1(5)：零点 + 极值 → 完整校准曲线
+        saveParams();     // 任务书 1(7)：校准结果立即落盘，断电不丢
+        zeroBaseSnapshot();  // v0.9.26：新标定即新基准，跟踪量归零
       }
     } else if (c == 'z') {
       // v0.9.14：只重取中位，不动实测量程。
@@ -1469,8 +1653,8 @@ void loop() {
                         s.raw[0], s.raw[1], s.raw[2], s.raw[3], s.raw[4]);
           continue;
         }
-        g_cal.off_x  = s.raw[0];
-        g_cal.off_y  = s.raw[1];
+        g_cal.off_x = s.raw[0];
+        g_cal.off_y = s.raw[1];
         g_cal.off_x2 = s.raw[2];
         g_cal.off_y2 = s.raw[3];
         g_cal.trig_center_mv = s.raw[4];
@@ -1478,22 +1662,26 @@ void loop() {
                       g_cal.off_x, g_cal.off_y, g_cal.off_x2, g_cal.off_y2,
                       g_cal.trig_center_mv);
         saveParams();
+        zeroBaseSnapshot();  // v0.9.26：重取中位即重置漂移基准与跟踪量
       }
     } else if (c == 'r') {
       // 极值重新学习：换了电位器、或发现曲线被一次误操作带偏时用
-      for (int i = 0; i < 4; i++) { g_extLo[i] = 1e9f; g_extHi[i] = -1e9f; }
+      for (int i = 0; i < 4; i++) {
+        g_extLo[i] = 1e9f;
+        g_extHi[i] = -1e9f;
+      }
       g_extTrigLo = 1e9f;
       g_extTrigHi = -1e9f;
       Serial.println("# ext: reset. push every axis to its limits, then press c");
     } else if (c == 'm') {
       // 任务书 1(3)：双模输出可切换。三档循环 BOTH→HID→UDP。
       // 用串口一键切，同时落盘，下次上电沿用上次模式。
-      g_outMode = (g_outMode == OUT_BOTH) ? OUT_HID
-                : (g_outMode == OUT_HID)  ? OUT_UDP
-                                          : OUT_BOTH;
-      const char *nm = (g_outMode == OUT_HID) ? "HID only (game controller)"
-                     : (g_outMode == OUT_UDP) ? "UDP+CSV only (debug stream)"
-                                              : "BOTH (HID + UDP)";
+      g_outMode = (g_outMode == OUT_BOTH)  ? OUT_HID
+                  : (g_outMode == OUT_HID) ? OUT_UDP
+                                           : OUT_BOTH;
+      const char *nm = (g_outMode == OUT_HID)   ? "HID only (game controller)"
+                       : (g_outMode == OUT_UDP) ? "UDP+CSV only (debug stream)"
+                                                : "BOTH (HID + UDP)";
       Serial.printf("# output mode = %u : %s\r\n", (unsigned)g_outMode, nm);
       saveParams();
     } else if (c == 'q') {
@@ -1508,8 +1696,8 @@ void loop() {
       // v0.9.4：AP 重试 + 状态回读。若启动时 softap=0（射频没起），
       // 敲一次 w 当场重试，不必拔电重启；重试成功即刻开始发信标。
       bool ok = WiFi.softAP(WIFI_SSID, WIFI_PASS, WIFI_CHANNEL, 0, WIFI_MAX_CONN);
-      WiFi.setSleep(false);     // v0.9.8：重开热点也把 modem sleep 关掉
-      applyWifiProtocol();      // v0.9.24：重开热点会重置协议，仅 11b/g 时要再设一次
+      WiFi.setSleep(false);  // v0.9.8：重开热点也把 modem sleep 关掉
+      applyWifiProtocol();   // v0.9.24：重开热点会重置协议，仅 11b/g 时要再设一次
       Serial.printf("# ap: softap=%d ch=%d mode=%d txp=%d ps=%d clients=%d ip=%s\r\n",
                     ok ? 1 : 0, WiFi.channel(), (int)WiFi.getMode(),
                     (int)WiFi.getTxPower(), (int)WiFi.getSleep(), WiFi.softAPgetStationNum(),
@@ -1526,7 +1714,7 @@ void loop() {
       // 装机调试、要连续长跑采数据时按一下关掉，免得 30 s 后自己睡过去。
       // 不落盘：重启后回到默认开 —— 安全性优先，谁都能忘，但"忘了开"会让指标不成立。
       g_idleEn = !g_idleEn;
-      if (!g_idleEn && g_standby) {           // 关掉时若正处于待机，立刻恢复
+      if (!g_idleEn && g_standby) {  // 关掉时若正处于待机，立刻恢复
         g_standby = 0;
 #if OLED_ENABLE
         g_oledOn = true;
@@ -1556,6 +1744,11 @@ void loop() {
         Serial.printf("# zero mV: LX=%.0f LY=%.0f RX=%.0f RY=%.0f T=%.0f\r\n",
                       g_cal.off_x, g_cal.off_y, g_cal.off_x2, g_cal.off_y2,
                       g_cal.trig_center_mv);
+        // v0.9.26：把"标定基准"与"跟踪补偿"分开打，才能判断残差是漂移还是没跟到
+        Serial.printf("# base mV: LX=%.0f LY=%.0f RX=%.0f RY=%.0f  adj L=%.0f/%.0f R=%.0f/%.0f autozero=%d\r\n",
+                      g_zeroBase[0], g_zeroBase[1], g_zeroBase[2], g_zeroBase[3],
+                      g_zeroAdjust[0], g_zeroAdjust[1], g_zeroAdjust[2], g_zeroAdjust[3],
+                      (int)g_autoZeroEn);
       }
     } else if (c == 'l') {
       // v0.9.16：RTT 明细开关。默认只进 hz 行（每秒一行，看得到趋势）；
@@ -1587,6 +1780,26 @@ void loop() {
       Serial.printf("# deadzone=%.0f mV (%.1f%% of %.0f mV)  [3%%-8%% 可调, +/- 步进 15 mV]\r\n",
                     dz, dz / ref * 100.0f, ref);
       saveParams();
+    } else if (c == 'g') {
+      // v0.9.26：静置自动零点跟踪开关。验证 M24（漂移告警）时需要关掉，
+      // 否则输出被补偿、告警也可能被误读成"没有漂移"。不落盘。
+      g_autoZeroEn = g_autoZeroEn ? 0 : 1;
+      Serial.printf("# autozero=%s (adj L=%.0f/%.0f R=%.0f/%.0f mV)\r\n",
+                    g_autoZeroEn ? "on" : "off",
+                    g_zeroAdjust[0], g_zeroAdjust[1], g_zeroAdjust[2], g_zeroAdjust[3]);
+    } else if (c == 'x') {
+      // v0.9.27：M8 阶跃自测。向 LX 注入 1650→2650 mV 理想阶跃，200 Hz 逐拍吐
+      // "STEP,el_us,raw,filt"，10 s 自动结束。判的是**群延迟**，不是时间常数 τ。
+      g_stepWr = 0;
+      g_stepRd = 0;
+      g_stepDrop = 0;
+      csvOn = false;              // 关掉 50 Hz CSV，免得两种行混在串口里
+      g_stepT0Us = (uint32_t)micros();
+      g_stepMode = 1;
+      Serial.printf("# step test start: %d->%d mV, up@%d s down@%d s, total %d s, Fs=%d Hz\r\n",
+                    (int)STEP_LO_MV, (int)STEP_HI_MV, STEP_UP_MS / 1000,
+                    STEP_DOWN_MS / 1000, STEP_TOTAL_MS / 1000, SAMPLE_HZ);
+      Serial.println("# STEP,el_us,raw_mv,filt_mv");
     }
   }
 }

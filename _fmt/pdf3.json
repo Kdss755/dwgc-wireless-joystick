@@ -1,0 +1,47 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": {
+    "command_result": {
+      "document_page_count": 17,
+      "exported_page_count": 17,
+      "file_name": "王阳-2025520957-李阳-物联网（3+2）-2023-01_修订版.pdf",
+      "file_path": "C:\\Users\\Admin\\AppData\\Local\\Doubao\\User Data\\Default\\DoubaoStorage\\Aida\\doubao-office\\attachments\\a29d3dac-0fc7-4451-bce1-edcf21c7af94-1797142112231\\王阳-2025520957-李阳-物联网（3+2）-2023-01_修订版.pdf",
+      "mime_type": "application/pdf",
+      "page_indexes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "quality": "standard",
+      "read_mode": "pdf",
+      "relative_path": "attachments/a29d3dac-0fc7-4451-bce1-edcf21c7af94-1797142112231/王阳-2025520957-李阳-物联网（3+2）-2023-01_修订版.pdf",
+      "resource_url": "/data/attachments/a29d3dac-0fc7-4451-bce1-edcf21c7af94-1797142112231/王阳-2025520957-李阳-物联网（3+2）-2023-01_修订版.pdf",
+      "size": 3125657
+    },
+    "document": {
+      "document_id": "zJz8OUVp9Fc5TFLT3XL0j9IFXEW",
+      "document_mode": "editing",
+      "revision_id": 53
+    },
+    "tips": "UNSUPPORTED_PARAMETER_IGNORED: export_option.export_style_attrs was ignored\nUNSUPPORTED_PARAMETER_IGNORED: export_option.export_block_id was ignored",
+    "warnings": [
+      "UNSUPPORTED_PARAMETER_IGNORED: export_option.export_style_attrs was ignored",
+      "UNSUPPORTED_PARAMETER_IGNORED: export_option.export_block_id was ignored"
+    ]
+  }
+}

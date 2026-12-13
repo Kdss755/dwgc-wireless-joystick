@@ -35,8 +35,11 @@
 #define TRIGGER_CENTER_MV   1650
 #define TRIGGER_SPAN_MV     1450  // 前推侧跨度（中心 → 前推满偏）
 #define TRIGGER_SPAN_NEG_MV 1450  // 回拉侧跨度（中心 → 回拉满偏），两侧不对称时分别填
-#define TRIGGER_DEAD_MV     25     // 扳机中位死区。不能沿用摇杆的 120：实测扳机跨度只有
-                                   // 527 mV，120 相当于 23% 行程，扣完几乎没法用。25 ≈ 4.7%
+// v0.9.26（2026-12-13）：25 → 70。依据：静置 30 s 抓包（`_t/w0_m7_run4.csv`）里扳机
+//   仍有 1.13% 帧漏出单发尖峰，实测最大 −43 码 ≈ 85 mV（换算回输入电压），25 mV 盖不住。
+//   70 mV 覆盖 85 mV 尖峰并留 15 mV 余量；代价是低端行程损失 70/1426 ≈ 4.9%，可接受。
+#define TRIGGER_DEAD_MV     70     // 扳机中位死区。不能沿用摇杆的 120：实测扳机跨度只有
+                                   // 527 mV，120 相当于 23% 行程，扣完几乎没法用。
 #define TRIGGER_CURVE       0      // 0 = 线性（M10 线性度 ≤3% 是必达项）；1 = 与摇杆同用两段折线
 #define TRIGGER_FULL        1000  // 每侧满偏输出幅值（前推 +1000，回拉 −1000）
 #define TRIGGER_INVERT      0     // 0 = 推下时电压升高、T 为正；实测相反再改 1，不必改接线
@@ -56,6 +59,17 @@
 //   选 7 ms 的理由：方案书 M8 要求群延迟 ≤ 7 ms（必达），M7 的 0.5 LSB 噪声目标
 //   与之直接对立，因此按 M8 定 tau，M7 降为记录项并在报告里给噪声分析。
 #define FILTER_TAU_MS 7.0f
+
+// —— M8 阶跃自测（v0.9.27）——
+// 11-30 预研是在 STM32F407 / 100 Hz 上做的（τ=23.2 ms、Gd≈18.6 ms）。
+// 现在是 S3 / 200 Hz / τ=7 ms / Gd=4.8 ms，折算值能算出来，但任务书 M8 是"必达"，
+// 只有真注入一次阶跃才算实测。串口发 'x' 触发：向 LX 通道注入理想阶跃，
+// 走完 EMA → 归一化同一条路径，200 Hz 逐拍打印，10 s 自动结束。
+#define STEP_LO_MV     1650.0f   // 阶跃低电平（= 标称中位）
+#define STEP_HI_MV     2650.0f   // 阶跃高电平（+1000 mV，与预研同幅度）
+#define STEP_UP_MS     2000      // 2 s 处上跳
+#define STEP_DOWN_MS   6000      // 6 s 处回落
+#define STEP_TOTAL_MS  10000     // 10 s 结束
 
 // —— USB HID 手柄（S3 原生 USB，TinyUSB 复合设备：CDC 串口 + HID 手柄同时存在）——
 // 编译时必须选 USBMode=default（USB-OTG / TinyUSB），硬件 CDC+JTAG 模式下 HID 不可用。
@@ -135,7 +149,8 @@
 // 代价：速率降到 11g 54 Mbps 上限（100 fps × 16 B ≈ 128 kbps，绰绰有余）；
 // 个别只认 11n 的网卡可能连不上或降到 11g 重连。
 // 测试完把 0 改回去再编译，交付固件不保留这个开关。
-#define WIFI_LEGACY_ONLY 1
+// 2026-12-13（v0.9.25）：为 M15 单独验证，本版先关掉，下一版再单独开做 M14 对照。
+#define WIFI_LEGACY_ONLY 0
 #define UDP_PORT 4210
 #define HOST_IP "192.168.4.2"   // 上位机固定 IP（AP 模式）
 #define DEVICE_ID 0x01
@@ -155,17 +170,35 @@
 
 // —— 链路与漂移（任务书 1(4)(5)）——
 // 断线判定有两种判据，固件自动选：
-//   ① 上位机按规范每 100 ms 回一个 ack 包（magic 0xA7）：300 ms（= 连续丢 3 个心跳）
-//      收不到就判为断线，对应方案书 M15 的「≤300 ms」。
+//   ① 上位机按规范每 100 ms 回一个 ack 包（magic 0xA7）：200 ms（= 连续丢 2 个心跳）
+//      收不到就判为断线，对应方案书 M15 的「≤300 ms」（含 50 ms 轮询，最坏 250 ms）。
 //      为什么不用 softAPgetStationNum() 做这个：AP 客户端射频断开时，station 表要等
 //      AP 的 inactivity 超时才更新（默认可达数分钟），根本判不出 300 ms 级的断线。
 //   ② 从没收到过 ack（例如只跑 tools/udp_recv.py 收包）：退回「无客户端 + 3 s」判据。
 //      这条兜底保证老上位机不会因为不发 ack 就被判成断线、轴值全变 0。
 #define ACK_MAGIC           0xA7
-#define ACK_TIMEOUT_MS      300
+// 2026-12-13：M15 精确实测 338 ms（停 ack 后回中），超 ≤300 ms 判据 38 ms。
+//   根因是 300 ms 超时 + 100 ms 轮询量化 = 理论最坏 400 ms。
+//   改为 200 ms 超时 + 50 ms 轮询 = 最坏 250 ms，留 50 ms 余量。
+//   代价：连丢 2 个心跳就判断线，Wi-Fi 抖动可能误判闪断 —— 改后必须重测 M14 丢包率。
+#define ACK_TIMEOUT_MS      200
 #define LINK_LOST_MS        3000    // 仅用于判据②（AP 客户端数兜底）
-#define LINK_CHK_MS         100     // 链路判定周期：要分辨 300 ms，不能再用 1 s
+#define LINK_CHK_MS         50      // 链路判定周期：要分辨 200 ms，50 ms 一轮
 #define DRIFT_WIN_MS        60000   // 漂移统计窗口（M24：静置 60 s）
 #define DRIFT_THRESH_MV     60.0f   // 中位漂移阈值 ≈ 2% 满量程（2900 mV），单位 mV
+
+// —— v0.9.26 静置自动零点跟踪（缺陷 D1 的根治项）——
+// 背景：12-13 实测零点在 10 分钟内移动 27—52 mV、跨轮可移动 150 mV，
+//   一次性按 c/z 标定留不住，"松手角色自己走"必然复发（M23 也是同源）。
+// 做法：只在【四轴都落在死区内（说明没人在推）+ 连续 2 s】时，才把中位朝实测值
+//   以 1 mV/100 ms 的速度慢慢挪（10 mV/s）。因为此时输出本来就是 0，
+//   挪中位不会在游戏里产生任何可见跳变 —— 这是"无感"的必要条件。
+//   一有人在推（瞬时值超出 2 倍死区）立刻清零计时并停止跟踪，避免把推力当漂移吃掉。
+// 不写 NVS：跟踪量只活在本次上电，掉电回落到 c/z 标定值。理由是避免每 100 ms
+//   擦写 flash（NVS 寿命有限），而重新上电后 2 s 内又能自己收敛回来。
+#define AUTOZERO_EN        1        // 1 = 默认开启（串口 g 可现场切换）
+#define AUTOZERO_QUIET_MS   2000UL  // 静置多久才开始跟（太短会把推杆间隙当漂移）
+#define AUTOZERO_STEP_MV    1.0f    // 每个 100 ms 周期的跟踪步长 → 10 mV/s
+#define AUTOZERO_MAX_MV     250.0f  // 相对标定值的最大累计偏移，防止一路跑飞
 
 #endif // CONFIG_H

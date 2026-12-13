@@ -100,8 +100,28 @@ def writer_loop(path: str, hb_path: str, q: "queue.Queue", t_start: float) -> No
 
 
 def main() -> None:
-    out = sys.argv[1] if len(sys.argv) > 1 else "udp_log.csv"
-    port = int(sys.argv[2]) if len(sys.argv) > 2 else 4210
+    # 可选 --sec N：跑满 N 秒自动收尾并打印统计。Windows 下 Ctrl+C 常直接
+    # 杀死进程、跳过 finally，导致看不到 M18/M19 结论，所以给一条"不用 Ctrl+C"的路。
+    argv = list(sys.argv[1:])
+    secs = 0.0
+    if "--sec" in argv:
+        i = argv.index("--sec")
+        if i + 1 < len(argv):
+            secs = float(argv[i + 1])
+        del argv[i:i + 2]
+
+    # --no-ack-after S：前 S 秒正常回 ack，之后停止回。用于 M17「断线回中」等效试验：
+    # 固件判据①只认 ack（ACK_TIMEOUT_MS=300），停 ack 即等价于"链路断了"，
+    # 但 Wi-Fi 还在、本机还能继续收包 —— 于是能在一条连续记录里看到
+    # "推杆值 → 全 0" 的切换时刻，精确算出回中延迟，不用真的断网。
+    no_ack_after = 0.0
+    if "--no-ack-after" in argv:
+        i = argv.index("--no-ack-after")
+        if i + 1 < len(argv):
+            no_ack_after = float(argv[i + 1])
+        del argv[i:i + 2]
+    out = argv[0] if len(argv) > 0 else "udp_log.csv"
+    port = int(argv[1]) if len(argv) > 1 else 4210
     stem, dot, ext = out.rpartition(".")
     hb_out = f"{stem}_hb.{ext}" if dot else f"{out}_hb.csv"
 
@@ -116,6 +136,9 @@ def main() -> None:
 
     print(f"监听 0.0.0.0:{port} -> {out}（数据） / {hb_out}（心跳）"
           f"（接收缓冲 {real_buf // 1024} KB，Ctrl+C 结束）")
+    if no_ack_after > 0:
+        print(f"模式：前 {no_ack_after:.0f} s 回 ack，之后停回（M17 断线回中试验）"
+              f" —— 停 ack 时请继续保持推杆不动")
 
     q: "queue.Queue" = queue.Queue()
     t_start = time.perf_counter()
@@ -126,9 +149,15 @@ def main() -> None:
     last_mono = None
     try:
         while True:
+            if secs and (time.perf_counter() - t_start) >= secs:
+                print(f"\n已跑满 {secs:.0f} s，自动收尾……")
+                break
             try:
                 pkt, addr = sock.recvfrom(2048)
             except socket.timeout:
+                if secs and (time.perf_counter() - t_start) >= secs:
+                    print(f"\n已跑满 {secs:.0f} s，自动收尾……")
+                    break
                 continue
             if len(pkt) < 2:
                 continue
@@ -136,10 +165,17 @@ def main() -> None:
             # 心跳：立刻回 ack，固件靠这个判 300 ms 级断线（M15）
             # v0.5：同时落盘并统计间隔，M18 靠它判定，不再需要额外抓包
             if pkt[0] == HB_MAGIC:
-                try:
-                    sock.sendto(ACK, addr)
-                except OSError:
-                    pass
+                ack_off = no_ack_after > 0 and (time.perf_counter() - t_start) >= no_ack_after
+                if ack_off and not stats.get("ack_off_flag"):
+                    with stats_lock:
+                        stats["ack_off_flag"] = True
+                    print(f"\n>>> 第 {time.perf_counter() - t_start:.1f} s：已停止回 ack，"
+                          f"固件应在 300 ms 后回中\n", flush=True)
+                if not ack_off:
+                    try:
+                        sock.sendto(ACK, addr)
+                    except OSError:
+                        pass
                 mono = time.perf_counter()
                 hb_seq = None
                 hb_row = None
@@ -210,20 +246,43 @@ def main() -> None:
         print("\n已停止，数据已写入：")
         print(f"  数据 : {out}")
         print(f"  心跳 : {hb_out}")
-        if s["hb_gap_n"]:
-            avg = s["hb_gap_sum"] / s["hb_gap_n"]
-            lo = s["hb_gap_min"]
-            hi = s["hb_gap_max"]
-            mark = "达标" if (abs(avg - 100) <= 10 and 90 <= lo and hi <= 110) else "未达标/需复核"
-            print(f"  M18 心跳周期：平均 {avg:.2f} ms，{lo:.2f}—{hi:.2f} ms，"
-                  f"{s['hb_gap_n']} 个间隔 → {mark}（判据 100±10 ms）")
+        if s["total"] == 0 and s["hb"] == 0:
+            # 0 包保护：0 B 当然 ≤1.8 kB/s，不拦住就会印出假的「M19 达标」
+            print("  ⚠ 本次 0 个包（数据 0 / 心跳 0）：数据无效，M18、M19 均不得判定。")
+            print("    按这个顺序查：① 固件是否 BOTH 模式（串口发 m 看回显）")
+            print("                  ② 电脑是否连上 DWGC-AP、且拿到 192.168.4.2（ipconfig）")
+            print("                  ③ ping 192.168.4.1 是否通（不通就是没连上热点）")
+            print("                  ④ 防火墙是否拦了 python 的 UDP 4210 入站")
+            print("                  ⑤ 串口 # hz 行的 tx= 是否为 100 左右")
         else:
-            print("  M18 心跳周期：样本不足（没有连续心跳）")
-        bytes_total = (s["total"] + s["hb"]) * 16
-        if elapsed > 0:
-            print(f"  M19 带宽：{bytes_total / elapsed / 1000.0:.2f} kB/s"
-                  f"（{bytes_total} B / {elapsed:.1f} s，含心跳 {s['hb']} 帧）"
-                  f" → {'达标' if bytes_total / elapsed <= 1800 else '超限'}（判据 ≤1.8 kB/s）")
+            fps = (s["total"] / elapsed) if elapsed > 0 else 0.0
+            # v0.6（2026-12-13）：低帧率保护。
+            #   起因：一次抓包只有 270 帧 / 30.3 s（8.9 fps），板子大部分时间在待机停发，
+            #   但脚本照样印出「M18 达标 / M19 达标」——因为 M19 是上限判据（发得越少越"达标"），
+            #   0 包保护又只挡得住 0。低帧率说明设备没在正常工作，两项都不能判。
+            if fps < 90.0:
+                print(f"  ⚠ 帧率只有 {fps:.1f} fps（稳态应为 ≈100 fps）："
+                      f"本次非稳态，M18、M19 均不得判定。")
+                print(f"    （收到 {s['total']} 数据帧 / {elapsed:.1f} s，心跳 {s['hb']} 帧）")
+                print("    最常见原因：板子 30 s 无操作已进待机、停发数据流。")
+                print("    测前先在串口发 s 关掉待机（回显 # idle: off），再开始抓包。")
+            else:
+                if s["hb_gap_n"]:
+                    avg = s["hb_gap_sum"] / s["hb_gap_n"]
+                    lo = s["hb_gap_min"]
+                    hi = s["hb_gap_max"]
+                    mark = "达标" if (abs(avg - 100) <= 10 and 90 <= lo and hi <= 110) else "未达标/需复核"
+                    print(f"  M18 心跳周期：平均 {avg:.2f} ms，{lo:.2f}—{hi:.2f} ms，"
+                          f"{s['hb_gap_n']} 个间隔 → {mark}（判据 100±10 ms）")
+                else:
+                    print("  M18 心跳周期：样本不足（没有连续心跳）")
+                bytes_total = (s["total"] + s["hb"]) * 16
+                if elapsed > 0:
+                    rate = bytes_total / elapsed
+                    print(f"  M19 带宽：{rate / 1000.0:.2f} kB/s"
+                          f"（{bytes_total} B / {elapsed:.1f} s，含心跳 {s['hb']} 帧）"
+                          f" → {'达标' if rate <= 1800 else '超限'}（判据 ≤1.8 kB/s；"
+                          f"0 包一律不算达标）")
         print("  主 CSV 11 列格式未变，旧脚本照常可用。")
 
 
