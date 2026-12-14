@@ -1,0 +1,79 @@
+{
+  "version": "1.0",
+  "profile": {
+    "industryId": "13",
+    "sceneId": "42",
+    "categoryId": "283",
+    "productId": "061JZQe2c5"
+  },
+  "properties": [
+    {
+      "identifier": "fw_ver",
+      "name": "固件版本",
+      "functionType": "u",
+      "accessMode": "r",
+      "desc": "固件版本号，如 v0.9.15",
+      "dataType": {
+        "type": "string",
+        "specs": {
+          "length": 64
+        }
+      },
+      "functionMode": "property",
+      "required": false
+    },
+    {
+      "identifier": "cfg_archive",
+      "name": "参数档案",
+      "functionType": "u",
+      "accessMode": "rw",
+      "desc": "五轴中位/死区/折线/极值的完整参数档案：92 B 参数块序列化为 184 位小写 hex。上报=导出，下发=换机恢复",
+      "dataType": {
+        "type": "string",
+        "specs": {
+          "length": 256
+        }
+      },
+      "functionMode": "property",
+      "required": false
+    }
+  ],
+  "events": [
+    {
+      "identifier": "ev_boot",
+      "name": "设备启动",
+      "functionType": "u",
+      "eventType": "info",
+      "desc": "固件版本及其启动次数\n",
+      "outputData": [
+        {
+          "identifier": "fw_ver",
+          "name": "固件版本",
+          "dataType": {
+            "type": "string",
+            "specs": {
+              "length": 32
+            }
+          }
+        },
+        {
+          "identifier": "boot_cnt",
+          "name": "启动次数",
+          "dataType": {
+            "type": "int32",
+            "specs": {
+              "max": "65535",
+              "min": "0",
+              "step": "1",
+              "unit": ""
+            }
+          }
+        }
+      ],
+      "functionMode": "event",
+      "required": false
+    }
+  ],
+  "services": [],
+  "combs": []
+}

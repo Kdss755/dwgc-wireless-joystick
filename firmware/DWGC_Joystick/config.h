@@ -155,6 +155,38 @@
 #define HOST_IP "192.168.4.2"   // 上位机固定 IP（AP 模式）
 #define DEVICE_ID 0x01
 
+// ---------------- OneNET MQTT：M33 档案云端托管（v0.9.28） ----------------
+// 判据 M33：档案导出导入 ≤5 s、换机恢复 ≤30 s。
+// 口径：明文 1883（Flash 只剩约 280 KB，mbedtls 顶不下 1.25 MB 上限），报告写明"未启用 TLS"。
+// 开关：默认 0 = 验收固件不带 MQTT，保持 M2/M14 的干净口径；
+//       做 M33 时用 -DONENET_ENABLE=1 单独编一份（AP 会跟着 STA 热点换信道，别混用）。
+#ifndef ONENET_ENABLE
+#define ONENET_ENABLE 1   // 12-14：M33 开工，默认值临时改成 1 方便 IDE 直接编；
+                          //        编验收固件时显式传 -DONENET_ENABLE=0
+#endif
+
+// STA：板子必须能上公网才连得到 OneNET。填手机热点（2.4 GHz）的名字与密码。
+#define ONENET_STA_SSID "dwgc"
+#define ONENET_STA_PASS "qq321123"
+
+#define ONENET_HOST  "mqtts.heclouds.com"
+#define ONENET_PORT  1883
+#define ONENET_PID   "ISUd4u5eWs"
+#define ONENET_DEVID "DWGC-01"
+#define ONENET_USER  ONENET_PID
+// 12-14 用设备密钥本地签发（sha1），et=1893456000 → 2030-01-01 到期；
+// 已用该 token 调 query-thing-model 验证通过，物模型三条齐全
+#define ONENET_PASS  "version=2018-10-31&res=products%2FISUd4u5eWs%2Fdevices%2FDWGC-01&et=1893456000&method=sha1&sign=%2BSN4SE6NEMERAzWBE5xdfrCvZkg%3D"
+
+#define ONENET_T_POST     "$sys/" ONENET_PID "/" ONENET_DEVID "/thing/property/post"
+#define ONENET_T_SET      "$sys/" ONENET_PID "/" ONENET_DEVID "/thing/property/set"
+#define ONENET_T_SETREPLY "$sys/" ONENET_PID "/" ONENET_DEVID "/thing/property/set_reply"
+#define ONENET_T_POSTREPLY "$sys/" ONENET_PID "/" ONENET_DEVID "/thing/property/post/reply"
+
+#define ONENET_POLL_MS  200    // 主循环多久跑一次 mqtt.loop()
+#define ONENET_RETRY_MS 5000   // 连不上时的重试间隔
+#define ONENET_BUF_SIZE 512    // 档案 hex 184 B + JSON 外壳约 254 B，默认 256 不够
+
 // —— 报文格式（小端，定长 16 B）——
 // magic(1) id(1) seq(2) x(2) y(2) x2(2) y2(2) trig(2) buttons(1) vbat(1)
 // x/y = 左摇杆，x2/y2 = 右摇杆，均为去中位后的 mV 偏移（±2000）；trig 为中位 0 的 ±1000

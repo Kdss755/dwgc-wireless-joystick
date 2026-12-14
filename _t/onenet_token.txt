@@ -1,0 +1,1 @@
+version=2018-10-31&res=products%2FISUd4u5eWs%2Fdevices%2FDWGC-01&et=1893456000&method=sha1&sign=%2BSN4SE6NEMERAzWBE5xdfrCvZkg%3D
