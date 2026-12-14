@@ -1,286 +1,332 @@
-# M14 测试中「DWGC-AP 连接不稳定」定位分析
+# M14 测试中「DWGC-AP 连接不稳定」定位分析（v2，含 12-14 新现象）
 
-> 范围：只做定位与建议，不改代码。所有结论都标了文件路径与行号，便于复核。
-> 结论分三档：**已证**（有实跑数据/日志支撑）、**高度疑似**（代码可解释、缺现场证据）、**待验证**（仅提出假设与判别方法）。
-
----
-
-## 0 结论摘要
-
-先回答一个问题：**「AP 不稳」到底是 AP 真的掉了，还是固件把链路判成断了？** 这两种现象在串口/上位机上的表现几乎一样，但根因和修法完全不同。按现有证据，排序如下：
-
-| 排序 | 候选原因 | 置信度 | 现象特征 | 关键证据 |
-|---|---|---|---|---|
-| P1 | `ACK_TIMEOUT_MS=200` 使断线判定对 Wi-Fi 突发丢包过敏，轴值被强制回中 + 黄灯 + OLED `LOST` | 高（代码确定，现象待现场复现） | Windows 侧仍显示已连接，但摇杆回中约 0.2—0.8 s，LED 变黄 | `config.h:180-186`、`.ino:1400-1420` |
-| P2 | 电脑端无线网卡省电 / 漫游扫描 / 「无 Internet 自动切回」——**方案书要求的「关闭省电模式」从未在脚本里落实** | 高（历史已踩过，且有间接量化证据） | 周期性 40—100 ms 停顿、成串到达、偶尔整轮掉线重连 | 方案书表2「关闭省电模式」；`tools/run_5m_loss_test.ps1` 无省电设置；`项目问题与解决记录.docx` §「手机连上无上行的独立 AP…几秒后自动切回」 |
-| P3 | AP 侧用 `softAPgetStationNum()` 判客户端存活（代码自己写明该表滞后可达数分钟），配合固定单播 `HOST_IP=192.168.4.2`、`WIFI_MAX_CONN=2` | 中高 | 客户端消失后仍按 100 Hz 灌包 → `endPacket` 阻塞；换机/重连拿不到 .2 → 连着但 0 帧 | `.ino:1180-1187`、`.ino:1403-1405`、`config.h:144,155` |
-| P4 | 11n 聚合/块确认在弱信号下的队头阻塞 + ch11 同频干扰，造成成串丢包（这正是 M14 未达的直接原因） | 中高 | RSSI 平稳但 seq 成串缺口（3—53 帧），单分钟最高 40% | `_t/20261211-5m-M14_run23.csv`、`config.h:143,145-153` |
-| P5 | 供电/复位（20 dBm 峰值 + OLED + WS2812；历史上 12-05 复位疑云、12-09 NVS/PHY 损坏） | 中低（12-11 数据可排除，现固件无法观测） | AP 彻底消失 1—2 s 后重新出现，`boot#`/复位原因可见 | `.ino:1115-1130`；`firmware/WifiDiag/WifiDiag.ino:73-85` |
-| P6 | 30 s 待机 / 900 s 自动深睡被误触发 | 中（12-11 已实际踩过三次） | 不是「连不上」，是「连上了但没有数据」，seq 完全不涨 | `config.h:110-111`、`.ino:1431-1465`、12-11 run2/3/4 |
-| P7 | 200 Hz `esp_timer`（单次采样约 900 µs）与 Wi-Fi 任务同在 core 0 | 低（放大抖动，不直接断连） | `dt_us max` 抬高，M1 抖动变差 | `.ino:328-332,1102-1111` |
-
-**先排除的两条**：① 不是 ADC2 与 Wi-Fi 冲突——6 路模拟全在 ADC1（`pins.h:11-19`）；② 不是带宽不够——100 fps×16 B ≈ 128 kbps，相对 11g 54 Mbps 有两个数量级余量。
+> 只做定位与建议，不改代码。所有判断都带文件路径与行号。
+> 结论分三档：**已证**（有数据/日志）、**高度疑似**（代码可解释、缺现场证据）、**待验证**。
+>
+> **v2 变更**：新增 12-14「扫不到 DWGC-AP + 丢包 71%—81%」的定位（§1—§7），并纳入「8 小时续航测试后第二天开机异常」的时间线。
+> 原 v1 的「丢包/链路判定」分析保留在 §8，作为 M14 指标口径与历史复盘。
 
 ---
 
-## 1 M14 的正式口径（以方案书为准）
+## 0 结论速览
 
-### 1.1 指标定义
+今天这个现象**和 12-11 的 M14 丢包不是同一类问题**。三组事实放在一起：
 
-《无线体感游戏摇杆系统-工程方案与指标量化书》表1：
-
-| 编号 | 指标 | 目标 | 判定方法 | 等级 |
-|---|---|---|---|---|
-| M14 | 丢包率 | **≤0.5%（5 m 同房间，连续 10 min）** | **Wireshark 抓包比对序号** | **必达** |
-
-配套测试条件（同书表5 与 §4.2 空口预算）：
-
-- 距离 5 m、同房间、无隔墙；
-- **信道固定 1/6/11 之一，关闭自动选信道**；
-- **「同房间直连，关闭省电模式，固定信道」**——这句话是方案书对空口预算的硬前提，也适用于 M14；
-- 时间同步：设备与 PC 同一时钟源，回环校准偏差 ≤3 ms。
-
-> 与 README 的差异：README §7 只写「5 m 丢包未达，目标 ≤0.5%」，且把 run23 描述成「一次 60 s 黑洞」。**该描述已被 12-13 复核推翻**（`docs/验收规格台账.md:48`）：run23 是 708 次短断流、最长 0.53 s，不是一次全黑。以方案书 + 台账为准，不要引用 README 的旧说法。
-
-### 1.2 复现方法（`docs/测试手册.md` T1，第 168—190 行）
-
-1. 串口 `v` 确认标定还在（zero ≈ 1575/1580/1600/1560/1596）；
-2. 拔 USB 换 5V/2.4A 适配器供电；
-3. **压住任一摇杆或按键并用胶带固定**（防 30 s 待机，实测 `AXIS/按键` 都计入动作）；
-4. 板子放 5 m 端，电脑连 `DWGC-AP` 且**必须拿到 192.168.4.2**（固件是单播，见 `tools/run_5m_loss_test.ps1:244-249`）；
-5. 跑 `tools/run_5m_loss_test.bat`，10 min 自动收尾，共 3 轮。
-
-### 1.3 测试时 AP 的真实负载与连接状态
-
-| 项 | 状态 |
+| 事实 | 含义 |
 |---|---|
-| 客户端数 | **1 台电脑**（`WIFI_MAX_CONN=2`，实际只用 1 个） |
-| 上行（设备→PC） | 100 帧/s × 16 B + 10 心跳/s ≈ **1.76 kB/s**（M19 实测） |
-| 下行（PC→设备） | 10 个 ack/s × 2 B（`ack = 0xA7,0x01`） |
-| 串口 | **无**（USB 已拔，5 m 处没有日志） |
-| 本地外设 | OLED 500 ms 全屏刷新（core 0 任务）、WS2812 1 Hz |
-| 电脑侧 | 无 Internet、Windows 会做 NCSI/强制门户探测；省电与漫游策略**未被脚本修改** |
-| 记录手段 | 只有 `netsh wlan show interfaces` 每 10 s 一条 + 收包 CSV。**没有抓空口、没有设备侧事件日志** |
+| 丢包 71.03% / 81.88%，但 RSSI 有 −42/−48 dBm | 近场信号很强却几乎收不到 —— 不是距离/带宽问题 |
+| `softap=1 ch=11 txp=80 ps=0`，电脑扫到 4 个别的 AP，**唯独没有 DWGC-AP** | 配置层全对，射频层不可见 |
+| `p` 清 NVS 后重启无效 | 已排除「命名空间里残留脏配置」这一层（且 `erase=0` 其实是成功，见 §3） |
+| 昨天 8 h 续航测试全程 100 fps、0 复位、0 静默，今天开机就坏 | **没有任何代码或持久化状态能解释「昨天好今天坏」**（§4 逐键核对） |
 
-这张表说明一件事：**空口负载极低，M14 的丢包不可能来自带宽**；同时也说明，一旦出问题，现有证据链不足以区分「AP 掉」和「包丢」。
+**排序（针对今天的新现象）**：
+
+| 序 | 原因 | 置信度 | 一句话判据 |
+|---|---|---|---|
+| **A1** | **`esp_wifi_start()` / AP 接口没真正起来，而 `softAP=1` 只证明「配置写进驱动」** | **高** | 加 `AP_START` 事件后若**没有** `[evt] AP_START` → 就是它 |
+| **A2** | **PHY 校准数据 / NVS 分区级损坏**（12-09 同款故障，当时只有 `erase-flash` 修好） | 高 | `p` 无效 + `erase-flash` 有效 → 是它；横幅里 `# nvs:` 是否报 `no valid param blob` 也能佐证 |
+| A3 | 供电/功放：TX 峰值把 5 V 轨压塌，或 PA 在 8 h 满功率后被伤 | 中 | 心跳 `rail_mv` 掉到 <3.1 V；换电源立刻好 |
+| A4 | `loop()` 每圈调 `softAPgetStationNum()`（高频进驱动）饿死 Wi-Fi 任务 | 中低 | 改成 100 ms 缓存一次后 AP 立刻可见 |
+| A5 | 隐藏 SSID / 后续逻辑停 AP / 国家码 —— **代码层面已排除**（§2.2、§2.4） | 低 | 读回 `esp_wifi_get_config` 的 `ssid_hidden` 与 `country` 均为默认 |
+| A6 | 持久化状态把 WiFi/上报关掉（如 `mode=OUT_HID`）—— **不能解释「扫不到」** | 低 | 心跳里的 `mode` 字段；但 AP 与 outMode 无关 |
+
+**最快一步见 §6：烧一次仓库里现成的 `firmware/WifiDiag`，只看有没有 `[evt] AP_START beacon on` 这一行。**
 
 ---
 
-## 2 固件 AP 实现逐项审查
+## 1 今天的新现象：事实清单与时间线
 
-### 2.1 AP 配置（`config.h:141-155`、`.ino:1136-1144`）
+| 时间 | 事件 |
+|---|---|
+| 12-13 22:23 起 | 8 h 续航测试（`_t/w0_m29_soak_1213_2223.csv`）。全程 28,797 s：`fps` 98.89—101.02（窗口全 ≥90）、`resets=0`、`silences=0`、`rail_mv` 3199—3423、`clients` 1→2、`uptime` 单调涨到 28,963 s（说明**没进过 900 s 自动深睡**，否则 uptime 会归零） |
+| 12-14 开机 | 电脑扫不到 `DWGC-AP`；连接态下丢包 71.03% / 81.88%；COM14 读到 `softap=1 ch=11 txp=80 ps=0` |
+| 12-14 | `p` 返回 `erase=0`，重启无效 |
+
+**8 h 数据本身就是一条重要反证**：那一夜没有复位、没有静默、没有掉压、没有待机，100 fps 稳定 —— 所以「长跑把固件跑挂了」「长跑把 WiFi 任务饿死了」这类解释与数据不符。**故障发生在最后一次断电→再上电这个边界上。**
+
+另外注意两个互相矛盾的点，必须先把它们分开：
+
+- **RSSI −42/−48 dBm 只可能来自「已关联」状态**（Windows 的 RSSI 是当前服务 AP 的测量值）。若 AP 一个信标都不发，Windows 活不过几十秒就会掉关联、RSSI 变空。
+- **扫描列表里没有 DWGC-AP** 说明那一刻没收到它的信标。
+
+两者同时成立只有三种可能：
+1. **RSSI 是缓存值**（`netsh wlan show interfaces` 的 RSSI 在断开后仍显示旧值，或每 2 s 采一次数值完全不变）；
+2. **信标在发，但扫描时漏掉**（扫描窗口/信道停留时间问题，或 SSID 为空/乱码，Windows 归到「隐藏的网络」）；
+3. **两次观察不是同一时刻**（先跑丢包、后扫描，中间 AP 掉了）。
+
+这也决定了下面的判别顺序。
+
+---
+
+## 2 逐条回答点名的四个问题
+
+### 2.1 `softAP` 写完之后，到底有没有 `esp_wifi_start` / `set_mode`？返回值去哪了？
+
+代码原文（`firmware/DWGC_Joystick/DWGC_Joystick.ino:1136-1144`）：
 
 ```cpp
 WiFi.persistent(false);
-WiFi.mode(WIFI_AP);
+WiFi.mode(WIFI_AP);                       // ← 返回 bool，被丢弃
 bool apOk = WiFi.softAP(WIFI_SSID, WIFI_PASS, WIFI_CHANNEL, 0, WIFI_MAX_CONN);
-WiFi.setSleep(false);
-applyWifiProtocol();   // WIFI_LEGACY_ONLY=0，当前不生效
+WiFi.setSleep(false);                     // ← 返回 bool，被丢弃
+applyWifiProtocol();                      // ← WIFI_LEGACY_ONLY=0 时整个函数体被预编译掉
 udp.begin(UDP_PORT);
 ```
 
-| 参数 | 当前值 | 评价 |
-|---|---|---|
-| SSID / PASS | `DWGC-AP` / `dwgc1234` | 密码 8 位 → Arduino 默认 WPA2-PSK。注意用户描述写的是 `DWGC_AP`，**下划线/连字符不一致会导致 Windows 拿旧配置档连不上**（历史同类问题见《项目问题与解决记录》「SSID 由 ESP32-S3_Hotspot 换成 DWGC-AP 后仍拿旧配置档」） |
-| 信道 | 11（12-11 实测 ch1 有 6 个强 AP、ch6 有 11 个、ch11 只有 2 个） | 选型有数据支撑，但**只在某一时段扫过一次**，不是持续频谱结论 |
-| 带宽 | **未显式设置**（`softAP()` 五参版本不传 bandwidth，按驱动默认值走） | 建议显式 `esp_wifi_set_bandwidth(WIFI_IF_AP, WIFI_BW_HT20)` 并回读，避免 11n 的 HT 行为随 core 版本漂移 |
-| 最大连接数 | 2 | 测试只用 1 个；但**旧 station 条目会一直占坑**（见 2.5） |
-| 认证方式 | 未显式指定（依赖密码长度推断 WPA2-PSK） | 可接受；排障时应回读 `esp_wifi_get_config()` 的 `authmode` |
-| 隐藏 SSID | 0（广播） | 正常 |
-| inactivity 超时 | **未设置**，用 IDF 默认值 | 关键：AP 的 station 表要等 inactivity 超时才删，`config.h:175-178` 的注释自己写了「默认可达数分钟」 |
-| AP 事件回调 | **没有**（`firmware/WifiDiag/WifiDiag.ino:88-116` 有现成的 JOIN/DROP + reason 码打印，主固件没搬过来） | 这是当前**最大的观测盲区**：客户端为什么掉、是 deauth 还是自己走了，固件一个字都不打 |
+结论（**已证**，代码层）：
 
-### 2.2 Wi-Fi 与 6 路 ADC1 / 200 Hz `esp_timer` 的共存
+1. `WiFi.mode(WIFI_AP)` 的返回值**没有接**。它内部才是 `esp_wifi_set_mode()` + `esp_wifi_start()` 的地方；一旦这里失败，后面没有任何提示。
+2. `WiFi.softAP()` 的返回值 `apOk` **只代表 `esp_wifi_set_config()` 成功**。在 Arduino 3.x 里 `softAP()` 先 `enableAP(true)`，而 `enableAP` → `mode(WIFI_AP)`；此时 mode 已经是 AP，`mode()` 在「当前模式 == 目标模式」时直接返回 true，**不会重新 `esp_wifi_start()`**，随后只做 `esp_wifi_set_config()`（3.x 源码行为；不同 core 版本细节可能不同，但「`softap=1` ≠ 射频已开」这一点与版本无关）。所以：
+   > **`softap=1` 的语义是「配置写进去了」，不是「射频起来了」，更不是「信标在发」。**
+3. 横幅里的三个"正常"信号同样证明不了射频（`.ino:1165-1171`）：
+   - `ch=%d` 来自 `WiFi.channel()`；
+   - `txp=%d` 来自 `WiFi.getTxPower()`（80 = 80×0.25 = 20 dBm，单位正确）；
+   - `ps=%d` 来自 `WiFi.getSleep()`（Arduino 侧缓存的布尔值）；
+   - `mode=%d` 来自 `WiFi.getMode()`（**配置的模式**，不是「接口已 start」）。
+   - `AP=... IP=192.168.4.1` 来自 `softAPIP()`，那是 netif 上的静态地址 —— 这一点代码注释自己都写了（`.ino:1144-1147`：「softAP 启动失败也照样返回 192.168.4.1」）。
+4. **整份固件没有注册任何 `WIFI_EVENT` 回调**（grep `WIFI_EVENT`/`onEvent` 无命中）。所以 `AP_START`、`AP_STACONNECTED`、`AP_STADISCONNECTED(reason)` 三个事件一个都没采集 —— 这就是「参数全对却扫不到」查不下去的根因：**现有日志里没有任何一个信号能区分「没 start」和「start 了没发信标」**。
+5. `applyWifiProtocol()`（`.ino:999-1005`）在 `WIFI_LEGACY_ONLY=0` 时是空函数，**可以排除「置 11b/g 把 AP 弄挂」**；但注意它只打印 `esp_wifi_set_protocol` 的错误码、不做任何补救，将来开 `=1` 做 M14 对照时要把这条算进去。
 
-- 6 路模拟全部落在 ADC1（CH0/CH1/CH3/CH4/CH5/CH6，`pins.h:11-19`），**ADC2 与 Wi-Fi 的冲突不存在**，这一条可以排除。
-- 采样在 `esp_timer` 周期回调里跑（`.ino:1102-1111`，`dispatch_method = ESP_TIMER_TASK`，周期 5 ms）。
-- `readMvStable()` 每次连读 3 次（`.ino:328-332`），单次采样实测约 **900 µs**（`# hz ... cost=906-910`），占 5 ms 的 **18%**。
-- 按 arduino-esp32 / IDF 默认配置：**esp_timer 任务在 core 0、优先级 22；Wi-Fi 任务也在 core 0、优先级 23**；`loopTask` 在 core 1。也就是说 core 0 上是「Wi-Fi + 18% 采集中断式回调 + 5% OLED 刷屏」三者叠加。
-- 影响：**不会把 AP 弄断**（Wi-Fi 优先级更高、LMAC 在中断里），但会抬高 `dt_us max`（M1 抖动的已知来源，README §7 已写明）。属于「放大抖动」项，不是断连根因。
+> 另外：`w` 命令（`.ino:1695-1704`）只是再调一次 `softAP()`，没有 `stop/start`，也没有 `WiFi.mode()` —— 如果问题在「接口没 start」，**`w` 永远修不好**，这与现场「按 `w`/重启都无效」一致。
 
-### 2.3 电源管理与省电
+### 2.2 有没有被隐藏 SSID，或被后续逻辑停掉？
 
-- `WiFi.setSleep(false)`（`.ino:1142`、`.ino:1699`）对应 `esp_wifi_set_ps(WIFI_PS_NONE)`。该 API 的语义是 **STA 省电策略**；AP-only 场景下它对 AP 的信标/射频行为没有作用，横幅里的 `ps=%d` 取的是 Arduino 缓存的布尔值（`.ino:1165-1167`），**不能当作「AP 已关省电」的证据**。要用 `esp_wifi_get_ps()` 回读才算数。
-- 真正决定 M14 丢包的是**电脑网卡的省电**，固件改不了。方案书明确要求「关闭省电模式」，但 `tools/run_5m_loss_test.ps1` 全文没有 `Set-NetAdapterPowerManagement` / `powercfg` 相关设置（grep 结果为空）。
-- 深睡时进睡前把 A/B 上拉到 RTC 域（`.ino:950-973`），与 Wi-Fi 无关。
+- **隐藏 SSID：已排除**。两处 `softAP()` 调用的第 4 个参数都是 `0`（`.ino:1138`、`.ino:1698`），即 `ssid_hidden=0`；没有第三处 softAP 调用。
+- **后续停 AP：已排除**。全文件 grep `esp_wifi_stop` / `WIFI_OFF` / `WiFi.disconnect` **零命中**；唯一的「关射频」路径是 `doDeepSleep()`（`.ino:950-973`），那是整芯片断电、醒来复位重启，会重新建 AP。
+- 因此「AP 被代码关掉」不成立。**但「AP 从来没有 start 成功」不在这个结论范围内**（见 2.1 第 2 点）。
 
-### 2.4 UDP 发送、HID、OLED 的相互影响
+### 2.3 初始化顺序与阻塞（WiFi vs ADC / esp_timer / OLED / HID）
 
-- 发送在 `loop()`（core 1）里，`beginPacket/write/endPacket` 串行执行；单帧耗时 >20 ms 计入 `stall/stallmax`（`.ino:1244-1273`）。这是一条很好的观测点，但**只在串口接上时才看得到**，5 m 测试时恰好没有。
-- v0.9.17 起发送相位改累加（`.ino:1213-1221`），v0.9.19 起 OLED 移到 core 0 低优先级任务（`.ino:864,939-945`）。因此**12-11 的 M14 三轮数据（run21/22/23）是旧固件跑的**：当时设备实发只有 94—95 fps、OLED 还在主循环里每 500 ms 卡 25 ms。**用它们判断 v0.9.27 的 AP 行为不成立，必须重跑。**
-- OLED 每 500 ms 调一次 `softAPgetStationNum()`（`.ino:915`），也是驱动调用，但频率低，可忽略。
+实际顺序（`.ino:1008-1151`）：
 
-### 2.5 看门狗与「重连」逻辑
+| 序 | 动作 | 位置 | 备注 |
+|---|---|---|---|
+| 1 | `Gamepad.begin(); USB.begin(); Serial.begin(115200); delay(300)` | 1010-1013 | TinyUSB 复合设备先起 |
+| 2 | ADC 分辨率/衰减、按键上拉、参数装载、`loadParams()` | 1015-1085 | 读 NVS（`dwgc` 命名空间） |
+| 3 | `readMvStable` × 6 × 70 次测单次采样耗时 | 1089-1100 | **约 63 ms 阻塞** |
+| 4 | **`esp_timer_start_periodic(..., 5 ms)`** | 1102-1111 | **采样在 Wi-Fi 之前就开始跑** |
+| 5 | `WiFi.persistent(false); WiFi.mode(WIFI_AP); softAP(); setSleep(); udp.begin()` | 1136-1144 | 此时采样回调已按 200 Hz 抢 core 0 |
+| 6 | `oledBegin()`（I2C 初始化 + 全屏刷新 ≈25 ms）+ 建 core 0 低优先级任务 | 1147-1149、864 | Wi-Fi 之后 |
 
-- 固件没有注册任何 WDT 处理；`loopTask` 若被 `endPacket()` 长时间阻塞，理论上会饿死 IDLE1 触发 Task WDT。`config.h:315-318` 的注释记录过「无客户端时 `endPacket()` 可阻塞数百 ms 到数秒」，说明这条路径真实存在。
-- **AP 模式没有「重连」概念**：关联由客户端发起，固件能做的只有「别把旧 station 条目留着」。`.ino:1393-1394` 的注释也这么写。
-- 关键矛盾：`loop()` 用 `softAPgetStationNum()` 判「有没有人听」，据此在 100 Hz / 10 Hz 之间切换（`.ino:1183-1187`）；而同一个文件在 `.ino:1388-1390` 与 `config.h:175-178` 明确写了「station 表要等 inactivity 超时才更新，默认可达数分钟」。**用一张自己声明滞后的表去决定发送速率**，后果是：客户端掉线/漫游后，固件仍向已消失的 STA 单播 100 Hz，TX 队列积压 → `endPacket()` 阻塞 → 主循环卡顿（`drop` 上升、HID 停更），直到 300 s inactivity 超时才降速。
+可以说的：
+- **第 4 步在第 5 步之前**，也就是 `esp_wifi_init` / PHY 校准期间，core 0 上已经有每 5 ms 一次、约 900 µs 的 ADC 读取（`cost=906-910`，占空 18%）。这不必然出错（ADC1 与 Wi-Fi 不冲突，见 §8.3），但**属于可疑的时序耦合，值得做一次 A/B：把 `esp_timer_start_periodic` 挪到 AP 起来之后**。
+- 各步骤本身没有「会把 AP 卡死」的长阻塞：`delay(300)`、63 ms 的采样测速、25 ms 的 OLED 全屏，都是有限时长。
+- HID/USB 与射频无共用资源，`USB.begin()` 在 Wi-Fi 之前不构成风险。
 
-### 2.6 内存与 NVS
+### 2.4 射频是否因省电 / 国家码 / 错误路径没真正开
 
-- 12-07 WifiDiag 10 min 30 s：`boot#=1`、`heap 267684→264704` 后稳定；v0.9.27 编译 RAM 95,088 B / 29%。**内存不是瓶颈**。
-- Wi-Fi 配置不落盘（`persistent(false)`），从源头规避了「写 NVS 掉电 → AP 起但无信标」这条历史故障（12-09，`项目问题与解决记录` §「烧录后热点完全搜不到：NVS 中 WiFi/AP 配置损坏」）。
-- 但**摇杆标定的 `saveParams()` 仍会写 flash**（`.ino:705,773`），写 flash 期间 cache 关闭、Wi-Fi 会短暂停摆。M14 测试期间不按 `c`，所以不影响；排障时若边跑边按 `c`/`m`/`+/-`，会把这种停顿算进丢包。
-
----
-
-## 3 原因排序（含判别方法与代码证据）
-
-### P1　断线判定过敏：200 ms 收不到 ack 就回中（高度疑似，首要怀疑）
-
-- 证据：`config.h:184` `ACK_TIMEOUT_MS 200`、`config.h:186` `LINK_CHK_MS 50`；`.ino:1407-1420` 一旦 `mnow - g_lastAckMs > 200` 就 `g_linkLost=1`、轴值全部写 0（`.ino:1226-1230`），同时 `ledUpdate()` 把灯变黄（`.ino:983-986`）、OLED 打 `LNK 1 ack LOST`（`.ino:915-917`）、串口打 `# link: lost`。
-- 为什么现在才明显：12-11 跑 M14 时是 300 ms 超时；**12-13 为达 M15 改成 200 ms**（`config.h:180-183` 自己写了「代价：连丢 2 个心跳就判断线，Wi-Fi 抖动可能误判闪断 —— 改后必须重测 M14 丢包率」）。5 m 链路实测存在 0.2—0.8 s 的突发断流（run23 最长静默 830 ms），**必然触发**。
-- 表现：电脑没掉线、Windows 还显示已连接，但摇杆周期性地回中 0.2—0.8 s、灯变黄。用户视角就是「AP 不稳」。
-- 判别：串口接上（1 m 处即可）跑 5 min，数 `# link: lost` / `# link: back` 的条数与间隔；或看 `# hz ... link=` 是否频繁在 0/1 之间跳。**若 `lost` 与 `back` 成对出现且间隔 <1 s，就是这一条。**
-
-### P2　电脑端省电 / 漫游 / 无 Internet 自动切换（高度疑似，且违反方案书前置条件）
-
-- 方案书 §4.2 表2 的「Wi-Fi 空口 3—5 ms」前提是「**同房间直连，关闭省电模式，固定信道**」；M14 沿用同一工况。而测试脚本只做 `netsh wlan connect`（`tools/run_5m_loss_test.ps1:218`），**没有关网卡省电、没有关漫游扫描、没有关「自动切换到更好的网络」**。
-- 历史证据：
-  - `项目问题与解决记录.docx` §「开热点后电脑能搜到却连不上」：手机/电脑对「无上行」的独立 AP 判「无 Internet」，几秒后自动切回移动数据/校园网，表现为「连上就掉」。
-  - 12-12 记录：把网卡「漫游主动性」由 2 降到 1，P95 从 12.29 ms 降到 6.30 ms（`docs/项目状态.md:60`）——**说明网卡的扫描/漫游行为确实在影响这条链路**。
-- 数据侧证据：12-11 的 1 m 对照 run16（丢包 0.11%）里，相邻包到达间隔 >40 ms 的有 544 次 / 125 s ≈ **4.4 次/秒**；5 m 的 run21（丢包 0.29%）是 3015 次 / 605 s ≈ **5 次/秒**。**1 m 与 5 m 的「成串到达」频率一样**，且这些停顿处 seq 连续、不丢包 —— 典型的接收端攒批（网卡省电/主机调度），不是空口丢包。
-- 注意：`udp_recv.py` 的 `t_ms` 是线程 `recvfrom` 的时刻，本身会被主机调度带偏，所以**不能用它证明 AP 抖动**（`项目问题与解决记录` 里 16.31% 那次误判就是这个坑）。判丢包只认 seq 缺口，判抖动要用设备 `uptime_ms`。
-
-### P3　AP 侧：station 表滞后 + 固定单播 IP + max_conn=2（中高）
-
-- station 表滞后 → 100 Hz 灌空口 → `endPacket()` 阻塞（见 2.5）。
-- 固定单播 `HOST_IP "192.168.4.2"`（`config.h:155`）：固件不认「谁给我发的 ack」，只往 .2 发。如果电脑因 DHCP 租约/第二台设备占号拿到 .3，**连接完全正常但一帧都收不到**。脚本会拦（`run_5m_loss_test.ps1:244-249`），但人眼排查时极易误判成「AP 不稳」。
-- `WIFI_MAX_CONN 2` + 未设 inactive 超时：旧条目不清，第三台设备（或重连的新条目）可能被拒；`.ino:1695-1704` 的 `w` 命令只是重开热点，不会主动踢旧 station。
-- 判别：串口 `i` 看 `clients=`；5 m 跑的时候用 `udp_recv.py` 的 `_hb.csv`（心跳里带 `clients`、`rail_mv`、`uptime_ms`，见 `.ino:1331-1344`）——**这份 CSV 就是「AP 到底掉没掉」的设备侧铁证**，建议每轮都留。
-
-### P4　11n 聚合 / 信道干扰导致成串丢包（中高，这就是 M14 本身）
-
-- 12-11 三轮：run21 0.29% / run22 1.00% / run23 6.33%，同一位置、RSSI 稳定在 −55…−57 dBm、Windows 全程显示 ch11、接收速率 54—108 Mbps 波动。
-- run23 逐分钟丢包：`1.77 5.21 1.61 2.45 1.05 0.78 6.75 0.04 40.45 3.53 0.00`（%），第 9 分钟 40.45%；全轮 708 次短断流，单次 3—53 帧（中位 3 帧 ≈ 30 ms）。
-- **关键反证**：整轮 605 s 里 seq 没有回绕到 0、没有重启动（否则会被算成约 57k 丢包），`wlan_5m_run23.log` 每 10 s 都拿到信道与 RSSI —— **说明这一轮 AP 没掉、设备没复位，丢的是包，不是连接。** 所以「P4」解释的是 M14 指标未达，不解释「连接不稳」。
-- 11n 的 A-MPDU/块确认在弱信号下会因一个子帧失败而整批重传，形成 30—500 ms 的队头阻塞，与观测到的「成串缺口、RSSI 不动」吻合。`WIFI_LEGACY_ONLY=1`（`config.h:145-153`、`.ino:999-1005`）就是为验证这条准备的，但 12-13 为测 M15 又把它关回 0。
-
-### P5　供电与复位（中低，但当前无法观测）
-
-- 12-05 曾怀疑 20 dBm 起振峰值把 3V3 顶进过流保护（`.ino:1116-1121`），12-07 用 WifiDiag 连跑 10 min 30 s 推翻（`boot#` 恒 1）。M30 实测整机 0.771 W，余量充足。
-- 但**主固件既不打印 `esp_reset_reason()` 也不维护 `RTC_DATA_ATTR` 启动计数**（`firmware/DWGC_Joystick` 下 grep 无命中），而 WifiDiag 两样都有（`WifiDiag.ino:42,73-85,132-136`）。一旦 AP 真的重启式消失，现在**没有任何证据能区分**「deauth」和「复位」。
-- 判别：把这两行搬进主固件横幅，或在 5 m 轮次里用 `_hb.csv` 的 `uptime_ms` 看有没有归零。
-
-### P6　待机/自动关机误触发（中，历史上真的发生过）
-
-- `IDLE_SLEEP_MS=30000`（`config.h:110`）：30 s 无动作就停数据流，AP 还在、但一帧不发；`IDLE_POWEROFF_MS=900000`（`config.h:111`）：15 min 进深睡，AP 直接消失。
-- 12-11 run2/3/4 三轮 96%「丢包」就是这个：胶带松了 → 30 s 后待机（`docs/测试手册.md:192-198` 附表）。表现为「设备不发包」，极易被当成 AP 不稳。
-- 判别：串口 `# idle: standby` / `# idle: auto power off`；5 m 无串口时看 `_hb.csv` 的 `uptime_ms` 是否停涨。
-
-### P7　`esp_timer` 200 Hz 与 Wi-Fi 同核（低）
-
-- 18% core0 占用 + OLED 5% + Wi-Fi 任务。影响 M1 抖动（已记录），不改变 AP 关联状态。若后面要压 `dt_us max`，可考虑把采样改成绑定 core 1 的 `vTaskDelayUntil` 任务，或把 `readMvStable` 从 3 读降到 2 读（会动 M3/M7 口径，需重新标定，不建议在 M14 收口期做）。
+- **省电**：`WiFi.setSleep(false)`（`.ino:1142`、`:1699`）对应 `esp_wifi_set_ps(WIFI_PS_NONE)`，该 API 的语义是 **STA 省电策略**；AP-only 下它对 AP 的信标/射频没有作用，`getSleep()` 只是 Arduino 缓存的布尔值，**`ps=0` 不能当「AP 射频已开」的证据**。要用 `esp_wifi_get_ps()` 回读才算数。
+- **国家码**：全文件没有 `setCountry` / `esp_wifi_set_country`，走 IDF 默认；ch11 在所有常用区域都合法，**基本可排除**，但可在排障时回读一次。
+- **错误路径**：`esp_timer_create`（`.ino:1110`）、`esp_wifi_set_protocol`（`:1001`）、`WiFi.mode` / `setSleep` 的返回值都没有参与判断；唯一被保存的 `apOk` 也只覆盖 `set_config`。**「错误路径静默通过」是这个固件的系统性问题**，不是单点 bug。
 
 ---
 
-## 4 可验证的排查步骤（按顺序，每步都有判据）
+## 3 `p` 返回 `erase=0` 的真实含义（纠正一个误读）
 
-### S0　先分流：AP 到底掉没掉（10 分钟，不改代码）
+`firmware/DWGC_Joystick/DWGC_Joystick.ino:794-809`：
 
-1. 1 m 处接串口，`v` 确认标定；`s` **不要按**（保持待机逻辑默认开，但压住摇杆）。
-2. 电脑连 `DWGC-AP`，`ipconfig` 确认拿到 `192.168.4.2`；`netsh wlan show interfaces` 记下 Signal/Rssi/Receive rate。
-3. 跑 `tools/run_5m_loss_test.ps1`（或 `udp_recv.py` 直接收），同时：
-   - 串口抓 `# link: lost/back`、`# hz ... link= stall= stallmax_ms= tx= ack=`；
-   - 保留 `_hb.csv`（`clients`/`rail_mv`/`uptime_ms` 三列）。
-4. 判据：
-   - **`lost/back` 成对且间隔 <1 s、`clients` 始终 =1** → P1，AP 没掉，是判定过敏；
-   - **`clients` 在 0/1 之间跳、Windows 显示断开** → P2/P3，客户端真的走了；
-   - **`uptime_ms` 归零** → P5，复位；
-   - **`uptime_ms` 停涨、`# idle` 出现** → P6，待机。
-
-### S1　设备侧补观测（需要一次小改，建议立刻做）
-
-- 把 `WifiDiag.ino:88-116` 的 `WIFI_EVENT` 回调搬进主固件：打印 `AP_STACONNECTED` / `AP_STADISCONNECTED` 的 **reason 码**。这是唯一能区分「客户端主动走」「四次握手超时（15/204）」「认证失败（2/202）」「AP 主动踢」的手段。
-- 横幅加 `esp_reset_reason()` + `RTC_DATA_ATTR` 启动计数（照抄 `WifiDiag.ino:42,132-136`）。
-- 用 `esp_wifi_get_config(WIFI_IF_AP,&conf)`、`esp_wifi_get_channel`、`esp_wifi_get_bandwidth`、`esp_wifi_get_max_tx_power` 回读真实生效值——`WifiDiag.ino:160-172` 已有现成写法，但**主固件现在只回读 `WiFi.channel()/getTxPower()/getSleep()`，这三者都不足以证明 AP 配置真的生效**。
-- 把 `softAPgetStationNum()` 从「每圈 loop」降到 50 ms 一次，并让发送速率只认 ack（`mnow - g_lastAckMs`），不认 station 表。
-
-### S2　电脑侧（方案书前置条件，必须做）
-
-```powershell
-# 1 关网卡省电（按实际接口名替换 WLAN）
-Get-NetAdapterPowerManagement -Name "WLAN" |
-  Set-NetAdapterPowerManagement -AllowComputerToTurnOffDevice Disabled
-
-# 2 无线适配器→省电模式 = 最高性能（AC 与 DC 都设）
-powercfg /setacvalueindex SCHEME_CURRENT 19cbb8fa-5279-450e-9fac-8a3d5fedd0c1 12bbebe6-58d6-4636-95bb-3217ef867c1a 0
-powercfg /setdcvalueindex SCHEME_CURRENT 19cbb8fa-5279-450e-9fac-8a3d5fedd0c1 12bbebe6-58d6-4636-95bb-3217ef867c1a 0
-powercfg /setactive SCHEME_CURRENT
-
-# 3 网卡高级属性：Roaming Aggressiveness = 1（最低）；关闭「自动切换到更好的网络」
-#    路径：设备管理器 → 网卡 → 属性 → 高级
+```cpp
+esp_err_t e = nvs_open(nsList[i], NVS_READWRITE, &h);
+if (e != ESP_OK) { Serial.printf("# purge %s: open failed (%d)\r\n", ...); continue; }
+esp_err_t e2 = nvs_erase_all(h);
+esp_err_t e3 = nvs_commit(h);
+Serial.printf("# purge %s: erase=%d commit=%d\r\n", ..., (int)e2, (int)e3);
 ```
 
-- 再跑一轮，对比「>40 ms 到达间隔」的频率（1 m/5 m 都测）。若从 ~5 次/秒明显下降 → P2 成立。
-- 同时记录 Windows 是否在测试中做过后台扫描：`netsh wlan show interfaces` 的 Signal 突降、`事件查看器 → 系统 → WLAN-AutoConfig` 的 disconnect 记录。
+- `erase=0` 是 **`ESP_OK`**，即**擦除成功**。注意 `nvs_open(..., NVS_READWRITE)` 对**不存在的命名空间会自动创建**，所以「erase=0 说明命名空间不存在」这个推断本身不成立；只有当分区不可用/无空页/未初始化时才会走 `# purge xxx: open failed (code)` 分支。
+- 所以现场实际发生的是：**`nvs.net80211` 与 `phy` 两个命名空间都被成功清空并 commit，重启后 AP 仍然不可见。**
 
-### S3　空口抓包（方案书规定的 M14 判定手段）
+这条纠正很重要，它把结论往两个方向推：
 
-- PC 侧 Wireshark 过滤 `udp.port == 4210`：
-  - `seq` 缺口位置、缺口长度、缺口是否与「接收速率/信道切换」相关；
-  - `Statistics → I/O Graph` 看是否周期性（每 100/500/1000 ms）。
-- 若能开监听模式（支持 monitor 的网卡）：抓 AP MAC `12:bd:a3:63:00:9c` 的 beacon（间隔应为 100 ms）与 deauth/disassoc 帧（`wlan.fc.type_subtype == 0x0c`）。**有 deauth 就是 P2/P3；没有 deauth 只有重传，就是 P4/P2 省电。**
+1. **「命名空间里残留了脏的 WiFi 配置」已被排除**（已经擦干净了）；
+2. 剩下的可能是 **NVS 分区/页级损坏**（`nvs_erase_all` 返回 OK 但损坏页仍不可用）、**PHY 校准数据存放在别处（独立分区/efuse）**，或者**问题根本不在 NVS**（在驱动 start 或射频硬件）。12-09 那次是 `erase-flash` 全片擦除才好的，与「命名空间级擦除无效」完全吻合。
 
-### S4　对照实验（每项只改一个变量）
+---
 
-| 实验 | 改什么 | 预期判别 |
+## 4 8 小时续航测试能解释什么、不能解释什么
+
+### 4.1 运行时会写 NVS 的只有两处，且都与人手操作绑定
+
+| 触发 | 位置 | 写入内容 |
 |---|---|---|
-| E1 | 串口 `w` 重开热点观察（不改代码） | 若重开后立刻恢复 → 驱动状态问题（P5 类） |
-| E2 | `ACK_TIMEOUT_MS` 临时回到 300 / `LINK_CHK_MS` 100 | 若「回中闪断」消失 → P1 确认（注意这会破坏 M15 的 212 ms，只作诊断） |
-| E3 | PC 关省电 + 关漫游（S2） | 若成串停顿下降 → P2 确认 |
-| E4 | `WIFI_LEGACY_ONLY=1` 重烧 | 若短断流显著减少 → P4（11n 聚合）确认 |
-| E5 | 信道 6 与 11 各跑一轮（同一位置） | 若差异 >2 倍 → 同频干扰 |
-| E6 | `WIFI_MAX_CONN=1` + 清旧 station | 若重连立刻稳定 → P3 |
-| E7 | 5 m 处用充电宝而不是适配器 | 若消失 → P5 供电 |
+| 首次上电无有效标定 | `.ino:1072` | 一份 `ParamBlob` |
+| 串口 `c`（一键校准） | `.ino:1640` | 中位 + 极值 + 死区等 |
+| 串口 `z`（只重取中位） | `.ino:1664` | 中位 |
+| 串口 `m`（切输出模式） | `.ino:1686` | **含 `mode` 字段** |
+| 串口 `+` / `-`（调死区） | `.ino:1782` | 死区 |
+| 启动时扳机死区低于编译值 | `.ino:769-773` | 抬到 70 mV 并回写（只发生一次） |
+
+持久化键只有 `dwgc/cfgA`、`dwgc/cfgB` 两个二进制块（`ParamBlob`，`.ino:606-616`），**没有一个字段能关掉 Wi-Fi**。开机读回的唯一"行为开关"是 `mode`（`.ino:777`）。
+
+- `mode=OUT_HID` 会让 UDP/心跳全停（`.ino:1234`、`:1345`），表现是**100% 收不到**，而且 **AP 照样在广播**。今天收到 19%—29%，且扫不到 AP，**与此不符 → 可以排除 `mode` 被写坏**。
+- `g_idleEn`（待机总开关）与 `g_autoZeroEn`（自动零点）**都不落盘**（`.ino:1712-1716` 注释写明「不落盘：重启后回到默认开」），所以不存在「昨晚被关掉、今天读回」的情况。
+
+### 4.2 8 h 期间没有任何写入窗口
+
+soak 脚本 `tools/m29_soak.py` 只收包 + 回 ack（`:100-125`），不发串口命令；8 h 的 CSV 里 `resets=0`、`silences=0`、`uptime` 连续涨到 28,963 s。**期间没有按键、没有复位、没有深睡唤醒**，因此固件层没有 NVS 写。
+
+### 4.3 那"昨天好今天坏"只能是这三类
+
+1. **驱动自己写的状态**：PHY 校准数据（`phy` 命名空间/独立分区）由 Wi-Fi 驱动在初始化/停止时写入，**不受 `WiFi.persistent(false)` 管**。最后一次断电如果正好落在 PHY 写 NVS 的窗口（上电后最初几秒），就会留下半写数据 —— 而 12-14 开机正好是下一次加载它的时刻。**这是唯一能解释「跑的时候完全正常、下次开机才坏」的机制。**
+2. **硬件/供电**：8 h 满功率 20 dBm 后 PA 或天线/馈点劣化；或今天用的电源（跑完 8 h 的电池包/弱 USB 口）在 TX 峰值时压塌 5 V 轨。
+3. **分区级损坏**：需要 `erase-flash` 才能重建（与 `p` 无效一致）。
+
+> 顺带：8 h 里 `clients` 出现过 **2**，`WIFI_MAX_CONN=2` 正好占满。这不会导致今天扫不到，但说明现场可能同时有第二台设备（手机/另一台电脑）在抢 .2 这个地址；`tools/run_5m_loss_test.ps1:244-249` 会对此告警。
 
 ---
 
-## 5 修复建议（按优先级，含影响面与回退）
+## 5 原因排序（针对「扫不到 + 发端不出」）
 
-1. **观测先行（0 风险，必须做）**
-   搬 `WifiDiag` 的 AP 事件回调 + 复位原因 + 启动计数进主固件；`w`/`i` 增加配置回读。影响面：只增日志，不改行为；回退：删几行打印。
-2. **把「链路丢失」和「M15 指标」解耦**
-   保留 200 ms/50 ms 用于 M15 测量，但增加**去抖**：连续两次 50 ms 检查都超时才置 `g_linkLost`（实测 M15 会从 212 ms 变到约 262 ms，仍 ≤300 ms，余量 38 ms）；并在串口打印每次 lost/back 的持续时长，便于统计闪断次数。
-   影响面：M15 需复测一次；M17 回中仍是 1 帧。回退：改回单个条件即可。
-3. **发送速率不要用 station 表判活**
-   `clientAlive` 改成「`mnow - g_lastAckMs < 1500` 或 `g_ackSeen==0 时用 station 表`」，并把 `softAPgetStationNum()` 降到 50 ms 一次。这样客户端消失后 1.5 s 就降速，不再向空气灌 100 Hz，`endPacket` 阻塞与 WDT 风险同步下降。影响面：无协议改动；回退：还原 1 行。
-4. **AP 参数显式化并回读**
-   `esp_wifi_set_bandwidth(WIFI_IF_AP, WIFI_BW_HT20)`、`esp_wifi_set_inactive_time(WIFI_IF_AP, 30)`（把旧 station 尽快清掉）、`WIFI_MAX_CONN` 测试期设 1；横幅打印 `authmode/channel/bandwidth/max_tx_power/inactive`。影响面：只影响 AP 侧；**不改 Packet/Heartbeat，不需要六处同步**。
-5. **发送目标改为「最近一次 ack 的来源 IP」**
-   现在写死 `HOST_IP "192.168.4.2"`（`config.h:155`）。改为记录 `udp.remoteIP()` / `IP_EVENT_AP_STAIPASSIGNED`，找不到再退回 .2。影响面：只改发送目标，不动报文格式；回退：还原 `HOST_IP`。这能根治「连着但 0 帧」这类假故障。
-6. **M14 测试流程补齐方案书前置条件**
-   把 S2 的省电设置、`_hb.csv` 留存、Wireshark 抓包写进 `docs/测试手册.md` T1；并在摘要里加一行「本轮 PC 省电模式：关闭/未关」。影响面：只改文档与脚本。
-7. **最后再做 11n 对照**
-   `WIFI_LEGACY_ONLY=1` 跑三轮（`tools/run_m14_3rounds.ps1` 已就绪）。这是唯一能验证 P4 的 A/B，不要和 1—5 混在一起改。
+### A1　AP 接口没有真正 start，而现有日志全是「配置层绿灯」——**先查这条**
+
+- 证据：§2.1 五条。
+- 为什么现在才暴露：12-09 那次也是 `softAP=1` 但扫不到，最后靠「`erase-flash` + 重烧」恢复。当时没有把 `AP_START` 的判据固化进主固件，**同一个盲区留到了今天**。
+- 判别：见 §6 的一步法。
+
+### A2　PHY 校准 / NVS 分区级损坏
+
+- 证据：`p` 擦命名空间成功但无效（§3）；12-09 同款故障只有 `erase-flash` 修好（`docs/项目状态.md:193-199`、《项目问题与解决记录》「NVS 中 WiFi/AP 配置损坏」）。
+- 判别：先看横幅有没有 `# nvs: no valid param blob, using compile-time defaults`，以及 `# center` 是否回到 1650 标称（若标定丢了，说明 NVS 分区整体不可用，而不是某一个命名空间）。
+- 处置：`esptool erase-flash` → 重烧 → `c` 重新标定。**这一步会丢标定，先记下当前 `v` 的五路数值。**
+
+### A3　供电 / 功放
+
+- 证据：整机 0.771 W（M30）留有余量，但那是 5.14 V 下测的；今天若是 8 h 后的电池包，5 V 侧可能已经掉到 LDO 压差边缘。
+- 判别：看 `# hz ... bat=` 与心跳 `rail_mv`；同时用 USB 电压电流表看 TX 峰值时 5 V 是否下陷；换一个已知良好的 5V/2.4A 电源复测。
+- 若换电源后 RSSI/丢包恢复 → 是供电；若 `rail_mv` 一直 3.2 V 且仍扫不到 → 看 A1/A2/硬件。
+
+### A4　`loop()` 高频进驱动
+
+- `.ino:1183` 每圈主循环都调 `WiFi.softAPgetStationNum()`；`loop()` 没有节流，实际频率可达每秒上万次。该调用要进 Wi-Fi 驱动取 station 表，**与 Wi-Fi 任务抢同一把锁**。
+- 它在 8 h 里没出事（说明单独不足以致命），但会放大 TX/信标调度的延迟。
+- 判别：把该调用改成 50—100 ms 缓存一次（3 行改动），若 AP 立刻可见 → 命中。
+
+### A5　已排除项（写进报告，避免重复怀疑）
+
+- 隐藏 SSID：`ssid_hidden=0`（§2.2）。
+- 后续停 AP：无 `esp_wifi_stop`/`WIFI_OFF`（§2.2）。
+- 国家码/信道：未设置，默认；ch11 合法（§2.4）。
+- 省电：`ps=0` 只是 STA 语义（§2.4）。
+- 带宽/负载：0.128 Mbps vs 54 Mbps（§8.3）。
+- ADC2 冲突：6 路全在 ADC1（`pins.h:11-19`）。
+- 内存：8 h 前后 heap 稳定（12-07 WifiDiag 10 min 30 s 只掉 3 KB）。
 
 ---
 
-## 6 已排除项与口径警告
+## 6 最快判别：一次烧录、一行日志
 
-- **不是 ADC2 冲突**：6 路全在 ADC1（`pins.h:11-19`）。
-- **不是带宽不足**：0.128 Mbps vs 54 Mbps。
-- **不是内存**：10 min 30 s heap 只掉 3 KB 后稳定。
-- **12-11 的三轮数据不能代表 v0.9.27**：当时还没有 v0.9.17 的发送相位修正、也没有 v0.9.19 的 OLED 移核，设备实发只有 94—95 fps；且当时 `ACK_TIMEOUT_MS=300`。**结论必须在新固件上重测。**
-- **收包时间戳不能当抖动证据**：`t_ms` 是 `recvfrom` 时刻，会含主机调度；判抖动只认心跳 `uptime_ms`，判丢包只认 `seq` 缺口（这一条 12-13 已写进台账 M18）。
-- **不要引用 README §7 的「60 s 黑洞」**：已被 12-13 复核推翻，run23 是 708 次短断流（最长 0.53 s）。
-- **`# ap: ... ps=0` 不等于 AP 关省电**：那是 Arduino 缓存值，取的是 STA 的省电设置。
+**烧 `firmware/WifiDiag/WifiDiag.ino`（仓库现成、已实测可用），只看有没有这一行：**
+
+```
+[evt] AP_START  beacon on
+```
+
+这一行就是「AP 接口是否真的 start 了」的唯一硬证据；它由 `WIFI_EVENT_AP_START` 回调打印（`WifiDiag.ino:91-93`），而 `softAP()` 的返回值只代表 `set_config`（§2.1）。
+
+| 观察 | 结论 | 下一步 |
+|---|---|---|
+| **没有** `AP_START` | **AP 未启动**（`esp_wifi_init`/`esp_wifi_start` 失败：NVS init 失败、驱动卡死、内存不足） | 看 `[ap] softAP(...) -> FAIL` 与 `[chip] heap`；再 `erase-flash` 重烧（A2） |
+| 有 `AP_START`，30 cm 处手机/电脑仍扫不到 | **信标没发出去**（PHY 校准/PA/天线/供电） | 换电源复测 → 仍不行则 `erase-flash` → 仍不行判射频硬件 |
+| 有 `AP_START` 且能扫到，但连着就掉 | AP 已工作，问题在客户端/链路 | 回到 §8.5 的 P1/P2 检查 |
+| `[ap] readback ssid="" / auth=0` | 配置没写进驱动 | 查 `esp_wifi_set_config` 返回值与 NVS init |
+
+配套的三条零成本观察（同一分钟就能做完，强烈建议一起做）：
+
+1. **`netsh wlan show interfaces`**：看 `State` / `SSID` / `BSSID` / `RSSI`。
+   - 若 `State: connected` 且 `BSSID = 12:bd:a3:63:00:9c`，说明信标在发 → 之前的"扫不到"是扫描时刻/缓存问题；
+   - 若 `State: disconnected` 而界面仍显示 −42 dBm → **RSSI 是缓存值**，AP 确实没发信标；
+   - 每 2 s 采一次，数值**完全不变**也是缓存值的特征。
+2. **`netsh wlan show networks mode=bssid`**：不只看 SSID，**查 AP MAC `12:bd:a3:63:00:9c` 在不在列表里**。
+   - MAC 在、SSID 是空的/乱码 → SSID 被写坏（NVS）；
+   - MAC 不在 → 没有信标，回到 §6 主表。
+3. **设备横幅**：`# nvs:`、`# center`、`# ap:` 三行。
+   - `# nvs: no valid param blob` 或 `# center` 变成 1650 标称 → NVS 分区级损坏（A2）；
+   - `# ap: softap=1 ... mode=1` → 只是配置层。
+
+> 若手边有支持监听模式的网卡，最后再补一步：Wireshark 抓 ch11 上 `wlan.fc.type_subtype == 0x08` 且 `wlan.bssid == 12:bd:a3:63:00:9c` 的信标。**有信标 = 射频正常，问题在客户端/丢包；无信标 = 发端问题**，与 §6 主表互证。
 
 ---
 
-## 7 证据索引
+## 7 后续验证矩阵与修复建议
+
+| # | 动作 | 成本 | 判据 | 若命中 |
+|---|---|---|---|---|
+| V1 | 烧 `WifiDiag` 看 `AP_START` | 5 min | 见 §6 | 分流 A1 / A2 |
+| V2 | `netsh wlan show interfaces` + `show networks mode=bssid` 查 MAC | 2 min | 见 §6 | 区分"没信标"与"信标在但 SSID 坏" |
+| V3 | 换 5V/2.4A 电源 + USB 表看峰值压降 | 10 min | 5 V 不低于 4.75 V | A3 |
+| V4 | `erase-flash` 全片擦除 → 重烧 → `c` 重标 | 15 min | AP 是否恢复 | A2（若恢复，务必记录"恢复后第几天再犯"） |
+| V5 | 把 `esp_timer_start_periodic` 挪到 AP 起来之后 | 1 次编译 | AP 是否恢复 | §2.3 的时序耦合 |
+| V6 | `softAPgetStationNum()` 改 100 ms 缓存 | 1 次编译 | AP 是否恢复 / 丢包是否下降 | A4 |
+| V7 | 同板做 STA 反连手机热点（AP_STA 模式） | 15 min | 能否关联并拿到 IP | 能 → PA/天线正常，问题在 AP 侧；不能 → 射频硬件 |
+
+**修复建议（按代价排序，均不改报文，不需要六处同步）**：
+
+1. **把 AP_START / STA JOIN / STA DROP(reason) 事件回调搬进主固件**（照抄 `WifiDiag.ino:88-116`），并在横幅加 `esp_reset_reason()` + `RTC_DATA_ATTR` 启动计数（`WifiDiag.ino:42,132-136`）。这是唯一能把「没 start / 没信标 / 客户端走了 / 复位了」四件事分开的手段。
+2. **显式 `esp_wifi_start()` 并检查返回值**，同时把 `WiFi.mode()` / `setSleep()` / `esp_timer_create()` 的返回值纳入判断（当前全部静默丢弃）。
+3. **回读真实生效值**：`esp_wifi_get_config(WIFI_IF_AP)`（ssid/ssid_hidden/authmode/max_connection）、`esp_wifi_get_channel`、`esp_wifi_get_bandwidth`、`esp_wifi_get_tx_power`、`esp_wifi_get_country`，替换现在只打印缓存值的 `# ap:` 行。
+4. **AP 参数显式化**：`esp_wifi_set_bandwidth(WIFI_IF_AP, WIFI_BW_HT20)`、`esp_wifi_set_inactive_time(WIFI_IF_AP, 30)`；测试期 `WIFI_MAX_CONN=1`。
+5. **`p` 命令升级**：现在只擦命名空间；增加「擦 nvs 分区 + 重启」的二级命令（等价于 `nvs_flash_erase()`），避免每次都得上电脑跑 `erase-flash`，但**保留 `erase-flash` 作为最后手段**。
+6. **`loop()` 节流**：`softAPgetStationNum()` 100 ms 缓存一次；发送速率判活改用 ack 时间（见 §8.5 P3）。
+7. **上电顺序**：把采样定时器启动挪到 AP 之后（V5），并把开机 `saveParams()`（`.ino:1072`、`:773`）推迟到 Wi-Fi 稳定之后，减少「上电瞬间写 flash」与 PHY 校准争 flash 的窗口。
+
+---
+
+## 8 M14 正式口径与历史复盘（v1 保留）
+
+### 8.1 正式口径（以方案书为准）
+
+《工程方案与指标量化书》表1：**M14 丢包率 ≤0.5%（5 m 同房间，连续 10 min），判定方法 Wireshark 抓包比对序号，必达**。
+表5 测试条件：距离 5 m 同房间无隔墙；**信道固定 1/6/11 之一，关闭自动选信道**；§4.2 空口预算明确写「同房间直连，**关闭省电模式**，固定信道」。
+
+> README §7 的「一次 60 s 黑洞」写法已被 12-13 复核推翻（`docs/验收规格台账.md:48`：708 次短断流、最长 0.53 s）。报告以方案书 + 台账为准。
+
+### 8.2 测试时的 AP 负载
+
+1 台电脑；上行 100 帧/s×16 B + 10 心跳/s ≈ **1.76 kB/s**；下行 10 ack/s×2 B；串口断开；OLED 500 ms、WS2812 1 Hz；电脑侧无 Internet。**带宽不是变量。**
+
+### 8.3 已排除
+
+- 不是 ADC2 冲突：6 路全在 ADC1（`pins.h:11-19`）。
+- 不是带宽：0.128 Mbps vs 11g 54 Mbps。
+- 不是内存：10 min 30 s heap 只掉 3 KB。
+
+### 8.4 12-11 三轮数据复盘（run21/22/23）
+
+| 轮次 | 丢包 | 关键形态 |
+|---|---|---|
+| run21 | **0.29%** | 24 次短断流，单次中位 5 帧，最长 155 ms；整轮平直 |
+| run22 | **1.00%** | 112 次，最长 173 ms；损失集中在第 2 分钟（5.29%）与第 9—10 分钟 |
+| run23 | **6.33%** | 708 次，单次中位 3 帧、最长 53 帧（0.53 s）；**第 9 分钟单分钟丢 40.45%** |
+
+三轮同位置、RSSI 稳定 −55…−57 dBm、Windows 全程显示 ch11 —— **AP 没掉、设备没复位（seq 未回绕），丢的是包**。所以这批数据解释 M14 指标未达，**不解释今天的「扫不到」**。
+
+另：12-11 的固件还没有 v0.9.17（发送相位）与 v0.9.19（OLED 移核），设备实发只有 94—95 fps，且当时 `ACK_TIMEOUT_MS=300`。**结论必须在 v0.9.27 上重测。**
+
+### 8.5 仍然成立的三个链路隐患（与今天的问题独立）
+
+- **P1 断线判定过敏**：`config.h:184` `ACK_TIMEOUT_MS=200` + `.ino:1407-1420`；5 m 的 0.2—0.8 s 断流必然触发，表现为「Windows 还连着、摇杆回中 0.2—0.8 s、灯变黄、OLED 打 LOST」。这是「看起来像 AP 不稳」的头号来源。
+- **P2 电脑侧省电/漫游**：方案书要求「关闭省电模式」，但 `tools/run_5m_loss_test.ps1` 全文没有相关设置；12-12 记录过「漫游主动性 2→1 使 P95 从 12.29 降到 6.30 ms」；1 m 与 5 m 的「>40 ms 成串到达」频率都是 ~5 次/秒（1 m run16：544 次/125 s），**说明攒批主要来自接收端**。
+- **P3 station 表滞后 + 固定单播**：`.ino:1183-1187` 用 `softAPgetStationNum()` 决定 100/10 Hz，而同一文件 `.ino:1388-1390` 写明该表「默认可达数分钟」；`config.h:155` 写死 `HOST_IP 192.168.4.2`，客户端拿到 .3 就会「连着但 0 帧」。
+
+---
+
+## 9 证据索引
 
 | 用途 | 文件 |
 |---|---|
-| M14 正式口径 | 《工程方案与指标量化书》表1（M14 行）、表5（测试条件）、§4.2 表2 |
-| M14 实测与判定 | `docs/验收规格台账.md:48`、`docs/验收规格台账.md:120-122` |
-| 复现步骤与红线 | `docs/测试手册.md:168-198` |
-| 12-11 三轮原始数据 | `_t/20261211-5m-M14_run21/22/23.csv`、`_summary.txt`、`wlan_5m_run21/22/23.log` |
+| M14 正式口径 | 《无线体感游戏摇杆系统-工程方案与指标量化书》表1 M14 行、表5、§4.2 表2 |
+| M14 实测与判定 | `docs/验收规格台账.md:48,120-122` |
+| 复现步骤 | `docs/测试手册.md:168-198` |
+| 12-11 原始数据 | `_t/20261211-5m-M14_run21/22/23.csv`、`_summary.txt`、`wlan_5m_run21/22/23.log` |
 | 1 m 对照 | `_t/20261211-5m-M14_run16.csv`（0.11%） |
-| 固件 AP 配置 | `firmware/DWGC_Joystick/config.h:141-155`、`DWGC_Joystick.ino:1136-1144` |
+| 8 h 续航（12-13） | `_t/w0_m29_soak_1213_2223.csv`（28,797 s / 0 复位 / 0 静默 / rail 3199—3423 mV） |
+| AP 初始化 | `firmware/DWGC_Joystick/DWGC_Joystick.ino:1136-1144`、横幅 `:1158-1171` |
+| 协议限制开关 | `firmware/DWGC_Joystick/DWGC_Joystick.ino:999-1005`、`config.h:145-153` |
+| NVS 擦除 | `firmware/DWGC_Joystick/DWGC_Joystick.ino:794-809` |
+| 参数持久化 | `firmware/DWGC_Joystick/DWGC_Joystick.ino:596-780`、写点 `1072/1640/1664/1686/1782` |
 | 链路状态机 | `firmware/DWGC_Joystick/config.h:180-186`、`DWGC_Joystick.ino:1400-1425` |
-| 发送/阻塞观测 | `firmware/DWGC_Joystick/DWGC_Joystick.ino:1244-1273`、`1584` |
-| 心跳字段（clients/rail） | `firmware/DWGC_Joystick/DWGC_Joystick.ino:1331-1344` |
+| 心跳字段（clients/rail/uptime） | `firmware/DWGC_Joystick/DWGC_Joystick.ino:1331-1344` |
 | 现成的 AP 诊断写法 | `firmware/WifiDiag/WifiDiag.ino:42,73-116,160-172` |
-| 历史同类问题 | `项目问题与解决记录.docx` §「开热点后电脑能搜到却连不上」、「NVS 中 WiFi/AP 配置损坏」、「5 m 丢包 1.00%」 |
-| 测试脚本缺口 | `tools/run_5m_loss_test.ps1:196-249`（无省电设置）、`:244-249`（.2 单播告警） |
+| 关联/功率诊断 | `firmware/WifiCheck/WifiCheck.ino:21-54` |
+| 历史同类故障 | `docs/项目状态.md:193-199`、《项目问题与解决记录》「开热点后电脑能搜到却连不上」「NVS 中 WiFi/AP 配置损坏」「5 m 丢包 1.00%」 |
+| 测试脚本缺口 | `tools/run_5m_loss_test.ps1:196-249` |
