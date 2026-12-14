@@ -1,0 +1,66 @@
+[
+  {
+    "added_include_path": "C:\\Users\\Admin\\AppData\\Local\\Arduino15\\packages\\esp32\\hardware\\esp32\\3.3.10\\cores\\esp32"
+  },
+  {
+    "added_include_path": "C:\\Users\\Admin\\AppData\\Local\\Arduino15\\packages\\esp32\\hardware\\esp32\\3.3.10\\variants\\esp32s3"
+  },
+  {
+    "compile": {
+      "source_path": "D:\\DWGC\\_t\\blink_test\\b\\sketch\\blink_test.ino.cpp.merged",
+      "depfile_path": "D:\\DWGC\\_t\\blink_test\\b\\sketch\\blink_test.ino.cpp.merged.libsdetect.d"
+    },
+    "compile_task": {
+      "args": [
+        "C:\\Users\\Admin\\AppData\\Local\\Arduino15\\packages\\esp32\\tools\\esp-x32\\2601/bin/xtensa-esp32s3-elf-g++",
+        "-c",
+        "@C:\\Users\\Admin\\AppData\\Local\\Arduino15\\packages\\esp32\\tools\\esp32s3-libs\\3.3.10/flags/cpp_flags",
+        "-w",
+        "-Os",
+        "-Werror=return-type",
+        "-w",
+        "-x",
+        "c++",
+        "-E",
+        "-CC",
+        "-DF_CPU=240000000L",
+        "-DARDUINO=10607",
+        "-DARDUINO_ESP32S3_DEV",
+        "-DARDUINO_ARCH_ESP32",
+        "-DARDUINO_BOARD=\"ESP32S3_DEV\"",
+        "-DARDUINO_VARIANT=\"esp32s3\"",
+        "-DARDUINO_PARTITION_default",
+        "-DARDUINO_HOST_OS=\"windows\"",
+        "-DARDUINO_FQBN=\"esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=default,FlashSize=8M,PSRAM=enabled\"",
+        "-DESP32=ESP32",
+        "-DCORE_DEBUG_LEVEL=0",
+        "-DARDUINO_RUNNING_CORE=1",
+        "-DARDUINO_EVENT_RUNNING_CORE=1",
+        "-DBOARD_HAS_PSRAM",
+        "-DARDUINO_USB_MODE=0",
+        "-DARDUINO_USB_CDC_ON_BOOT=0",
+        "-DARDUINO_USB_MSC_ON_BOOT=0",
+        "-DARDUINO_USB_DFU_ON_BOOT=0",
+        "@C:\\Users\\Admin\\AppData\\Local\\Arduino15\\packages\\esp32\\tools\\esp32s3-libs\\3.3.10/flags/defines",
+        "-ID:\\DWGC\\_t\\blink_test",
+        "-iprefix",
+        "C:\\Users\\Admin\\AppData\\Local\\Arduino15\\packages\\esp32\\tools\\esp32s3-libs\\3.3.10/include/",
+        "@C:\\Users\\Admin\\AppData\\Local\\Arduino15\\packages\\esp32\\tools\\esp32s3-libs\\3.3.10/flags/includes",
+        "-IC:\\Users\\Admin\\AppData\\Local\\Arduino15\\packages\\esp32\\tools\\esp32s3-libs\\3.3.10/qio_qspi/include",
+        "-IC:\\Users\\Admin\\AppData\\Local\\Arduino15\\packages\\esp32\\hardware\\esp32\\3.3.10\\cores\\esp32",
+        "-IC:\\Users\\Admin\\AppData\\Local\\Arduino15\\packages\\esp32\\hardware\\esp32\\3.3.10\\variants\\esp32s3",
+        "@D:\\DWGC\\_t\\blink_test\\b/build_opt.h",
+        "@D:\\DWGC\\_t\\blink_test\\b/file_opts",
+        "D:\\DWGC\\_t\\blink_test\\b\\sketch\\blink_test.ino.cpp.merged",
+        "-o",
+        "nul",
+        "-MMD",
+        "-MF",
+        "D:\\DWGC\\_t\\blink_test\\b\\sketch\\blink_test.ino.cpp.merged.libsdetect.d"
+      ]
+    }
+  },
+  {
+    "missing_include_h": ""
+  }
+]

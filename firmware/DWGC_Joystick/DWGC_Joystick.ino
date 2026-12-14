@@ -242,6 +242,10 @@
 #include <Adafruit_SSD1306.h>
 #endif
 
+#if ONENET_ENABLE
+#include <PubSubClient.h>   // v0.9.28：M33 档案云端托管，默认关，-DONENET_ENABLE=1 才编进来
+#endif
+
 // ---------------- 报文结构（必须与上位机一致，按字节对齐） ----------------
 struct __attribute__((packed)) Packet {
   uint8_t magic;    // 0xA5
@@ -595,6 +599,11 @@ static uint8_t g_rttLog = 0;          // 串口 'l' 开关：逐包打印 # rtt=
 // 从 NVS 下发反而会造成"板上参数与代码不一致"，是最难查的一类问题。
 static Preferences g_nvs;
 
+// v0.9.29：本次上电是否走过"首次开机自动标定"。
+// 走过就说明 NVS 原本是空的（新板/刚擦过 Flash），此时不能把这份临时标定推到云端，
+// 否则云端那份真档案会被覆盖，换机恢复当场失去恢复源。
+static bool g_autoCalThisBoot = false;
+
 // v0.9.6：双份快照 + CRC16 + 写入序号。
 // 背景：NVS 库对"掉电时正在写的那条"有保护，但整页被判定 Corrupted 时该页条目会一起
 // 不可访问（ESP-IDF nvs_flash 文档 "Corrupted" 节）。自己再叠一层冗余，代价只有 92 B。
@@ -783,8 +792,8 @@ static bool loadParams() {
   if (va != vb)
     Serial.printf("# nvs: one slot invalid (A=%d B=%d), used %s\r\n",
                   (int)va, (int)vb, useA ? PARAM_SLOT_A : PARAM_SLOT_B);
-  Serial.printf("# nvs: stored params loaded (%s seq=%lu)\r\n",
-                useA ? PARAM_SLOT_A : PARAM_SLOT_B, (unsigned long)v.seq);
+  Serial.printf("# nvs: stored params loaded (%s seq=%lu) t=%lu ms\r\n",
+                useA ? PARAM_SLOT_A : PARAM_SLOT_B, (unsigned long)v.seq, (unsigned long)millis());
   return true;
 }
 
@@ -1005,6 +1014,240 @@ static void applyWifiProtocol() {
 }
 
 // ---------------- 初始化 ----------------
+// ================= OneNET MQTT：M33 档案云端托管（v0.9.28） =================
+// 设计与口径：
+//   档案 = NVS 里那份 ParamBlob（92 B：五路中位、死区、折线、四轴极值、模式），
+//   序列化成 184 个 hex 字符塞进物模型属性 cfg_archive（string），一条 MQTT 就发完。
+//   导入方向走物模型「属性设置下发」：平台发 property/set → 本机校验 magic/ver/CRC/
+//   calSane → 写进较旧的那个槽（seq+1）→ 回 set_reply → ESP.restart() 让新参数生效。
+//   换机恢复就是"新板上电 → STA 连热点 → MQTT 连上 → 平台下发 → 重启"，全程不到 30 s。
+//   注意：APSTA 模式下 AP 信道会跟随 STA 热点，做 M14 一类射频测试时不要开这个开关。
+#if ONENET_ENABLE
+static WiFiClient   g_mqttNet;
+static PubSubClient g_mqtt(g_mqttNet);
+static uint8_t  g_mqttUp = 0;
+static uint16_t g_mqttId = 1;
+static uint32_t g_mqttRetryMs = 0;
+static uint32_t g_expT0Ms = 0;   // 导出计时起点（命令 'E'）
+static uint8_t  g_expWait = 0;
+static uint32_t g_impT0Ms = 0;   // 收到下发到写完的耗时
+
+static const uint8_t BLOB_N = (uint8_t)sizeof(ParamBlob);
+
+static int onenetHexVal(char c) {
+  if (c >= '0' && c <= '9') return c - '0';
+  if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+  if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+  return -1;
+}
+
+static void onenetToHex(const void *raw, char *out) {
+  const uint8_t *p = (const uint8_t *)raw;
+  static const char *H = "0123456789abcdef";
+  for (uint8_t i = 0; i < BLOB_N; i++) {
+    out[i * 2]     = H[(p[i] >> 4) & 0x0F];
+    out[i * 2 + 1] = H[p[i] & 0x0F];
+  }
+  out[BLOB_N * 2] = 0;
+}
+
+static bool onenetFromHex(const char *hex, size_t n, void *out) {
+  if (n != (size_t)BLOB_N * 2) return false;
+  uint8_t *p = (uint8_t *)out;
+  for (size_t i = 0; i < BLOB_N; i++) {
+    int hi = onenetHexVal(hex[i * 2]), lo = onenetHexVal(hex[i * 2 + 1]);
+    if (hi < 0 || lo < 0) return false;
+    p[i] = (uint8_t)((hi << 4) | lo);
+  }
+  return true;
+}
+
+// 把外来档案写进 NVS（覆盖较旧那份）。校验不过一律拒收，绝不写脏数据。
+static bool onenetWriteBlob(void *raw) {
+  ParamBlob b = *(ParamBlob *)raw;
+  if (b.magic != PARAM_MAGIC || b.ver != PARAM_VERSION) {
+    Serial.printf("# onenet: archive magic/ver mismatch (%08lX v%u)\n",
+                  (unsigned long)b.magic, (unsigned)b.ver);
+    return false;
+  }
+  if (blobCrc(&b) != b.crc) {
+    Serial.printf("# onenet: archive crc mismatch (got %04X want %04X)\n", b.crc, blobCrc(&b));
+    return false;
+  }
+  if (!calSane(&b)) { Serial.println("# onenet: archive failed sanity check, ignored"); return false; }
+
+  ParamBlob a, c;
+  uint32_t sA = readSlot(PARAM_SLOT_A, &a) ? a.seq : 0;
+  uint32_t sB = readSlot(PARAM_SLOT_B, &c) ? c.seq : 0;
+  const char *key = (sA <= sB) ? PARAM_SLOT_A : PARAM_SLOT_B;
+  b.seq = (sA > sB ? sA : sB) + 1;
+  b.crc = blobCrc(&b);
+
+  if (!g_nvs.begin(NVS_NAMESPACE, false)) { Serial.println("# onenet: nvs open failed"); return false; }
+  size_t w = g_nvs.putBytes(key, &b, sizeof(b));
+  g_nvs.end();
+  Serial.printf("# onenet: imported -> %s seq=%lu crc=%04X (%u/%u B)\n",
+                key, (unsigned long)b.seq, b.crc, (unsigned)w, (unsigned)sizeof(b));
+  return w == sizeof(b);
+}
+
+// 导出：把当前档案打成 hex 上报到 cfg_archive
+static void onenetPublishArchive() {
+  ParamBlob b;
+  fillBlob(&b);
+  // v0.9.29 修 bug：fillBlob 从 memset 起手，crc 与 seq 都留 0。
+  // 导入侧第一关就是 CRC 校验（onenetWriteBlob），导出时不算 → 云端存的是 crc=0000 的
+  // 废档案，换机恢复必被拒收。12-14 实测踩到：平台属性 crc 字段为 0000，实算 0xDC30。
+  ParamBlob a, c;
+  uint32_t sA = readSlot(PARAM_SLOT_A, &a) ? a.seq : 0;
+  uint32_t sB = readSlot(PARAM_SLOT_B, &c) ? c.seq : 0;
+  // v0.9.29：本地两份槽都无效（空机/刚擦过 Flash）时不要上报。
+  // 否则空机一联网就把编译期默认值推上去，覆盖掉云端那份真档案，
+  // "换机恢复"当场失去恢复源。
+  if (sA == 0 && sB == 0) {
+    Serial.println("# onenet: no local archive yet, cloud copy kept untouched");
+    if (g_expWait) g_expWait = 0;
+    return;
+  }
+  // 本次开机是空板自动标定出来的档案（NVS 原本是空的），同样不许覆盖云端。
+  // 用户若确实想把它当新基线，按一次 E 就会走下面，把 g_autoCalThisBoot 清掉。
+  if (g_autoCalThisBoot) {
+    Serial.println("# onenet: boot auto-calibration, cloud copy kept untouched (press E to export)");
+    if (g_expWait) g_expWait = 0;
+    return;
+  }
+  b.seq = (sA > sB ? sA : sB);
+  b.crc = blobCrc(&b);
+  static char hex[BLOB_N * 2 + 1];
+  static char pay[320];
+  onenetToHex(&b, hex);
+  int n = snprintf(pay, sizeof(pay),
+                   "{\"id\":\"%u\",\"version\":\"1.0\",\"params\":{\"cfg_archive\":{\"value\":\"%s\"}}}",
+                   (unsigned)g_mqttId++, hex);
+  if (n <= 0 || n >= (int)sizeof(pay)) { Serial.println("# onenet: payload overflow"); return; }
+  g_expT0Ms = millis();
+  g_expWait = 1;
+  Serial.printf("# onenet: export start t=%lu ms, seq=%lu crc=%04X\n",
+                (unsigned long)g_expT0Ms, (unsigned long)b.seq, b.crc);
+  bool ok = g_mqtt.publish(ONENET_T_POST, pay);
+  Serial.printf("# onenet: export %s, %d B, seq=%lu\n",
+                ok ? "sent" : "FAILED", n, (unsigned long)b.seq);
+  if (!ok) g_expWait = 0;
+}
+
+static void onenetReply(const char *id) {
+  static char pay[128];
+  snprintf(pay, sizeof(pay), "{\"id\":\"%s\",\"code\":200,\"msg\":\"success\"}", id);
+  g_mqtt.publish(ONENET_T_SETREPLY, pay);
+}
+
+// 收到属性设置下发：抓 cfg_archive 的 value（hex），写 NVS 后重启
+static void onenetOnMessage(char *topic, uint8_t *pl, unsigned int len) {
+  static char rx[384];
+  if (len >= sizeof(rx)) len = sizeof(rx) - 1;
+  memcpy(rx, pl, len);
+  rx[len] = 0;
+
+  // v0.9.29：属性上报回执 = 导出耗时的第二个时间点（平台侧确认收到）
+  if (strstr(topic, "property/post/reply")) {
+    if (g_expWait) {
+      g_expWait = 0;
+      Serial.printf("# onenet: export ack in %lu ms (%s)\n",
+                    (unsigned long)(millis() - g_expT0Ms), rx);
+    }
+    return;
+  }
+
+  Serial.printf("# onenet: rx %s (%u B) t=%lu ms\n", topic, len, (unsigned long)millis());
+
+  char *p = strstr(rx, "\"cfg_archive\"");
+  if (!p) { Serial.println("# onenet: no cfg_archive in payload, ignored"); return; }
+  // v0.9.29：OneNET 的属性设置下发是 params:{cfg_archive:"<hex>"}（纯字符串），
+  // 不是 {"value":"..."}。两种写法都兼容：冒号后面是 { 就找 value，是引号就直接取。
+  // 12-14 实测踩到：只认 {"value":...} 时打印 "no value field, ignored"，下发全部丢失。
+  char *colon = strchr(p + 12, ':');
+  if (!colon) { Serial.println("# onenet: cfg_archive without colon, ignored"); return; }
+  char *s = colon + 1;
+  while (*s == ' ' || *s == '\t') s++;
+  if (*s == '{') {
+    char *v = strstr(s, "\"value\"");
+    if (!v) { Serial.println("# onenet: no value field, ignored"); return; }
+    char *q = strchr(v + 7, '"');
+    if (!q) { Serial.println("# onenet: value not a string, ignored"); return; }
+    s = q + 1;
+  } else if (*s == '"') {
+    s = s + 1;
+  } else {
+    Serial.println("# onenet: value not a string, ignored");
+    return;
+  }
+  char *e = strchr(s, '"');
+  if (!e) { Serial.println("# onenet: unterminated value, ignored"); return; }
+
+  char id[16] = "1";
+  char *ip = strstr(rx, "\"id\":\"");
+  if (ip) {
+    ip += 6;
+    size_t k = 0;
+    while (ip[k] && ip[k] != '"' && k < sizeof(id) - 1) { id[k] = ip[k]; k++; }
+    id[k] = 0;
+  }
+
+  ParamBlob b;
+  if (!onenetFromHex(s, (size_t)(e - s), &b)) {
+    Serial.printf("# onenet: hex length %d != %d, ignored\n", (int)(e - s), (int)BLOB_N * 2);
+    return;
+  }
+  g_impT0Ms = millis();
+  if (!onenetWriteBlob(&b)) { onenetReply(id); return; }
+  onenetReply(id);
+  Serial.printf("# onenet: import done in %lu ms, restarting to apply\n",
+                (unsigned long)(millis() - g_impT0Ms));
+  delay(500);   // 给 set_reply 留出发送时间，太短平台会判"dev replied but timeout"
+  ESP.restart();
+}
+
+static void onenetBegin() {
+  g_mqtt.setServer(ONENET_HOST, ONENET_PORT);
+  g_mqtt.setCallback(onenetOnMessage);
+  g_mqtt.setBufferSize(ONENET_BUF_SIZE);
+  g_mqtt.setKeepAlive(30);
+  // 从纯 AP 升到 APSTA：AP 照旧给上位机用，STA 用来上公网。AP 信道会跟随热点。
+  WiFi.mode(WIFI_AP_STA);
+  WiFi.begin(ONENET_STA_SSID, ONENET_STA_PASS);
+  Serial.printf("# onenet: sta=\"%s\" begin (AP 信道跟随热点)\n", ONENET_STA_SSID);
+}
+
+static void onenetLoop(uint32_t nowMs) {
+  if (WiFi.status() != WL_CONNECTED) {
+    if (g_mqttUp) { g_mqttUp = 0; Serial.println("# onenet: wifi lost"); }
+    return;
+  }
+  if (!g_mqtt.connected()) {
+    if (g_mqttUp) { g_mqttUp = 0; Serial.println("# onenet: mqtt lost"); }
+    if (nowMs - g_mqttRetryMs < ONENET_RETRY_MS) return;
+    g_mqttRetryMs = nowMs;
+    Serial.printf("# onenet: connecting %s:%d ...\n", ONENET_HOST, ONENET_PORT);
+    if (g_mqtt.connect(ONENET_DEVID, ONENET_USER, ONENET_PASS)) {
+      g_mqttUp = 1;
+      g_mqtt.subscribe(ONENET_T_SET);
+      g_mqtt.subscribe(ONENET_T_POSTREPLY);
+      Serial.printf("# onenet: ok, ip=%s, t=%lu ms, sub=%s\n",
+                    WiFi.localIP().toString().c_str(), (unsigned long)millis(), ONENET_T_SET);
+      onenetPublishArchive();   // 一上来就把最新档案推上去
+    } else {
+      Serial.printf("# onenet: connect failed rc=%d\n", g_mqtt.state());
+    }
+    return;
+  }
+  if (g_expWait && nowMs - g_expT0Ms > 5000) {
+    g_expWait = 0;
+    Serial.println("# onenet: export ack timeout (>5000 ms)");
+  }
+  g_mqtt.loop();
+}
+#endif  // ONENET_ENABLE
+
 void setup() {
   // USB 复合设备：先注册各功能，再统一启动（官方 CompositeDevice 示例的顺序）
   Gamepad.begin();
@@ -1070,6 +1313,7 @@ void setup() {
     g_cal.off_y2 = sy2 / 20.0f;
     g_cal.trig_center_mv = readMvStable(PIN_TRIGGER);
     saveParams();  // 首次标定直接落盘，下次开机就不必再标
+    g_autoCalThisBoot = true;  // 标记：本次开机是"空板自动标定"，别拿它覆盖云端备份
   }
   // v0.9.26：把"本次上电生效的中位"固化为漂移检测基准，并清空跟踪量
   zeroBaseSnapshot();
@@ -1169,6 +1413,9 @@ void setup() {
                 g_cal.off_x, g_cal.off_y, g_cal.off_x2, g_cal.off_y2,
                 g_cal.trig_center_mv, (unsigned long)cost,
                 WIFI_SSID, WiFi.softAPIP().toString().c_str());
+  #if ONENET_ENABLE
+  onenetBegin();   // v0.9.28：M33 档案云端托管。必须在 softAP 起来之后调（APSTA）
+#endif
   Serial.println("# t_us,x,y,x2,y2,trig,btn,vbat,seq");
   tLastStat = millis();
 }
@@ -1182,6 +1429,11 @@ void loop() {
   //   没人听 → 10 Hz 保活，避免对着空口 100 Hz 灌包把 TX 队列堵死、把主循环钉住。
   uint8_t staNum = WiFi.softAPgetStationNum();
   uint32_t mnow = millis();
+  #if ONENET_ENABLE
+  // v0.9.28：MQTT 每 200 ms 只跑一次，且只做非阻塞的 loop()/重连，别钉住 5 ms 采样节拍
+  static uint32_t s_mqttPollMs = 0;
+  if (mnow - s_mqttPollMs >= ONENET_POLL_MS) { s_mqttPollMs = mnow; onenetLoop(mnow); }
+  #endif
   if (staNum > 0) g_lastClientMs = mnow;
   bool clientAlive = (staNum > 0) || (mnow - g_lastClientMs < CLIENT_GRACE_MS);
   uint32_t sendPeriod = clientAlive ? SEND_PERIOD_US : SEND_PERIOD_IDLE_US;
@@ -1787,7 +2039,14 @@ void loop() {
       Serial.printf("# autozero=%s (adj L=%.0f/%.0f R=%.0f/%.0f mV)\r\n",
                     g_autoZeroEn ? "on" : "off",
                     g_zeroAdjust[0], g_zeroAdjust[1], g_zeroAdjust[2], g_zeroAdjust[3]);
-    } else if (c == 'x') {
+    #if ONENET_ENABLE
+  } else if (c == 'E') {
+    // v0.9.28：M33 导出。耗时口径 = export start → 平台 post/reply 回执，两个时间点都在本串口日志里
+    // v0.9.29：E 是用户明确要求的导出，解除"空板自动标定不覆盖云端"的限制
+    g_autoCalThisBoot = false;
+    onenetPublishArchive();
+  #endif
+  } else if (c == 'x') {
       // v0.9.27：M8 阶跃自测。向 LX 注入 1650→2650 mV 理想阶跃，200 Hz 逐拍吐
       // "STEP,el_us,raw,filt"，10 s 自动结束。判的是**群延迟**，不是时间常数 τ。
       g_stepWr = 0;

@@ -1,0 +1,89 @@
+﻿cycle,event,time,detail
+1,BOOT,19:24:39.918,rom
+1,NVS,19:24:40.699,# nvs: stored params loaded (cfgA seq=27)
+1,VER,19:24:40.949,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+1,CENTER,19:24:40.950,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=906 us | AP=DWGC-AP IP=192.168.4.1
+2,BOOT,19:24:54.134,rom
+2,NVS,19:24:54.900,# nvs: stored params loaded (cfgA seq=27)
+2,VER,19:24:55.135,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+2,CENTER,19:24:55.136,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=906 us | AP=DWGC-AP IP=192.168.4.1
+3,BOOT,19:25:02.314,rom
+3,NVS,19:25:03.095,# nvs: stored params loaded (cfgA seq=27)
+3,VER,19:25:03.314,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+3,CENTER,19:25:03.315,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=906 us | AP=DWGC-AP IP=192.168.4.1
+4,BOOT,19:25:13.102,rom
+4,NVS,19:25:13.868,# nvs: stored params loaded (cfgA seq=27)
+4,VER,19:25:14.087,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+4,CENTER,19:25:14.118,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=906 us | AP=DWGC-AP IP=192.168.4.1
+5,BOOT,19:25:21.868,rom
+5,NVS,19:25:22.634,# nvs: stored params loaded (cfgA seq=27)
+5,VER,19:25:22.869,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+5,CENTER,19:25:22.870,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=906 us | AP=DWGC-AP IP=192.168.4.1
+6,BOOT,19:25:35.193,rom
+6,NVS,19:25:35.973,# nvs: stored params loaded (cfgA seq=27)
+6,VER,19:25:36.205,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+6,CENTER,19:25:36.206,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=906 us | AP=DWGC-AP IP=192.168.4.1
+7,BOOT,19:25:44.927,rom
+7,NVS,19:25:45.691,# nvs: stored params loaded (cfgA seq=27)
+7,VER,19:25:45.924,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+7,CENTER,19:25:45.956,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=905 us | AP=DWGC-AP IP=192.168.4.1
+8,BOOT,19:25:55.993,rom
+8,NVS,19:25:56.746,# nvs: stored params loaded (cfgA seq=27)
+8,VER,19:25:56.982,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+8,CENTER,19:25:57.014,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=905 us | AP=DWGC-AP IP=192.168.4.1
+9,BOOT,19:26:05.324,rom
+9,NVS,19:26:06.101,# nvs: stored params loaded (cfgA seq=27)
+9,VER,19:26:06.337,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+9,CENTER,19:26:06.338,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=905 us | AP=DWGC-AP IP=192.168.4.1
+10,BOOT,19:26:14.835,rom
+10,NVS,19:26:15.629,# nvs: stored params loaded (cfgA seq=27)
+10,VER,19:26:15.864,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+10,CENTER,19:26:15.866,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=905 us | AP=DWGC-AP IP=192.168.4.1
+11,BOOT,19:26:24.911,rom
+11,NVS,19:26:25.665,# nvs: stored params loaded (cfgA seq=27)
+11,VER,19:26:25.882,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+11,CENTER,19:26:25.913,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=905 us | AP=DWGC-AP IP=192.168.4.1
+12,BOOT,19:26:38.145,rom
+12,NVS,19:26:38.911,# nvs: stored params loaded (cfgA seq=27)
+12,VER,19:26:39.147,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+12,CENTER,19:26:39.148,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=905 us | AP=DWGC-AP IP=192.168.4.1
+13,BOOT,19:26:48.169,rom
+13,NVS,19:26:48.934,# nvs: stored params loaded (cfgA seq=27)
+13,VER,19:26:49.167,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+13,CENTER,19:26:49.168,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=905 us | AP=DWGC-AP IP=192.168.4.1
+14,BOOT,19:26:57.497,rom
+14,NVS,19:26:58.259,# nvs: stored params loaded (cfgA seq=27)
+14,VER,19:26:58.496,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+14,CENTER,19:26:58.528,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=905 us | AP=DWGC-AP IP=192.168.4.1
+15,BOOT,19:27:08.107,rom
+15,NVS,19:27:08.872,# nvs: stored params loaded (cfgA seq=27)
+15,VER,19:27:09.093,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+15,CENTER,19:27:09.126,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=906 us | AP=DWGC-AP IP=192.168.4.1
+16,BOOT,19:27:18.723,rom
+16,NVS,19:27:19.486,# nvs: stored params loaded (cfgA seq=27)
+16,VER,19:27:19.721,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+16,CENTER,19:27:19.723,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=905 us | AP=DWGC-AP IP=192.168.4.1
+17,BOOT,19:27:31.309,rom
+17,NVS,19:27:32.071,# nvs: stored params loaded (cfgA seq=27)
+17,VER,19:27:32.306,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+17,CENTER,19:27:32.307,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=905 us | AP=DWGC-AP IP=192.168.4.1
+18,BOOT,19:27:43.394,rom
+18,NVS,19:27:44.169,# nvs: stored params loaded (cfgA seq=27)
+18,VER,19:27:44.389,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+18,CENTER,19:27:44.390,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=906 us | AP=DWGC-AP IP=192.168.4.1
+19,BOOT,19:27:59.842,rom
+19,NVS,19:28:00.626,# nvs: stored params loaded (cfgA seq=27)
+19,VER,19:28:00.847,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+19,CENTER,19:28:00.879,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=906 us | AP=DWGC-AP IP=192.168.4.1
+20,BOOT,19:28:12.464,rom
+20,NVS,19:28:13.243,# nvs: stored params loaded (cfgA seq=27)
+20,VER,19:28:13.476,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+20,CENTER,19:28:13.508,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=906 us | AP=DWGC-AP IP=192.168.4.1
+21,BOOT,19:28:21.699,rom
+21,NVS,19:28:22.466,# nvs: stored params loaded (cfgA seq=27)
+21,VER,19:28:22.701,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+21,CENTER,19:28:22.702,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=906 us | AP=DWGC-AP IP=192.168.4.1
+22,BOOT,19:28:33.341,rom
+22,NVS,19:28:34.135,# nvs: stored params loaded (cfgA seq=27)
+22,VER,19:28:34.355,# DWGC joystick v0.9.27 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.510 tau=7.0 ms Gd=4.8 ms | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=116
+22,CENTER,19:28:34.386,# center L=1624/1648 R=1669/1638 T=1664 mV | sample_cost=906 us | AP=DWGC-AP IP=192.168.4.1
