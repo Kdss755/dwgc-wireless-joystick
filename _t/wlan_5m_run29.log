@@ -1,0 +1,10 @@
+[14:38:13] START ip=192.168.4.2 ssid=DWGC-AP      SSID                   : DWGC-AP |     AP BSSID               : 12:bd:a3:63:00:9c |     Channel                : 11 |     Receive rate (Mbps)    : 81 |     Signal                 : 94%  |     Rssi                   : -39
+[14:38:24]  10s rows=1197 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 94% | Rssi                   : -39
+[14:38:34]  20s rows=2118 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 94% | Rssi                   : -39
+[14:38:43]  30s rows=2821 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 54 | Signal                 : 94% | Rssi                   : -39
+[14:38:53]  40s rows=3677 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 108 | Signal                 : 94% | Rssi                   : -39
+[14:39:04]  50s rows=4538 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 94% | Rssi                   : -39
+[14:39:14]  60s rows=5501 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 94% | Rssi                   : -39
+[14:39:24]  70s rows=6478 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 94% | Rssi                   : -39
+[14:39:33]  80s rows=7453 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 94% | Rssi                   : -39
+[14:39:43]  90s rows=8460 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 94% | Rssi                   : -39

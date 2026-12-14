@@ -1,0 +1,167 @@
+=== before link === 
+
+There is 1 interface on the system: 
+
+    Name                   : WLAN 2
+    Description            : Intel(R) Wi-Fi 6 AX201 160MHz #2
+    GUID                   : 8097f39e-4abe-41ff-970a-31292767fa45
+    Physical address       : e4:5e:37:33:62:8d
+    Interface type         : Primary
+    State                  : connected
+    SSID                   : DWGC-AP
+    AP BSSID               : 12:bd:a3:63:00:9c
+    Band                   : 2.4 GHz
+    Channel                : 11
+    Connected Akm-cipher   : [ akm = 00-0f-ac:02, cipher =  00-0f-ac:04 ]
+    Network type           : Infrastructure
+    Radio type             : 802.11n
+    Authentication         : WPA2-Personal
+    Cipher                 : CCMP
+    Connection mode        : Profile
+    Receive rate (Mbps)    : 81
+    Transmit rate (Mbps)   : 54
+    Signal                 : 87% 
+    Rssi                   : -52
+    Profile                : DWGC-AP 
+    QoS MSCS Configured         : 0
+    QoS Map Configured          : 0
+    QoS Map Allowed by Policy   : 0
+
+=== my ip === 
+=== ping AP .1 (60) === 
+
+Pinging 192.168.4.1 with 32 bytes of data:
+PING: transmit failed. General failure. 
+PING: transmit failed. General failure. 
+PING: transmit failed. General failure. 
+PING: transmit failed. General failure. 
+PING: transmit failed. General failure. 
+PING: transmit failed. General failure. 
+PING: transmit failed. General failure. 
+PING: transmit failed. General failure. 
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Reply from 192.168.4.2: Destination host unreachable.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+PING: transmit failed. General failure. 
+PING: transmit failed. General failure. 
+PING: transmit failed. General failure. 
+PING: transmit failed. General failure. 
+PING: transmit failed. General failure. 
+PING: transmit failed. General failure. 
+PING: transmit failed. General failure. 
+PING: transmit failed. General failure. 
+PING: transmit failed. General failure. 
+
+192.168.4.1 的 Ping 统计信息:
+    数据包: 已发送 = 41，已接收 = 1，丢失 = 40 (97% 丢失)，
+^C=== before link === 
+
+There is 1 interface on the system: 
+
+    Name                   : WLAN 2
+    Description            : Intel(R) Wi-Fi 6 AX201 160MHz #2
+    GUID                   : 8097f39e-4abe-41ff-970a-31292767fa45
+    Physical address       : e4:5e:37:33:62:8d
+    Interface type         : Primary
+    State                  : connected
+    SSID                   : DWGC-AP
+    AP BSSID               : 12:bd:a3:63:00:9c
+    Band                   : 2.4 GHz
+    Channel                : 11
+    Connected Akm-cipher   : [ akm = 00-0f-ac:02, cipher =  00-0f-ac:04 ]
+    Network type           : Infrastructure
+    Radio type             : 802.11n
+    Authentication         : WPA2-Personal
+    Cipher                 : CCMP
+    Connection mode        : Auto Connect
+    Receive rate (Mbps)    : 40.5
+    Transmit rate (Mbps)   : 27
+    Signal                 : 87% 
+    Rssi                   : -51
+    Profile                : DWGC-AP 
+    QoS MSCS Configured         : 0
+    QoS Map Configured          : 0
+    QoS Map Allowed by Policy   : 0
+
+=== my ip === 
+   IPv4 Address. . . . . . . . . . . : 192.168.4.2
+   Default Gateway . . . . . . . . . : 192.168.4.1
+=== ping AP .1 (60) === 
+
+Pinging 192.168.4.1 with 32 bytes of data:
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+
+192.168.4.1 的 Ping 统计信息:
+    数据包: 已发送 = 52，已接收 = 0，丢失 = 52 (100% 丢失)，

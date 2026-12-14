@@ -1,0 +1,51 @@
+[15:00:35] START ip=192.168.4.2 ssid=DWGC-AP      SSID                   : DWGC-AP |     AP BSSID               : 12:bd:a3:63:00:9c |     Channel                : 11 |     Receive rate (Mbps)    : 54 |     Signal                 : 85%  |     Rssi                   : -55
+[15:00:46]  10s rows=1203 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 85% | Rssi                   : -55
+[15:00:56]  20s rows=2212 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 86% | Rssi                   : -55
+[15:01:06]  30s rows=3012 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 87% | Rssi                   : -55
+[15:01:16]  40s rows=4234 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 86% | Rssi                   : -55
+[15:01:26]  50s rows=5049 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 40.5 | Signal                 : 86% | Rssi                   : -55
+[15:01:36]  60s rows=6062 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 85% | Rssi                   : -55
+[15:01:46]  70s rows=7071 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 54 | Signal                 : 86% | Rssi                   : -55
+[15:01:56]  80s rows=8072 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 86% | Rssi                   : -55
+[15:02:06]  90s rows=9089 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 86% | Rssi                   : -55
+[15:02:16] 100s rows=10097 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 86% | Rssi                   : -55
+[15:02:26] 110s rows=11103 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 86% | Rssi                   : -55
+[15:02:36] 120s rows=12081 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 54 | Signal                 : 86% | Rssi                   : -55
+[15:02:46] 130s rows=13083 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 86% | Rssi                   : -55
+[15:02:56] 140s rows=14088 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 87% | Rssi                   : -55
+[15:03:06] 150s rows=15113 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 87% | Rssi                   : -55
+[15:03:16] 160s rows=16126 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 87% | Rssi                   : -55
+[15:03:26] 170s rows=17138 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 87% | Rssi                   : -53
+[15:03:36] 180s rows=18150 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 87% | Rssi                   : -53
+[15:03:46] 190s rows=18948 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 85% | Rssi                   : -53
+[15:03:56] 200s rows=19967 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 86% | Rssi                   : -53
+[15:04:06] 210s rows=20976 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 54 | Signal                 : 86% | Rssi                   : -53
+[15:04:16] 220s rows=21837 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 85% | Rssi                   : -53
+[15:04:26] 230s rows=22768 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 54 | Signal                 : 86% | Rssi                   : -53
+[15:04:36] 240s rows=23392 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 54 | Signal                 : 86% | Rssi                   : -53
+[15:04:46] 250s rows=24341 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 54 | Signal                 : 85% | Rssi                   : -53
+[15:04:56] 260s rows=25273 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 86% | Rssi                   : -53
+[15:05:06] 270s rows=26178 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 86% | Rssi                   : -53
+[15:05:16] 280s rows=27197 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 54 | Signal                 : 86% | Rssi                   : -53
+[15:05:26] 290s rows=28198 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 81 | Signal                 : 87% | Rssi                   : -54
+[15:05:36] 300s rows=29167 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 65 | Signal                 : 87% | Rssi                   : -54
+[15:05:46] 310s rows=30179 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 39 | Signal                 : 87% | Rssi                   : -54
+[15:05:56] 320s rows=30990 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 39 | Signal                 : 86% | Rssi                   : -54
+[15:06:06] 330s rows=31602 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 39 | Signal                 : 86% | Rssi                   : -54
+[15:06:16] 340s rows=32744 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 52 | Signal                 : 86% | Rssi                   : -54
+[15:06:26] 350s rows=33548 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 39 | Signal                 : 86% | Rssi                   : -54
+[15:06:36] 360s rows=34501 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 39 | Signal                 : 85% | Rssi                   : -54
+[15:06:46] 370s rows=35449 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 39 | Signal                 : 86% | Rssi                   : -54
+[15:06:56] 380s rows=36128 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 52 | Signal                 : 86% | Rssi                   : -54
+[15:07:06] 390s rows=36818 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 52 | Signal                 : 86% | Rssi                   : -54
+[15:07:16] 400s rows=37539 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 52 | Signal                 : 87% | Rssi                   : -54
+[15:07:26] 410s rows=38209 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 39 | Signal                 : 87% | Rssi                   : -54
+[15:07:36] 420s rows=38802 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 39 | Signal                 : 85% | Rssi                   : -54
+[15:07:46] 430s rows=39567 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 39 | Signal                 : 86% | Rssi                   : -54
+[15:07:56] 440s rows=39884 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 52 | Signal                 : 85% | Rssi                   : -54
+[15:08:06] 450s rows=40205 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 39 | Signal                 : 85% | Rssi                   : -54
+[15:08:16] 460s rows=40466 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 39 | Signal                 : 86% | Rssi                   : -54
+[15:08:26] 470s rows=40874 ip=192.168.4.2 Channel                : 11 | Receive rate (Mbps)    : 52 | Signal                 : 86% | Rssi                   : -54
+[15:08:36] 480s rows=40890 ip=192.168.4.2 
+[15:08:46] 490s rows=40890 ip=192.168.4.2 
+[15:08:55] 500s rows=40890 ip=192.168.4.2 
