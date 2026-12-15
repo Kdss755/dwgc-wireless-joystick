@@ -1,0 +1,53 @@
+<title>无线体感游戏摇杆系统 传感器方案</title>
+<p>本文写清三件事：用了哪些传感元件、各自承担什么功能、固件怎么把它们变成可用的输入。参数取自板上固件 v0.9.34 与 12-15 的实测记录。</p>
+
+<h1 seq="auto">传感元件清单</h1>
+<table>
+<colgroup><col width="180"/><col width="200"/><col width="220"/><col width="200"/></colgroup>
+<thead><tr><th background-color="light-gray"><p>器件</p></th><th background-color="light-gray"><p>接口与引脚</p></th><th background-color="light-gray"><p>承担的功能</p></th><th background-color="light-gray"><p>输出</p></th></tr></thead>
+<tbody>
+<tr><td><p>KY-023 摇杆模块 ×3</p></td><td><p>左杆 GPIO1 / GPIO2（CH0 / CH1）；右杆 GPIO4 / GPIO6（CH3 / CH5）；扳机取第三只的 RY 轴 GPIO7（CH6）</p></td><td><p>左右手各两轴加一路线性扳机，对应任务书“同步采集左右摇杆与扳机的模拟量”</p></td><td><p>四轴 −2000～+2000；扳机 −1000～+1000</p></td></tr>
+<tr><td><p>微动开关模块 ×3</p></td><td><p>GPIO18 / 21 / 47，按下为低</p></td><td><p>功能按键 A / B / C</p></td><td><p>HID <span>buttons</span> 的 bit0—bit2</p></td></tr>
+<tr><td><p>1 kΩ×2 分压</p></td><td><p>GPIO5（CH4）</p></td><td><p>采集电池电压，做低电提醒</p></td><td><p>电压 mV 与 <span>low</span> 标志</p></td></tr>
+<tr><td><p>MPU6050（GY-521）</p></td><td><p>I2C，GPIO8 / GPIO9，地址 0x68</p></td><td><p>体感通道：倾角与甩动识别</p></td><td><p>6 B 的 0xAA 帧，10 帧/s</p></td></tr>
+<tr><td><p>SSD1306 OLED 0.96 寸</p></td><td><p>I2C，GPIO8 / GPIO9，地址 0x3C</p></td><td><p>不是传感器，是状态显示</p></td><td><p>电压、链路、轴值、死区、漂移、待机</p></td></tr>
+</tbody>
+</table>
+<p>三只 KY-023 里，两只做左右摇杆，第三只不取 X 轴、只取 RY 轴当扳机。这样做是因为任务书要求四轴加一路扳机，而直滑电位器实物没买，第三只摇杆约 3.4 元，能直接插面包板。</p>
+
+<h1 seq="auto">摇杆与扳机：从分压到轴值</h1>
+<p>KY-023 实质是两只电位器分压，滑到两端就是接近 0 和 3.3 V。固件按固定节拍把模拟量读成 mV，再经过五道处理才成为游戏能用的轴值。</p>
+<table>
+<colgroup><col width="130"/><col width="450"/><col width="240"/></colgroup>
+<thead><tr><th background-color="light-gray"><p>环节</p></th><th background-color="light-gray"><p>做法</p></th><th background-color="light-gray"><p>参数</p></th></tr></thead>
+<tbody>
+<tr><td><p>采样</p></td><td><p><span>esp_timer</span> 定时回调里一次把六路模拟量全读掉，不逐路轮询，避免通道间相位差。</p></td><td><p>200 Hz；单次 907 µs，占周期 18%</p></td></tr>
+<tr><td><p>标定</p></td><td><p>串口 <span>c</span> 一次写入零点与极值并落盘，<span>z</span> 只修中位，<span>e</span> 单独标极值，<span>r</span> 清空重学。</p></td><td><p>满量程 10—3135 mV；中位约 1600 mV</p></td></tr>
+<tr><td><p>滤波</p></td><td><p>一阶低通，系数由时间常数反算，只填 τ 不手改 α，改采样率时不会再算错。</p></td><td><p>τ=7 ms，α≈0.51，群延迟 4.80 ms</p></td></tr>
+<tr><td><p>死区</p></td><td><p>在 mV 空间按半径判圆，不按方形判，因为正负行程本就不对称，方形死区会把零点判成水滴形。</p></td><td><p>默认 75 mV，运行时可步进至 116 mV</p></td></tr>
+<tr><td><p>映射</p></td><td><p>两段折线：内圈细调、外圈快推，兼顾瞄准精度与满偏可达。</p></td><td><p>内圈斜率 0.50、外圈 1.21</p></td></tr>
+<tr><td><p>输出</p></td><td><p>同时走 HID 手柄与 UDP 数据帧，串口 <span>m</span> 切 BOTH / HID / UDP。</p></td><td><p>16 B 帧，100 帧/s，上行 1.6 kB/s</p></td></tr>
+</tbody>
+</table>
+<p>校准后的效果：输出中位偏差 0.00% FS，满量程到边，扳机五点线性度 0.64% FS（按转角等分五点，较差一轮上报）。扳机的行程是 60° 转角而非直线位移，位移与转角是正弦关系，所以标定基准取转角，不取杆顶位移。</p>
+
+<h1 seq="auto">按键</h1>
+<p>三只微动接内部上拉，按下拉低。固件做 20 ms 消抖，在采样回调里发现 <span>buttons</span> 跳变就记一次 <span>micros()</span>，该帧报文出队后结算，得到“被采样到到出队”的耗时。键位并入 HID 的 <span>changed</span> 判据，短于 100 ms 的快按不会被心跳间隔吞掉。</p>
+<p>实测 70 次按键：平均 6.94 ms，P50 4.89 ms，P95 9.64 ms，max 10.11 ms，无一次超过 20 ms。测这项前必须确认 <span>tx=100</span>，因为没有客户端连 AP 时固件回 10 Hz 保活，会把时延拖到平均 53 ms。</p>
+
+<h1 seq="auto">电量检测</h1>
+<p>3V3 经两只 1 kΩ 电阻分压到 GPIO5，分压比 1:1，固件读到中点 mV 乘 2 还原电池电压；每秒打印 <span>bat=</span> 与 <span>low=</span>，低于 2900 mV 置低电标志，OLED 与板载 WS2812 同时提示。</p>
+<p>这里踩过一个坑：原先想从排针 5V 取分压上端，但该脚经防反灌二极管接 VBUS，空载万用表约 4.7 V，一挂 2 kΩ 就塌陷到接近 0，中点恒 0；改用 3V3 立刻正常。代价是 3V3 在 5V 高于 3.6 V 时恒定，测不出 4.6 V 级别的低压预警，所以这一项口径改为“供电中断检测”。</p>
+
+<h1 seq="auto">体感通道（未上板）</h1>
+<p>MPU6050 与 OLED 共用 I2C 总线（0x68 与 0x3C 不冲突），100 Hz 读六轴，用互补滤波融合出倾角，判据为倾角 ±30° 饱和、6° 死区、角速度超过 120 °/s 算甩动，结果打成 6 B 的 0xAA 帧、10 帧/s 发送。</p>
+<p>它不并入 16 B 主帧：主帧长度是上位机解析与心跳间隔指标（M18）的既成约定，改长度会连带返工。当前状态是代码写完、做过整文件语法检查，但 GY-521 尚未采购、未上板，交付前不能写成已实现。</p>
+
+<h1 seq="auto">数据流与已知限制</h1>
+<p>完整链路是：电位器与微动 → ADC 与 GPIO → 标定、滤波、死区、映射 → HID / UDP → 上位机与手机端。链路断开时终端仍以 HID 本地输出，回中耗时 212 ms（判据 300 ms），游戏不会卡在最后一个轴值上。</p>
+<ul>
+<li>左摇杆极值只在本次上电后推到底才有效，上电没推到底就按 <span>c</span>，会把实测端点退回标称 0 / 3100，所以标定流程要求每个方向都推到底。</li>
+<li>扳机静止残差会随温度慢漂，残差涨过 300 后会打死待机判据，届时按 <span>z</span> 重取中位。</li>
+<li>深睡唤醒 837 ms，超出 ≤300 ms 判据，ROM 启动本身占 276 ms，只能压到约 545 ms。</li>
+<li>体感通道未上板，属可行性报告里的延伸项，不在任务书七项之内。</li>
+</ul>
