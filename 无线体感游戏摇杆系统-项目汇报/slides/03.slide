@@ -1,0 +1,17 @@
+<Slide style={{ width: 1280, height: 720, padding: '64px 72px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', flexDirection: 'row', alignItems: 'center' }}>
+  <Box style={{ width: 430, justifyContent: 'center' }}>
+    <Text style={{ fontSize: 16, color: '#4A5568', fontWeight: 'bold', letterSpacing: 3 }}>QUESTION 01 / 04</Text>
+    <Text style={{ fontSize: 230, color: '#1E4FA8', fontWeight: 'bold', lineHeight: 1.05, marginTop: 6 }}>01</Text>
+  </Box>
+  <Box style={{ width: 1, height: 420, background: '#D6DCE5', marginLeft: 24, marginRight: 56 }} />
+  <Box style={{ width: 640, gap: 18 }}>
+    <Text style={{ fontSize: 58, color: '#1A2230', fontWeight: 'bold' }}>为什么做</Text>
+    <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>立题依据：需求侧、技术侧、培养侧</Text>
+    <Box style={{ gap: 14, marginTop: 10 }}>
+      <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.6 }}><span style={{ color: '#1E4FA8', fontWeight: 'bold' }}>需求侧</span>　延迟、稳定性与开放性是无线手柄的三个现实缺口</Text>
+      <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.6 }}><span style={{ color: '#1E4FA8', fontWeight: 'bold' }}>技术侧</span>　ESP32-S3 单芯片集成采样、Wi-Fi 与原生 USB</Text>
+      <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.6 }}><span style={{ color: '#1E4FA8', fontWeight: 'bold' }}>培养侧</span>　4 周、约 105 元，覆盖物联网“感—传—算—用”四层</Text>
+    </Box>
+    <Text style={{ fontSize: 17, color: '#4A5568', marginTop: 14, lineHeight: 1.6 }}>这一节回答：项目值不值得做，为什么是现在做。</Text>
+  </Box>
+</Slide>

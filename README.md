@@ -152,6 +152,7 @@ python tools/serial_bridge.py --port COMx      # 无 Qt SerialPort 时，串口�
 | **档案云托管（M33，12-14）** | 串口 `E` 导出 **143 ms**（判据 5 s）、空板换机恢复 **6.9 s**（判据 30 s），92 B 带 CRC16 整包还原 |
 | **编译占用（v0.9.27 + M33，12-14）** | Flash **1,043,733 B / 79%**；RAM **96,196 B / 29%**（横幅仍未升版，见 §7） |
 | **编译占用（v0.9.30，12-14 23:24）** | Flash **1,043,904 B / 79%**；RAM **96,322 B / 29%**（tinyusb 模式，产物归档 `firmware/_build_v0930_tinyusb/`；含体感通道 + 四套档案） |
+| **编译占用（v0.9.31，12-15）** | Flash **1,043,793 B / 79%**；RAM **96,324 B / 29%**（`firmware/_build_v0931_tinyusb/`；D8/D9/D10 修复 + D7 悬空判据首次上板。FQBN 值是 `USBMode=default,CDCOnBoot=cdc`，写 `tinyusb`/`Enabled` 会报 invalid value） |
 | **12-14 总账** | 31 项：**25 达标 / 4 未达（M1 M12 M14 M23）/ 1 部分（M28）/ 0 未测 / 1 未启动（M32）** |
 
 ## 7. 已知限制

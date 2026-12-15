@@ -1,0 +1,45 @@
+<Slide style={{ width: 1280, height: 720, padding: '32px 40px 24px 40px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Text style={{ fontSize: 15, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 1.5 }}>03　怎么做</Text>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>DWGC · 无线体感游戏摇杆系统</Text>
+  </Box>
+  <Box style={{ marginTop: 6, height: 46, justifyContent: 'center' }}>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A2230' }}>信号处理链：从 0–3.3 V 到 ±2000</Text>
+  </Box>
+  <Box style={{ marginTop: 8, height: 1, background: '#D6DCE5' }} />
+  <Box style={{ marginTop: 18, height: 246, flexDirection: 'row', gap: 14 }}>
+    {[
+      { n: '1', t: 'ADC 采样', k: '12 位 · 1 LSB 0.806 mV', d: '0–3135 mV 有效行程折算 3842 码，约 11.9 bit；单次采齐六路 303–907 µs。' },
+      { n: '2', t: '一阶低通', k: 'τ = 7 ms · α = 0.510', d: '200 Hz 节拍下滤波，群延迟 4.80 ms；阶跃实测 τ 7.03 ms、首拍即达 51%。' },
+      { n: '3', t: '圆形死区', k: '半径 75 mV ≈ 5% FS', d: '在 mV 空间按 √(dx²+dy²) 联合判定；3%–10% 可调，死区内输出恒零。' },
+      { n: '4', t: '两段折线', k: '内圈 ×0.50 · 外圈 ×1.21', d: '拐点 0.30：内圈细调、外圈快调；沿推动方向求两侧实际行程，两端满偏。' },
+      { n: '5', t: '归一化输出', k: '摇杆 ±2000 · 扳机 ±1000', d: 'UDP 16 bit、HID 8 bit；满量程扫描 LX −1999/+2000、LY ±2000、扳机 ±1000。' },
+    ].map((it, i) => (
+      <Box key={i} style={{ width: 228, height: 246, padding: '16px 16px 14px 16px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 6 }}>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Text style={{ fontSize: 15, color: '#FFFFFF', fontWeight: 'bold', background: '#1E4FA8', padding: '2px 9px', borderRadius: 3 }}>{it.n}</Text>
+          <Text style={{ fontSize: 21, color: '#1A2230', fontWeight: 'bold' }}>{it.t}</Text>
+        </Box>
+        <Text style={{ fontSize: 19, color: '#1E4FA8', fontWeight: 'bold', marginTop: 12, lineHeight: 1.35 }}>{it.k}</Text>
+        <Text style={{ fontSize: 15.5, color: '#4A5568', lineHeight: 1.55, marginTop: 10 }}>{it.d}</Text>
+      </Box>
+    ))}
+  </Box>
+  <Box style={{ marginTop: 16, height: 62, background: '#E8EFF8', borderRadius: 4, justifyContent: 'center', padding: '0 20px' }}>
+    <Text style={{ fontSize: 18, color: '#0E3F8C', fontWeight: 'bold' }}>α = 1 − e^(−Ts/τ) = 1 − e^(−5/7) ≈ 0.510　　Gd = (1 − α)/α · Ts ≈ 4.80 ms　　（Ts = 5 ms，τ = 7 ms）</Text>
+  </Box>
+  <Box style={{ marginTop: 14, height: 96, flexDirection: 'row', gap: 20 }}>
+    <Box style={{ width: 590, height: 96, padding: '12px 18px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 5 }}>
+      <Text style={{ fontSize: 17, color: '#1E4FA8', fontWeight: 'bold' }}>为什么用两段折线</Text>
+      <Text style={{ fontSize: 15.5, color: '#4A5568', lineHeight: 1.5, marginTop: 4 }}>线性手柄在小行程上过于灵敏。内圈降增益便于微调瞄准，外圈提高增益保证推到边缘；两端直接用实测极值归一化，天然满偏。</Text>
+    </Box>
+    <Box style={{ width: 590, height: 96, padding: '12px 18px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 5 }}>
+      <Text style={{ fontSize: 17, color: '#1E4FA8', fontWeight: 'bold' }}>为什么先滤波再判死区</Text>
+      <Text style={{ fontSize: 15.5, color: '#4A5568', lineHeight: 1.5, marginTop: 4 }}>死区在滤波后的 mV 上判定，避免单次噪声穿出死区造成抖动；两轴联合判定，斜向推动时死区边界仍是圆，不会出现方形“死角”。</Text>
+    </Box>
+  </Box>
+  <Box style={{ height: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>重庆科技大学 · 物联网工程（3+2）2023-01　李阳</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>11 / 19</Text>
+  </Box>
+</Slide>

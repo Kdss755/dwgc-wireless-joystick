@@ -1,0 +1,80 @@
+<Slide style={{ width: 1280, height: 720, padding: '32px 40px 24px 40px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Text style={{ fontSize: 15, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 1.5 }}>04　能不能做完</Text>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>DWGC · 无线体感游戏摇杆系统</Text>
+  </Box>
+  <Box style={{ marginTop: 6, height: 46, justifyContent: 'center' }}>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A2230' }}>25 / 31 已达标，31 项全部有实测数据</Text>
+  </Box>
+  <Box style={{ marginTop: 8, height: 1, background: '#D6DCE5' }} />
+  <Box style={{ marginTop: 16, height: 96, flexDirection: 'row', gap: 16 }}>
+    {[
+      { k: '80.6', u: '%', n: '达标率：31 项中 25 项达标' },
+      { k: '0', u: '项', n: '未测：每项都有原始日志' },
+      { k: '2', u: '周', n: '剩余工期：12-16 至 12-26' },
+    ].map((it, i) => (
+      <Box key={i} style={{ width: 389, height: 96, flexDirection: 'row', alignItems: 'center', gap: 16, padding: '0 20px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 6 }}>
+        <Box style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4, width: 130 }}>
+          <Text style={{ fontSize: 50, color: '#1E4FA8', fontWeight: 'bold', lineHeight: 1 }}>{it.k}</Text>
+          <Text style={{ fontSize: 18, color: '#4A5568', fontWeight: 'bold' }}>{it.u}</Text>
+        </Box>
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.45 }}>{it.n}</Text>
+      </Box>
+    ))}
+  </Box>
+  <Box style={{ marginTop: 14, height: 330, flexDirection: 'row', gap: 26 }}>
+    <Box style={{ width: 360, height: 330, alignItems: 'center', justifyContent: 'center' }}>
+      <Box style={{ width: 300, height: 300, position: 'relative' }}>
+        <svg width={300} height={300} viewBox="0 0 300 300">
+          <circle cx={150} cy={150} r={112} fill="none" stroke="#F0F5FC" strokeWidth={36} />
+          <g transform="rotate(-90 150 150)">
+            <circle cx={150} cy={150} r={112} fill="none" stroke="#1E4FA8" strokeWidth={36} strokeDasharray="568.05 703.72" strokeDashoffset={0} />
+            <circle cx={150} cy={150} r={112} fill="none" stroke="#D9534F" strokeWidth={36} strokeDasharray="90.89 703.72" strokeDashoffset={-568.05} />
+            <circle cx={150} cy={150} r={112} fill="none" stroke="#FFC107" strokeWidth={36} strokeDasharray="22.72 703.72" strokeDashoffset={-658.94} />
+            <circle cx={150} cy={150} r={112} fill="none" stroke="#8B97A8" strokeWidth={36} strokeDasharray="22.72 703.72" strokeDashoffset={-681.66} />
+          </g>
+        </svg>
+        <Box style={{ position: 'absolute', left: 0, top: 0, width: 300, height: 300, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontSize: 50, color: '#1A2230', fontWeight: 'bold', lineHeight: 1.1 }}>25 / 31</Text>
+          <Text style={{ fontSize: 15, color: '#4A5568', marginTop: 4 }}>项指标已达标</Text>
+        </Box>
+      </Box>
+      <Box style={{ flexDirection: 'row', gap: 14, marginTop: 6 }}>
+        {[
+          { c: '#1E4FA8', t: '达标 25' }, { c: '#D9534F', t: '未达 4' }, { c: '#FFC107', t: '部分 1' }, { c: '#8B97A8', t: '未启动 1' },
+        ].map((it, i) => (
+          <Box key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+            <Box style={{ width: 11, height: 11, background: it.c, borderRadius: 2 }} />
+            <Text style={{ fontSize: 14.5, color: '#1A2230' }}>{it.t}</Text>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+    <Box style={{ width: 814, height: 330, padding: '14px 20px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 6 }}>
+      <Text style={{ fontSize: 18, color: '#1E4FA8', fontWeight: 'bold' }}>12-01 至 12-15 的里程碑</Text>
+      <Box style={{ marginTop: 8, gap: 7 }}>
+        {[
+          { d: '12-01', t: '硬件点亮', s: '主控枚举为 COM11，左摇杆、按键、电量分压接入并读到数据' },
+          { d: '12-08', t: '六路满量程打通', s: '四轴打到 ±2000、扳机 ±1000，200 Hz 采样与 100 帧/s 上报成立' },
+          { d: '12-13', t: '第 0 波集中测量', s: '一天补测 11 项，台账达标数升到 22 项，未测清零' },
+          { d: '12-14', t: '四项集中收口', s: 'M21 上下电零丢失、M13 P99 11.5 ms、M33 云端 143 ms / 6.9 s、M14 定性' },
+          { d: '12-15', t: '四套档案上板', s: 'v0.9.32–v0.9.34 四套参数真存满，串口指令 15 条自检通过' },
+        ].map((it, i) => (
+          <Box key={i} style={{ height: 49, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Text style={{ width: 58, fontSize: 17, color: '#1E4FA8', fontWeight: 'bold' }}>{it.d}</Text>
+            <Box style={{ width: 8, height: 8, background: i === 4 ? '#1E4FA8' : '#3D7BD9', borderRadius: 4 }} />
+            <Text style={{ width: 170, fontSize: 17.5, color: '#1A2230', fontWeight: 'bold' }}>{it.t}</Text>
+            <Text style={{ width: 500, fontSize: 15.5, color: '#4A5568' }}>{it.s}</Text>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  </Box>
+  <Box style={{ marginTop: 12, height: 52, background: '#0E3F8C', borderRadius: 4, justifyContent: 'center', padding: '0 22px' }}>
+    <Text style={{ fontSize: 18.5, color: '#FFFFFF', fontWeight: 'bold' }}>主链路已闭环：采样 → 处理 → USB HID / UDP → 上位机 → 校准与云端档案，均有实测证据。</Text>
+  </Box>
+  <Box style={{ height: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>重庆科技大学 · 物联网工程（3+2）2023-01　李阳</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>16 / 19</Text>
+  </Box>
+</Slide>

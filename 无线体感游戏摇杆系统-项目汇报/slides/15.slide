@@ -1,0 +1,17 @@
+<Slide style={{ width: 1280, height: 720, padding: '64px 72px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', flexDirection: 'row', alignItems: 'center' }}>
+  <Box style={{ width: 430, justifyContent: 'center' }}>
+    <Text style={{ fontSize: 16, color: '#4A5568', fontWeight: 'bold', letterSpacing: 3 }}>QUESTION 04 / 04</Text>
+    <Text style={{ fontSize: 230, color: '#1E4FA8', fontWeight: 'bold', lineHeight: 1.05, marginTop: 6 }}>04</Text>
+  </Box>
+  <Box style={{ width: 1, height: 420, background: '#D6DCE5', marginLeft: 24, marginRight: 56 }} />
+  <Box style={{ width: 640, gap: 18 }}>
+    <Text style={{ fontSize: 58, color: '#1A2230', fontWeight: 'bold' }}>能不能做完</Text>
+    <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>判断依据：进度、缺口、剩余工期</Text>
+    <Box style={{ gap: 14, marginTop: 10 }}>
+      <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.6 }}><span style={{ color: '#1E4FA8', fontWeight: 'bold' }}>进度</span>　31 项指标中 25 项达标，31 项全部有实测数据，0 项未测</Text>
+      <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.6 }}><span style={{ color: '#1E4FA8', fontWeight: 'bold' }}>缺口</span>　4 项未达、1 项部分、1 项未启动，逐项给出原因与处置</Text>
+      <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.6 }}><span style={{ color: '#1E4FA8', fontWeight: 'bold' }}>排期</span>　剩余两周按交付倒排，手机端与报告是唯一剩余工作面</Text>
+    </Box>
+    <Text style={{ fontSize: 17, color: '#4A5568', marginTop: 14, lineHeight: 1.6 }}>这一节回答：能不能按时交出来，交不出来时怎么办。</Text>
+  </Box>
+</Slide>

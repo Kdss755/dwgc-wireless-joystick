@@ -185,7 +185,8 @@
 
 #define ONENET_POLL_MS  200    // 主循环多久跑一次 mqtt.loop()
 #define ONENET_RETRY_MS 5000   // 连不上时的重试间隔
-#define ONENET_BUF_SIZE 512    // 档案 hex 184 B + JSON 外壳约 254 B，默认 256 不够
+#define ONENET_BUF_SIZE 1400    // v0.9.32：一条消息要装 fw_ver + 最多 4×184 hex（约 900 B）
+#define FW_VERSION      "v0.9.34"   // 上报到物模型 fw_ver，同时用于 OTA 比对
 
 // —— 报文格式（小端，定长 16 B）——
 // magic(1) id(1) seq(2) x(2) y(2) x2(2) y2(2) trig(2) buttons(1) vbat(1)
@@ -256,5 +257,6 @@
 // 这样 M33 的云端整包托管（只认 A/B 里的当前档案）完全不用改。
 #define PROFILE_N        4
 #define PROFILE_KEY_IDX  "pidx"       // 上次使用的档案号 1..4
+#define PROFILE_KEY_TYPE "ptype"      // v0.9.33：当前生效档案的来源类型 0..4（0=未归档）
 
 #endif // CONFIG_H

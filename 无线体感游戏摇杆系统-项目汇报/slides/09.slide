@@ -1,0 +1,17 @@
+<Slide style={{ width: 1280, height: 720, padding: '64px 72px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', flexDirection: 'row', alignItems: 'center' }}>
+  <Box style={{ width: 430, justifyContent: 'center' }}>
+    <Text style={{ fontSize: 16, color: '#4A5568', fontWeight: 'bold', letterSpacing: 3 }}>QUESTION 03 / 04</Text>
+    <Text style={{ fontSize: 230, color: '#1E4FA8', fontWeight: 'bold', lineHeight: 1.05, marginTop: 6 }}>03</Text>
+  </Box>
+  <Box style={{ width: 1, height: 420, background: '#D6DCE5', marginLeft: 24, marginRight: 56 }} />
+  <Box style={{ width: 640, gap: 18 }}>
+    <Text style={{ fontSize: 58, color: '#1A2230', fontWeight: 'bold' }}>怎么做</Text>
+    <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>技术路线：先定量，再实现，后验证</Text>
+    <Box style={{ gap: 14, marginTop: 10 }}>
+      <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.6 }}><span style={{ color: '#1E4FA8', fontWeight: 'bold' }}>架构</span>　感知层 → ESP32-S3 主控 → HID / UDP / 状态与云端三路输出</Text>
+      <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.6 }}><span style={{ color: '#1E4FA8', fontWeight: 'bold' }}>链路</span>　200 Hz 采样、低通与圆形死区、16 B 小帧、心跳与断线回中</Text>
+      <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.6 }}><span style={{ color: '#1E4FA8', fontWeight: 'bold' }}>验证</span>　校准、双备份档案、云端换机恢复，逐项实测留证据</Text>
+    </Box>
+    <Text style={{ fontSize: 17, color: '#4A5568', marginTop: 14, lineHeight: 1.6 }}>这一节回答：系统怎样搭起来，指标凭什么算达标。</Text>
+  </Box>
+</Slide>

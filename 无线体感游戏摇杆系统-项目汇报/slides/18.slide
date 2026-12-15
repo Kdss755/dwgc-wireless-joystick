@@ -1,0 +1,43 @@
+<Slide style={{ width: 1280, height: 720, padding: '32px 40px 24px 40px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Text style={{ fontSize: 15, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 1.5 }}>04　能不能做完</Text>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>DWGC · 无线体感游戏摇杆系统</Text>
+  </Box>
+  <Box style={{ marginTop: 6, height: 46, justifyContent: 'center' }}>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A2230' }}>剩余两周，按可交付倒排</Text>
+  </Box>
+  <Box style={{ marginTop: 8, height: 1, background: '#D6DCE5' }} />
+  <Box style={{ marginTop: 18, height: 250, flexDirection: 'row', gap: 20 }}>
+    {[
+      { d: '12-15 — 12-16', t: '收口与复验', s: '补 OTA 升级包与异常回退（任务书 2(4) 剩余项）；加 0xA8 / 0xA9 参数回执；复跑关键指标。' },
+      { d: '12-17 — 12-18', t: '手机端 M32', s: 'Qt for Android 复用 UDP 收包；做连接状态、五轴数值、参数页三块界面；真机 APK 测连接 ≤5 s、回执 ≤200 ms。' },
+      { d: '12-19 — 12-23', t: '报告与台账', s: '按测试手册回填报告；每个数字回到台账出处；未达项单列“已知限制”，不再新增功能。' },
+      { d: '12-24 — 12-26', t: '定稿与答辩', s: '完成答辩自检清单、演示脚本与兜底录屏；锁定验收固件，关闭 MQTT 以保证 AP 信道口径。' },
+    ].map((it, i) => (
+      <Box key={i} style={{ width: 285, height: 250, padding: '18px 18px 16px 18px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 6 }}>
+        <Text style={{ fontSize: 15, color: '#1E4FA8', fontWeight: 'bold' }}>{it.d}</Text>
+        <Text style={{ fontSize: 23, color: '#1A2230', fontWeight: 'bold', marginTop: 8 }}>{it.t}</Text>
+        <Text style={{ fontSize: 16.5, color: '#4A5568', lineHeight: 1.58 }}>{it.s}</Text>
+      </Box>
+    ))}
+  </Box>
+  <Box style={{ marginTop: 16, height: 132, flexDirection: 'row', gap: 16 }}>
+    {[
+      { t: '核心已闭环', d: '25 项达标覆盖采集、处理、输出、链路、存储与电源，31 项全部有实测数据。' },
+      { t: '剩余可压缩', d: '手机端排 2.5 天，最坏降为模拟器演示；OTA 若延期，按已知限制如实说明。' },
+      { t: '兜底已明确', d: '未达项按“能力 + 环境”两段写，不改目标值；交付固件与演示脚本提前锁定。' },
+    ].map((it, i) => (
+      <Box key={i} style={{ width: 389, height: 132, padding: '14px 18px', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6 }}>
+        <Text style={{ fontSize: 19, color: '#1E4FA8', fontWeight: 'bold' }}>{it.t}</Text>
+        <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.55, marginTop: 6 }}>{it.d}</Text>
+      </Box>
+    ))}
+  </Box>
+  <Box style={{ marginTop: 14, height: 60, background: '#0E3F8C', borderRadius: 4, justifyContent: 'center', padding: '0 22px' }}>
+    <Text style={{ fontSize: 19, color: '#FFFFFF', fontWeight: 'bold' }}>结论：能做完。主体功能与指标证据已经具备，剩余两周用于手机端、报告回填与答辩准备。</Text>
+  </Box>
+  <Box style={{ height: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>重庆科技大学 · 物联网工程（3+2）2023-01　李阳</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>18 / 19</Text>
+  </Box>
+</Slide>
