@@ -1,0 +1,65 @@
+<title>无线体感游戏摇杆系统 任务书要求与实现对照</title>
+<p>数据截至 2026-12-15，板上固件 v0.9.34，PC 上位机 v0.5。判据以《课题任务书》为准，实测值取多轮记录的中位或较差值。验收台账共 31 项：25 项达标、4 项未达、1 项部分、1 项未启动。</p>
+
+<h1 seq="auto">七项功能实现情况</h1>
+<p>任务书第三部分 1(1)—1(7) 七项已全部落地并上板验证，逐项对应如下。</p>
+<table>
+<colgroup><col width="150"/><col width="330"/><col width="320"/></colgroup>
+<thead><tr><th background-color="light-gray"><p>任务书条目</p></th><th background-color="light-gray"><p>实现要点</p></th><th background-color="light-gray"><p>实测与证据</p></th></tr></thead>
+<tbody>
+<tr><td><p>1(1) 同步采集、固定周期</p></td><td><p>esp_timer 200 Hz 定时采样，一次采齐六路（左右摇杆四轴、扳机、电量）。</p></td><td><p>单次采集 907 µs，占周期 18%；<span>dt_us</span> 均值 5000，抖动 −474 / +526 µs。</p></td></tr>
+<tr><td><p>1(2) 信号处理（滤波、死区）</p></td><td><p>一阶低通 τ=7 ms（α≈0.51）；环形死区在 mV 空间判圆，避免正负行程不对称。</p></td><td><p>阶跃实测群延迟 4.80 ms（判据 ≤7 ms）；死区默认 75 mV，运行时可步进至 116 mV。</p></td></tr>
+<tr><td><p>1(3) 分段线性映射、双模可切换</p></td><td><p>两段折线（内圈斜率 0.50、外圈 1.21）；串口 <span>m</span> 循环 BOTH / HID / UDP。</p></td><td><p>TinyUSB 复合设备，CDC 与 HID 共存；两路输出同源，切换无需重启。</p></td></tr>
+<tr><td><p>1(4) 断线判定、轴值回中、自动重连、心跳</p></td><td><p>16 B 心跳帧（0xA6）每 100 ms 一帧，上位机回 2 B ack（0xA7）；收不到 ack 即判丢并强制回中。</p></td><td><p>停 ack 后回中 212 ms（判据 300 ms），回中用 1.0—1.2 帧；客户端回来后自动恢复。</p></td></tr>
+<tr><td><p>1(5) 零点与极值、一键校准</p></td><td><p><span>c</span> 一次写入零点与极值并落盘，<span>z</span> 只修中位，<span>e</span> 单独标极值，<span>r</span> 清空重学。</p></td><td><p>五通道满量程 10—3135 mV；校准后输出中位偏差 0.00% FS（由 116 mV 死区保证）。</p></td></tr>
+<tr><td><p>1(6) 电量显示、低电提醒、休眠与自动关机、无线异常本地提示</p></td><td><p>OLED 状态页（电压、链路、轴值、死区、漂移、待机）、板载 WS2812 四色灯、30 s 待机、15 min 深睡、A/B 键唤醒。</p></td><td><p>待机与深睡均可自动进入并唤醒；深睡唤醒 837 ms，超 ≤300 ms 判据，列已知限制。</p></td></tr>
+<tr><td><p>1(7) 参数断电保存</p></td><td><p>NVS 存 24 项参数，双槽 cfgA / cfgB 加 CRC16 与写入序号，写前做合格性校验。</p></td><td><p>22 次拔插零丢失，每次读回数值逐字相同；写盘耗时 15—26 ms。</p></td></tr>
+</tbody>
+</table>
+
+<h1 seq="auto">四项任务要求的完成度</h1>
+<table>
+<colgroup><col width="260"/><col width="120"/><col width="420"/></colgroup>
+<thead><tr><th background-color="light-gray"><p>任务书要求</p></th><th background-color="light-gray"><p>状态</p></th><th background-color="light-gray"><p>差在哪</p></th></tr></thead>
+<tbody>
+<tr><td><p>样机一套，附硬件清单、引脚分配表与接线说明，可脱机独立工作</p></td><td><p>基本达成</p></td><td><p>面包板样机在跑，链路断开时终端仍走 HID 本地输出；外壳结构（亚克力或雪弗板底座）未定。</p></td></tr>
+<tr><td><p>终端固件、PC 上位机、手机 APP 三端程序</p></td><td><p>三缺一</p></td><td><p>固件与上位机已可用；手机 APP 未开工，目录为空，排在 12-17—18。</p></td></tr>
+<tr><td><p>设计报告不少于 50 页</p></td><td><p>未开始</p></td><td><p>计划 12-19 起写，12-26 交。</p></td></tr>
+<tr><td><p>保存多套配置与升级包，支持换机恢复与升级异常回退</p></td><td><p>三分之二</p></td><td><p>四套档案已上云（cfg_p1—cfg_p4），换机恢复 6.9 s；升级包与异常回退未做。</p></td></tr>
+</tbody>
+</table>
+
+<h1 seq="auto">超判据的三项</h1>
+<table>
+<colgroup><col width="150"/><col width="180"/><col width="220"/><col width="250"/></colgroup>
+<thead><tr><th background-color="light-gray"><p>指标</p></th><th background-color="light-gray"><p>判据</p></th><th background-color="light-gray"><p>实测</p></th><th background-color="light-gray"><p>口径</p></th></tr></thead>
+<tbody>
+<tr><td><p>5 m 丢包</p></td><td><p>≤0.5%</p></td><td><p>20.92%（604 s 三轮中位）</p></td><td><p>同频干扰所致，1 m 也到过 40%；能力值 0.13—0.172%，现场值与能力值并列写。</p></td></tr>
+<tr><td><p>端到端延迟</p></td><td><p>P50 ≤15、P95 ≤25、max ≤35 ms</p></td><td><p>2.09 / 5.49 / 33.65—45.10 ms</p></td><td><p>P50、P95、P99（11.7）达标，max 与峰峰未达；两项口径并列写，不只报 P99。</p></td></tr>
+<tr><td><p>深睡唤醒</p></td><td><p>≤300 ms</p></td><td><p>837 ms（三轮中位）</p></td><td><p>ROM 启动占 276 ms，物理上做不到 300 ms；可压到约 545 ms，列入已知限制。</p></td></tr>
+</tbody>
+</table>
+
+<h1 seq="auto">尚未完成或未启动</h1>
+<ul>
+<li>手机 APP：代码未写，与深睡兜底唤醒的 6 行修复同批处理。</li>
+<li>升级包与异常回退：任务书要求的后半段，未做。</li>
+<li>50 页设计报告：未开始，12-26 交付。</li>
+<li>体感通道（MPU6050）：代码已写并做过语法检查，GY-521 未采购、未上板；该项不属任务书七项，答辩别说成已实现。</li>
+<li>外壳结构：尺寸与材料未定，影响物料清单最后一项。</li>
+<li>深睡 600 s 兜底唤醒不判唤醒原因，实测“睡 10 分钟、醒 15 分钟”，平均值约 420 mW。</li>
+</ul>
+
+<h1 seq="auto">答辩时容易被问住的四处</h1>
+<table>
+<colgroup><col width="200"/><col width="260"/><col width="350"/></colgroup>
+<thead><tr><th background-color="light-gray"><p>话题</p></th><th background-color="light-gray"><p>别这么说</p></th><th background-color="light-gray"><p>该这么说</p></th></tr></thead>
+<tbody>
+<tr><td><p>采样周期怎么测</p></td><td><p>用逻辑分析仪打点</p></td><td><p>固件时间戳打点，串口按 <span>dt_us</span> 统计均值与极值。</p></td></tr>
+<tr><td><p>丢包率多少</p></td><td><p>0.13%</p></td><td><p>能力值 0.13%，现场 5 m 中位 20.92%，原因是 ch11 有七个同频邻居。</p></td></tr>
+<tr><td><p>深睡电流</p></td><td><p>约 10 µA</p></td><td><p>未实测，理论约 0.15 mA 量级（含 RTC 上拉约 150 µA）。</p></td></tr>
+<tr><td><p>云端承担什么</p></td><td><p>实时数据上云</p></td><td><p>云端只存配置档案与换机恢复，实时链路走本地 UDP，云端不进实时通路。</p></td></tr>
+</tbody>
+</table>
+
+<p>本文与《项目状态》《验收规格台账》数据一致，原始记录在 _t/ 目录，按日期与工况命名。</p>
