@@ -1,0 +1,17 @@
+<Slide style={{ width: 1280, height: 720, padding: '64px 72px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', flexDirection: 'row', alignItems: 'center' }}>
+  <Box style={{ width: 430, justifyContent: 'center' }}>
+    <Text style={{ fontSize: 16, color: '#4A5568', fontWeight: 'bold', letterSpacing: 3 }}>QUESTION 02 / 04</Text>
+    <Text style={{ fontSize: 230, color: '#1E4FA8', fontWeight: 'bold', lineHeight: 1.05, marginTop: 6 }}>02</Text>
+  </Box>
+  <Box style={{ width: 1, height: 420, background: '#D6DCE5', marginLeft: 24, marginRight: 56 }} />
+  <Box style={{ width: 640, gap: 18 }}>
+    <Text style={{ fontSize: 58, color: '#1A2230', fontWeight: 'bold' }}>做什么</Text>
+    <Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>系统定义：一套手柄、两条输出、三块能力</Text>
+    <Box style={{ gap: 14, marginTop: 10 }}>
+      <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.6 }}><span style={{ color: '#1E4FA8', fontWeight: 'bold' }}>一套手柄</span>　三只 KY-023 提供四轴与线性扳机，六路模拟量 200 Hz 采样</Text>
+      <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.6 }}><span style={{ color: '#1E4FA8', fontWeight: 'bold' }}>两条输出</span>　原生 USB HID 免驱手柄 + Wi-Fi UDP 调试数据流</Text>
+      <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.6 }}><span style={{ color: '#1E4FA8', fontWeight: 'bold' }}>三块能力</span>　采集处理输出、无线通信与人机交互、校准诊断与电源管理</Text>
+    </Box>
+    <Text style={{ fontSize: 17, color: '#4A5568', marginTop: 14, lineHeight: 1.6 }}>这一节回答：交付什么，做到什么程度算完成。</Text>
+  </Box>
+</Slide>

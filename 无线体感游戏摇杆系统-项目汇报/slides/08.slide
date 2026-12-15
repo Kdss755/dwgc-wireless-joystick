@@ -1,0 +1,35 @@
+<Slide style={{ width: 1280, height: 720, padding: '32px 40px 24px 40px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Text style={{ fontSize: 15, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 1.5 }}>02　做什么</Text>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>DWGC · 无线体感游戏摇杆系统</Text>
+  </Box>
+  <Box style={{ marginTop: 6, height: 46, justifyContent: 'center' }}>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A2230' }}>任务书三条要求，拆成 31 项可验收指标</Text>
+  </Box>
+  <Box style={{ marginTop: 8, height: 1, background: '#D6DCE5' }} />
+  <Box style={{ marginTop: 18, height: 396, flexDirection: 'row', gap: 20 }}>
+    {[
+      { tag: 'M1 — M11 · M26', t: '采集、处理与输出', n: '12', goal: '目标：稳、准、跟手', items: '200 Hz 周期采样（5 ms）｜12 位 ADC，有效行程 3842 码 ≈ 11.9 bit｜一阶低通 τ=7 ms，群延迟 ≤7 ms｜圆形死区 3%–10% 可调，默认 5%｜两段折线映射，端点 ±2000、扳机 ±1000｜按键响应 ≤30 ms；HID 1 ms 轮询、8 bit 轴' },
+      { tag: 'M12 — M20 · M32 · M33', t: '无线通信与人机交互', n: '11', goal: '目标：断线可知、可回中、可恢复', items: '100 帧/s、16 B/帧、≤1.8 kB/s｜端到端延迟 P50 ≤15 ms、P95 ≤25 ms｜丢包 ≤0.5%，延迟抖动 P99 ≤20 ms｜断线判定 ≤300 ms 并回中，重连 ≤2.5 s｜Qt 上位机 ≥40 fps；手机端连接 ≤5 s、回执 ≤200 ms｜云端档案导出 ≤5 s、换机恢复 ≤30 s' },
+      { tag: 'M21 — M24 · M27 — M30', t: '校准、诊断与电源管理', n: '8', goal: '目标：漂了能校、断电不丢', items: '一键校准 ≤45 s；连续 3 次 σ ≤1% FS｜掉电保存：22 次上下电零丢失｜静置 60 s 偏移 >3% FS 报警｜低电量：3.3 V 轨 <2.9 V 判供电异常｜30 s 待机、15 min 深睡，按键唤醒｜续航 ≥8 h、整机功耗 ≤1.5 W；4 套档案与升级回退' },
+    ].map((it, i) => (
+      <Box key={i} style={{ width: 386, height: 396, padding: '20px 22px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 6 }}>
+        <Text style={{ fontSize: 13.5, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 0.5 }}>{it.tag}</Text>
+        <Box style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 8 }}>
+          <Text style={{ fontSize: 23, color: '#1A2230', fontWeight: 'bold' }}>{it.t}</Text>
+          <Text style={{ fontSize: 30, color: '#1E4FA8', fontWeight: 'bold' }}>{it.n}<span style={{ fontSize: 15, color: '#4A5568', fontWeight: 'normal' }}> 项</span></Text>
+        </Box>
+        <Box style={{ height: 1, background: '#D6DCE5', marginTop: 12, marginBottom: 12 }} />
+        <Text style={{ fontSize: 17.5, color: '#4A5568', lineHeight: 1.62 }}>{it.items}</Text>
+        <Text style={{ fontSize: 16, color: '#1E4FA8', fontWeight: 'bold', marginTop: 'auto' }}>{it.goal}</Text>
+      </Box>
+    ))}
+  </Box>
+  <Box style={{ marginTop: 20, height: 64, background: '#0E3F8C', borderRadius: 4, justifyContent: 'center', padding: '0 24px' }}>
+    <Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>31 项覆盖 7 个环节，每项写明测试方法、判定阈值与证据文件；报告与答辩只引用同一张表。</Text>
+  </Box>
+  <Box style={{ height: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>重庆科技大学 · 物联网工程（3+2）2023-01　李阳</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>08 / 19</Text>
+  </Box>
+</Slide>

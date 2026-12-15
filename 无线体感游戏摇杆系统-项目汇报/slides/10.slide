@@ -1,0 +1,77 @@
+<Slide style={{ width: 1280, height: 720, padding: '32px 40px 24px 40px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Text style={{ fontSize: 15, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 1.5 }}>03　怎么做</Text>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>DWGC · 无线体感游戏摇杆系统</Text>
+  </Box>
+  <Box style={{ marginTop: 6, height: 46, justifyContent: 'center' }}>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A2230' }}>总体架构：一颗主控，三路输出</Text>
+  </Box>
+  <Box style={{ marginTop: 8, height: 1, background: '#D6DCE5' }} />
+  <Box style={{ marginTop: 16, height: 310, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+    <Box style={{ width: 270, height: 310, justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#4A5568', fontWeight: 'bold', letterSpacing: 1 }}>感知层 · 六路模拟 + 数字输入</Text>
+      {[
+        '左摇杆 X / Y　→ ADC1 CH0 / CH1',
+        '右摇杆 X / Y　→ ADC1 CH3 / CH5',
+        '扳机 RY　→ ADC1 CH6',
+        '微动 A / B / C　→ GPIO 18 / 21 / 47',
+        '电量分压 1kΩ×2　→ ADC1 CH4',
+      ].map((t, i) => (
+        <Box key={i} style={{ height: 48, justifyContent: 'center', padding: '0 12px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 4 }}>
+          <Text style={{ fontSize: 14.5, color: '#1A2230' }}>{t}</Text>
+        </Box>
+      ))}
+    </Box>
+    <Box style={{ width: 50, height: 310, justifyContent: 'center', alignItems: 'center' }}>
+      <svg width={36} height={24} viewBox="0 0 36 24"><path d="M2 12 H28 M20 4 L30 12 L20 20" fill="none" stroke="#1E4FA8" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </Box>
+    <Box style={{ width: 360, height: 310, padding: '16px 20px', background: '#E8EFF8', border: '2px solid #1E4FA8', borderRadius: 8 }}>
+      <Text style={{ fontSize: 24, color: '#0E3F8C', fontWeight: 'bold' }}>ESP32-S3 主控</Text>
+      <Text style={{ fontSize: 13.5, color: '#4A5568', marginTop: 4 }}>双核 240 MHz · Wi-Fi · USB-OTG · 8 MB Flash</Text>
+      <Box style={{ height: 1, background: '#B9CDEA', marginTop: 10, marginBottom: 10 }} />
+      <Box style={{ gap: 7 }}>
+        <Text style={{ fontSize: 14.5, color: '#1A2230', lineHeight: 1.4 }}><span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>采样</span>　200 Hz 周期回调，六路约 0.9 ms</Text>
+        <Text style={{ fontSize: 14.5, color: '#1A2230', lineHeight: 1.4 }}><span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>处理</span>　纯 C 内核：低通 / 死区 / 折线</Text>
+        <Text style={{ fontSize: 14.5, color: '#1A2230', lineHeight: 1.4 }}><span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>调度</span>　BOTH / HID / UDP 双模切换</Text>
+        <Text style={{ fontSize: 14.5, color: '#1A2230', lineHeight: 1.4 }}><span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>链路</span>　心跳、ack 与 200 ms 断线判定</Text>
+        <Text style={{ fontSize: 14.5, color: '#1A2230', lineHeight: 1.4 }}><span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>存储</span>　NVS 双份 + CRC16；待机深睡</Text>
+      </Box>
+    </Box>
+    <Box style={{ width: 50, height: 310, justifyContent: 'center', alignItems: 'center' }}>
+      <svg width={36} height={24} viewBox="0 0 36 24"><path d="M2 12 H28 M20 4 L30 12 L20 20" fill="none" stroke="#1E4FA8" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </Box>
+    <Box style={{ width: 320, height: 310, justifyContent: 'space-between' }}>
+      <Box style={{ height: 92, padding: '12px 16px', background: '#0E3F8C', borderRadius: 5 }}>
+        <Text style={{ fontSize: 19, color: '#FFFFFF', fontWeight: 'bold' }}>USB HID 手柄</Text>
+        <Text style={{ fontSize: 14.5, color: '#D6E4FA', marginTop: 6 }}>1 ms 轮询 · 8 bit 轴 · Windows 免驱</Text>
+      </Box>
+      <Box style={{ height: 92, padding: '12px 16px', background: '#1E4FA8', borderRadius: 5 }}>
+        <Text style={{ fontSize: 19, color: '#FFFFFF', fontWeight: 'bold' }}>Wi-Fi UDP 4210</Text>
+        <Text style={{ fontSize: 14.5, color: '#D6E4FA', marginTop: 6 }}>100 帧/s · 16 B/帧 → Qt 6 上位机</Text>
+      </Box>
+      <Box style={{ height: 100, padding: '12px 16px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 5 }}>
+        <Text style={{ fontSize: 19, color: '#1A2230', fontWeight: 'bold' }}>状态与配置</Text>
+        <Text style={{ fontSize: 14.5, color: '#4A5568', marginTop: 6 }}>OLED 状态页 + WS2812 四色提示；OneNET 旁路托管 4 套档案</Text>
+      </Box>
+    </Box>
+  </Box>
+  <Box style={{ marginTop: 16, height: 104, flexDirection: 'row', gap: 16 }}>
+    {[
+      { t: '统一时基', d: '采样 5 ms、上报 10 ms、心跳 100 ms 共用一路 200 Hz 节拍，避免多套定时器互相漂移。' },
+      { t: '实时与配置分离', d: '实时流只走本地 UDP；配置走 NVS + OneNET 旁路，断网不影响操控。' },
+      { t: '小帧定长', d: '数据帧 0xA5、心跳 0xA6 各 16 B，ack 0xA7 为 2 B；实测上行 1.76 kB/s。' },
+    ].map((it, i) => (
+      <Box key={i} style={{ width: 389, height: 104, padding: '12px 16px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 5 }}>
+        <Text style={{ fontSize: 18, color: '#1E4FA8', fontWeight: 'bold' }}>{it.t}</Text>
+        <Text style={{ fontSize: 15.5, color: '#4A5568', lineHeight: 1.5, marginTop: 6 }}>{it.d}</Text>
+      </Box>
+    ))}
+  </Box>
+  <Box style={{ marginTop: 14, height: 50, background: '#0E3F8C', borderRadius: 4, justifyContent: 'center', padding: '0 22px' }}>
+    <Text style={{ fontSize: 18, color: '#FFFFFF', fontWeight: 'bold' }}>一颗芯片承担采样、处理、双模输出与配置管理，整机 BOM 约 105 元。</Text>
+  </Box>
+  <Box style={{ height: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>重庆科技大学 · 物联网工程（3+2）2023-01　李阳</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>10 / 19</Text>
+  </Box>
+</Slide>

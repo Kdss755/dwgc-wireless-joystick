@@ -1,0 +1,48 @@
+<Slide style={{ width: 1280, height: 720, padding: '32px 40px 24px 40px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Text style={{ fontSize: 15, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 1.5 }}>01　为什么做</Text>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>DWGC · 无线体感游戏摇杆系统</Text>
+  </Box>
+  <Box style={{ marginTop: 6, height: 46, justifyContent: 'center' }}>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A2230' }}>现在做，技术、成本与课程条件都已经齐了</Text>
+  </Box>
+  <Box style={{ marginTop: 8, height: 1, background: '#D6DCE5' }} />
+  <Box style={{ marginTop: 18, height: 524, flexDirection: 'row', gap: 32 }}>
+    <Box style={{ width: 748, height: 524, justifyContent: 'space-between' }}>
+      {[
+        { n: '01', t: '单芯片够用', d: '双核 240 MHz、2.4 GHz Wi-Fi、12 位 ADC、USB-OTG 与 8 MB Flash，一颗芯片完成采集、处理、无线上报与 USB 设备枚举。' },
+        { n: '02', t: '成本与周期可控', d: '3 只 KY-023、3 只微动、OLED 与主控，BOM 约 105 元；免焊接插接，4 周完成，验收只用万用表、秒表与 PC 抓包。' },
+        { n: '03', t: '课程与能力闭环', d: '覆盖模拟前端、嵌入式、通信协议与 Qt 上位机四层，对应物联网工程核心课程，也可作为后续二次开发平台。' },
+      ].map((it, i) => (
+        <Box key={i} style={{ height: 144, flexDirection: 'row', gap: 18, padding: '16px 22px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 6 }}>
+          <Text style={{ fontSize: 32, color: '#1E4FA8', fontWeight: 'bold', width: 48 }}>{it.n}</Text>
+          <Box style={{ width: 620, gap: 6 }}>
+            <Text style={{ fontSize: 23, color: '#1A2230', fontWeight: 'bold' }}>{it.t}</Text>
+            <Text style={{ fontSize: 18.5, color: '#4A5568', lineHeight: 1.55 }}>{it.d}</Text>
+          </Box>
+        </Box>
+      ))}
+      <Box style={{ height: 60, background: '#0E3F8C', borderRadius: 4, justifyContent: 'center', padding: '0 22px' }}>
+        <Text style={{ fontSize: 19, color: '#FFFFFF', fontWeight: 'bold' }}>课题定位：可拆解、可测量、可复现的教学级工程样机，三项任务全部落到指标。</Text>
+      </Box>
+    </Box>
+    <Box style={{ width: 420, height: 524, gap: 16 }}>
+      <Box style={{ width: 420, height: 254, position: 'relative' }}>
+        <Image src="assets/photo_board.jpg" style={{ width: 420, height: 254, objectFit: 'cover', borderRadius: 4 }} />
+        <Box style={{ position: 'absolute', left: 0, bottom: 0, width: 420, height: 36, background: '#0E3F8C', opacity: 0.9, justifyContent: 'center', padding: '0 14px' }}>
+          <Text style={{ fontSize: 15, color: '#FFFFFF' }}>主控：ESP32-S3 开发板（8 MB Flash）</Text>
+        </Box>
+      </Box>
+      <Box style={{ width: 420, height: 254, position: 'relative' }}>
+        <Image src="assets/photo_joystick.jpg" style={{ width: 420, height: 254, objectFit: 'cover', borderRadius: 4 }} />
+        <Box style={{ position: 'absolute', left: 0, bottom: 0, width: 420, height: 36, background: '#0E3F8C', opacity: 0.9, justifyContent: 'center', padding: '0 14px' }}>
+          <Text style={{ fontSize: 15, color: '#FFFFFF' }}>输入：KY-023 双轴摇杆模块 ×3</Text>
+        </Box>
+      </Box>
+    </Box>
+  </Box>
+  <Box style={{ height: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>重庆科技大学 · 物联网工程（3+2）2023-01　李阳</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>05 / 19</Text>
+  </Box>
+</Slide>

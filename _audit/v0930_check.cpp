@@ -1,6 +1,39 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.30
+// 无线体感游戏摇杆系统 —— 固件 v0.9.34
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
+//
+// v0.9.34 的改动（2026-12-15，修「四套只能存一套」的设计缺陷）：1-4 撞到空槽时不再拒绝，
+//   而是把该槽设成目标套（参数不动），接着 W 就能把当前参数存进去。
+//
+// v0.9.33 的改动（2026-12-15，给「当前生效档案」补一个类型标签）：
+//   ① 物模型新增 cfg_type（string/32/r）：值是 "p1-竞速" / "p2-精准" / "p3-格斗" /
+//      "p4-自定义" / "未归档"，说明云端那条 cfg_archive 是哪来的一套。
+//   ② 机内新增 NVS 键 ptype（0..4）：0 = 未归档（空板自动标定、云端下发恢复），
+//      1..4 = 当前生效档案来自第 N 套。与 pidx 分开存——pidx 是 W 的落点，只能是 1..4。
+//   ③ 切套（1..4）、存档（W）都会刷新 ptype；云端下发档案时置 0。
+//   ④ 开机横幅的 prof 行多打一段 type=…，E / F 两条上报都带 cfg_type。
+//
+// v0.9.32 的改动（2026-12-15，任务书 2(4)「云端配置档案」补齐上半段）：
+//   ① 物模型新增 cfg_p1..cfg_p4 四条 string/256/rw：四套命名档案分别上云，
+//      不再只有"当前生效"那一套（cfg_archive 仍是当前生效快照，语义不变）。
+//   ② 串口新增 'F'：把 p1..p4 中**有效**的套一次全推到 cfg_p1..cfg_p4，并带 fw_ver。
+//      空套跳过（不推 184 个 0）。'E' 仍只导当前生效那套到 cfg_archive。
+//   ③ 下发解析重写：一条 set 可以同时带 cfg_archive 与 cfg_p1..cfg_p4，
+//      逐键校验（magic/ver/CRC/calSane），任何一个不合法只跳过它；
+//      只有 cfg_archive 落盘才重启，纯档案下发不重启（用 1..4 切）。
+//   ④ 所有上报都带 fw_ver（物模型里原来建了属性却从没上报过）。
+//   ⑤ MQTT 缓冲 512 → 1400 B、接收缓冲 384 → 1200 B，四套同发约 900 B。
+//
+// v0.9.31 的改动（2026-12-15，串口指令全量自检 + 三个缺陷）：
+//   ① D7 体感悬空判据**首次上板**（12-14 已写代码、当时没来得及烧）：WHO_AM_I 读回
+//      0x00/0xFF 判悬空，配置完再真读 14 B，全 0x00 或全 0xFF 同样判悬空。
+//   ② D8 修 'x' 首行 el_us 溢出：g_stepT0Us 在采样任务取 now 之后才赋值，第一拍
+//      算出负数被当成 uint32（实测打出 4294966514）。现在把超半周的值钳成 0。
+//   ③ D9 修 'x' 结束后无条件打开 CSV：进自测前记住原状态，结束时按原值恢复，
+//      不再把用户已经关掉的 CSV 又打开。
+//   ④ D10 导出口径改纯落盘值：fillBlob 的四个中位取 g_zeroBase（按 c/z 标定出来的
+//      零点），不再取含本次上电自动零点跟踪量的 g_cal.off_*。改前同一块板两次 E
+//      会得到不同 crc（486E → 0963），云端快照不可复现。
 //
 // v0.9.30 的改动（2026-12-13，M8 群延迟实测）：
 //   新增串口 'x' 阶跃自测：向 LX 通道在滤波前注入 1650→2650 mV 理想阶跃
@@ -245,17 +278,22 @@
 #if ONENET_ENABLE
 #include <PubSubClient.h>   // v0.9.28：M33 档案云端托管，默认关，-DONENET_ENABLE=1 才编进来
 // --- 模拟 Arduino 自动原型 ---
+static bool blobAcceptable(const void *raw, const char *tag);
 static bool calSane(const void *raw);
 static bool centersOk(float lx, float ly, float rx, float ry, float t);
 static bool loadParams();
 static bool mpuRegWrite(uint8_t reg, uint8_t val);
+static bool onenetFindStr(const char *rx, const char *key, const char **out, size_t *olen);
 static bool onenetFromHex(const char *hex, size_t n, void *out);
 static bool onenetWriteBlob(void *raw);
+static bool onenetWriteProfile(uint8_t n, void *raw);
 static bool profileLoad(uint8_t n);
 static bool profileSave(uint8_t n);
 static bool readSlot(const char *key, void *outRaw);
 static bool vibeBegin();
+static const char *cfgTypeStr();
 static const char *profileKey(uint8_t n);
+static const char *profileName(uint8_t n);
 static inline float readMvStable(uint8_t pin);
 static int onenetHexVal(char c);
 static uint16_t blobCrc(const void *raw);
@@ -276,11 +314,14 @@ static void onenetBegin();
 static void onenetLoop(uint32_t nowMs);
 static void onenetOnMessage(char *topic, uint8_t *pl, unsigned int len);
 static void onenetPublishArchive();
+static void onenetPublishProfiles();
 static void onenetReply(const char *id);
 static void onenetToHex(const void *raw, char *out);
 static void profileList();
 static void profileRestoreIdx();
 static void profileStoreIdx(uint8_t n);
+static void profileTypeRestore();
+static void profileTypeStore(uint8_t t);
 static void purgeWifiNvs();
 static void saveParams();
 static void trackExtremes();
@@ -449,6 +490,7 @@ struct StepRec { uint32_t el_us; int16_t raw; int16_t filt; };
 static StepRec g_stepLog[STEP_LOG_CAP];
 static volatile uint16_t g_stepWr = 0, g_stepRd = 0;
 static volatile uint32_t g_stepDrop = 0;
+static bool g_csvBeforeStep = false;   // v0.9.31（D9）：自测前的 CSV 状态，结束时按原值恢复
 
 static void onSampleTimer(void *arg) {
   (void)arg;
@@ -476,6 +518,10 @@ static void onSampleTimer(void *arg) {
   // 只动 raw[0]，其余通道照常，且走的是同一条 EMA → 归一化路径，与预研做法一致。
   if (g_stepMode) {
     uint32_t el = now - g_stepT0Us;
+    // v0.9.31（D8）：命令在主循环里置 t0，而采样任务可能已经取了更早的 now，
+    // 第一拍相减为负、被当成 uint32 打出 4294966514。超过半周一律当 0 处理，
+    // 只影响自测第一行，不影响后面的判据。
+    if (el > 0x80000000UL) el = 0;
     raw[0] = (el >= (uint32_t)STEP_UP_MS * 1000UL && el < (uint32_t)STEP_DOWN_MS * 1000UL)
                ? STEP_HI_MV : STEP_LO_MV;
   }
@@ -691,10 +737,13 @@ static void fillBlob(void *raw) {
   memset(&b, 0, sizeof(b));
   b.magic = PARAM_MAGIC;
   b.ver = PARAM_VERSION;
-  b.cx = g_cal.off_x;
-  b.cy = g_cal.off_y;
-  b.cx2 = g_cal.off_x2;
-  b.cy2 = g_cal.off_y2;
+  // v0.9.31（D10）：中位取"标定基准"(g_zeroBase)，不再取含本次上电自动零点跟踪量
+  // 的 g_cal.off_*。改前 12-15 同一块板连按两次 E 得到 486E / 0963 两个 crc，
+  // 云端快照不可复现；跟踪量本来就是每次上电重新收敛的临时补偿，不该进快照。
+  b.cx = g_zeroBase[0];
+  b.cy = g_zeroBase[1];
+  b.cx2 = g_zeroBase[2];
+  b.cy2 = g_zeroBase[3];
   b.tc = g_cal.trig_center_mv;
   b.tsp = g_cal.trig_span_pos_mv;
   b.tsn = g_cal.trig_span_neg_mv;
@@ -857,6 +906,44 @@ static bool loadParams() {
 //       所以"赛车用一套、飞行用一套、借人用一套"互不污染。
 static uint8_t g_profIdx = 1;
 
+// v0.9.33：「当前生效档案」到底是哪一套——0 = 未归档（空板自动标定 / 云端恢复的临时档案），
+// 1..4 = 来自第 N 套命名档案。和 g_profIdx 分开存：g_profIdx 是 `W` 的落点是 1..4，
+// 不能让 0 混进去，否则按 W 会报 "index 0 out of range"。
+static uint8_t g_profType = 0;
+
+static const char *profileName(uint8_t n) {
+  switch (n) {
+    case 1: return "竞速";
+    case 2: return "精准";
+    case 3: return "格斗";
+    case 4: return "自定义";
+    default: return "未归档";
+  }
+}
+
+// 云端 cfg_type 属性用的字符串："p1-竞速" … "p4-自定义" / "未归档"
+static const char *cfgTypeStr() {
+  static char s[24];
+  if (g_profType >= 1 && g_profType <= PROFILE_N)
+    snprintf(s, sizeof(s), "p%u-%s", (unsigned)g_profType, profileName(g_profType));
+  else
+    snprintf(s, sizeof(s), "未归档");
+  return s;
+}
+
+static void profileTypeStore(uint8_t t) {
+  if (!g_nvs.begin(NVS_NAMESPACE, false)) return;
+  g_nvs.putUChar(PROFILE_KEY_TYPE, t);
+  g_nvs.end();
+}
+
+static void profileTypeRestore() {
+  if (!g_nvs.begin(NVS_NAMESPACE, true)) return;
+  uint8_t t = g_nvs.getUChar(PROFILE_KEY_TYPE, 0);
+  g_nvs.end();
+  g_profType = (t <= PROFILE_N) ? t : 0;
+}
+
 static const char *profileKey(uint8_t n) {
   static char k[4];
   snprintf(k, sizeof(k), "p%u", (unsigned)n);
@@ -906,6 +993,8 @@ static bool profileSave(uint8_t n) {
     return false;
   }
   Serial.printf("# prof: saved to slot %u seq=%lu\r\n", (unsigned)n, (unsigned long)out.seq);
+  g_profType = n;          // v0.9.33：存进哪套，当前生效档案就算哪套
+  profileTypeStore(n);
   return true;
 }
 
@@ -917,13 +1006,21 @@ static bool profileLoad(uint8_t n) {
   }
   ParamBlob b;
   if (!readSlot(profileKey(n), &b)) {
-    Serial.printf("# prof: slot %u empty or invalid (先按 %u 存档: 串口 W)\r\n", (unsigned)n, (unsigned)n);
+    // v0.9.34 修设计缺陷：原来空槽直接拒绝、不动 g_profIdx，而 W 只往 g_profIdx 存，
+    // 于是 p2..p4 永远没有入口——四套等于只能存一套。现在空槽改成"设为目标套"：
+    // 参数保持不动，只把落点挪过去，接着按 W 就能把当前参数存进这一套。
+    g_profIdx = n;
+    profileStoreIdx(n);
+    Serial.printf("# prof: slot %u empty — 已设为目标套，参数未改动；按 W 把当前参数存入 p%u\r\n",
+                  (unsigned)n, (unsigned)n);
     return false;
   }
   applyBlob(&b, false);
   g_profIdx = n;
+  g_profType = n;        // v0.9.33：当前生效档案 = 第 N 套
   saveParams();          // 当前值落成 A/B，云端托管跟着换
   profileStoreIdx(n);
+  profileTypeStore(n);
   Serial.printf("# prof: switched to %u (seq=%lu crc=%04X) dz=%.0f knee=%.2f mode=%d\r\n",
                 (unsigned)n, (unsigned long)b.seq, b.crc,
                 (double)g_cfg.joy_deadzone_mv, (double)g_cfg.curve_knee_norm, (int)g_outMode);
@@ -1177,7 +1274,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.30");
+  g_oled.println("DWGC joystick v0.9.34");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -1222,7 +1319,7 @@ static void oledDraw() {
   const char *md = (g_outMode == OUT_HID)   ? "HID "
                    : (g_outMode == OUT_UDP) ? "UDP "
                                             : "BOTH";
-  g_oled.printf("DWGC v0.9.30 out=%s\n", md);
+  g_oled.printf("DWGC v0.9.34 out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -1375,18 +1472,26 @@ static bool onenetFromHex(const char *hex, size_t n, void *out) {
 }
 
 // 把外来档案写进 NVS（覆盖较旧那份）。校验不过一律拒收，绝不写脏数据。
-static bool onenetWriteBlob(void *raw) {
-  ParamBlob b = *(ParamBlob *)raw;
+// 参数用 void* 而不是 ParamBlob&：Arduino 自动原型插在首个函数定义之前，那时
+// ParamBlob 尚未声明，写 ParamBlob& 会直接编不过（applyBlob 早就踩过这个坑）。
+static bool blobAcceptable(const void *raw, const char *tag) {
+  const ParamBlob &b = *(const ParamBlob *)raw;
   if (b.magic != PARAM_MAGIC || b.ver != PARAM_VERSION) {
-    Serial.printf("# onenet: archive magic/ver mismatch (%08lX v%u)\n",
-                  (unsigned long)b.magic, (unsigned)b.ver);
+    Serial.printf("# onenet: %s magic/ver mismatch (%08lX v%u)\n",
+                  tag, (unsigned long)b.magic, (unsigned)b.ver);
     return false;
   }
   if (blobCrc(&b) != b.crc) {
-    Serial.printf("# onenet: archive crc mismatch (got %04X want %04X)\n", b.crc, blobCrc(&b));
+    Serial.printf("# onenet: %s crc mismatch (got %04X want %04X)\n", tag, b.crc, blobCrc(&b));
     return false;
   }
-  if (!calSane(&b)) { Serial.println("# onenet: archive failed sanity check, ignored"); return false; }
+  if (!calSane(&b)) { Serial.printf("# onenet: %s failed sanity check, ignored\n", tag); return false; }
+  return true;
+}
+
+static bool onenetWriteBlob(void *raw) {
+  ParamBlob b = *(ParamBlob *)raw;
+  if (!blobAcceptable(&b, "archive")) return false;
 
   ParamBlob a, c;
   uint32_t sA = readSlot(PARAM_SLOT_A, &a) ? a.seq : 0;
@@ -1400,6 +1505,29 @@ static bool onenetWriteBlob(void *raw) {
   g_nvs.end();
   Serial.printf("# onenet: imported -> %s seq=%lu crc=%04X (%u/%u B)\n",
                 key, (unsigned long)b.seq, b.crc, (unsigned)w, (unsigned)sizeof(b));
+  if (w == sizeof(b)) {
+    // v0.9.33：云端下发的档案不属于任何一套命名档案，类型记 0（未归档）
+    g_profType = 0;
+    profileTypeStore(0);
+  }
+  return w == sizeof(b);
+}
+
+// v0.9.32：写某一套命名档案（p1..p4）。seq 在原有基础上 +1，便于判断新旧。
+static bool onenetWriteProfile(uint8_t n, void *raw) {
+  if (n < 1 || n > PROFILE_N) return false;
+  char tag[10]; snprintf(tag, sizeof(tag), "cfg_p%u", (unsigned)n);
+  if (!blobAcceptable(raw, tag)) return false;
+  ParamBlob b = *(ParamBlob *)raw;
+  ParamBlob old;
+  uint32_t s = readSlot(profileKey(n), &old) ? old.seq : 0;
+  b.seq = s + 1;
+  b.crc = blobCrc(&b);
+  if (!g_nvs.begin(NVS_NAMESPACE, false)) { Serial.println("# onenet: nvs open failed"); return false; }
+  size_t w = g_nvs.putBytes(profileKey(n), &b, sizeof(b));
+  g_nvs.end();
+  Serial.printf("# onenet: %s -> p%u seq=%lu crc=%04X (%u/%u B)\n",
+                tag, (unsigned)n, (unsigned long)b.seq, b.crc, (unsigned)w, (unsigned)sizeof(b));
   return w == sizeof(b);
 }
 
@@ -1431,11 +1559,11 @@ static void onenetPublishArchive() {
   b.seq = (sA > sB ? sA : sB);
   b.crc = blobCrc(&b);
   static char hex[BLOB_N * 2 + 1];
-  static char pay[320];
+  static char pay[384];
   onenetToHex(&b, hex);
   int n = snprintf(pay, sizeof(pay),
-                   "{\"id\":\"%u\",\"version\":\"1.0\",\"params\":{\"cfg_archive\":{\"value\":\"%s\"}}}",
-                   (unsigned)g_mqttId++, hex);
+                   "{\"id\":\"%u\",\"version\":\"1.0\",\"params\":{\"fw_ver\":{\"value\":\"%s\"},\"cfg_type\":{\"value\":\"%s\"},\"cfg_archive\":{\"value\":\"%s\"}}}",
+                   (unsigned)g_mqttId++, FW_VERSION, cfgTypeStr(), hex);
   if (n <= 0 || n >= (int)sizeof(pay)) { Serial.println("# onenet: payload overflow"); return; }
   g_expT0Ms = millis();
   g_expWait = 1;
@@ -1453,9 +1581,68 @@ static void onenetReply(const char *id) {
   g_mqtt.publish(ONENET_T_SETREPLY, pay);
 }
 
+// v0.9.32：四套命名档案上云。串口 'F' 把 p1..p4 里**有效的**套一次全推到 cfg_p1..cfg_p4，
+// 同时带上 fw_ver。空套跳过（不推 184 个 0，免得平台显示"有档案"其实没有）。
+static void onenetPublishProfiles() {
+  static char pay[ONENET_BUF_SIZE];
+  static char hex[BLOB_N * 2 + 1];
+  int n = snprintf(pay, sizeof(pay),
+                   "{\"id\":\"%u\",\"version\":\"1.0\",\"params\":{\"fw_ver\":{\"value\":\"%s\"},\"cfg_type\":{\"value\":\"%s\"}",
+                   (unsigned)g_mqttId++, FW_VERSION, cfgTypeStr());
+  if (n <= 0 || n >= (int)sizeof(pay)) { Serial.println("# onenet: F payload start overflow"); return; }
+  uint8_t cnt = 0;
+  for (uint8_t i = 1; i <= PROFILE_N; i++) {
+    ParamBlob b;
+    if (!readSlot(profileKey(i), &b)) continue;     // 空套/坏档不推
+    onenetToHex(&b, hex);
+    int k = snprintf(pay + n, sizeof(pay) - (size_t)n,
+                     ",\"cfg_p%u\":{\"value\":\"%s\"}", (unsigned)i, hex);
+    if (k <= 0 || n + k >= (int)sizeof(pay)) { Serial.println("# onenet: F payload overflow"); return; }
+    n += k;
+    cnt++;
+  }
+  if (cnt == 0) { Serial.println("# onenet: F: no saved profile (press W first)"); return; }
+  int k = snprintf(pay + n, sizeof(pay) - (size_t)n, "}}");
+  if (k <= 0) return;
+  n += k;
+  g_expT0Ms = millis();
+  g_expWait = 1;
+  Serial.printf("# onenet: F export %u set(s), %d B\n", (unsigned)cnt, n);
+  if (!g_mqtt.publish(ONENET_T_POST, pay)) { g_expWait = 0; Serial.println("# onenet: F export FAILED"); }
+}
+
+// v0.9.32：在 payload 里找某个键的字符串值。兼容两种形状：
+//   params:{"cfg_p1":"<hex>"}  与  params:{"cfg_p1":{"value":"<hex>"}}
+static bool onenetFindStr(const char *rx, const char *key, const char **out, size_t *olen) {
+  char pat[24];
+  snprintf(pat, sizeof(pat), "\"%s\"", key);
+  const char *p = strstr(rx, pat);
+  if (!p) return false;
+  const char *colon = strchr(p + strlen(pat), ':');
+  if (!colon) return false;
+  const char *s = colon + 1;
+  while (*s == ' ' || *s == '\t') s++;
+  if (*s == '{') {
+    const char *v = strstr(s, "\"value\"");
+    if (!v) return false;
+    const char *q = strchr(v + 7, '"');
+    if (!q) return false;
+    s = q + 1;
+  } else if (*s == '"') {
+    s++;
+  } else {
+    return false;
+  }
+  const char *e = strchr(s, '"');
+  if (!e) return false;
+  *out = s;
+  *olen = (size_t)(e - s);
+  return true;
+}
+
 // 收到属性设置下发：抓 cfg_archive 的 value（hex），写 NVS 后重启
 static void onenetOnMessage(char *topic, uint8_t *pl, unsigned int len) {
-  static char rx[384];
+  static char rx[1200];   // v0.9.32：四套一起下发约 900 B，384 不够
   if (len >= sizeof(rx)) len = sizeof(rx) - 1;
   memcpy(rx, pl, len);
   rx[len] = 0;
@@ -1472,30 +1659,8 @@ static void onenetOnMessage(char *topic, uint8_t *pl, unsigned int len) {
 
   Serial.printf("# onenet: rx %s (%u B) t=%lu ms\n", topic, len, (unsigned long)millis());
 
-  char *p = strstr(rx, "\"cfg_archive\"");
-  if (!p) { Serial.println("# onenet: no cfg_archive in payload, ignored"); return; }
-  // v0.9.29：OneNET 的属性设置下发是 params:{cfg_archive:"<hex>"}（纯字符串），
-  // 不是 {"value":"..."}。两种写法都兼容：冒号后面是 { 就找 value，是引号就直接取。
-  // 12-14 实测踩到：只认 {"value":...} 时打印 "no value field, ignored"，下发全部丢失。
-  char *colon = strchr(p + 12, ':');
-  if (!colon) { Serial.println("# onenet: cfg_archive without colon, ignored"); return; }
-  char *s = colon + 1;
-  while (*s == ' ' || *s == '\t') s++;
-  if (*s == '{') {
-    char *v = strstr(s, "\"value\"");
-    if (!v) { Serial.println("# onenet: no value field, ignored"); return; }
-    char *q = strchr(v + 7, '"');
-    if (!q) { Serial.println("# onenet: value not a string, ignored"); return; }
-    s = q + 1;
-  } else if (*s == '"') {
-    s = s + 1;
-  } else {
-    Serial.println("# onenet: value not a string, ignored");
-    return;
-  }
-  char *e = strchr(s, '"');
-  if (!e) { Serial.println("# onenet: unterminated value, ignored"); return; }
-
+  // v0.9.32：一次下发可以同时带 cfg_archive 与 cfg_p1..cfg_p4（换机恢复时四种玩法一起回来）。
+  // 逐键解析、逐个校验；任何一个不合法只跳过它，不影响其它键。
   char id[16] = "1";
   char *ip = strstr(rx, "\"id\":\"");
   if (ip) {
@@ -1505,18 +1670,41 @@ static void onenetOnMessage(char *topic, uint8_t *pl, unsigned int len) {
     id[k] = 0;
   }
 
+  bool any = false, needRestart = false;
+  const char *s = NULL;
+  size_t hn = 0;
   ParamBlob b;
-  if (!onenetFromHex(s, (size_t)(e - s), &b)) {
-    Serial.printf("# onenet: hex length %d != %d, ignored\n", (int)(e - s), (int)BLOB_N * 2);
-    return;
+
+  if (onenetFindStr(rx, "cfg_archive", &s, &hn)) {
+    if (!onenetFromHex(s, hn, &b)) {
+      Serial.printf("# onenet: cfg_archive hex length %d != %d, ignored\n", (int)hn, (int)BLOB_N * 2);
+    } else if (onenetWriteBlob(&b)) {
+      any = true;
+      needRestart = true;   // A/B 换了必须重启才生效
+    }
   }
-  g_impT0Ms = millis();
-  if (!onenetWriteBlob(&b)) { onenetReply(id); return; }
+  for (uint8_t i = 1; i <= PROFILE_N; i++) {
+    char key[12];
+    snprintf(key, sizeof(key), "cfg_p%u", (unsigned)i);
+    if (!onenetFindStr(rx, key, &s, &hn)) continue;
+    if (!onenetFromHex(s, hn, &b)) {
+      Serial.printf("# onenet: %s hex length %d != %d, ignored\n", key, (int)hn, (int)BLOB_N * 2);
+      continue;
+    }
+    if (onenetWriteProfile(i, &b)) any = true;
+  }
+
+  if (!any) { Serial.println("# onenet: nothing applicable in payload, ignored"); return; }
+
   onenetReply(id);
-  Serial.printf("# onenet: import done in %lu ms, restarting to apply\n",
-                (unsigned long)(millis() - g_impT0Ms));
-  delay(500);   // 给 set_reply 留出发送时间，太短平台会判"dev replied but timeout"
-  ESP.restart();
+  if (needRestart) {
+    Serial.printf("# onenet: import done in %lu ms, restarting to apply\n",
+                  (unsigned long)(millis() - g_impT0Ms));
+    delay(500);   // 给 set_reply 留出发送时间，太短平台会判"dev replied but timeout"
+    ESP.restart();
+  } else {
+    Serial.println("# onenet: profile(s) stored, current set untouched (use 1..4 to switch)");
+  }
 }
 
 static void onenetBegin() {
@@ -1618,8 +1806,9 @@ void setup() {
   // 四套档案：上电只恢复"上次用第几套"的号码，参数本身来自上面的 A/B，
   // 所以 p1..p4 全空也不影响开机
   profileRestoreIdx();
-  Serial.printf("# prof: active=%u of %d (串口 1..4 切换 / W 存入当前套 / P 列清单)\r\n",
-                (unsigned)g_profIdx, PROFILE_N);
+  profileTypeRestore();   // v0.9.33：上次生效档案"是哪一套"，用于云端 cfg_type
+  Serial.printf("# prof: active=%u of %d type=%s (串口 1..4 切换 / W 存入当前套 / P 列清单)\r\n",
+                (unsigned)g_profIdx, PROFILE_N, cfgTypeStr());
   if (!haveCal) {
     // 首次上电：取 20 次平均作中位初值，避免上电瞬间抖动带偏
     float sx = 0, sy = 0, sx2 = 0, sy2 = 0;
@@ -1637,6 +1826,8 @@ void setup() {
     g_cal.trig_center_mv = readMvStable(PIN_TRIGGER);
     saveParams();  // 首次标定直接落盘，下次开机就不必再标
     g_autoCalThisBoot = true;  // 标记：本次开机是"空板自动标定"，别拿它覆盖云端备份
+    g_profType = 0;            // v0.9.33：空板标出来的档案不属于任何一套 → 未归档
+    profileTypeStore(0);
   }
   // v0.9.26：把"本次上电生效的中位"固化为漂移检测基准，并清空跟踪量
   zeroBaseSnapshot();
@@ -1726,7 +1917,7 @@ void setup() {
 
   // v0.9.13：横幅再带回 idle=，待机总开关是开着还是关着一眼可见
   // （1 = 30 s 进待机、15 min 深度休眠；串口 s 可切）。
-  Serial.printf("# DWGC joystick v0.9.30 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
+  Serial.printf("# DWGC joystick v0.9.34 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS,
                 js_group_delay_ms(g_alpha, (float)SAMPLE_HZ),
                 g_cfg.trig_invert, g_cfg.axis_inv, g_idleEn, g_autoZeroEn,
@@ -1781,8 +1972,12 @@ void loop() {
     }
     if ((uint32_t)(now - g_stepT0Us) >= (uint32_t)STEP_TOTAL_MS * 1000UL) {
       g_stepMode = 0;
-      csvOn = true;   // 自测期间关掉的 CSV 要恢复，否则下一次抓包会一片空白（12-13 踩过一次）
-      Serial.printf("# step test end (drop=%lu, csv=on)\r\n", (unsigned long)g_stepDrop);
+      // v0.9.31（D9）：按进自测前的状态恢复，不再无条件打开 —— 12-15 实测先 q 关掉、
+      // 跑完 x 又被打开，串口接着刷屏。上一次 12-13 的教训（忘恢复导致抓包空白）仍成立，
+      // 只是把"恢复"改成"还原"。
+      csvOn = g_csvBeforeStep;
+      Serial.printf("# step test end (drop=%lu, csv=%s)\r\n",
+                    (unsigned long)g_stepDrop, csvOn ? "on" : "off");
     }
   }
 
@@ -2377,12 +2572,18 @@ void loop() {
     g_autoCalThisBoot = false;
     onenetPublishArchive();
   #endif
+  #if ONENET_ENABLE
+  } else if (c == 'F') {
+    // v0.9.32：四套档案一起上云（cfg_p1..cfg_p4 + fw_ver）。大写 F，别和小写 f 混。
+    onenetPublishProfiles();
+  #endif
   } else if (c == 'x') {
       // v0.9.30：M8 阶跃自测。向 LX 注入 1650→2650 mV 理想阶跃，200 Hz 逐拍吐
       // "STEP,el_us,raw,filt"，10 s 自动结束。判的是**群延迟**，不是时间常数 τ。
       g_stepWr = 0;
       g_stepRd = 0;
       g_stepDrop = 0;
+      g_csvBeforeStep = csvOn;    // v0.9.31（D9）：记住原状态，10 s 后按原值还原
       csvOn = false;              // 关掉 50 Hz CSV，免得两种行混在串口里
       g_stepT0Us = (uint32_t)micros();
       g_stepMode = 1;

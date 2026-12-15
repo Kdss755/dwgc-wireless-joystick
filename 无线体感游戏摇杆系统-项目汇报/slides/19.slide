@@ -1,0 +1,26 @@
+<Slide style={{ width: 1280, height: 720, padding: '60px 72px', background: '#0E3F8C', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', flexDirection: 'row', alignItems: 'center', gap: 60 }}>
+  <Box style={{ width: 470, gap: 18 }}>
+    <Text style={{ fontSize: 15, color: '#9FBDEA', fontWeight: 'bold', letterSpacing: 2 }}>DWGC · 无线体感游戏摇杆系统</Text>
+    <Text style={{ fontSize: 72, color: '#FFFFFF', fontWeight: 'bold', lineHeight: 1.15 }}>谢谢聆听</Text>
+    <Text style={{ fontSize: 26, color: '#D6E4FA' }}>敬请各位老师批评指正</Text>
+    <Box style={{ width: 120, height: 3, background: '#FFFFFF', marginTop: 8 }} />
+    <Text style={{ fontSize: 18, color: '#D6E4FA', lineHeight: 1.7 }}>汇报人：李阳　2025520957{'\n'}指导教师：刘昶、王阳{'\n'}2026 年 12 月 15 日</Text>
+  </Box>
+  <Box style={{ width: 1, height: 420, background: '#3D6DB8' }} />
+  <Box style={{ width: 560, gap: 18 }}>
+    {[
+      { n: '01', t: '为什么做', d: '体验、生态、验证三个缺口；单芯片条件已经成熟' },
+      { n: '02', t: '做什么', d: '一套手柄、两条输出、三块能力，拆成 31 项指标' },
+      { n: '03', t: '怎么做', d: '200 Hz 采样、圆形死区、16 B 小帧、双备份档案' },
+      { n: '04', t: '能不能做完', d: '25/31 达标，6 项缺口有处置，剩余两周收口' },
+    ].map((it, i) => (
+      <Box key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, height: 70, borderBottom: '1px solid #2C5BA8' }}>
+        <Text style={{ fontSize: 26, color: '#9FBDEA', fontWeight: 'bold', width: 44 }}>{it.n}</Text>
+        <Box style={{ width: 470, gap: 3 }}>
+          <Text style={{ fontSize: 23, color: '#FFFFFF', fontWeight: 'bold' }}>{it.t}</Text>
+          <Text style={{ fontSize: 15.5, color: '#C9DAF5' }}>{it.d}</Text>
+        </Box>
+      </Box>
+    ))}
+  </Box>
+</Slide>

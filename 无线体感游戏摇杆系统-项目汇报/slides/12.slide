@@ -1,0 +1,57 @@
+<Slide style={{ width: 1280, height: 720, padding: '32px 40px 24px 40px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Text style={{ fontSize: 15, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 1.5 }}>03　怎么做</Text>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>DWGC · 无线体感游戏摇杆系统</Text>
+  </Box>
+  <Box style={{ marginTop: 6, height: 46, justifyContent: 'center' }}>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A2230' }}>无线链路：小帧、高频、断线可判定</Text>
+  </Box>
+  <Box style={{ marginTop: 8, height: 1, background: '#D6DCE5' }} />
+  <Box style={{ marginTop: 16, height: 92, flexDirection: 'row', alignItems: 'stretch', borderRadius: 5 }}>
+    <Box style={{ width: 196, background: '#0E3F8C', justifyContent: 'center', padding: '0 16px' }}>
+      <Text style={{ fontSize: 19, color: '#FFFFFF', fontWeight: 'bold' }}>数据帧 16 B</Text>
+      <Text style={{ fontSize: 14, color: '#D6E4FA', marginTop: 4 }}>100 帧/s · magic 0xA5</Text>
+    </Box>
+    <Box style={{ flex: 1, flexDirection: 'row', background: '#F0F5FC' }}>
+      {['魔数', '序号', '左 X / Y', '右 X / Y', '扳机', '按键', '电量', '保留'].map((s, i) => (
+        <Box key={i} style={{ flex: 1, justifyContent: 'center', alignItems: 'center', borderRight: '1px solid #D6DCE5' }}>
+          <Text style={{ fontSize: 15, color: '#1A2230', fontWeight: 'bold' }}>{s}</Text>
+        </Box>
+      ))}
+    </Box>
+  </Box>
+  <Box style={{ marginTop: 12, height: 76, flexDirection: 'row', gap: 16 }}>
+    <Box style={{ width: 592, height: 76, padding: '10px 16px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 5 }}>
+      <Text style={{ fontSize: 18, color: '#1E4FA8', fontWeight: 'bold' }}>心跳帧 0xA6 · 16 B · 10 帧/s</Text>
+      <Text style={{ fontSize: 15.5, color: '#4A5568', marginTop: 4 }}>兼作链路质量统计；设备侧 300 个 uptime 间隔全为 100 ms。</Text>
+    </Box>
+    <Box style={{ width: 592, height: 76, padding: '10px 16px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 5 }}>
+      <Text style={{ fontSize: 18, color: '#1E4FA8', fontWeight: 'bold' }}>应答帧 0xA7 · 2 B</Text>
+      <Text style={{ fontSize: 15.5, color: '#4A5568', marginTop: 4 }}>上位机每收到一个心跳回一次 ack，固件以此判断在线或断线。</Text>
+    </Box>
+  </Box>
+  <Box style={{ marginTop: 14, height: 132, flexDirection: 'row', gap: 16 }}>
+    {[
+      { k: '100.15', u: '帧/s', d: '实测 19.98 s 收 2001 帧、缺号 0；判据 100±1%。' },
+      { k: '1.76', u: 'kB/s', d: '3000 数据帧 + 301 心跳 / 30 s；判据 ≤1.8 kB/s。' },
+      { k: '212', u: 'ms', d: '断线到回中，判据 ≤300 ms；ACK 超时 200 ms、轮询 50 ms。' },
+      { k: '1.4', u: 's', d: '最坏重连时间，判据 ≤2.5 s；退避 200 / 400 / 800 ms。' },
+    ].map((it, i) => (
+      <Box key={i} style={{ width: 288, height: 132, padding: '12px 16px', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6 }}>
+        <Box style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Text style={{ fontSize: 42, color: '#1E4FA8', fontWeight: 'bold', lineHeight: 1.1 }}>{it.k}</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568', fontWeight: 'bold' }}>{it.u}</Text>
+        </Box>
+        <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.45, marginTop: 4 }}>{it.d}</Text>
+      </Box>
+    ))}
+  </Box>
+  <Box style={{ marginTop: 14, height: 84, padding: '12px 20px', background: '#E8EFF8', borderRadius: 4 }}>
+    <Text style={{ fontSize: 17, color: '#0E3F8C', fontWeight: 'bold' }}>断线判定链：心跳 100 ms → 等 ack → 连丢 200 ms 判离线 → 轴值强制回中（≤1 帧）→ 客户端回来立即恢复</Text>
+    <Text style={{ fontSize: 15.5, color: '#4A5568', marginTop: 6 }}>实测回中 212 ms、回中在 1 帧内（10 ms）；实时链路只走本地 UDP，不进入云端。</Text>
+  </Box>
+  <Box style={{ height: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>重庆科技大学 · 物联网工程（3+2）2023-01　李阳</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>12 / 19</Text>
+  </Box>
+</Slide>

@@ -1,0 +1,26 @@
+<Slide style={{ width: 1280, height: 720, padding: '44px 48px 40px 48px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+    <Box style={{ width: 8, height: 8, background: '#1E4FA8' }} />
+    <Text style={{ fontSize: 15, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 2 }}>目录　CONTENTS</Text>
+  </Box>
+  <Text style={{ fontSize: 42, color: '#1A2230', fontWeight: 'bold', marginTop: 12 }}>四个问题，一条论证线</Text>
+  <Text style={{ fontSize: 18, color: '#4A5568', marginTop: 8 }}>从“值不值得做”到“能不能交出来”，每一问对应一段可核对的证据。</Text>
+  <Box style={{ width: 1184, height: 1, background: '#D6DCE5', marginTop: 18 }} />
+  <Box style={{ marginTop: 22, flexDirection: 'row', flexWrap: 'wrap', gap: 20 }}>
+    {[
+      { n: '01', t: '为什么做', d: '体验、生态、验证三个缺口；单芯片条件、成本与课程定位', p: 'P3 — P5' },
+      { n: '02', t: '做什么', d: '一套手柄、两条输出、三块能力，拆成 31 项可测指标', p: 'P6 — P8' },
+      { n: '03', t: '怎么做', d: '单主控全链路：信号处理、无线协议、配置档案与验证方法', p: 'P9 — P14' },
+      { n: '04', t: '能不能做完', d: '25/31 已达标、6 项缺口有处置、剩余 10 天按交付倒排', p: 'P15 — P18' },
+    ].map((it, i) => (
+      <Box key={i} style={{ width: 582, height: 214, padding: '24px 28px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 6, justifyContent: 'space-between' }}>
+        <Box style={{ flexDirection: 'row', alignItems: 'baseline', gap: 18 }}>
+          <Text style={{ fontSize: 46, color: '#1E4FA8', fontWeight: 'bold', lineHeight: 1 }}>{it.n}</Text>
+          <Text style={{ fontSize: 30, color: '#1A2230', fontWeight: 'bold' }}>{it.t}</Text>
+          <Text style={{ fontSize: 17, color: '#1E4FA8', marginLeft: 'auto' }}>{it.p}</Text>
+        </Box>
+        <Text style={{ fontSize: 19, color: '#4A5568', lineHeight: 1.5 }}>{it.d}</Text>
+      </Box>
+    ))}
+  </Box>
+</Slide>

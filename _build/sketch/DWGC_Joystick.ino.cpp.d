@@ -235,6 +235,14 @@ D:\DWGC\_build\sketch\DWGC_Joystick.ino.cpp.o: \
  C:\Users\Admin\AppData\Local\Arduino15\packages\esp32\tools\esp32s3-libs\3.3.10/include/arduino_tinyusb/tinyusb/src/common/tusb_debug.h \
  C:\Users\Admin\AppData\Local\Arduino15\packages\esp32\tools\esp32s3-libs\3.3.10/include/arduino_tinyusb/tinyusb/src/class/hid/hid_device.h \
  C:\Users\Admin\AppData\Local\Arduino15\packages\esp32\tools\esp32s3-libs\3.3.10/include/arduino_tinyusb/tinyusb/src/class/hid/hid.h \
+ C:\Users\Admin\AppData\Local\Arduino15\packages\esp32\tools\esp32s3-libs\3.3.10/include/esp_driver_gpio/include/driver/rtc_io.h \
+ C:\Users\Admin\AppData\Local\Arduino15\packages\esp32\tools\esp32s3-libs\3.3.10/include/hal/include/hal/rtc_io_types.h \
+ C:\Users\Admin\AppData\Local\Arduino15\packages\esp32\tools\esp32s3-libs\3.3.10/include/esp_wifi/include/esp_wifi.h \
+ C:\Users\Admin\AppData\Local\Arduino15\packages\esp32\tools\esp32s3-libs\3.3.10/include/esp_wifi/include/esp_wifi_crypto_types.h \
+ C:\Users\Admin\AppData\Local\Arduino15\packages\esp32\tools\esp32s3-libs\3.3.10/include/esp_wifi/include/esp_wifi_default.h \
+ C:\Users\Admin\AppData\Local\Arduino15\packages\esp32\tools\esp32s3-libs\3.3.10/include/esp_netif/include/esp_netif.h \
+ C:\Users\Admin\AppData\Local\Arduino15\packages\esp32\tools\esp32s3-libs\3.3.10/include/esp_netif/include/esp_netif_types.h \
+ C:\Users\Admin\AppData\Local\Arduino15\packages\esp32\tools\esp32s3-libs\3.3.10/include/esp_netif/include/esp_netif_defaults.h \
  D:\DWGC\_build\sketch\pins.h D:\DWGC\_build\sketch\config.h \
  D:\DWGC\_build\sketch\joystick_core.h \
  C:\Users\Admin\AppData\Local\Arduino15\packages\esp32\hardware\esp32\3.3.10\libraries\Wire\src/Wire.h \
@@ -247,4 +255,5 @@ D:\DWGC\_build\sketch\DWGC_Joystick.ino.cpp.o: \
  E:\OneDrive\文档\Arduino\libraries\Adafruit_BusIO/Adafruit_SPIDevice.h \
  C:\Users\Admin\AppData\Local\Arduino15\packages\esp32\hardware\esp32\3.3.10\libraries\SPI\src/SPI.h \
  C:\Users\Admin\AppData\Local\Arduino15\packages\esp32\hardware\esp32\3.3.10\cores\esp32/esp32-hal-spi.h \
- E:\OneDrive\文档\Arduino\libraries\Adafruit_SSD1306/Adafruit_SSD1306.h
+ E:\OneDrive\文档\Arduino\libraries\Adafruit_SSD1306/Adafruit_SSD1306.h \
+ E:\OneDrive\文档\Arduino\libraries\PubSubClient\src/PubSubClient.h

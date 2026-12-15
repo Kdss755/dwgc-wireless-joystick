@@ -1,0 +1,28 @@
+<Slide style={{ width: 1280, height: 720, padding: '32px 40px 24px 40px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Text style={{ fontSize: 15, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 1.5 }}>03　怎么做</Text>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>DWGC · 无线体感游戏摇杆系统</Text>
+  </Box>
+  <Box style={{ marginTop: 6, height: 46, justifyContent: 'center' }}>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A2230' }}>让设备漂了能校、断电不丢、换机能用</Text>
+  </Box>
+  <Box style={{ marginTop: 8, height: 1, background: '#D6DCE5' }} />
+  <Box style={{ marginTop: 16, height: 508, flexDirection: 'row', flexWrap: 'wrap', gap: 20 }}>
+    {[
+      { tag: '校准', t: '一键校准：零点 + 极值两点标定', d: '串口 c 一次取样并落盘，r 清空极值重学，+/- 调死区；采样回调持续跟踪四轴与扳机实际端点。三轮实测 24.31 / 26.30 / 31.21 s，中位 26.30 s（判据 ≤45 s）。' },
+      { tag: '存储', t: '掉电保存：双份快照 + 四套档案', d: 'NVS 以 cfgA / cfgB 双槽保存 92 B 参数块，CRC16 校验、序号翻转。22 次上下电零丢失，写盘 15.0 / 26.4 ms（判据 ≤50 ms）；p1–p4 四套档案可存可切。' },
+      { tag: '诊断', t: '漂移与状态：本地看得见', d: '静置 60 s 中位偏移 >3% FS 触发报警；OLED 显示电压、链路、轴值与死区，WS2812 四色提示（绿正常 / 黄断链 / 红低电 / 紫漂移）。30 s 无操作待机，15 min 深睡。' },
+      { tag: '云端', t: '云端档案：OneNET 旁路托管', d: '一条 cfg_archive 属性承载 92 B 带 CRC16 快照；导出 143 ms（判据 5 s），空板上电恢复 6.9 s（判据 30 s）。实时链路不经过云端，断网回落 NVS。' },
+    ].map((it, i) => (
+      <Box key={i} style={{ width: 590, height: 244, padding: '18px 22px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 6 }}>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold', background: '#E8EFF8', padding: '4px 12px', borderRadius: 3, alignSelf: 'flex-start' }}>{it.tag}</Text>
+        <Text style={{ fontSize: 23, color: '#1A2230', fontWeight: 'bold', marginTop: 10 }}>{it.t}</Text>
+        <Text style={{ fontSize: 17.5, color: '#4A5568', lineHeight: 1.58, marginTop: 8 }}>{it.d}</Text>
+      </Box>
+    ))}
+  </Box>
+  <Box style={{ height: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>重庆科技大学 · 物联网工程（3+2）2023-01　李阳</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>13 / 19</Text>
+  </Box>
+</Slide>

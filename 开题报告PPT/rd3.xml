@@ -1,0 +1,1081 @@
+<slide id="pjc">
+  <style>
+    <fill id="fjc">
+      <fillImg src="TnO7bcRPQoAqM0xoJducfcosn8g" alpha="1" rotateWithShape="false"/>
+    </fill>
+  </style>
+  <data>
+    <shape width="10" height="10" topLeftX="64" topLeftY="32" presetHandlers="0" type="rect" id="bbPL">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 1)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="10" height="10" topLeftX="74" topLeftY="42" presetHandlers="0" type="rect" id="bbvu">
+      <fill>
+        <fillColor color="rgba(18, 72, 148, 1)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="10" height="10" topLeftX="84" topLeftY="32" presetHandlers="0" type="rect" id="bbvr">
+      <fill>
+        <fillColor color="rgba(222, 236, 252, 1)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="500" height="22" topLeftX="104" topLeftY="30" type="text" id="bbyA">
+      <content verticalAlign="top" fontSize="14" fontFamily="Microsoft YaHei" color="rgba(27, 98, 196, 1)" bold="true" lineSpacing="multiple:1.2" letterSpacing="1.2" textAlign="left" wrap="false">
+        <p>目录</p>
+      </content>
+    </shape>
+    <shape width="760" height="44" topLeftX="64" topLeftY="58" type="text" id="bbej">
+      <content verticalAlign="top" fontSize="30" fontFamily="思源宋体" color="rgba(24, 32, 44, 1)" bold="true" lineSpacing="multiple:1.35" textAlign="left" wrap="false">
+        <p>汇报内容</p>
+      </content>
+    </shape>
+    <shape width="7" height="3" topLeftX="64" topLeftY="110" presetHandlers="0" type="rect" id="bbPm">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="76" topLeftY="110" presetHandlers="0" type="rect" id="bbPA">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="88" topLeftY="110" presetHandlers="0" type="rect" id="bbvl">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="100" topLeftY="110" presetHandlers="0" type="rect" id="bbvw">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="112" topLeftY="110" presetHandlers="0" type="rect" id="bbyG">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="124" topLeftY="110" presetHandlers="0" type="rect" id="bbPX">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="136" topLeftY="110" presetHandlers="0" type="rect" id="bbPG">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="148" topLeftY="110" presetHandlers="0" type="rect" id="bbvj">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="160" topLeftY="110" presetHandlers="0" type="rect" id="bbvK">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="172" topLeftY="110" presetHandlers="0" type="rect" id="bbyx">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="184" topLeftY="110" presetHandlers="0" type="rect" id="bbeb">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="196" topLeftY="110" presetHandlers="0" type="rect" id="bbPf">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="208" topLeftY="110" presetHandlers="0" type="rect" id="bbPx">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="220" topLeftY="110" presetHandlers="0" type="rect" id="bbvP">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="232" topLeftY="110" presetHandlers="0" type="rect" id="bbvN">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="244" topLeftY="110" presetHandlers="0" type="rect" id="bbyF">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="256" topLeftY="110" presetHandlers="0" type="rect" id="bbeY">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="268" topLeftY="110" presetHandlers="0" type="rect" id="bbjk">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="280" topLeftY="110" presetHandlers="0" type="rect" id="bbPF">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="292" topLeftY="110" presetHandlers="0" type="rect" id="bbvb">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="304" topLeftY="110" presetHandlers="0" type="rect" id="bbvs">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="316" topLeftY="110" presetHandlers="0" type="rect" id="bbyE">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="328" topLeftY="110" presetHandlers="0" type="rect" id="bbeU">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="340" topLeftY="110" presetHandlers="0" type="rect" id="bbjM">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="352" topLeftY="110" presetHandlers="0" type="rect" id="bbPE">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="364" topLeftY="110" presetHandlers="0" type="rect" id="bbvY">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="376" topLeftY="110" presetHandlers="0" type="rect" id="bbvd">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="388" topLeftY="110" presetHandlers="0" type="rect" id="bbyq">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="400" topLeftY="110" presetHandlers="0" type="rect" id="bbeD">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="412" topLeftY="110" presetHandlers="0" type="rect" id="bbjZ">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="424" topLeftY="110" presetHandlers="0" type="rect" id="bbPq">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="436" topLeftY="110" presetHandlers="0" type="rect" id="bbvU">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="448" topLeftY="110" presetHandlers="0" type="rect" id="bbvO">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="460" topLeftY="110" presetHandlers="0" type="rect" id="bbyz">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="472" topLeftY="110" presetHandlers="0" type="rect" id="bbjV">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="484" topLeftY="110" presetHandlers="0" type="rect" id="bbPz">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="496" topLeftY="110" presetHandlers="0" type="rect" id="bbvD">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="508" topLeftY="110" presetHandlers="0" type="rect" id="bbvh">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="520" topLeftY="110" presetHandlers="0" type="rect" id="bbyo">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="532" topLeftY="110" presetHandlers="0" type="rect" id="bbep">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="544" topLeftY="110" presetHandlers="0" type="rect" id="bbjr">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="556" topLeftY="110" presetHandlers="0" type="rect" id="bbPo">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="568" topLeftY="110" presetHandlers="0" type="rect" id="bbvp">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="580" topLeftY="110" presetHandlers="0" type="rect" id="bbvc">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="592" topLeftY="110" presetHandlers="0" type="rect" id="bbyR">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="604" topLeftY="110" presetHandlers="0" type="rect" id="bbeW">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="616" topLeftY="110" presetHandlers="0" type="rect" id="bbjw">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="628" topLeftY="110" presetHandlers="0" type="rect" id="bbPR">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="640" topLeftY="110" presetHandlers="0" type="rect" id="bbvW">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="652" topLeftY="110" presetHandlers="0" type="rect" id="bbvt">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="664" topLeftY="110" presetHandlers="0" type="rect" id="bbyn">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="676" topLeftY="110" presetHandlers="0" type="rect" id="bbeB">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="688" topLeftY="110" presetHandlers="0" type="rect" id="bbjK">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="700" topLeftY="110" presetHandlers="0" type="rect" id="bbPn">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="712" topLeftY="110" presetHandlers="0" type="rect" id="bbvB">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="724" topLeftY="110" presetHandlers="0" type="rect" id="bbvI">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="736" topLeftY="110" presetHandlers="0" type="rect" id="bbyH">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="748" topLeftY="110" presetHandlers="0" type="rect" id="bbeg">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="760" topLeftY="110" presetHandlers="0" type="rect" id="bbjN">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="772" topLeftY="110" presetHandlers="0" type="rect" id="bbPH">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="784" topLeftY="110" presetHandlers="0" type="rect" id="bbvg">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="796" topLeftY="110" presetHandlers="0" type="rect" id="bbvC">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="808" topLeftY="110" presetHandlers="0" type="rect" id="bbyJ">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="820" topLeftY="110" presetHandlers="0" type="rect" id="bbeQ">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="832" topLeftY="110" presetHandlers="0" type="rect" id="bbjs">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="844" topLeftY="110" presetHandlers="0" type="rect" id="bbPJ">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="856" topLeftY="110" presetHandlers="0" type="rect" id="bbvQ">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="868" topLeftY="110" presetHandlers="0" type="rect" id="bbvi">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="7" height="3" topLeftX="880" topLeftY="110" presetHandlers="0" type="rect" id="bbyS">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="4" height="3" topLeftX="892" topLeftY="110" presetHandlers="0" type="rect" id="bbem">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.45)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <img id="bbeX" src="NoPHb2kKpo1c1txl6PbcixWvn4c" width="22" height="22" topLeftX="838" topLeftY="24">
+      <crop type="rect" leftOffset="0.010752688172146918" rightOffset="0.01075268817194086" topOffset="0" bottomOffset="0"/>
+    </img>
+    <img id="bbjd" src="Uvu4bO0G0o69CkxSm3jcBljan9S" width="22" height="22" topLeftX="866" topLeftY="24">
+      <crop leftOffset="0" rightOffset="0" topOffset="0" bottomOffset="0"/>
+    </img>
+    <line id="bbPS" startX="64" startY="130" endX="896.0006009613214" endY="130">
+      <border color="rgba(24, 32, 44, 1)" width="1.2"/>
+    </line>
+    <shape width="70" height="40" topLeftX="64" topLeftY="148" type="text" id="bbvm">
+      <content verticalAlign="top" fontSize="32" fontFamily="思源宋体" color="rgba(27, 98, 196, 1)" bold="true" lineSpacing="multiple:1.2" textAlign="left" wrap="false">
+        <p>01</p>
+      </content>
+    </shape>
+    <shape width="420" height="32" topLeftX="150" topLeftY="154" type="text" id="bbvL">
+      <content verticalAlign="top" fontSize="26" fontFamily="思源宋体" color="rgba(24, 32, 44, 1)" bold="true" lineSpacing="multiple:1.2" textAlign="left" wrap="false">
+        <p>选题理由</p>
+      </content>
+    </shape>
+    <shape width="190" height="22" topLeftX="590" topLeftY="160" type="text" id="bbyT">
+      <content verticalAlign="top" fontSize="14" fontFamily="Microsoft YaHei" color="rgba(96, 108, 124, 1)" bold="false" lineSpacing="multiple:1.2" textAlign="left" wrap="false">
+        <p>需求、技术条件和专业方向都对得上</p>
+      </content>
+    </shape>
+    <shape width="106" height="24" topLeftX="790" topLeftY="158" type="text" id="bbef">
+      <content verticalAlign="top" fontSize="15" fontFamily="Microsoft YaHei" color="rgba(27, 98, 196, 1)" bold="false" lineSpacing="multiple:1.2" textAlign="right" wrap="false">
+        <p>04 – 05</p>
+      </content>
+    </shape>
+    <line id="bbjO" startX="64" startY="214" endX="896.0006009613214" endY="214">
+      <border color="rgba(214, 228, 245, 1)" width="1"/>
+    </line>
+    <shape width="70" height="40" topLeftX="64" topLeftY="228" type="text" id="bbPT">
+      <content verticalAlign="top" fontSize="32" fontFamily="思源宋体" color="rgba(27, 98, 196, 1)" bold="true" lineSpacing="multiple:1.2" textAlign="left" wrap="false">
+        <p>02</p>
+      </content>
+    </shape>
+    <shape width="420" height="32" topLeftX="150" topLeftY="234" type="text" id="bbvX">
+      <content verticalAlign="top" fontSize="26" fontFamily="思源宋体" color="rgba(24, 32, 44, 1)" bold="true" lineSpacing="multiple:1.2" textAlign="left" wrap="false">
+        <p>任务与范围</p>
+      </content>
+    </shape>
+    <shape width="190" height="22" topLeftX="590" topLeftY="240" type="text" id="bbvA">
+      <content verticalAlign="top" fontSize="14" fontFamily="Microsoft YaHei" color="rgba(96, 108, 124, 1)" bold="false" lineSpacing="multiple:1.2" textAlign="left" wrap="false">
+        <p>任务书的要求、功能拆解和验收指标</p>
+      </content>
+    </shape>
+    <shape width="106" height="24" topLeftX="790" topLeftY="238" type="text" id="bbyv">
+      <content verticalAlign="top" fontSize="15" fontFamily="Microsoft YaHei" color="rgba(27, 98, 196, 1)" bold="false" lineSpacing="multiple:1.2" textAlign="right" wrap="false">
+        <p>06 – 08</p>
+      </content>
+    </shape>
+    <line id="bbyk" startX="64" startY="294" endX="896.0006009613214" endY="294">
+      <border color="rgba(214, 228, 245, 1)" width="1"/>
+    </line>
+    <shape width="70" height="40" topLeftX="64" topLeftY="308" type="text" id="bbjh">
+      <content verticalAlign="top" fontSize="32" fontFamily="思源宋体" color="rgba(27, 98, 196, 1)" bold="true" lineSpacing="multiple:1.2" textAlign="left" wrap="false">
+        <p>03</p>
+      </content>
+    </shape>
+    <shape width="420" height="32" topLeftX="150" topLeftY="314" type="text" id="bbPk">
+      <content verticalAlign="top" fontSize="26" fontFamily="思源宋体" color="rgba(24, 32, 44, 1)" bold="true" lineSpacing="multiple:1.2" textAlign="left" wrap="false">
+        <p>做法与安排</p>
+      </content>
+    </shape>
+    <shape width="190" height="22" topLeftX="590" topLeftY="320" type="text" id="bbvf">
+      <content verticalAlign="top" fontSize="14" fontFamily="Microsoft YaHei" color="rgba(96, 108, 124, 1)" bold="false" lineSpacing="multiple:1.2" textAlign="left" wrap="false">
+        <p>系统分几层、四周怎么排、指标怎么测</p>
+      </content>
+    </shape>
+    <shape width="106" height="24" topLeftX="790" topLeftY="318" type="text" id="bbvG">
+      <content verticalAlign="top" fontSize="15" fontFamily="Microsoft YaHei" color="rgba(27, 98, 196, 1)" bold="false" lineSpacing="multiple:1.2" textAlign="right" wrap="false">
+        <p>09 – 11</p>
+      </content>
+    </shape>
+    <line id="bbyy" startX="64" startY="374" endX="896.0006009613214" endY="374">
+      <border color="rgba(214, 228, 245, 1)" width="1"/>
+    </line>
+    <shape width="70" height="40" topLeftX="64" topLeftY="388" type="text" id="bbyM">
+      <content verticalAlign="top" fontSize="32" fontFamily="思源宋体" color="rgba(27, 98, 196, 1)" bold="true" lineSpacing="multiple:1.2" textAlign="left" wrap="false">
+        <p>04</p>
+      </content>
+    </shape>
+    <shape width="420" height="32" topLeftX="150" topLeftY="394" type="text" id="bbPv">
+      <content verticalAlign="top" fontSize="26" fontFamily="思源宋体" color="rgba(24, 32, 44, 1)" bold="true" lineSpacing="multiple:1.2" textAlign="left" wrap="false">
+        <p>条件与风险</p>
+      </content>
+    </shape>
+    <shape width="190" height="22" topLeftX="590" topLeftY="400" type="text" id="bbPy">
+      <content verticalAlign="top" fontSize="14" fontFamily="Microsoft YaHei" color="rgba(96, 108, 124, 1)" bold="false" lineSpacing="multiple:1.2" textAlign="left" wrap="false">
+        <p>已经测到的数据、风险点和退路</p>
+      </content>
+    </shape>
+    <shape width="106" height="24" topLeftX="790" topLeftY="398" type="text" id="bbPM">
+      <content verticalAlign="top" fontSize="15" fontFamily="Microsoft YaHei" color="rgba(27, 98, 196, 1)" bold="false" lineSpacing="multiple:1.2" textAlign="right" wrap="false">
+        <p>12 – 14</p>
+      </content>
+    </shape>
+    <line id="bbvx" startX="64" startY="466" endX="896.0006009613214" endY="466">
+      <border color="rgba(24, 32, 44, 1)" width="1.2"/>
+    </line>
+    <shape width="5" height="2" topLeftX="64" topLeftY="486" presetHandlers="0" type="rect" id="bbyb">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="74" topLeftY="486" presetHandlers="0" type="rect" id="bbye">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="84" topLeftY="486" presetHandlers="0" type="rect" id="bbyZ">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="94" topLeftY="486" presetHandlers="0" type="rect" id="bbjI">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="104" topLeftY="486" presetHandlers="0" type="rect" id="bbPe">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="114" topLeftY="486" presetHandlers="0" type="rect" id="bbPZ">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="124" topLeftY="486" presetHandlers="0" type="rect" id="bbvF">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="134" topLeftY="486" presetHandlers="0" type="rect" id="bbyY">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="144" topLeftY="486" presetHandlers="0" type="rect" id="bbya">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="154" topLeftY="486" presetHandlers="0" type="rect" id="bbyV">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="164" topLeftY="486" presetHandlers="0" type="rect" id="bbjC">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="174" topLeftY="486" presetHandlers="0" type="rect" id="bbPV">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="184" topLeftY="486" presetHandlers="0" type="rect" id="bbvE">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="194" topLeftY="486" presetHandlers="0" type="rect" id="bbyU">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="204" topLeftY="486" presetHandlers="0" type="rect" id="bbyu">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="214" topLeftY="486" presetHandlers="0" type="rect" id="bbyr">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="224" topLeftY="486" presetHandlers="0" type="rect" id="bbPa">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="234" topLeftY="486" presetHandlers="0" type="rect" id="bbPr">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="244" topLeftY="486" presetHandlers="0" type="rect" id="bbvz">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="254" topLeftY="486" presetHandlers="0" type="rect" id="bbvq">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="264" topLeftY="486" presetHandlers="0" type="rect" id="bbyD">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="274" topLeftY="486" presetHandlers="0" type="rect" id="bbyl">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="284" topLeftY="486" presetHandlers="0" type="rect" id="bbyw">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="294" topLeftY="486" presetHandlers="0" type="rect" id="bbPu">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="304" topLeftY="486" presetHandlers="0" type="rect" id="bbPw">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="314" topLeftY="486" presetHandlers="0" type="rect" id="bbvo">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="324" topLeftY="486" presetHandlers="0" type="rect" id="bbyp">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="334" topLeftY="486" presetHandlers="0" type="rect" id="bbyj">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="344" topLeftY="486" presetHandlers="0" type="rect" id="bbyK">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="354" topLeftY="486" presetHandlers="0" type="rect" id="bbPl">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="364" topLeftY="486" presetHandlers="0" type="rect" id="bbPK">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="374" topLeftY="486" presetHandlers="0" type="rect" id="bbvR">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="384" topLeftY="486" presetHandlers="0" type="rect" id="bbyW">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="394" topLeftY="486" presetHandlers="0" type="rect" id="bbyP">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="404" topLeftY="486" presetHandlers="0" type="rect" id="bbyN">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="414" topLeftY="486" presetHandlers="0" type="rect" id="bbPj">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="424" topLeftY="486" presetHandlers="0" type="rect" id="bbPN">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="434" topLeftY="486" presetHandlers="0" type="rect" id="bbvn">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="444" topLeftY="486" presetHandlers="0" type="rect" id="bbyB">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="454" topLeftY="486" presetHandlers="0" type="rect" id="bbys">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="464" topLeftY="486" presetHandlers="0" type="rect" id="bbPP">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="474" topLeftY="486" presetHandlers="0" type="rect" id="bbPs">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="484" topLeftY="486" presetHandlers="0" type="rect" id="bbvH">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="494" topLeftY="486" presetHandlers="0" type="rect" id="bbyg">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="504" topLeftY="486" presetHandlers="0" type="rect" id="bbyd">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="514" topLeftY="486" presetHandlers="0" type="rect" id="bbPb">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="524" topLeftY="486" presetHandlers="0" type="rect" id="bbPU">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="534" topLeftY="486" presetHandlers="0" type="rect" id="bbPd">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="544" topLeftY="486" presetHandlers="0" type="rect" id="bbvJ">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="554" topLeftY="486" presetHandlers="0" type="rect" id="bbyQ">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="564" topLeftY="486" presetHandlers="0" type="rect" id="bbyO">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="574" topLeftY="486" presetHandlers="0" type="rect" id="bbPY">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="584" topLeftY="486" presetHandlers="0" type="rect" id="bbPO">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="594" topLeftY="486" presetHandlers="0" type="rect" id="bbvS">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="604" topLeftY="486" presetHandlers="0" type="rect" id="bbym">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="614" topLeftY="486" presetHandlers="0" type="rect" id="bbyh">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="624" topLeftY="486" presetHandlers="0" type="rect" id="bbPD">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="634" topLeftY="486" presetHandlers="0" type="rect" id="bbPh">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="644" topLeftY="486" presetHandlers="0" type="rect" id="bbvT">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="654" topLeftY="486" presetHandlers="0" type="rect" id="bbyX">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="664" topLeftY="486" presetHandlers="0" type="rect" id="bbyc">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="674" topLeftY="486" presetHandlers="0" type="rect" id="bbPp">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="684" topLeftY="486" presetHandlers="0" type="rect" id="bbPc">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="694" topLeftY="486" presetHandlers="0" type="rect" id="bbvv">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="704" topLeftY="486" presetHandlers="0" type="rect" id="bbyf">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="714" topLeftY="486" presetHandlers="0" type="rect" id="bbyt">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="724" topLeftY="486" presetHandlers="0" type="rect" id="bbPW">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="734" topLeftY="486" presetHandlers="0" type="rect" id="bbPt">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="744" topLeftY="486" presetHandlers="0" type="rect" id="bbvy">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="754" topLeftY="486" presetHandlers="0" type="rect" id="bbvk">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="764" topLeftY="486" presetHandlers="0" type="rect" id="bbyI">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="774" topLeftY="486" presetHandlers="0" type="rect" id="bbPB">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="784" topLeftY="486" presetHandlers="0" type="rect" id="bbPI">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="794" topLeftY="486" presetHandlers="0" type="rect" id="bbve">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="804" topLeftY="486" presetHandlers="0" type="rect" id="bbvM">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="814" topLeftY="486" presetHandlers="0" type="rect" id="bbyC">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="824" topLeftY="486" presetHandlers="0" type="rect" id="bbPg">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="834" topLeftY="486" presetHandlers="0" type="rect" id="bbva">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="844" topLeftY="486" presetHandlers="0" type="rect" id="bbvZ">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="854" topLeftY="486" presetHandlers="0" type="rect" id="bbyi">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="864" topLeftY="486" presetHandlers="0" type="rect" id="bbeu">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="874" topLeftY="486" presetHandlers="0" type="rect" id="bbPC">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="5" height="2" topLeftX="884" topLeftY="486" presetHandlers="0" type="rect" id="bbPi">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <shape width="2" height="2" topLeftX="894" topLeftY="486" presetHandlers="0" type="rect" id="bbvV">
+      <fill>
+        <fillColor color="rgba(27, 98, 196, 0.28)"/>
+      </fill>
+      <content fontSize="16" fontFamily="思源黑体" color="rgba(31, 35, 41, 1)"/>
+    </shape>
+    <img id="bbyL" src="NoPHb2kKpo1c1txl6PbcixWvn4c" width="20" height="20" topLeftX="64" topLeftY="489">
+      <crop type="rect" leftOffset="0.009775171065491861" rightOffset="0.009775171065495414" topOffset="0" bottomOffset="0"/>
+    </img>
+    <shape width="600" height="20" topLeftX="92" topLeftY="492" type="text" id="bbel">
+      <content verticalAlign="top" fontSize="14" fontFamily="Microsoft YaHei" color="rgba(140, 152, 168, 1)" bold="false" lineSpacing="multiple:1.2" textAlign="left" wrap="false">
+        <p>无线体感游戏摇杆系统设计与实现 · 开题报告</p>
+      </content>
+    </shape>
+    <shape width="70" height="20" topLeftX="826" topLeftY="492" type="text" id="bbPQ">
+      <content verticalAlign="top" fontSize="14" fontFamily="Microsoft YaHei" color="rgba(140, 152, 168, 1)" bold="false" lineSpacing="multiple:1.2" textAlign="right" wrap="false">
+        <p>03 / 16</p>
+      </content>
+    </shape>
+  </data>
+  <note id="bYS">
+    <content>
+      <p>这次汇报分四部分：选题理由、任务与范围、做法与安排、条件与风险。</p>
+      <p>每一部分的页码标在右边，后面还有一页进度和一个封底。</p>
+    </content>
+  </note>
+</slide>
