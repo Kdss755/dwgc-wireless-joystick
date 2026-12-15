@@ -1,8 +1,8 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.27
+// 无线体感游戏摇杆系统 —— 固件 v0.9.30
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
 //
-// v0.9.27 的改动（2026-12-13，M8 群延迟实测）：
+// v0.9.30 的改动（2026-12-13，M8 群延迟实测）：
 //   新增串口 'x' 阶跃自测：向 LX 通道在滤波前注入 1650→2650 mV 理想阶跃
 //   （2 s 上跳、6 s 回落、10 s 结束），走同一条 EMA → 归一化路径，以 200 Hz
 //   逐拍打印 "STEP,el_us,raw_mv,filt_mv"。目的是把 M8 从"按 α 折算的 4.8 ms"
@@ -398,7 +398,7 @@ static volatile uint8_t g_actBtn = 0;
 
 // ---------------- 采样回调（esp_timer 任务上下文，非中断） ----------------
 // 只做三件事：读 6 路 ADC、滤波映射、写环形缓冲。不打印、不联网、不阻塞。
-// v0.9.27：M8 阶跃自测用的环形缓冲（回调里只写不打印，主循环负责吐）
+// v0.9.30：M8 阶跃自测用的环形缓冲（回调里只写不打印，主循环负责吐）
 #define STEP_LOG_CAP 512
 static volatile uint8_t g_stepMode = 0;
 static volatile uint32_t g_stepT0Us = 0;
@@ -429,7 +429,7 @@ static void onSampleTimer(void *arg) {
   raw[4] = readMvStable(PIN_TRIGGER);
   raw[5] = readMvStable(PIN_VBAT);
 
-  // v0.9.27：M8 阶跃自测——在滤波之前把 LX 覆盖成理想方波。
+  // v0.9.30：M8 阶跃自测——在滤波之前把 LX 覆盖成理想方波。
   // 只动 raw[0]，其余通道照常，且走的是同一条 EMA → 归一化路径，与预研做法一致。
   if (g_stepMode) {
     uint32_t el = now - g_stepT0Us;
@@ -751,18 +751,14 @@ static void saveParams() {
                   key, (unsigned)w, (unsigned)sizeof(out));
 }
 
-// 返回 true 表示成功读到有效参数
-static bool loadParams() {
-  ParamBlob a, b;
-  bool va = readSlot(PARAM_SLOT_A, &a);
-  bool vb = readSlot(PARAM_SLOT_B, &b);
-  if (!va && !vb) {
-    Serial.println("# nvs: no valid param blob, using compile-time defaults");
-    return false;
-  }
-  bool useA = va && (!vb || a.seq >= b.seq);
-  const ParamBlob &v = useA ? a : b;
-
+// 把一份档案灌进运行时。loadParams()（上电）与档案切换（串口 1..4）走同一条路，
+// 免得"上电能生效、切换不生效"这类两套代码的经典分歧。
+// persist=true 时才允许在抬扳机死区后回写 NVS；切换档案时由调用方统一写一次。
+// 形参必须写成 void*，不能写 const ParamBlob&：Arduino 会把所有函数原型插到文件最前面，
+// 那时 ParamBlob 还没声明，编译器当场报 "'ParamBlob' does not name a type"（本文件 637 行
+// 记的同一个坑）。类型信息留在函数体内做一次转换即可。
+static void applyBlob(const void *raw, bool persist) {
+  const ParamBlob &v = *(const ParamBlob *)raw;
   g_cal.off_x = v.cx;
   g_cal.off_y = v.cy;
   g_cal.off_x2 = v.cx2;
@@ -779,7 +775,7 @@ static bool loadParams() {
     g_cfg.trig_dead_mv = (float)TRIGGER_DEAD_MV;
     Serial.printf("# nvs: trig dead %.0f -> %.0f mV (raised to compile-time floor)\r\n",
                   (double)v.tdead, (double)g_cfg.trig_dead_mv);
-    saveParams();
+    if (persist) saveParams();
   }
   g_cfg.curve_knee_norm = v.knee;
   g_cfg.curve_low_gain = v.gain;
@@ -788,6 +784,21 @@ static bool loadParams() {
     g_cfg.ax_min_mv[i] = v.lo[i];
     g_cfg.ax_max_mv[i] = v.hi[i];
   }
+}
+
+// 返回 true 表示成功读到有效参数
+static bool loadParams() {
+  ParamBlob a, b;
+  bool va = readSlot(PARAM_SLOT_A, &a);
+  bool vb = readSlot(PARAM_SLOT_B, &b);
+  if (!va && !vb) {
+    Serial.println("# nvs: no valid param blob, using compile-time defaults");
+    return false;
+  }
+  bool useA = va && (!vb || a.seq >= b.seq);
+  const ParamBlob &v = useA ? a : b;
+
+  applyBlob(&v, true);
 
   if (va != vb)
     Serial.printf("# nvs: one slot invalid (A=%d B=%d), used %s\r\n",
@@ -796,6 +807,264 @@ static bool loadParams() {
                 useA ? PARAM_SLOT_A : PARAM_SLOT_B, (unsigned long)v.seq, (unsigned long)millis());
   return true;
 }
+
+// ---------------- 四套参数档案（可行性报告 §2.3.3「NVS 四套档案」） ----------------
+// 分工：A/B 两槽仍是"当前生效参数"的掉电副本，M33 的云端整包托管只认它；
+//       p1..p4 是四套命名档案。切换只动"当前"，不碰另外三套，
+//       所以"赛车用一套、飞行用一套、借人用一套"互不污染。
+static uint8_t g_profIdx = 1;
+
+static const char *profileKey(uint8_t n) {
+  static char k[4];
+  snprintf(k, sizeof(k), "p%u", (unsigned)n);
+  return k;
+}
+
+static void profileStoreIdx(uint8_t n) {
+  if (!g_nvs.begin(NVS_NAMESPACE, false)) return;
+  g_nvs.putUChar(PROFILE_KEY_IDX, n);
+  g_nvs.end();
+}
+
+// 上电只读"上次用第几套"这个号码，参数本身仍由 loadParams() 的 A/B 负责，
+// 这样即使 p1..p4 全被擦掉，开机也一定能用。
+static void profileRestoreIdx() {
+  if (!g_nvs.begin(NVS_NAMESPACE, true)) return;
+  uint8_t n = g_nvs.getUChar(PROFILE_KEY_IDX, 1);
+  g_nvs.end();
+  g_profIdx = (n >= 1 && n <= PROFILE_N) ? n : 1;
+}
+
+// 把当前参数存进第 N 套
+static bool profileSave(uint8_t n) {
+  if (n < 1 || n > PROFILE_N) {
+    Serial.printf("# prof: index %u out of range 1..%d\r\n", (unsigned)n, PROFILE_N);
+    return false;
+  }
+  ParamBlob out;
+  fillBlob(&out);
+  if (!calSane(&out)) {
+    Serial.printf("# prof: slot %u not saved (center implausible)\r\n", (unsigned)n);
+    return false;
+  }
+  ParamBlob old;
+  uint32_t s = readSlot(profileKey(n), &old) ? old.seq : 0;
+  out.seq = s + 1;
+  out.crc = blobCrc(&out);
+
+  if (!g_nvs.begin(NVS_NAMESPACE, false)) {
+    Serial.println("# prof: nvs open for write failed");
+    return false;
+  }
+  size_t w = g_nvs.putBytes(profileKey(n), &out, sizeof(out));
+  g_nvs.end();
+  if (w != sizeof(out)) {
+    Serial.printf("# prof: WRITE FAILED p%u (%u/%u)\r\n", (unsigned)n, (unsigned)w, (unsigned)sizeof(out));
+    return false;
+  }
+  Serial.printf("# prof: saved to slot %u seq=%lu\r\n", (unsigned)n, (unsigned long)out.seq);
+  return true;
+}
+
+// 切到第 N 套：读档案 → 灌运行时 → 同步成 A/B 的当前值 → 记住号码
+static bool profileLoad(uint8_t n) {
+  if (n < 1 || n > PROFILE_N) {
+    Serial.printf("# prof: index %u out of range 1..%d\r\n", (unsigned)n, PROFILE_N);
+    return false;
+  }
+  ParamBlob b;
+  if (!readSlot(profileKey(n), &b)) {
+    Serial.printf("# prof: slot %u empty or invalid (先按 %u 存档: 串口 W)\r\n", (unsigned)n, (unsigned)n);
+    return false;
+  }
+  applyBlob(&b, false);
+  g_profIdx = n;
+  saveParams();          // 当前值落成 A/B，云端托管跟着换
+  profileStoreIdx(n);
+  Serial.printf("# prof: switched to %u (seq=%lu crc=%04X) dz=%.0f knee=%.2f mode=%d\r\n",
+                (unsigned)n, (unsigned long)b.seq, b.crc,
+                (double)g_cfg.joy_deadzone_mv, (double)g_cfg.curve_knee_norm, (int)g_outMode);
+  return true;
+}
+
+static void profileList() {
+  Serial.printf("# prof: current=%u of %d\r\n", (unsigned)g_profIdx, PROFILE_N);
+  for (uint8_t i = 1; i <= PROFILE_N; i++) {
+    ParamBlob b;
+    if (readSlot(profileKey(i), &b))
+      Serial.printf("# prof:  %u = seq=%lu dz=%.0f knee=%.2f gain=%.2f mode=%d%s\r\n",
+                    (unsigned)i, (unsigned long)b.seq, (double)b.dz, (double)b.knee,
+                    (double)b.gain, (int)b.mode, (i == g_profIdx) ? "  <= current" : "");
+    else
+      Serial.printf("# prof:  %u = empty%s\r\n", (unsigned)i, (i == g_profIdx) ? "  <= current" : "");
+  }
+}
+
+// ---------------- 体感通道（MPU6050 / GY-521） ----------------
+// 报告 §2.1(8)/§2.3.2 的口径：100 Hz 读六轴 → 互补滤波 → 10 帧/s 用 6 B 的 0xAA 帧上报。
+// 为什么要单独一帧而不是塞进 16 B 主帧：主帧长度是 M18 与上位机解析的既成约定，
+// 改长度要连带改两端与全部历史日志解析器；体感只有 10 帧/s，独立帧省事且可单独关闭。
+// 体感参数（死区 6°、甩动 120 °/s）走编译期常量，不进 ParamBlob —— 92 B 布局被
+// M33 的云端档案占着，改布局等于把已经验收的托管功能推倒重来。
+#if VIBE_ENABLE
+static bool     g_vibeOk = false;
+static float    g_vPitch = 0, g_vRoll = 0;
+static float    g_vGx = 0, g_vGy = 0, g_vGz = 0;
+static float    g_vOmega = 0;          // 三轴合角速度，°/s
+static uint8_t  g_vStat = 0;           // bit0 倾角饱和, bit1 甩动
+static uint32_t g_vLastSampleMs = 0;
+static uint32_t g_vFlickUntilMs = 0;
+static uint32_t g_vFrameMs = 0;
+static uint32_t g_vFrames = 0;
+
+static bool mpuRegWrite(uint8_t reg, uint8_t val) {
+  Wire.beginTransmission(VIBE_ADDR);
+  Wire.write(reg);
+  Wire.write(val);
+  return Wire.endTransmission() == 0;
+}
+
+static bool vibeBegin() {
+  // 与 OLED 共用 I2C。OLED 关掉时这里就是唯一的初始化点，所以无条件调一次；
+  // ESP32 的 Wire.begin() 重复调用只会重设一次外设，不会打断已接好的总线。
+  Wire.begin(PIN_OLED_SDA, PIN_OLED_SCL, OLED_I2C_HZ);
+
+  Wire.beginTransmission(VIBE_ADDR);
+  Wire.write(0x75);                       // WHO_AM_I
+  if (Wire.endTransmission(false) != 0) {
+    Serial.printf("# vibe: no ack at 0x%02X (MPU6050 未接？检查 GPIO8/9 与 AD0 接地)\r\n", VIBE_ADDR);
+    return false;
+  }
+  Wire.requestFrom((int)VIBE_ADDR, 1);
+  uint8_t who = Wire.available() ? Wire.read() : 0;
+
+  // 悬空判定一：I2C 线上什么都没接时，SDA 浮空也能"假 ACK"——OLED 在 12-07 就踩过
+  // （docs/项目状态.md 那条"# oled: ok 是假阳性"）。真 MPU6050 的 WHO_AM_I 是 0x68，
+  // 克隆片常见 0x70/0x71/0x73/0x98，但绝不会是 0x00 或 0xFF。
+  if (who == 0x00 || who == 0xFF) {
+    Serial.printf("# vibe: 0x%02X 有 ACK 但 WHO_AM_I=0x%02X，判为悬空/未接，体感关闭\r\n",
+                  VIBE_ADDR, who);
+    return false;
+  }
+
+  mpuRegWrite(0x6B, 0x01);   // 退出睡眠，时钟取 X 轴陀螺 PLL
+  mpuRegWrite(0x19, 0x09);   // 采样分频 9 → 1 kHz/(1+9) = 100 Hz
+  mpuRegWrite(0x1A, 0x03);   // DLPF 44 Hz，压掉摇杆振动的机械噪声
+  mpuRegWrite(0x1B, 0x08);   // 陀螺 ±500 °/s
+  mpuRegWrite(0x1C, 0x00);   // 加速度 ±2 g
+  delay(20);                 // 等 DLPF 稳定，第一帧数据才可信
+
+  // 悬空判定二：配置完真读一帧。假 ACK 的寄存器常常读回全 0x00 或全 0xFF，
+  // 真传感器静止时至少加速度 Z 轴是 1 g（≈16384），不可能 14 B 全是 0/FF。
+  Wire.beginTransmission(VIBE_ADDR);
+  Wire.write(0x3B);
+  bool readOk = (Wire.endTransmission(false) == 0) && (Wire.requestFrom((int)VIBE_ADDR, 14) == 14);
+  bool anyNonPad = false;
+  if (readOk) {
+    for (int i = 0; i < 14; i++) {
+      uint8_t v = (uint8_t)Wire.read();
+      if (v != 0x00 && v != 0xFF) anyNonPad = true;
+    }
+  }
+  if (!readOk || !anyNonPad) {
+    Serial.printf("# vibe: 0x%02X 读回 14 B 全 0/全 FF（假 ACK 或未接），体感关闭\r\n", VIBE_ADDR);
+    return false;
+  }
+
+  g_vibeOk = true;
+  g_vLastSampleMs = millis();
+  Serial.printf("# vibe: mpu6050 ok who=0x%02X | %d Hz -> 0x%02X %d B @ %d Hz\r\n",
+                who, VIBE_HZ, VIBE_MAGIC, VIBE_SIZE, 1000 / VIBE_FRAME_MS);
+  return true;
+}
+
+// 每轮主循环调；自己按 VIBE_HZ 节流，返回前不会阻塞。
+static void vibeUpdate(uint32_t mnow) {
+  if (!g_vibeOk) return;
+  if (mnow - g_vLastSampleMs < (uint32_t)(1000 / VIBE_HZ)) return;
+
+  float dt = (mnow - g_vLastSampleMs) / 1000.0f;
+  g_vLastSampleMs = mnow;
+  if (dt <= 0 || dt > 0.2f) dt = 1.0f / VIBE_HZ;   // 主循环被卡过就按标称步长补
+
+  Wire.beginTransmission(VIBE_ADDR);
+  Wire.write(0x3B);                                // ACCEL_XOUT_H 起 14 B
+  if (Wire.endTransmission(false) != 0) return;
+  if (Wire.requestFrom((int)VIBE_ADDR, 14) != 14) return;
+  uint8_t b[14];
+  for (int i = 0; i < 14; i++) b[i] = Wire.read();
+
+  int16_t ax = (int16_t)((b[0] << 8) | b[1]);
+  int16_t ay = (int16_t)((b[2] << 8) | b[3]);
+  int16_t az = (int16_t)((b[4] << 8) | b[5]);
+  int16_t gx = (int16_t)((b[8] << 8) | b[9]);
+  int16_t gy = (int16_t)((b[10] << 8) | b[11]);
+  int16_t gz = (int16_t)((b[12] << 8) | b[13]);
+
+  const float kA = 16384.0f;   // ±2 g
+  const float kG = 65.5f;      // ±500 °/s
+  float axg = ax / kA, ayg = ay / kA, azg = az / kA;
+  g_vGx = gx / kG;
+  g_vGy = gy / kG;
+  g_vGz = gz / kG;
+
+  // 加速度解算的绝对倾角：只能给低频基准，抖动大，恰好用来"纠"陀螺积分漂移
+  float pitchA = atan2f(-axg, sqrtf(ayg * ayg + azg * azg)) * 57.29578f;
+  float rollA  = atan2f(ayg, azg) * 57.29578f;
+
+  // 互补滤波：陀螺负责快变化、加速度负责不漂。α=0.02 @100 Hz → τ≈0.5 s
+  g_vPitch = (1.0f - VIBE_ALPHA) * (g_vPitch + g_vGy * dt) + VIBE_ALPHA * pitchA;
+  g_vRoll  = (1.0f - VIBE_ALPHA) * (g_vRoll  + g_vGx * dt) + VIBE_ALPHA * rollA;
+  g_vOmega = sqrtf(g_vGx * g_vGx + g_vGy * g_vGy + g_vGz * g_vGz);
+
+  g_vStat = 0;
+  if (g_vPitch > VIBE_TILT_MAX || g_vPitch < -VIBE_TILT_MAX ||
+      g_vRoll > VIBE_TILT_MAX || g_vRoll < -VIBE_TILT_MAX) g_vStat |= 0x01;
+  if (g_vOmega > VIBE_FLICK_DPS) g_vFlickUntilMs = mnow + VIBE_FLICK_HOLD;
+  if (g_vFlickUntilMs && mnow < g_vFlickUntilMs) g_vStat |= 0x02;
+
+  // —— 0xAA 帧：10 帧/s ——
+  // 6 B = magic | pitch(int8,°) | roll(int8,°) | ω(uint8, 4 °/s 一格) | status | 保留
+  if (mnow - g_vFrameMs < VIBE_FRAME_MS) return;
+  g_vFrameMs = mnow;
+  if (g_standby || g_outMode == OUT_HID) return;       // 与主帧一致：待机/HID 模式停发
+  if (WiFi.softAPgetStationNum() == 0) return;         // 没人在听就别占空口
+
+  float pf = g_vPitch, rf = g_vRoll;
+  if (pf > VIBE_TILT_MAX) pf = VIBE_TILT_MAX;
+  if (pf < -VIBE_TILT_MAX) pf = -VIBE_TILT_MAX;
+  if (rf > VIBE_TILT_MAX) rf = VIBE_TILT_MAX;
+  if (rf < -VIBE_TILT_MAX) rf = -VIBE_TILT_MAX;
+  pf = (pf > -VIBE_TILT_DZ && pf < VIBE_TILT_DZ) ? 0.0f : pf;   // 倾斜死区
+  rf = (rf > -VIBE_TILT_DZ && rf < VIBE_TILT_DZ) ? 0.0f : rf;
+
+  float wq = g_vOmega / 4.0f;
+  if (wq > 255.0f) wq = 255.0f;
+
+  uint8_t f[VIBE_SIZE];
+  f[0] = VIBE_MAGIC;
+  f[1] = (uint8_t)(int8_t)lroundf(pf);
+  f[2] = (uint8_t)(int8_t)lroundf(rf);
+  f[3] = (uint8_t)lroundf(wq);
+  f[4] = g_vStat;
+  f[5] = 0;
+
+  udp.beginPacket(HOST_IP, UDP_PORT);
+  udp.write(f, VIBE_SIZE);
+  udp.endPacket();
+  g_vFrames++;
+}
+
+static void vibePrint() {
+  if (!g_vibeOk) {
+    Serial.println("# vibe: not initialised (0x68 无应答)");
+    return;
+  }
+  Serial.printf("# vibe: pitch=%.1f roll=%.1f deg | g=%.1f/%.1f/%.1f dps | |w|=%.1f | stat=0x%02X | frames=%lu\r\n",
+                (double)g_vPitch, (double)g_vRoll, (double)g_vGx, (double)g_vGy, (double)g_vGz,
+                (double)g_vOmega, (unsigned)g_vStat, (unsigned long)g_vFrames);
+}
+#endif  // VIBE_ENABLE
 
 // ---------------- Wi-Fi NVS 急救（v0.9.6） ----------------
 // 用于"softAP() 返回 true、AP_START 事件也到，但射频不发信标、手机电脑都搜不到"。
@@ -865,7 +1134,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.27");
+  g_oled.println("DWGC joystick v0.9.30");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -910,7 +1179,7 @@ static void oledDraw() {
   const char *md = (g_outMode == OUT_HID)   ? "HID "
                    : (g_outMode == OUT_UDP) ? "UDP "
                                             : "BOTH";
-  g_oled.printf("DWGC v0.9.27 out=%s\n", md);
+  g_oled.printf("DWGC v0.9.30 out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -1249,10 +1518,16 @@ static void onenetLoop(uint32_t nowMs) {
 #endif  // ONENET_ENABLE
 
 void setup() {
-  // USB 复合设备：先注册各功能，再统一启动（官方 CompositeDevice 示例的顺序）
+  // USB 复合设备：先注册各功能，最后再 USB.begin() 统一启动（官方 CompositeDevice 示例的顺序）。
+  // 注意两件事，别再被绕进去（2026-12-14 踩了一晚）：
+  //   ① CDC 接口是在 USBCDC 的**构造函数**里注册的，跟这里的先后顺序无关；
+  //   ② 真正决定能不能出 COM 口的是板卡选项，本项目必须是
+  //        USB Mode = "USB-OTG (TinyUSB)"   ← hwcdc（硬件 CDC+JTAG）模式下 HID 手柄根本不存在
+  //        USB CDC On Boot = "Enabled"
+  //      选成 USBMode=hwcdc 时，枚举出来的既不是手柄也不是我们要的 CDC。
   Gamepad.begin();
-  USB.begin();
   Serial.begin(115200);
+  USB.begin();
   delay(300);
 
   analogReadResolution(12);
@@ -1297,6 +1572,11 @@ void setup() {
   // 反过来就会每次开机都用"当前姿态"覆盖已存的中位 —— 摇杆若不在中位，
   // 校准值当场作废，表现为松手就跑。
   bool haveCal = loadParams();
+  // 四套档案：上电只恢复"上次用第几套"的号码，参数本身来自上面的 A/B，
+  // 所以 p1..p4 全空也不影响开机
+  profileRestoreIdx();
+  Serial.printf("# prof: active=%u of %d (串口 1..4 切换 / W 存入当前套 / P 列清单)\r\n",
+                (unsigned)g_profIdx, PROFILE_N);
   if (!haveCal) {
     // 首次上电：取 20 次平均作中位初值，避免上电瞬间抖动带偏
     float sx = 0, sy = 0, sx2 = 0, sy2 = 0;
@@ -1391,6 +1671,10 @@ void setup() {
 #if OLED_ENABLE
   oledBegin();
 #endif
+#if VIBE_ENABLE
+  // 体感通道：必须在 oledBegin() 之后（共用 I2C），但 OLED 不存在也要试 —— 里面有 Wire.begin
+  vibeBegin();
+#endif
   ledUpdate();
   g_lastActivityMs = millis();  // 上电开始计无操作时间（任务书 1(6)）
 
@@ -1399,7 +1683,7 @@ void setup() {
 
   // v0.9.13：横幅再带回 idle=，待机总开关是开着还是关着一眼可见
   // （1 = 30 s 进待机、15 min 深度休眠；串口 s 可切）。
-  Serial.printf("# DWGC joystick v0.9.27 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
+  Serial.printf("# DWGC joystick v0.9.30 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS,
                 js_group_delay_ms(g_alpha, (float)SAMPLE_HZ),
                 g_cfg.trig_invert, g_cfg.axis_inv, g_idleEn, g_autoZeroEn,
@@ -1429,6 +1713,10 @@ void loop() {
   //   没人听 → 10 Hz 保活，避免对着空口 100 Hz 灌包把 TX 队列堵死、把主循环钉住。
   uint8_t staNum = WiFi.softAPgetStationNum();
   uint32_t mnow = millis();
+#if VIBE_ENABLE
+  // 体感通道自己按 100 Hz 节流；MPU 不在线时立即返回，成本是一次 bool 判断
+  vibeUpdate(mnow);
+#endif
   #if ONENET_ENABLE
   // v0.9.28：MQTT 每 200 ms 只跑一次，且只做非阻塞的 loop()/重连，别钉住 5 ms 采样节拍
   static uint32_t s_mqttPollMs = 0;
@@ -1438,7 +1726,7 @@ void loop() {
   bool clientAlive = (staNum > 0) || (mnow - g_lastClientMs < CLIENT_GRACE_MS);
   uint32_t sendPeriod = clientAlive ? SEND_PERIOD_US : SEND_PERIOD_IDLE_US;
 
-  // —— v0.9.27：M8 阶跃自测吐数 ——
+  // —— v0.9.30：M8 阶跃自测吐数 ——
   // 必须放在发送判据外面：采样 200 Hz、发送只有 100 Hz，若跟着发送节拍吐，
   // 每轮多积 1 条，512 深的环 5 s 就爆。这里每轮主循环吐 1 条，正好 200 Hz 对齐采样。
   if (g_stepMode) {
@@ -1752,7 +2040,7 @@ void loop() {
     static uint32_t tQuietChk = 0;
     static bool quietInit = false;
     if (!quietInit) { quietInit = true; tQuietChk = millis(); }   // 首次进入别把开机时间算成"静置"
-    if (g_autoZeroEn && !g_stepMode) {   // v0.9.27：自测注入期间不许挪中位，否则等于在测一条被补偿过的曲线
+    if (g_autoZeroEn && !g_stepMode) {   // v0.9.30：自测注入期间不许挪中位，否则等于在测一条被补偿过的曲线
       bool quiet = true;
       for (int i = 0; i < 4; i++) {
         if (fabsf(cur[i] - (g_zeroBase[i] + g_zeroAdjust[i])) > g_cfg.joy_deadzone_mv * 0.9f) {
@@ -2047,7 +2335,7 @@ void loop() {
     onenetPublishArchive();
   #endif
   } else if (c == 'x') {
-      // v0.9.27：M8 阶跃自测。向 LX 注入 1650→2650 mV 理想阶跃，200 Hz 逐拍吐
+      // v0.9.30：M8 阶跃自测。向 LX 注入 1650→2650 mV 理想阶跃，200 Hz 逐拍吐
       // "STEP,el_us,raw,filt"，10 s 自动结束。判的是**群延迟**，不是时间常数 τ。
       g_stepWr = 0;
       g_stepRd = 0;
@@ -2059,6 +2347,21 @@ void loop() {
                     (int)STEP_LO_MV, (int)STEP_HI_MV, STEP_UP_MS / 1000,
                     STEP_DOWN_MS / 1000, STEP_TOTAL_MS / 1000, SAMPLE_HZ);
       Serial.println("# STEP,el_us,raw_mv,filt_mv");
+    } else if (c >= '1' && c <= '4') {
+      // 四套参数档案：切到第 N 套。切完立刻把当前值写成 A/B，M33 的云端整包托管跟着换。
+      profileLoad((uint8_t)(c - '0'));
+    } else if (c == 'W') {
+      // 大写 W：把当前参数存进"当前这一套"。小写 w 已被 AP 重开占用，别混。
+      profileSave(g_profIdx);
+    } else if (c == 'P') {
+      profileList();
+    } else if (c == 'y') {
+      // 体感自检：不打数据流，只回一帧当前姿态，用来判断"模块到底通没通、角度对不对"
+      #if VIBE_ENABLE
+      vibePrint();
+      #else
+      Serial.println("# vibe: compiled out (VIBE_ENABLE=0)");
+      #endif
     }
   }
 }

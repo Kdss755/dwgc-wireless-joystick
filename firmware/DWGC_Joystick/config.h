@@ -233,4 +233,28 @@
 #define AUTOZERO_STEP_MV    1.0f    // 每个 100 ms 周期的跟踪步长 → 10 mV/s
 #define AUTOZERO_MAX_MV     250.0f  // 相对标定值的最大累计偏移，防止一路跑飞
 
+// —— 体感通道（MPU6050 / GY-521，可行性报告 §2.1(8)、表 2.2 的 0xAA 帧）——
+// 与 OLED 共用同一条 I2C（GPIO8/9）：OLED 在 0x3C、MPU 在 0x68，地址不冲突。
+// 只在主帧之外另发 6 B 的 0xAA 帧（10 帧/s），不并入 16 B 主帧 —— 主帧长度是 M18
+// 与上位机解析的既成约定，改长度会连带改两端，得不偿失。
+#define VIBE_ENABLE      1
+#define VIBE_ADDR        0x68
+#define VIBE_HZ          100          // 采样率，与报告"100 Hz 读六轴"一致
+#define VIBE_FRAME_MS    100          // 0xAA 帧周期 → 10 帧/s
+#define VIBE_ALPHA       0.02f        // 互补滤波加速度权重：100 Hz 下 τ≈0.5 s
+#define VIBE_TILT_MAX    30.0f        // 倾角量程 ±30°，超出只报饱和不外推
+#define VIBE_TILT_DZ     6.0f         // 倾斜死区（报告 §2.3.2）
+#define VIBE_FLICK_DPS   120.0f       // 甩动判据：合角速度 > 120 °/s
+#define VIBE_FLICK_HOLD  300UL        // 甩动标志保持 300 ms，避免一帧就掉
+#define VIBE_MAGIC       0xAA
+#define VIBE_SIZE        6
+
+// —— 四套参数档案（报告 §2.3.3「NVS 四套档案」）——
+// A/B 两槽仍是"当前生效参数"的掉电副本，四套档案另存 p1..p4，互不影响：
+//   串口 1..4 = 切到第 N 套（读 p N → 灌进运行时 → 顺手写成 A/B 的当前值）
+//   串口 W    = 把当前参数存进第 N 套
+// 这样 M33 的云端整包托管（只认 A/B 里的当前档案）完全不用改。
+#define PROFILE_N        4
+#define PROFILE_KEY_IDX  "pidx"       // 上次使用的档案号 1..4
+
 #endif // CONFIG_H
