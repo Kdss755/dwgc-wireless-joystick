@@ -1,0 +1,3 @@
+set(__QT_DEPLOY_TARGET_appDWGC_Mobile_FILE D:/DWGC/android/build-desktop/appDWGC_Mobile.exe)
+set(__QT_DEPLOY_TARGET_appDWGC_Mobile_TYPE EXECUTABLE)
+set(__QT_DEPLOY_TARGET_appDWGC_Mobile_RUNTIME_DLLS D:/QT/6.10.3/mingw_64/bin/Qt6QuickControls2.dll;D:/QT/6.10.3/mingw_64/bin/Qt6QuickTemplates2.dll;D:/QT/6.10.3/mingw_64/bin/Qt6Quick.dll;D:/QT/6.10.3/mingw_64/bin/Qt6OpenGL.dll;D:/QT/6.10.3/mingw_64/bin/Qt6QmlMeta.dll;D:/QT/6.10.3/mingw_64/bin/Qt6QmlWorkerScript.dll;D:/QT/6.10.3/mingw_64/bin/Qt6Gui.dll;D:/QT/6.10.3/mingw_64/bin/Qt6QmlModels.dll;D:/QT/6.10.3/mingw_64/bin/Qt6Qml.dll;D:/QT/6.10.3/mingw_64/bin/Qt6Network.dll;D:/QT/6.10.3/mingw_64/bin/Qt6Core.dll)

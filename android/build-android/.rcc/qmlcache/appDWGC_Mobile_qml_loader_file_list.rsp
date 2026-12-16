@@ -1,0 +1,5 @@
+--resource
+D:/DWGC/android/build-android/.qt/rcc/qmake_DWGC_Mobile.qrc
+--resource
+D:/DWGC/android/build-android/.qt/rcc/appDWGC_Mobile_raw_qml_0.qrc
+/qt/qml/DWGC_Mobile/Main.qml

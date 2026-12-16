@@ -1,0 +1,6 @@
+[
+    {
+        "merged": "com.dwgc.mobile-release-4:/xml_qtprovider_paths.xml.flat",
+        "source": "com.dwgc.mobile-android-build-5:/xml/qtprovider_paths.xml"
+    }
+]

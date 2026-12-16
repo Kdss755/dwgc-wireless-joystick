@@ -1,0 +1,122 @@
+[1/22] Copying appDWGC_Mobile qml sources into build dir
+[2/22] Copying appDWGC_Mobile qml resources into build dir
+[3/22] Populating .qmlls.ini file at D:/DWGC/android/build-android-x86_64/.qt/.qmlls.build.ini
+[4/22] Automatic MOC and UIC for target appDWGC_Mobile
+[5/22] Running rcc for resource appDWGC_Mobile_raw_qml_0
+[6/22] Running rcc for resource qmake_DWGC_Mobile
+[7/22] Running AUTOMOC file extraction for target appDWGC_Mobile
+[8/22] Generating .rcc/qmlcache/appDWGC_Mobile_qmlcache_loader.cpp
+[9/22] Running moc --collect-json for target appDWGC_Mobile
+[10/22] Automatic QML type registration for target appDWGC_Mobile
+[11/22] Generating .rcc/qmlcache/appDWGC_Mobile_Main_qml.cpp, .rcc/qmlcache/appDWGC_Mobile_Main_qml.cpp.aotstats
+[12/22] Building CXX object CMakeFiles/appDWGC_Mobile.dir/.qt/rcc/qrc_qmake_DWGC_Mobile.cpp.o
+[13/22] Building CXX object CMakeFiles/appDWGC_Mobile.dir/.qt/rcc/qrc_appDWGC_Mobile_raw_qml_0.cpp.o
+[14/22] Building CXX object CMakeFiles/appDWGC_Mobile.dir/appDWGC_Mobile_autogen/mocs_compilation.cpp.o
+[15/22] Building CXX object CMakeFiles/appDWGC_Mobile.dir/appdwgc_mobile_qmltyperegistrations.cpp.o
+[16/22] Building CXX object CMakeFiles/appDWGC_Mobile.dir/udpclient.cpp.o
+[17/22] Building CXX object CMakeFiles/appDWGC_Mobile.dir/.rcc/qmlcache/appDWGC_Mobile_qmlcache_loader.cpp.o
+[18/22] Building CXX object CMakeFiles/appDWGC_Mobile.dir/main.cpp.o
+[19/22] Building CXX object CMakeFiles/appDWGC_Mobile.dir/.rcc/qmlcache/appDWGC_Mobile_Main_qml.cpp.o
+[20/22] Linking CXX shared module libappDWGC_Mobile_x86_64.so
+[21/22] Copying appDWGC_Mobile binary to apk folder
+[22/22] Creating APK for appDWGC_Mobile
+Generating Android Package
+  Input file: D:/DWGC/android/build-android-x86_64/android-appDWGC_Mobile-deployment-settings.json
+  Output directory: D:/DWGC/android/build-android-x86_64/android-build/
+  Application binary: appDWGC_Mobile
+  Android build platform: android-36
+  Install to device: No
+Warning: QML import could not be resolved in any of the import paths: QtQuick.Controls.Windows
+Warning: QML import could not be resolved in any of the import paths: QtQuick.Controls.macOS
+Warning: QML import could not be resolved in any of the import paths: QtQuick.Controls.iOS
+Starting a Gradle Daemon, 1 incompatible and 1 stopped Daemons could not be reused, use --status for details
+Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+> Task :preBuild UP-TO-DATE
+> Task :preReleaseBuild UP-TO-DATE
+> Task :mergeReleaseJniLibFolders
+> Task :javaPreCompileRelease
+> Task :checkReleaseDuplicateClasses
+> Task :checkReleaseAarMetadata
+> Task :generateReleaseResValues
+> Task :mapReleaseSourceSetPaths
+> Task :generateReleaseResources
+> Task :mergeReleaseNativeLibs
+> Task :packageReleaseResources
+> Task :createReleaseCompatibleScreenManifests
+> Task :extractDeepLinksRelease
+> Task :mergeReleaseResources
+> Task :parseReleaseLocalResources
+
+> Task :processReleaseMainManifest
+package="com.dwgc.mobile" found in source AndroidManifest.xml: D:\DWGC\android\build-android-x86_64\android-build\AndroidManifest.xml.
+Setting the namespace via the package attribute in the source AndroidManifest.xml is no longer supported, and the value is ignored.
+Recommendation: remove package="com.dwgc.mobile" from the source AndroidManifest.xml: D:\DWGC\android\build-android-x86_64\android-build\AndroidManifest.xml.
+
+> Task :stripReleaseDebugSymbols
+> Task :processReleaseManifest
+> Task :mergeReleaseStartupProfile
+> Task :processReleaseManifestForPackage
+> Task :mergeReleaseArtProfile
+> Task :mergeReleaseShaders
+> Task :compileReleaseShaders NO-SOURCE
+> Task :generateReleaseAssets UP-TO-DATE
+> Task :mergeReleaseAssets
+> Task :compressReleaseAssets
+> Task :extractReleaseNativeSymbolTables
+> Task :extractReleaseVersionControlInfo
+> Task :extractProguardFiles
+> Task :processReleaseJavaRes NO-SOURCE
+> Task :mergeReleaseNativeDebugMetadata
+> Task :collectReleaseDependencies
+> Task :processReleaseResources
+> Task :sdkReleaseDependencyData
+
+> Task :compileReleaseJavaWithJavac
+Java compiler version 21 has deprecated support for compiling with source/target version 8.
+Try one of the following options:
+    1. [Recommended] Use Java toolchain with a lower language version
+    2. Set a higher source/target version
+    3. Use a lower version of the JDK running the build (if you're not using Java toolchain)
+For more details on how to configure these settings, see https://developer.android.com/build/jdks.
+To suppress this warning, set android.javaCompile.suppressSourceTargetDeprecationWarning=true in gradle.properties.
+
+> Task :mergeReleaseJavaResource
+警告: [options] 源值 8 已过时，将在未来发行版中删除
+
+> Task :compileReleaseJavaWithJavac
+警告: [options] 目标值 8 已过时，将在未来发行版中删除
+警告: [options] 要隐藏有关已过时选项的警告, 请使用 -Xlint:-options。
+
+> Task :desugarReleaseFileDependencies
+
+3 个警告
+> Task :compileReleaseJavaWithJavac
+
+> Task :dexBuilderRelease
+> Task :mergeReleaseGlobalSynthetics
+> Task :generateReleaseLintVitalReportModel
+> Task :writeReleaseAppMetadata
+> Task :writeReleaseSigningConfigVersions
+> Task :optimizeReleaseResources
+> Task :mergeExtDexRelease
+> Task :mergeDexRelease
+> Task :compileReleaseArtProfile
+> Task :lintVitalAnalyzeRelease
+> Task :lintVitalReportRelease
+> Task :lintVitalRelease
+> Task :packageRelease
+> Task :createReleaseApkListingFileRedirect
+> Task :assembleRelease
+
+[Incubating] Problems report is available at: file:///D:/DWGC/android/build-android-x86_64/android-build/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 1s
+46 actionable tasks: 46 executed
+Android package built successfully in 138.873 ms.
+  -- File: D:/DWGC/android/build-android-x86_64/android-build//build/outputs/apk/release/android-build-release-unsigned.apk

@@ -1,0 +1,32 @@
+<variant
+    name="release"
+    package="com.dwgc.mobile"
+    minSdkVersion="26"
+    targetSdkVersion="36"
+    mergedManifest="build\intermediates\merged_manifest\release\processReleaseMainManifest\AndroidManifest.xml"
+    proguardFiles="build\intermediates\default_proguard_files\global\proguard-android.txt-8.10.1"
+    resourceConfigurations="en"
+    partialResultsDir="build\intermediates\lint_vital_partial_results\release\lintVitalAnalyzeRelease\out"
+    desugaredMethodsFiles="D:\gradle\caches\8.14.3\transforms\9e5ee8ecf2a85097a5370b950da69876\transformed\D8BackportedDesugaredMethods.txt">
+  <buildFeatures
+      namespacing="REQUIRED"/>
+  <sourceProviders>
+    <sourceProvider
+        manifests="AndroidManifest.xml"
+        javaDirectories="D:\QT\6.10.3\android_x86_64\src\android\java\src;src;java;src\release\java;src\main\java;src\main\kotlin;src\release\kotlin"
+        resDirectories="D:\QT\6.10.3\android_x86_64\src\android\java\res;res;src\release\res"
+        assetsDirectories="assets;src\release\assets"/>
+  </sourceProviders>
+  <testSourceProviders>
+  </testSourceProviders>
+  <testFixturesSourceProviders>
+  </testFixturesSourceProviders>
+  <artifact
+      classOutputs="build\intermediates\javac\release\compileReleaseJavaWithJavac\classes;build\intermediates\compile_and_runtime_not_namespaced_r_class_jar\release\processReleaseResources\R.jar"
+      type="MAIN"
+      applicationId="com.dwgc.mobile"
+      generatedSourceFolders="build\generated\ap_generated_sources\release\out"
+      generatedResourceFolders="build\generated\res\resValues\release"
+      desugaredMethodsFiles="D:\gradle\caches\8.14.3\transforms\9e5ee8ecf2a85097a5370b950da69876\transformed\D8BackportedDesugaredMethods.txt">
+  </artifact>
+</variant>

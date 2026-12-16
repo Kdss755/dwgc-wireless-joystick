@@ -1,0 +1,6 @@
+module DWGC_Mobile
+typeinfo appDWGC_Mobile.qmltypes
+prefer :/qt/qml/DWGC_Mobile/
+Main 1.0 Main.qml
+depends QtQuick
+

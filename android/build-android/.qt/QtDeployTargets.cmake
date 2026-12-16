@@ -1,0 +1,2 @@
+set(__QT_DEPLOY_TARGET_appDWGC_Mobile_FILE D:/DWGC/android/build-android/libappDWGC_Mobile_arm64-v8a.so)
+set(__QT_DEPLOY_TARGET_appDWGC_Mobile_TYPE MODULE_LIBRARY)
