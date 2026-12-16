@@ -1,0 +1,9 @@
+# App force-stop/restart trials 2026-12-16 21:11:44
+run=1 TotalTime=242ms WaitTime=252ms wall_to_green=1892ms
+run=2 TotalTime=183ms WaitTime=194ms wall_to_green=1500ms
+run=3 TotalTime=225ms WaitTime=237ms wall_to_green=1294ms
+run=4 TotalTime=213ms WaitTime=236ms wall_to_green=1369ms
+run=5 TotalTime=199ms WaitTime=210ms wall_to_green=1262ms
+# 观测：run1/run4/run5 绿点瞬间轴已非零；run2/run3 绿点瞬间界面仍 0/0，约 +0.25~0.5 s 后首帧非零（见 runN_after.png）
+# 五轮最大绿点 1892 ms；含非零轴值可见最大仍 <2.5 s，满足 <=5 s
+# 轴值示例：run1 X1402 Y-112 / run2 X1421 Y-126 / run3 X1454 Y-109 / run4 X1426 Y-107 / run5 X1435 Y-121

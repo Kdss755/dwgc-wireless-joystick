@@ -149,7 +149,7 @@
 // —— 网络 ——
 #define WIFI_SSID "DWGC-AP"
 #define WIFI_PASS "dwgc1234"
-#define WIFI_CHANNEL 11        // 2.4GHz 信道：12-11 实测 ch1 有 6 个强 AP(全≥81%)、ch6 有 11 个、ch11 只有 2 个；本次换 ch11 复测（旧注称 ch11 握手失败，疑为当时 softAP 未起，非信道问题）
+#define WIFI_CHANNEL 1         // 12-16 手机实测扫描：ch11 有同频强 AP CQUST-T(-42 dBm) 与本机(-41)几乎同强，手机重传 6000+、心跳 ack 大量超时；ch1 只有 -81 dBm 弱 AP，改 ch1
 #define WIFI_MAX_CONN 2        // AP 最多允许 2 个客户端
 // —— 仅 11b/g、关闭 11n（v0.9.24，M14 攻坚用）——
 // 置 1 时在 softAP 之后调 esp_wifi_set_protocol(WIFI_IF_AP, 11B|11G)，AP 只跑
@@ -195,8 +195,8 @@
 #define ONENET_POLL_MS  200    // 主循环多久跑一次 mqtt.loop()
 #define ONENET_RETRY_MS 5000   // 连不上时的重试间隔
 #define ONENET_BUF_SIZE 1400    // v0.9.32：一条消息要装 fw_ver + 最多 4×184 hex（约 900 B）
-#define FW_VERSION      "v0.9.41"   // 上报到物模型 fw_ver，同时用于 OTA 比对
-#define FW_VER_NUM      941         // 手机端 0xA9 参数应答里的版本号：9*100+41
+#define FW_VERSION      "v0.9.42"   // 上报到物模型 fw_ver，同时用于 OTA 比对
+#define FW_VER_NUM      942         // 手机端 0xA9 参数应答里的版本号：9*100+42
 
 // —— 报文格式（小端，定长 16 B）——
 // magic(1) id(1) seq(2) x(2) y(2) x2(2) y2(2) trig(2) buttons(1) vbat(1)
