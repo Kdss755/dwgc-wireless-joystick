@@ -1,7 +1,7 @@
 #include <Arduino.h>
 #line 1 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.38
+// 无线体感游戏摇杆系统 —— 固件 v0.9.41
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
 //
 // v0.9.35 的改动（2026-12-15，任务书 2(4) 下半段：升级包与异常回退）：
@@ -405,91 +405,91 @@ static bool readSlot(const char *key, void *outRaw);
 static void saveParams();
 #line 827 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void applyBlob(const void *raw, bool persist);
-#line 857 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 869 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool loadParams();
-#line 889 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 901 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static const char * profileName(uint8_t n);
-#line 900 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 912 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static const char * cfgTypeStr();
-#line 909 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 921 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void profileTypeStore(uint8_t t);
-#line 915 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 927 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void profileTypeRestore();
-#line 922 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 934 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static const char * profileKey(uint8_t n);
-#line 928 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 940 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void profileStoreIdx(uint8_t n);
-#line 936 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 948 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void profileRestoreIdx();
-#line 944 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 956 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool profileSave(uint8_t n);
-#line 977 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 989 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool profileLoad(uint8_t n);
-#line 1109 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1127 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void profileList();
-#line 1139 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1157 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool mpuRegWrite(uint8_t reg, uint8_t val);
-#line 1146 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1164 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool vibeBegin();
-#line 1201 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1219 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void vibeUpdate(uint32_t mnow);
-#line 1277 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1295 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void vibePrint();
-#line 1291 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1309 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void purgeWifiNvs();
-#line 1311 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1329 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void applyExtremes();
-#line 1345 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1370 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void oledBegin();
-#line 1367 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1392 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static uint8_t batPercent();
-#line 1383 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1408 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void oledDraw();
-#line 1436 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1461 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void oledTask(void *arg);
-#line 1447 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1472 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void doDeepSleep();
-#line 1474 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1499 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void ledUpdate();
-#line 1496 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1521 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void applyWifiProtocol();
-#line 1525 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1550 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static int onenetHexVal(char c);
-#line 1532 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1557 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void onenetToHex(const void *raw, char *out);
-#line 1542 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1567 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool onenetFromHex(const char *hex, size_t n, void *out);
-#line 1556 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1581 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool blobAcceptable(const void *raw, const char *tag);
-#line 1571 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
-static bool onenetWriteBlob(void *raw);
 #line 1596 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+static bool onenetWriteBlob(void *raw);
+#line 1621 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool onenetWriteProfile(uint8_t n, void *raw);
-#line 1614 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1639 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void onenetPublishArchive();
-#line 1657 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1682 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void onenetReply(const char *id);
-#line 1665 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1690 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void onenetPublishProfiles();
-#line 1695 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1720 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool onenetFindStr(const char *rx, const char *key, const char **out, size_t *olen);
-#line 1723 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1748 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool onenetFindNum(const char *rx, const char *key, long *out);
-#line 1762 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1787 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void otaSetMsg(uint8_t st, const char *m);
-#line 1769 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1794 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void otaPublishState();
-#line 1777 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1802 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void otaTask(void *arg);
-#line 1848 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1873 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void onenetOnMessage(char *topic, uint8_t *pl, unsigned int len);
-#line 1932 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1957 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void onenetBegin();
-#line 1943 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1968 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void onenetLoop(uint32_t nowMs);
-#line 1981 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 2006 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 void setup();
-#line 2172 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 2201 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 void loop();
 #line 380 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static inline float readMvStable(uint8_t pin) {
@@ -948,6 +948,18 @@ static void applyBlob(const void *raw, bool persist) {
   g_cal.trig_center_mv = v.tc;
   g_cal.trig_span_pos_mv = v.tsp;
   g_cal.trig_span_neg_mv = v.tsn;
+  // v0.9.40：旧档里可能存着被「误按 c」写坏的扳机跨度（几十到几百 mV），
+  //   读进来若不在 [0.9×标称, 2×标称] 就回退标称并回写，免得四套档案切一次中一次。
+  bool trigSpanBad = (g_cal.trig_span_pos_mv < TRIG_SPAN_MIN_MV || g_cal.trig_span_pos_mv > TRIG_SPAN_MAX_MV ||
+                      g_cal.trig_span_neg_mv < TRIG_SPAN_MIN_MV || g_cal.trig_span_neg_mv > TRIG_SPAN_MAX_MV);
+  if (trigSpanBad) {
+    Serial.printf("# nvs: trig span %.0f/%.0f mV implausible -> nominal %.0f/%.0f\r\n",
+                  g_cal.trig_span_pos_mv, g_cal.trig_span_neg_mv,
+                  (double)TRIGGER_SPAN_MV, (double)TRIGGER_SPAN_NEG_MV);
+    g_cal.trig_span_pos_mv = (float)TRIGGER_SPAN_MV;
+    g_cal.trig_span_neg_mv = (float)TRIGGER_SPAN_NEG_MV;
+    if (persist) saveParams();
+  }
   g_cfg.joy_deadzone_mv = v.dz;
   g_cfg.trig_dead_mv = v.tdead;
   // v0.9.26：扳机死区在 NVS 里存着旧值（25 mV），直接赋值会把新编的 70 mV 覆盖掉，
@@ -1178,6 +1190,10 @@ static void handleParamReq(const uint8_t *d, int n, IPAddress ip, uint16_t port)
       default: res = 1; break;
     }
   } else if (cmd == 1) {                // 写
+    // v0.9.39：手机端在「某套命名档案」下改死区/模式，除了落 NVS 当前值（saveParams），
+    // 还要回写该档案槽，否则切走再切回来旧值又把修改盖掉（「自定义不能随便调」）。
+    // 未归档（g_profType==0）时只改当前值，不凭空造档案。
+    const bool inProfile = (g_profType >= 1 && g_profType <= PROFILE_N);
     switch (field) {
       case 1:
         if (val < 10 || val > 400) {
@@ -1185,6 +1201,7 @@ static void handleParamReq(const uint8_t *d, int n, IPAddress ip, uint16_t port)
         } else {
           g_cfg.joy_deadzone_mv = (float)val;
           saveParams();
+          if (inProfile) profileSave(g_profType);
           out = val;
         }
         break;
@@ -1194,6 +1211,7 @@ static void handleParamReq(const uint8_t *d, int n, IPAddress ip, uint16_t port)
         } else {
           g_outMode = (uint8_t)val;
           saveParams();
+          if (inProfile) profileSave(g_profType);
           out = g_outMode;
         }
         break;
@@ -1443,12 +1461,19 @@ static void applyExtremes() {
                   g_cfg.ax_min_mv[i], g_cfg.ax_max_mv[i]);
   }
   // 扳机两侧跨度各自独立：只扣过一半的，另一半仍用编译期常数
+  // v0.9.40：单侧实测必须 >= TRIG_SPAN_MIN_MV（标称的 0.9 倍）才采纳。
+  //   原门槛「总摆幅 ≥200 mV 且单侧 >50 mV」太松：上电后只轻推过一点（或扳机自己漂了几十 mV）
+  //   就按 c，会把跨度写成 60—300 mV，之后刚推一点就 ±1000，且随 saveParams/档案落盘。
   float tlo = g_extTrigLo, thi = g_extTrigHi, tc = g_cal.trig_center_mv;
   if (thi - tlo >= JS_EXT_MIN_SPAN_MV) {
-    if (tc - tlo > 50.0f) g_cal.trig_span_neg_mv = tc - tlo;
-    if (thi - tc > 50.0f) g_cal.trig_span_pos_mv = thi - tc;
-    Serial.printf("# ext TRIG: %.0f..%.0f mV center %.0f -> span -%.0f/+%.0f\r\n",
-                  tlo, thi, tc, g_cal.trig_span_neg_mv, g_cal.trig_span_pos_mv);
+    float negSpan = tc - tlo, posSpan = thi - tc;
+    bool negOk = (negSpan >= TRIG_SPAN_MIN_MV && negSpan <= TRIG_SPAN_MAX_MV);
+    bool posOk = (posSpan >= TRIG_SPAN_MIN_MV && posSpan <= TRIG_SPAN_MAX_MV);
+    if (negOk) g_cal.trig_span_neg_mv = negSpan;
+    if (posOk) g_cal.trig_span_pos_mv = posSpan;
+    Serial.printf("# ext TRIG: %.0f..%.0f mV center %.0f -> span -%.0f/+%.0f (neg %s, pos %s)\r\n",
+                  tlo, thi, tc, g_cal.trig_span_neg_mv, g_cal.trig_span_pos_mv,
+                  negOk ? "learned" : "kept: sweep not full", posOk ? "learned" : "kept: sweep not full");
   } else {
     Serial.printf("# ext TRIG: span %.0f mV too small, keep nominal -%.0f/+%.0f\r\n",
                   thi - tlo, g_cal.trig_span_neg_mv, g_cal.trig_span_pos_mv);
@@ -1468,7 +1493,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.38");
+  g_oled.println("DWGC joystick v0.9.41");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -1513,7 +1538,7 @@ static void oledDraw() {
   const char *md = (g_outMode == OUT_HID)   ? "HID "
                    : (g_outMode == OUT_UDP) ? "UDP "
                                             : "BOTH";
-  g_oled.printf("DWGC v0.9.38 out=%s\n", md);
+  g_oled.printf("DWGC v0.9.41 out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -2238,6 +2263,10 @@ void setup() {
   // 驱动从此只把配置放内存。必须在 WiFi.mode() 之前调用（core 在首次 mode() 时才 init）。
   WiFi.persistent(false);
   WiFi.mode(WIFI_AP);
+  // v0.9.41：20 dBm 满功率发射峰值约 350 mA，与手机充电共用一个 USB 根集线器时
+  // 会把 5 V 拉塌，表现为 softAP=1 但一个信标都不发 / 板子复位掉进 ROM。
+  // 11 dBm 峰值约 200 mA；5 m 路径损耗约 66 dB、接收灵敏度 -90 dBm，仍有约 35 dB 余量。
+  WiFi.setTxPower(WIFI_POWER_11dBm);
   bool apOk = WiFi.softAP(WIFI_SSID, WIFI_PASS, WIFI_CHANNEL, 0, WIFI_MAX_CONN);  // v0.9.4：返回值必须留，softAPIP() 判不了成败
   // v0.9.8：关掉 modem sleep。AP 模式下开着省电会让信标间歇停发、TX 排队阻塞，
   // 现象就是"扫描时有时无""握手到 authenticating 就断"以及主循环被 endPacket 卡住数秒。
@@ -2262,7 +2291,7 @@ void setup() {
 
   // v0.9.13：横幅再带回 idle=，待机总开关是开着还是关着一眼可见
   // （1 = 30 s 进待机、15 min 深度休眠；串口 s 可切）。
-  Serial.printf("# DWGC joystick v0.9.38 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
+  Serial.printf("# DWGC joystick v0.9.41 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS,
                 js_group_delay_ms(g_alpha, (float)SAMPLE_HZ),
                 g_cfg.trig_invert, g_cfg.axis_inv, g_idleEn, g_autoZeroEn,
@@ -2838,6 +2867,8 @@ void loop() {
     } else if (c == 'w') {
       // v0.9.4：AP 重试 + 状态回读。若启动时 softap=0（射频没起），
       // 敲一次 w 当场重试，不必拔电重启；重试成功即刻开始发信标。
+      WiFi.mode(WIFI_AP);
+      WiFi.setTxPower(WIFI_POWER_11dBm);  // v0.9.41：重开热点也保持 11 dBm，防 USB 供电拉塌
       bool ok = WiFi.softAP(WIFI_SSID, WIFI_PASS, WIFI_CHANNEL, 0, WIFI_MAX_CONN);
       WiFi.setSleep(false);  // v0.9.8：重开热点也把 modem sleep 关掉
       applyWifiProtocol();   // v0.9.24：重开热点会重置协议，仅 11b/g 时要再设一次
@@ -2887,6 +2918,11 @@ void loop() {
         Serial.printf("# zero mV: LX=%.0f LY=%.0f RX=%.0f RY=%.0f T=%.0f\r\n",
                       g_cal.off_x, g_cal.off_y, g_cal.off_x2, g_cal.off_y2,
                       g_cal.trig_center_mv);
+        // v0.9.40：把扳机标定打出来 —— 「轻推就 ±1000」先看 span 是不是被学小了
+        Serial.printf("# trig cal: center=%.0f mV span-=%.0f span+=%.0f dead=%.0f invert=%d (nominal %.0f/%.0f)\r\n",
+                      g_cal.trig_center_mv, g_cal.trig_span_neg_mv, g_cal.trig_span_pos_mv,
+                      g_cfg.trig_dead_mv, g_cfg.trig_invert,
+                      (double)TRIGGER_SPAN_NEG_MV, (double)TRIGGER_SPAN_MV);
         // v0.9.26：把"标定基准"与"跟踪补偿"分开打，才能判断残差是漂移还是没跟到
         Serial.printf("# base mV: LX=%.0f LY=%.0f RX=%.0f RY=%.0f  adj L=%.0f/%.0f R=%.0f/%.0f autozero=%d\r\n",
                       g_zeroBase[0], g_zeroBase[1], g_zeroBase[2], g_zeroBase[3],

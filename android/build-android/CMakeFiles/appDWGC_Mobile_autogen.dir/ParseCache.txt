@@ -8,6 +8,7 @@ D:/DWGC/android/DWGC_Mobile/udpclient.h
  mdp:D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QObject
  mdp:D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QStringList
  mdp:D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QTimer
+ mdp:D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QVector
  mdp:D:/QT/6.10.3/android_arm64_v8a/include/QtCore/q17memory.h
  mdp:D:/QT/6.10.3/android_arm64_v8a/include/QtCore/q20functional.h
  mdp:D:/QT/6.10.3/android_arm64_v8a/include/QtCore/q20iterator.h
@@ -119,6 +120,7 @@ D:/DWGC/android/DWGC_Mobile/udpclient.h
  mdp:D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qtypeinfo.h
  mdp:D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qtypes.h
  mdp:D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qutf8stringview.h
+ mdp:D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qvector.h
  mdp:D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qversiontagging.h
  mdp:D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qxptype_traits.h
  mdp:D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qyieldcpu.h

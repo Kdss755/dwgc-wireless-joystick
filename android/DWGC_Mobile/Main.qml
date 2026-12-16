@@ -19,6 +19,8 @@ ApplicationWindow {
     readonly property color cardLine: "#1F2C3C"
     readonly property color textMain: "#E8F1FA"
     readonly property color textDim: "#7D8EA3"
+    // 死区滑条相对设备当前值是否有未应用的改动（决定「应用」按钮是否可点）
+    property bool dzPending: false
 
     function modeName(m) {
         return m === 1 ? "仅 HID" : (m === 2 ? "仅 UDP" : "双模")
@@ -167,6 +169,45 @@ ApplicationWindow {
                             font.bold: true
                         }
                     }
+
+                    // RTT 统计（M32 验收：100 次样本 P95 ≤ 200 ms）
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        Text {
+                            Layout.fillWidth: true
+                            text: link.rttCount > 0
+                                  ? ("n=" + link.rttCount + "  min " + link.rttMin + "  P50 " + link.rttP50
+                                     + "  P95 " + link.rttP95 + "  max " + link.rttMax + " ms")
+                                  : "RTT 统计：暂无样本"
+                            color: link.rttP95 > 200 ? "#FF9F43" : win.textDim
+                            font.pixelSize: 10
+                            font.family: "Consolas"
+                            elide: Text.ElideRight
+                        }
+                        Button {
+                            text: "清零"
+                            Layout.preferredHeight: 24
+                            Layout.preferredWidth: 40
+                            onClicked: link.resetRttStats()
+                            background: Rectangle { radius: 6; color: "#0A1018"; border.color: win.cardLine }
+                            contentItem: Text {
+                                text: parent.text; color: win.textDim; font.pixelSize: 10
+                                horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                            }
+                        }
+                        Button {
+                            text: "导出"
+                            Layout.preferredHeight: 24
+                            Layout.preferredWidth: 40
+                            onClicked: link.exportRttCsv()
+                            background: Rectangle { radius: 6; color: "#0A1018"; border.color: win.cardLine }
+                            contentItem: Text {
+                                text: parent.text; color: win.accent2; font.pixelSize: 10
+                                horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                            }
+                        }
+                    }
                 }
             }
 
@@ -218,8 +259,6 @@ ApplicationWindow {
                                     color: win.accent
                                     x: parent.width / 2 - width / 2 + (link.x / 2000.0) * (parent.width / 2 - 20)
                                     y: parent.height / 2 - height / 2 - (link.y / 2000.0) * (parent.height / 2 - 20)
-                                    Behavior on x { NumberAnimation { duration: 60 } }
-                                    Behavior on y { NumberAnimation { duration: 60 } }
                                 }
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
@@ -254,8 +293,6 @@ ApplicationWindow {
                                     color: win.accent2
                                     x: parent.width / 2 - width / 2 + (link.x2 / 2000.0) * (parent.width / 2 - 20)
                                     y: parent.height / 2 - height / 2 - (link.y2 / 2000.0) * (parent.height / 2 - 20)
-                                    Behavior on x { NumberAnimation { duration: 60 } }
-                                    Behavior on y { NumberAnimation { duration: 60 } }
                                 }
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
@@ -338,21 +375,34 @@ ApplicationWindow {
                         }
                     }
 
-                    // 死区
+                    // 死区（可调 10–400 mV，固件 handleParamReq 的边界）
+                    // 注意：Slider 不能用 `value: link.deadzone` 绑定——用户一拖，绑定就被打断，
+                    // 之后切档案/设备回读都不会再更新（v0.1.1 的「死区显示不正常」根源）。
+                    // 改成由 syncFromDevice() 在设备值变化时显式同步。
                     RowLayout {
                         Layout.fillWidth: true
-                        Text { text: "摇杆死区"; color: win.textDim; font.pixelSize: 12; Layout.preferredWidth: 60 }
+                        ColumnLayout {
+                            spacing: 0
+                            Layout.preferredWidth: 60
+                            Text { text: "摇杆死区"; color: win.textDim; font.pixelSize: 12 }
+                            Text { text: "10–400 mV"; color: "#526981"; font.pixelSize: 9 }
+                        }
                         Slider {
                             id: dz
                             Layout.fillWidth: true
                             from: 10; to: 400; stepSize: 1
-                            value: link.deadzone > 0 ? link.deadzone : 75
-                            onMoved: dzLabel.text = Math.round(value) + " mV"
+                            function syncFromDevice() {
+                                var d = link.deadzone > 0 ? link.deadzone : 75
+                                value = Math.max(10, Math.min(400, d))
+                            }
+                            Component.onCompleted: syncFromDevice()
+                            onMoved: dzPending = true
+                            onPressedChanged: if (!pressed) dzPending = Math.abs(Math.round(value) - link.deadzone) > 0
                         }
                         Text {
                             id: dzLabel
                             text: Math.round(dz.value) + " mV"
-                            color: win.textMain
+                            color: dzPending ? win.accent2 : win.textMain
                             font.pixelSize: 12
                             font.family: "Consolas"
                             Layout.preferredWidth: 62
@@ -360,8 +410,10 @@ ApplicationWindow {
                         }
                         Button {
                             text: "应用"
+                            enabled: dzPending && link.connected
                             Layout.preferredWidth: 54
                             Layout.preferredHeight: 30
+                            opacity: enabled ? 1.0 : 0.45
                             onClicked: link.setDeadzone(Math.round(dz.value))
                             background: Rectangle { radius: 8; color: parent.down ? "#1E9E72" : "#1B4A3A" }
                             contentItem: Text {
@@ -369,6 +421,11 @@ ApplicationWindow {
                                 horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                             }
                         }
+                    }
+
+                    Connections {
+                        target: link
+                        function onParamsChanged() { dz.syncFromDevice(); dzPending = false }
                     }
 
                     // 输出模式

@@ -4,6 +4,11 @@
 #include <QNetworkDatagram>
 #include <QtEndian>
 #include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QStandardPaths>
+#include <QTextStream>
+#include <algorithm>
 
 static constexpr quint8 MAGIC_DATA = 0xA5;
 static constexpr quint8 MAGIC_HB   = 0xA6;
@@ -27,6 +32,11 @@ UdpClient::UdpClient(QObject *parent)
     connect(&m_sock, &QUdpSocket::readyRead, this, &UdpClient::onReadyRead);
     m_poll.setInterval(1000);
     connect(&m_poll, &QTimer::timeout, this, &UdpClient::onPoll);
+    // 100 Hz 遥测如果逐帧通知 QML，手机会被绑定重算/动画拖到卡顿，输入事件和
+    // 回包处理都被排队（实测 RTT 被抬到几百 ms 甚至秒级）。这里合并成最多 25 Hz。
+    m_axesTimer.setSingleShot(true);
+    m_axesTimer.setInterval(40);
+    connect(&m_axesTimer, &QTimer::timeout, this, [this]() { emit axesChanged(); });
 }
 
 UdpClient::~UdpClient()
@@ -79,6 +89,7 @@ void UdpClient::start(const QString &ip)
     m_running = true;
     m_lastRxNs = 0;
     m_pending.clear();
+    m_profWriteSeq = -1;
     m_rttMs = -1;
     m_poll.start();
     logLine("开始连接 " + m_ip + ":4210");
@@ -119,7 +130,10 @@ void UdpClient::setMode(int mode)
 
 void UdpClient::setProfile(int n)
 {
+    if (!m_running)
+        return;
     sendReq(1, F_PROFILE, quint16(qBound(1, n, 4)));
+    m_profWriteSeq = m_seq;   // 记下写请求的 seq：只有它的回包才需要重读参数
 }
 
 void UdpClient::sendReq(quint8 cmd, quint8 field, quint16 val)
@@ -148,6 +162,93 @@ void UdpClient::sendToPeer(const QByteArray &d)
         m_sock.writeDatagram(d, peer, port ? port : m_port);
 }
 
+void UdpClient::addRttSample(int ms)
+{
+    if (ms < 0)
+        return;
+    m_rtt.append({ m_clock.elapsed(), ms });
+    if (m_rtt.size() > 100000)
+        m_rtt.remove(0, m_rtt.size() - 100000);
+    recomputeRttStats();
+    emit rttStatsChanged();
+}
+
+void UdpClient::recomputeRttStats()
+{
+    const int n = int(m_rtt.size());
+    if (n == 0) {
+        m_rttMin = m_rttP50 = m_rttP95 = m_rttMax = 0;
+        return;
+    }
+    QVector<int> v;
+    v.reserve(n);
+    for (const RttSample &s : m_rtt)
+        v.append(s.ms);
+    std::sort(v.begin(), v.end());
+    m_rttMin = v.first();
+    m_rttMax = v.last();
+    // 最近秩法：P50 = 升序第 ceil(0.50·n) 个，P95 = 第 ceil(0.95·n) 个（1 起算）
+    m_rttP50 = v.at((50 * n + 99) / 100 - 1);
+    m_rttP95 = v.at((95 * n + 99) / 100 - 1);
+}
+
+void UdpClient::resetRttStats()
+{
+    m_rtt.clear();
+    m_rttMin = m_rttP50 = m_rttP95 = m_rttMax = 0;
+    emit rttStatsChanged();
+    logLine("RTT 统计已清零");
+}
+
+void UdpClient::exportRttCsv()
+{
+    if (m_rtt.isEmpty()) {
+        logLine("RTT 统计为空，无可导出样本");
+        return;
+    }
+
+    QString csv;
+    csv.reserve(m_rtt.size() * 20 + 64);
+    csv += QStringLiteral("idx,t_s,rtt_ms\n");
+    for (int i = 0; i < m_rtt.size(); ++i) {
+        csv += QString::number(i + 1) + ','
+             + QString::number(double(m_rtt.at(i).t) / 1000.0, 'f', 3) + ','
+             + QString::number(m_rtt.at(i).ms) + '\n';
+    }
+
+    // 优先写公共媒体目录 Android/media/<包名>：不需要存储权限，文件管理器/USB 可见；
+    // 写不进去时退回应用私有目录（需 adb 才能取出）。
+    const QString pkg = QStringLiteral("com.dwgc.mobile");
+    const QString pubDir = QStringLiteral("/storage/emulated/0/Android/media/") + pkg;
+    QString path = pubDir + QStringLiteral("/m32_rtt.csv");
+    bool ok = false;
+    if (QDir().mkpath(pubDir)) {
+        QFile f(path);
+        if (f.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+            ok = (f.write(csv.toUtf8()) > 0);
+            f.close();
+        }
+    }
+    if (!ok) {
+        const QString privDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        QDir().mkpath(privDir);
+        path = privDir + QStringLiteral("/m32_rtt.csv");
+        QFile f(path);
+        if (f.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+            ok = (f.write(csv.toUtf8()) > 0);
+            f.close();
+        }
+    }
+
+    if (ok) {
+        logLine(QString("已导出 %1 条 RTT → %2（P50 %3 / P95 %4 / max %5 ms）")
+                    .arg(m_rtt.size()).arg(path)
+                    .arg(m_rttP50).arg(m_rttP95).arg(m_rttMax));
+    } else {
+        logLine("导出失败：无法写入 m32_rtt.csv");
+    }
+}
+
 void UdpClient::handleAckRsp(const QByteArray &d)
 {
     const quint8 seq   = quint8(d[1]);
@@ -156,6 +257,9 @@ void UdpClient::handleAckRsp(const QByteArray &d)
     const quint8 result = quint8(d[5]);
 
     const auto it = m_pending.constFind(seq);
+    const bool profWriteReply = (field == F_PROFILE && m_profWriteSeq == seq);
+    if (profWriteReply)
+        m_profWriteSeq = -1;
     if (it != m_pending.constEnd()) {
         const int ms = int((m_clock.nsecsElapsed() - it.value()) / 1000000);
         m_pending.erase(it);
@@ -163,6 +267,7 @@ void UdpClient::handleAckRsp(const QByteArray &d)
             m_rttMs = ms;
             emit rttChanged();
         }
+        addRttSample(ms);
     }
 
     if (result != 0) {
@@ -194,6 +299,13 @@ void UdpClient::handleAckRsp(const QByteArray &d)
     if (changed)
         emit paramsChanged();
 
+    // 0xA9 的档案应答只带套号；切套后固件里的死区/模式已经换成那套的值，必须再读一遍，
+    // 否则界面一直显示旧套的数值（「选自定义后死区显示不对」就是这么来的）。
+    // v0.1.3：只认「写档案」的回包（profWriteReply），定时轮询读回包不再触发 refresh，
+    // 否则 refresh→读档案→回包→refresh 形成自激循环，App 自己灌自己。
+    if (profWriteReply && result == 0)
+        refresh();
+
     if (!m_connected)
         logLine(QString("收到参数应答，设备在线（RTT %1 ms）").arg(m_rttMs));
     setConnected(true, QString("已连接 · RTT %1 ms").arg(m_rttMs));
@@ -220,12 +332,17 @@ void UdpClient::onReadyRead()
             m_y2 = qFromLittleEndian<qint16>(p + 10);
             m_trig = qFromLittleEndian<qint16>(p + 12);
             m_buttons = p[14];
-            emit axesChanged();
+            if (!m_axesTimer.isActive())
+                m_axesTimer.start();
         } else if (magic == MAGIC_HB && d.size() >= 16) {
             const uchar *p = reinterpret_cast<const uchar *>(d.constData());
-            m_mode = p[11];
-            m_railMv = qFromLittleEndian<quint16>(p + 8);
-            emit paramsChanged();
+            const int hbMode = p[11];
+            const int hbRail = qFromLittleEndian<quint16>(p + 8);
+            if (hbMode != m_mode || hbRail != m_railMv) {
+                m_mode = hbMode;
+                m_railMv = hbRail;
+                emit paramsChanged();
+            }
             const char ack[2] = { char(MAGIC_ACK), 0x01 };
             m_sock.writeDatagram(ack, 2, from, fromPort);
             if (!m_connected)
@@ -245,7 +362,7 @@ void UdpClient::onPoll()
     const qint64 now = m_clock.nsecsElapsed();
     const bool alive = m_lastRxNs > 0 && (now - m_lastRxNs) < 1500000000LL;
     if (!alive) {
-        setConnected(false, "等待设备…检查是否连上 DWGC-AP");
+        setConnected(false, "等待设备…动一下摇杆或按键，或检查是否连上 DWGC-AP");
     }
 
     // 每秒一问：既做保活（让固件持续记住手机 IP），也刷新 RTT。

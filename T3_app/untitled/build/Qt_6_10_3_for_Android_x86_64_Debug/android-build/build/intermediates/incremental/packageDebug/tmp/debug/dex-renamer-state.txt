@@ -1,0 +1,10 @@
+#Tue Nov 24 12:14:16 CST 2026
+base.0=D\:\\T3_app\\untitled\\build\\Qt_6_10_3_for_Android_x86_64_Debug\\android-build\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes.dex
+base.1=D\:\\T3_app\\untitled\\build\\Qt_6_10_3_for_Android_x86_64_Debug\\android-build\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\0\\classes.dex
+base.2=D\:\\T3_app\\untitled\\build\\Qt_6_10_3_for_Android_x86_64_Debug\\android-build\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\10\\classes.dex
+path.0=classes.dex
+path.1=0/classes.dex
+path.2=10/classes.dex
+renamed.0=classes.dex
+renamed.1=classes2.dex
+renamed.2=classes3.dex

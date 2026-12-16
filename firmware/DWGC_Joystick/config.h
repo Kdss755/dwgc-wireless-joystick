@@ -35,6 +35,14 @@
 #define TRIGGER_CENTER_MV   1650
 #define TRIGGER_SPAN_MV     1450  // 前推侧跨度（中心 → 前推满偏）
 #define TRIGGER_SPAN_NEG_MV 1450  // 回拉侧跨度（中心 → 回拉满偏），两侧不对称时分别填
+// v0.9.40（2026-12-16）：扳机跨度的合理窗口。真机满行程实测两侧 ≈1469/1646 mV，
+//   标称 1450 的 0.9 倍（1305）作下限：自动极值学习只采纳 >= 这个数的实测跨度，
+//   读档时小于它（或大于 2 倍标称）的跨度视为坏标定、回退标称值。
+//   原因：applyExtremes 原门槛是「上电以来总摆幅 ≥200 mV、单侧 >50 mV」，
+//   误按一次 c（扳机只被轻推过、或自己漂了几十 mV）就把跨度学成几十到几百 mV，
+//   之后轻推一点就满偏 ±1000；且该值被 saveParams 落盘、写进每一套档案，四套全中。
+#define TRIG_SPAN_MIN_MV    (TRIGGER_SPAN_MV * 0.9f)
+#define TRIG_SPAN_MAX_MV    (TRIGGER_SPAN_MV * 2.0f)
 // v0.9.26（2026-12-13）：25 → 70。依据：静置 30 s 抓包（`_t/w0_m7_run4.csv`）里扳机
 //   仍有 1.13% 帧漏出单发尖峰，实测最大 −43 码 ≈ 85 mV（换算回输入电压），25 mV 盖不住。
 //   70 mV 覆盖 85 mV 尖峰并留 15 mV 余量；代价是低端行程损失 70/1426 ≈ 4.9%，可接受。
@@ -186,8 +194,8 @@
 #define ONENET_POLL_MS  200    // 主循环多久跑一次 mqtt.loop()
 #define ONENET_RETRY_MS 5000   // 连不上时的重试间隔
 #define ONENET_BUF_SIZE 1400    // v0.9.32：一条消息要装 fw_ver + 最多 4×184 hex（约 900 B）
-#define FW_VERSION      "v0.9.38"   // 上报到物模型 fw_ver，同时用于 OTA 比对
-#define FW_VER_NUM      938         // 手机端 0xA9 参数应答里的版本号：9*100+38
+#define FW_VERSION      "v0.9.41"   // 上报到物模型 fw_ver，同时用于 OTA 比对
+#define FW_VER_NUM      941         // 手机端 0xA9 参数应答里的版本号：9*100+41
 
 // —— 报文格式（小端，定长 16 B）——
 // magic(1) id(1) seq(2) x(2) y(2) x2(2) y2(2) trig(2) buttons(1) vbat(1)
