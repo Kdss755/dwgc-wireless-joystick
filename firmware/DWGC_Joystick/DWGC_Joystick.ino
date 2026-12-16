@@ -1,5 +1,5 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.41
+// 无线体感游戏摇杆系统 —— 固件 v0.9.42
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
 //
 // v0.9.35 的改动（2026-12-15，任务书 2(4) 下半段：升级包与异常回退）：
@@ -1146,6 +1146,8 @@ static void profileList() {
 #if VIBE_ENABLE
 static bool     g_vibeOk = false;
 static float    g_vPitch = 0, g_vRoll = 0;
+static float    g_vPitchOfs = 0, g_vRollOfs = 0;   // v0.9.43：水平零位偏移（串口大写 Y 标定）
+static float    g_vGxOfs = 0, g_vGyOfs = 0, g_vGzOfs = 0; // v0.9.43：开机静止陀螺零偏
 static float    g_vGx = 0, g_vGy = 0, g_vGz = 0;
 static float    g_vOmega = 0;          // 三轴合角速度，°/s
 static uint8_t  g_vStat = 0;           // bit0 倾角饱和, bit1 甩动
@@ -1208,10 +1210,35 @@ static bool vibeBegin() {
     return false;
   }
 
+  // v0.9.43：开机静止陀螺零偏校准。未校时实测 gx 零偏 4–5 °/s，互补滤波
+  // α=0.02@100Hz 会把零偏折成约 0.5×gx ≈ 2° 的稳态 roll 偏置。
+  float sgx = 0, sgy = 0, sgz = 0;
+  int gn = 0;
+  for (int i = 0; i < 50; i++) {
+    Wire.beginTransmission(VIBE_ADDR);
+    Wire.write(0x43);                       // GYRO_XOUT_H 起 6 B
+    if (Wire.endTransmission(false) == 0 && Wire.requestFrom((int)VIBE_ADDR, 6) == 6) {
+      uint8_t gb[6];
+      for (int j = 0; j < 6; j++) gb[j] = Wire.read();
+      sgx += (int16_t)((gb[0] << 8) | gb[1]) / 65.5f;
+      sgy += (int16_t)((gb[2] << 8) | gb[3]) / 65.5f;
+      sgz += (int16_t)((gb[4] << 8) | gb[5]) / 65.5f;
+      gn++;
+    }
+    delay(2);
+  }
+  if (gn > 0) {
+    g_vGxOfs = sgx / gn;
+    g_vGyOfs = sgy / gn;
+    g_vGzOfs = sgz / gn;
+  }
+
   g_vibeOk = true;
   g_vLastSampleMs = millis();
   Serial.printf("# vibe: mpu6050 ok who=0x%02X | %d Hz -> 0x%02X %d B @ %d Hz\r\n",
                 who, VIBE_HZ, VIBE_MAGIC, VIBE_SIZE, 1000 / VIBE_FRAME_MS);
+  Serial.printf("# vibe: gyro bias x/y/z=%.2f/%.2f/%.2f dps (n=%d)\r\n",
+                (double)g_vGxOfs, (double)g_vGyOfs, (double)g_vGzOfs, gn);
   return true;
 }
 
@@ -1241,9 +1268,9 @@ static void vibeUpdate(uint32_t mnow) {
   const float kA = 16384.0f;   // ±2 g
   const float kG = 65.5f;      // ±500 °/s
   float axg = ax / kA, ayg = ay / kA, azg = az / kA;
-  g_vGx = gx / kG;
-  g_vGy = gy / kG;
-  g_vGz = gz / kG;
+  g_vGx = gx / kG - g_vGxOfs;
+  g_vGy = gy / kG - g_vGyOfs;
+  g_vGz = gz / kG - g_vGzOfs;
 
   // 加速度解算的绝对倾角：只能给低频基准，抖动大，恰好用来"纠"陀螺积分漂移
   float pitchA = atan2f(-axg, sqrtf(ayg * ayg + azg * azg)) * 57.29578f;
@@ -1255,8 +1282,10 @@ static void vibeUpdate(uint32_t mnow) {
   g_vOmega = sqrtf(g_vGx * g_vGx + g_vGy * g_vGy + g_vGz * g_vGz);
 
   g_vStat = 0;
-  if (g_vPitch > VIBE_TILT_MAX || g_vPitch < -VIBE_TILT_MAX ||
-      g_vRoll > VIBE_TILT_MAX || g_vRoll < -VIBE_TILT_MAX) g_vStat |= 0x01;
+  float dp = g_vPitch - g_vPitchOfs;
+  float dr = g_vRoll - g_vRollOfs;
+  if (dp > VIBE_TILT_MAX || dp < -VIBE_TILT_MAX ||
+      dr > VIBE_TILT_MAX || dr < -VIBE_TILT_MAX) g_vStat |= 0x01;
   if (g_vOmega > VIBE_FLICK_DPS) g_vFlickUntilMs = mnow + VIBE_FLICK_HOLD;
   if (g_vFlickUntilMs && mnow < g_vFlickUntilMs) g_vStat |= 0x02;
 
@@ -1267,7 +1296,7 @@ static void vibeUpdate(uint32_t mnow) {
   if (g_standby || g_outMode == OUT_HID) return;       // 与主帧一致：待机/HID 模式停发
   if (WiFi.softAPgetStationNum() == 0) return;         // 没人在听就别占空口
 
-  float pf = g_vPitch, rf = g_vRoll;
+  float pf = g_vPitch - g_vPitchOfs, rf = g_vRoll - g_vRollOfs;
   if (pf > VIBE_TILT_MAX) pf = VIBE_TILT_MAX;
   if (pf < -VIBE_TILT_MAX) pf = -VIBE_TILT_MAX;
   if (rf > VIBE_TILT_MAX) rf = VIBE_TILT_MAX;
@@ -1292,13 +1321,51 @@ static void vibeUpdate(uint32_t mnow) {
   g_vFrames++;
 }
 
+static bool vibeZeroLevel() {
+  if (!g_vibeOk) {
+    Serial.println("# vibe: not initialised (0x68 无应答)");
+    return false;
+  }
+  float sp = 0, sr = 0;
+  int n = 0;
+  for (int i = 0; i < 20; i++) {
+    Wire.beginTransmission(VIBE_ADDR);
+    Wire.write(0x3B);
+    if (Wire.endTransmission(false) == 0 && Wire.requestFrom((int)VIBE_ADDR, 14) == 14) {
+      uint8_t b[14];
+      for (int j = 0; j < 14; j++) b[j] = Wire.read();
+      float ax = (int16_t)((b[0] << 8) | b[1]) / 16384.0f;
+      float ay = (int16_t)((b[2] << 8) | b[3]) / 16384.0f;
+      float az = (int16_t)((b[4] << 8) | b[5]) / 16384.0f;
+      sp += atan2f(-ax, sqrtf(ay * ay + az * az)) * 57.29578f;
+      sr += atan2f(ay, az) * 57.29578f;
+      n++;
+    }
+    delay(10);
+  }
+  if (n < 5) {
+    Serial.println("# vibe: level zero failed (accel read)");
+    return false;
+  }
+  g_vPitchOfs = sp / n;
+  g_vRollOfs = sr / n;
+  g_vPitch = g_vPitchOfs;   // 让互补滤波状态直接落到新零位，避免收敛瞬态
+  g_vRoll = g_vRollOfs;
+  Serial.printf("# vibe: level zeroed pitch_ofs=%.1f roll_ofs=%.1f deg (n=%d)\r\n",
+                (double)g_vPitchOfs, (double)g_vRollOfs, n);
+  return true;
+}
+
 static void vibePrint() {
   if (!g_vibeOk) {
     Serial.println("# vibe: not initialised (0x68 无应答)");
     return;
   }
-  Serial.printf("# vibe: pitch=%.1f roll=%.1f deg | g=%.1f/%.1f/%.1f dps | |w|=%.1f | stat=0x%02X | frames=%lu\r\n",
-                (double)g_vPitch, (double)g_vRoll, (double)g_vGx, (double)g_vGy, (double)g_vGz,
+  float dp = g_vPitch - g_vPitchOfs;
+  float dr = g_vRoll - g_vRollOfs;
+  Serial.printf("# vibe: pitch=%.1f roll=%.1f deg | ofs=%.1f/%.1f | g=%.1f/%.1f/%.1f dps | |w|=%.1f | stat=0x%02X | frames=%lu\r\n",
+                (double)dp, (double)dr, (double)g_vPitchOfs, (double)g_vRollOfs,
+                (double)g_vGx, (double)g_vGy, (double)g_vGz,
                 (double)g_vOmega, (unsigned)g_vStat, (unsigned long)g_vFrames);
 }
 #endif  // VIBE_ENABLE
@@ -1378,7 +1445,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.41");
+  g_oled.println("DWGC joystick v0.9.42");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -1423,7 +1490,7 @@ static void oledDraw() {
   const char *md = (g_outMode == OUT_HID)   ? "HID "
                    : (g_outMode == OUT_UDP) ? "UDP "
                                             : "BOTH";
-  g_oled.printf("DWGC v0.9.41 out=%s\n", md);
+  g_oled.printf("DWGC v0.9.42 out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -2176,7 +2243,7 @@ void setup() {
 
   // v0.9.13：横幅再带回 idle=，待机总开关是开着还是关着一眼可见
   // （1 = 30 s 进待机、15 min 深度休眠；串口 s 可切）。
-  Serial.printf("# DWGC joystick v0.9.41 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
+  Serial.printf("# DWGC joystick v0.9.42 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS,
                 js_group_delay_ms(g_alpha, (float)SAMPLE_HZ),
                 g_cfg.trig_invert, g_cfg.axis_inv, g_idleEn, g_autoZeroEn,
@@ -2910,6 +2977,13 @@ void loop() {
       // 体感自检：不打数据流，只回一帧当前姿态，用来判断"模块到底通没通、角度对不对"
       #if VIBE_ENABLE
       vibePrint();
+      #else
+      Serial.println("# vibe: compiled out (VIBE_ENABLE=0)");
+      #endif
+    } else if (c == 'Y') {
+      // v0.9.43：水平零位标定——模块平放时按大写 Y，把当前 pitch/roll 当 0°。
+      #if VIBE_ENABLE
+      vibeZeroLevel();
       #else
       Serial.println("# vibe: compiled out (VIBE_ENABLE=0)");
       #endif
