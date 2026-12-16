@@ -3,7 +3,7 @@
         "classes": [
             {
                 "className": "UdpClient",
-                "lineNumber": 13,
+                "lineNumber": 14,
                 "methods": [
                     {
                         "access": "public",
@@ -13,22 +13,22 @@
                                 "type": "QString"
                             }
                         ],
-                        "index": 7,
-                        "lineNumber": 52,
+                        "index": 8,
+                        "lineNumber": 64,
                         "name": "start",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 8,
-                        "lineNumber": 53,
+                        "index": 9,
+                        "lineNumber": 65,
                         "name": "stop",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 9,
-                        "lineNumber": 54,
+                        "index": 10,
+                        "lineNumber": 66,
                         "name": "refresh",
                         "returnType": "void"
                     },
@@ -40,8 +40,8 @@
                                 "type": "int"
                             }
                         ],
-                        "index": 10,
-                        "lineNumber": 55,
+                        "index": 11,
+                        "lineNumber": 67,
                         "name": "setDeadzone",
                         "returnType": "void"
                     },
@@ -53,8 +53,8 @@
                                 "type": "int"
                             }
                         ],
-                        "index": 11,
-                        "lineNumber": 56,
+                        "index": 12,
+                        "lineNumber": 68,
                         "name": "setMode",
                         "returnType": "void"
                     },
@@ -66,9 +66,23 @@
                                 "type": "int"
                             }
                         ],
-                        "index": 12,
-                        "lineNumber": 57,
+                        "index": 13,
+                        "lineNumber": 69,
                         "name": "setProfile",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 14,
+                        "lineNumber": 70,
+                        "name": "resetRttStats",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 15,
+                        "lineNumber": 71,
+                        "name": "exportRttCsv",
                         "returnType": "void"
                     }
                 ],
@@ -79,7 +93,7 @@
                         "designable": true,
                         "final": false,
                         "index": 0,
-                        "lineNumber": 16,
+                        "lineNumber": 17,
                         "name": "connected",
                         "notify": "stateChanged",
                         "read": "connected",
@@ -94,7 +108,7 @@
                         "designable": true,
                         "final": false,
                         "index": 1,
-                        "lineNumber": 17,
+                        "lineNumber": 18,
                         "name": "status",
                         "notify": "stateChanged",
                         "read": "status",
@@ -109,7 +123,7 @@
                         "designable": true,
                         "final": false,
                         "index": 2,
-                        "lineNumber": 18,
+                        "lineNumber": 19,
                         "name": "logText",
                         "notify": "logChanged",
                         "read": "logText",
@@ -124,7 +138,7 @@
                         "designable": true,
                         "final": false,
                         "index": 3,
-                        "lineNumber": 19,
+                        "lineNumber": 20,
                         "name": "x",
                         "notify": "axesChanged",
                         "read": "x",
@@ -139,7 +153,7 @@
                         "designable": true,
                         "final": false,
                         "index": 4,
-                        "lineNumber": 20,
+                        "lineNumber": 21,
                         "name": "y",
                         "notify": "axesChanged",
                         "read": "y",
@@ -154,7 +168,7 @@
                         "designable": true,
                         "final": false,
                         "index": 5,
-                        "lineNumber": 21,
+                        "lineNumber": 22,
                         "name": "x2",
                         "notify": "axesChanged",
                         "read": "x2",
@@ -169,7 +183,7 @@
                         "designable": true,
                         "final": false,
                         "index": 6,
-                        "lineNumber": 22,
+                        "lineNumber": 23,
                         "name": "y2",
                         "notify": "axesChanged",
                         "read": "y2",
@@ -184,7 +198,7 @@
                         "designable": true,
                         "final": false,
                         "index": 7,
-                        "lineNumber": 23,
+                        "lineNumber": 24,
                         "name": "trig",
                         "notify": "axesChanged",
                         "read": "trig",
@@ -199,7 +213,7 @@
                         "designable": true,
                         "final": false,
                         "index": 8,
-                        "lineNumber": 24,
+                        "lineNumber": 25,
                         "name": "buttons",
                         "notify": "axesChanged",
                         "read": "buttons",
@@ -214,7 +228,7 @@
                         "designable": true,
                         "final": false,
                         "index": 9,
-                        "lineNumber": 25,
+                        "lineNumber": 26,
                         "name": "railMv",
                         "notify": "paramsChanged",
                         "read": "railMv",
@@ -229,7 +243,7 @@
                         "designable": true,
                         "final": false,
                         "index": 10,
-                        "lineNumber": 26,
+                        "lineNumber": 27,
                         "name": "deadzone",
                         "notify": "paramsChanged",
                         "read": "deadzone",
@@ -244,7 +258,7 @@
                         "designable": true,
                         "final": false,
                         "index": 11,
-                        "lineNumber": 27,
+                        "lineNumber": 28,
                         "name": "mode",
                         "notify": "paramsChanged",
                         "read": "mode",
@@ -259,7 +273,7 @@
                         "designable": true,
                         "final": false,
                         "index": 12,
-                        "lineNumber": 28,
+                        "lineNumber": 29,
                         "name": "profile",
                         "notify": "paramsChanged",
                         "read": "profile",
@@ -274,7 +288,7 @@
                         "designable": true,
                         "final": false,
                         "index": 13,
-                        "lineNumber": 29,
+                        "lineNumber": 30,
                         "name": "fwVer",
                         "notify": "paramsChanged",
                         "read": "fwVer",
@@ -289,10 +303,85 @@
                         "designable": true,
                         "final": false,
                         "index": 14,
-                        "lineNumber": 30,
+                        "lineNumber": 31,
                         "name": "rttMs",
                         "notify": "rttChanged",
                         "read": "rttMs",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "int",
+                        "user": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 15,
+                        "lineNumber": 33,
+                        "name": "rttCount",
+                        "notify": "rttStatsChanged",
+                        "read": "rttCount",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "int",
+                        "user": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 16,
+                        "lineNumber": 34,
+                        "name": "rttMin",
+                        "notify": "rttStatsChanged",
+                        "read": "rttMin",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "int",
+                        "user": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 17,
+                        "lineNumber": 35,
+                        "name": "rttP50",
+                        "notify": "rttStatsChanged",
+                        "read": "rttP50",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "int",
+                        "user": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 18,
+                        "lineNumber": 36,
+                        "name": "rttP95",
+                        "notify": "rttStatsChanged",
+                        "read": "rttP95",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "int",
+                        "user": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 19,
+                        "lineNumber": 37,
+                        "name": "rttMax",
+                        "notify": "rttStatsChanged",
+                        "read": "rttMax",
                         "required": false,
                         "scriptable": true,
                         "stored": true,
@@ -305,51 +394,58 @@
                     {
                         "access": "public",
                         "index": 0,
-                        "lineNumber": 60,
+                        "lineNumber": 74,
                         "name": "stateChanged",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 1,
-                        "lineNumber": 61,
+                        "lineNumber": 75,
                         "name": "logChanged",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 2,
-                        "lineNumber": 62,
+                        "lineNumber": 76,
                         "name": "axesChanged",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 3,
-                        "lineNumber": 63,
+                        "lineNumber": 77,
                         "name": "paramsChanged",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 4,
-                        "lineNumber": 64,
+                        "lineNumber": 78,
                         "name": "rttChanged",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 5,
+                        "lineNumber": 79,
+                        "name": "rttStatsChanged",
                         "returnType": "void"
                     }
                 ],
                 "slots": [
                     {
                         "access": "private",
-                        "index": 5,
-                        "lineNumber": 67,
+                        "index": 6,
+                        "lineNumber": 82,
                         "name": "onReadyRead",
                         "returnType": "void"
                     },
                     {
                         "access": "private",
-                        "index": 6,
-                        "lineNumber": 68,
+                        "index": 7,
+                        "lineNumber": 83,
                         "name": "onPoll",
                         "returnType": "void"
                     }

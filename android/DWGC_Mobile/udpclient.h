@@ -6,6 +6,7 @@
 #include <QHash>
 #include <QTimer>
 #include <QStringList>
+#include <QVector>
 
 // DWGC 手机端链路层：
 //   接收 0xA5 数据帧 / 0xA6 心跳，收到心跳回 0xA7；
@@ -28,6 +29,12 @@ class UdpClient : public QObject
     Q_PROPERTY(int profile READ profile NOTIFY paramsChanged)
     Q_PROPERTY(int fwVer READ fwVer NOTIFY paramsChanged)
     Q_PROPERTY(int rttMs READ rttMs NOTIFY rttChanged)
+    // RTT 样本统计（M32 验收口径：100 次样本的 P95 ≤ 200 ms）
+    Q_PROPERTY(int rttCount READ rttCount NOTIFY rttStatsChanged)
+    Q_PROPERTY(int rttMin READ rttMin NOTIFY rttStatsChanged)
+    Q_PROPERTY(int rttP50 READ rttP50 NOTIFY rttStatsChanged)
+    Q_PROPERTY(int rttP95 READ rttP95 NOTIFY rttStatsChanged)
+    Q_PROPERTY(int rttMax READ rttMax NOTIFY rttStatsChanged)
 
 public:
     explicit UdpClient(QObject *parent = nullptr);
@@ -48,6 +55,11 @@ public:
     int profile() const { return m_profile; }
     int fwVer() const { return m_fwVer; }
     int rttMs() const { return m_rttMs; }
+    int rttCount() const { return m_rtt.size(); }
+    int rttMin() const { return m_rttMin; }
+    int rttP50() const { return m_rttP50; }
+    int rttP95() const { return m_rttP95; }
+    int rttMax() const { return m_rttMax; }
 
     Q_INVOKABLE void start(const QString &ip);
     Q_INVOKABLE void stop();
@@ -55,6 +67,8 @@ public:
     Q_INVOKABLE void setDeadzone(int mv);
     Q_INVOKABLE void setMode(int mode);
     Q_INVOKABLE void setProfile(int n);
+    Q_INVOKABLE void resetRttStats();
+    Q_INVOKABLE void exportRttCsv();
 
 signals:
     void stateChanged();
@@ -62,6 +76,7 @@ signals:
     void axesChanged();
     void paramsChanged();
     void rttChanged();
+    void rttStatsChanged();
 
 private slots:
     void onReadyRead();
@@ -73,9 +88,17 @@ private:
     void handleAckRsp(const QByteArray &d);
     void logLine(const QString &s);
     void setConnected(bool on, const QString &why);
+    void addRttSample(int ms);
+    void recomputeRttStats();
+
+    // 一条 RTT 样本：t 为开机以来的毫秒数（用于 CSV 对照），ms 为 0xA8→0xA9 往返
+    struct RttSample { qint64 t; int ms; };
+    QVector<RttSample> m_rtt;
+    int m_rttMin = 0, m_rttP50 = 0, m_rttP95 = 0, m_rttMax = 0;
 
     QUdpSocket m_sock;
     QTimer m_poll;
+    QTimer m_axesTimer;              // 轴值刷新节流：0xA5 100 Hz 收，界面最多 25 Hz 通知
     QElapsedTimer m_clock;
     QHash<int, qint64> m_pending;   // seq -> 发送时刻(ns)
 
@@ -89,6 +112,11 @@ private:
     quint8 m_dzSeq = 0;
     quint8 m_modeSeq = 0;
     quint8 m_profSeq = 0;
+    // v0.1.3：只有「写档案」那一条请求的回包才触发 refresh()。
+    //   原来对任何 F_PROFILE 回包（含每 5 s 定时轮询的读回包）都 refresh()，
+    //   而 refresh() 本身又读 F_PROFILE → 读→refresh→读 自激死循环，
+    //   App 自己把自己灌满，界面卡顿、RTT 被抬高。
+    int m_profWriteSeq = -1;
 
     qint64 m_lastRxNs = 0;
     QStringList m_log;

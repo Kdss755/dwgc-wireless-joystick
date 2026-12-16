@@ -1,0 +1,10 @@
+release/main.o
+release/mainwindow.o
+release/onenetclient.o
+release/settingsdialog.o
+release/trendchart.o
+release/fireguard.o
+release/moc_mainwindow.o
+release/moc_onenetclient.o
+release/moc_settingsdialog.o
+release/moc_trendchart.o

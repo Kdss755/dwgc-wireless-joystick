@@ -12,6 +12,7 @@ appDWGC_Mobile_autogen/timestamp: \
 	D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QObject \
 	D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QStringList \
 	D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QTimer \
+	D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QVector \
 	D:/QT/6.10.3/android_arm64_v8a/include/QtCore/q17memory.h \
 	D:/QT/6.10.3/android_arm64_v8a/include/QtCore/q20functional.h \
 	D:/QT/6.10.3/android_arm64_v8a/include/QtCore/q20iterator.h \
@@ -123,6 +124,7 @@ appDWGC_Mobile_autogen/timestamp: \
 	D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qtypeinfo.h \
 	D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qtypes.h \
 	D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qutf8stringview.h \
+	D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qvector.h \
 	D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qversiontagging.h \
 	D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qxptype_traits.h \
 	D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qyieldcpu.h \

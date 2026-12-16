@@ -1,0 +1,10 @@
+debug/main.o
+debug/mainwindow.o
+debug/onenetclient.o
+debug/settingsdialog.o
+debug/trendchart.o
+debug/fireguard.o
+debug/moc_mainwindow.o
+debug/moc_onenetclient.o
+debug/moc_settingsdialog.o
+debug/moc_trendchart.o

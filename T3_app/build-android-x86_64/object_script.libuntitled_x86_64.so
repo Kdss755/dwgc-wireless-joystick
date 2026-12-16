@@ -1,0 +1,10 @@
+main.obj
+mainwindow.obj
+onenetclient.obj
+settingsdialog.obj
+trendchart.obj
+fireguard.obj
+moc_mainwindow.obj
+moc_onenetclient.obj
+moc_settingsdialog.obj
+moc_trendchart.obj
