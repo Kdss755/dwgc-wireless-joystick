@@ -1,0 +1,192 @@
+{
+  "version": "1.0",
+  "profile": {
+    "industryId": "13",
+    "sceneId": "42",
+    "categoryId": "283",
+    "productId": "ISUd4u5eWs"
+  },
+  "properties": [
+    {
+      "identifier": "fw_ver",
+      "name": "固件版本",
+      "functionType": "u",
+      "accessMode": "r",
+      "desc": "固件版本号，如 v0.9.35。每次上报都携带，OTA 前后用它确认版本变了没",
+      "dataType": {
+        "type": "string",
+        "specs": { "length": 64 }
+      },
+      "functionMode": "property",
+      "required": false
+    },
+    {
+      "identifier": "cfg_type",
+      "name": "档案类型",
+      "functionType": "u",
+      "accessMode": "r",
+      "desc": "当前生效档案来自哪一套：p1-竞速 / p2-精准 / p3-格斗 / p4-自定义 / 未归档（空板自动标定或云端下发恢复）",
+      "dataType": {
+        "type": "string",
+        "specs": { "length": 32 }
+      },
+      "functionMode": "property",
+      "required": false
+    },
+    {
+      "identifier": "cfg_archive",
+      "name": "当前生效档案",
+      "functionType": "u",
+      "accessMode": "rw",
+      "desc": "当前生效那套参数的完整档案：92 B 参数块序列化为 184 位小写 hex。上报=导出，下发=换机恢复（写入后重启生效）",
+      "dataType": {
+        "type": "string",
+        "specs": { "length": 256 }
+      },
+      "functionMode": "property",
+      "required": false
+    },
+    {
+      "identifier": "cfg_p1",
+      "name": "档案1-竞速",
+      "functionType": "u",
+      "accessMode": "rw",
+      "desc": "第1套命名档案（184 位 hex，格式同 cfg_archive），对应机内 p1。上报=串口 F 导出，下发=写入 p1（不重启，串口 1 切换）",
+      "dataType": {
+        "type": "string",
+        "specs": { "length": 256 }
+      },
+      "functionMode": "property",
+      "required": false
+    },
+    {
+      "identifier": "cfg_p2",
+      "name": "档案2-精准",
+      "functionType": "u",
+      "accessMode": "rw",
+      "desc": "第2套命名档案（184 位 hex，格式同 cfg_archive），对应机内 p2",
+      "dataType": {
+        "type": "string",
+        "specs": { "length": 256 }
+      },
+      "functionMode": "property",
+      "required": false
+    },
+    {
+      "identifier": "cfg_p3",
+      "name": "档案3-格斗",
+      "functionType": "u",
+      "accessMode": "rw",
+      "desc": "第3套命名档案（184 位 hex，格式同 cfg_archive），对应机内 p3",
+      "dataType": {
+        "type": "string",
+        "specs": { "length": 256 }
+      },
+      "functionMode": "property",
+      "required": false
+    },
+    {
+      "identifier": "cfg_p4",
+      "name": "档案4-自定义",
+      "functionType": "u",
+      "accessMode": "rw",
+      "desc": "第4套命名档案（184 位 hex，格式同 cfg_archive），对应机内 p4",
+      "dataType": {
+        "type": "string",
+        "specs": { "length": 256 }
+      },
+      "functionMode": "property",
+      "required": false
+    },
+    {
+      "identifier": "ota_url",
+      "name": "升级包地址",
+      "functionType": "u",
+      "accessMode": "rw",
+      "desc": "升级包 .bin 的 HTTP 地址（上位机或电脑上起的静态文件服务）。先下发它，再下发 ota_cmd=1 才开始下载",
+      "dataType": {
+        "type": "string",
+        "specs": { "length": 256 }
+      },
+      "functionMode": "property",
+      "required": false
+    },
+    {
+      "identifier": "ota_size",
+      "name": "升级包字节数",
+      "functionType": "u",
+      "accessMode": "rw",
+      "desc": "升级包大小（字节），用于长度校验；写成 0 则按 HTTP Content-Length 判",
+      "dataType": {
+        "type": "int32",
+        "specs": { "max": "2147483647", "min": "0", "step": "1", "unit": "B" }
+      },
+      "functionMode": "property",
+      "required": false
+    },
+    {
+      "identifier": "ota_crc",
+      "name": "升级包CRC32",
+      "functionType": "u",
+      "accessMode": "rw",
+      "desc": "升级包 CRC32（十进制）。终端边收边算，对不上就中止、不切换分区，老固件继续跑",
+      "dataType": {
+        "type": "string",
+        "specs": { "length": 16 }
+      },
+      "functionMode": "property",
+      "required": false
+    },
+    {
+      "identifier": "ota_cmd",
+      "name": "升级触发",
+      "functionType": "u",
+      "accessMode": "rw",
+      "desc": "写 1 开始升级（元信息写好后最后下发）。升级失败会回 ota_state 说明原因，分区不动",
+      "dataType": {
+        "type": "int32",
+        "specs": { "max": "1", "min": "0", "step": "1", "unit": "" }
+      },
+      "functionMode": "property",
+      "required": false
+    },
+    {
+      "identifier": "ota_state",
+      "name": "升级状态",
+      "functionType": "u",
+      "accessMode": "r",
+      "desc": "idle / downloading / ok, rebooting / http 404 / size 不符 / crc 不符 / end err —— 升级过程与失败原因，失败时分区不切换",
+      "dataType": {
+        "type": "string",
+        "specs": { "length": 64 }
+      },
+      "functionMode": "property",
+      "required": false
+    }
+  ],
+  "events": [
+    {
+      "identifier": "ev_boot",
+      "name": "设备启动",
+      "functionType": "u",
+      "eventType": "info",
+      "desc": "固件版本及其启动次数",
+      "outputData": [
+        {
+          "identifier": "fw_ver",
+          "name": "固件版本",
+          "dataType": { "type": "string", "specs": { "length": 32 } }
+        },
+        {
+          "identifier": "boot_cnt",
+          "name": "启动次数",
+          "dataType": { "type": "int32", "specs": { "max": "65535", "min": "0", "step": "1", "unit": "" } }
+        }
+      ],
+      "functionMode": "event",
+      "required": false
+    }
+  ],
+  "services": [],
+  "combs": []
+}

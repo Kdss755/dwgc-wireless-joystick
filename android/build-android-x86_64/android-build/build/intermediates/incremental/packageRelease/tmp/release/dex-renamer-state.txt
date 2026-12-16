@@ -1,0 +1,4 @@
+#Tue Dec 15 22:56:51 CST 2026
+base.0=D\:\\DWGC\\android\\build-android-x86_64\\android-build\\build\\intermediates\\dex\\release\\mergeDexRelease\\classes.dex
+path.0=classes.dex
+renamed.0=classes.dex

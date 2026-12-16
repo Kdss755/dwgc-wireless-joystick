@@ -8,6 +8,7 @@ ESP32-S3 单主控的体感手柄：六路模拟量 200 Hz 采样，一阶低通
 KY-023 ×3（左右摇杆四轴 + 扳机） ┐
 微动 ×3（A/B/C）                ├→ ESP32-S3 ─┬→ USB HID 手柄（Windows 免驱）
 1kΩ×2 分压（3V3 电量）          ┘   ADC1 六路  ├→ Wi-Fi UDP 4210 → Qt 上位机
+                                               ├→ Wi-Fi UDP 4210 → Android 手机端（M32）
                                                └→ OLED 状态页（I2C）
 ```
 
@@ -15,7 +16,9 @@ KY-023 ×3（左右摇杆四轴 + 扳机） ┐
 - 信号处理：一阶低通，时间常数 7 ms（α≈0.510，群延迟≈4.8 ms）；**圆形死区**在 **mV 空间**按 `√(dx²+dy²)` 联合判定，死区外走**两段折线**（内圈细调、外圈快调）；沿推动方向求两侧实际行程，两端精确满偏。
 - 输出：TinyUSB 复合设备，CDC 串口与 HID 手柄共存；**双模可切换**（串口 `m`：BOTH / HID / UDP）。UDP 100 帧/s（16 bit 轴），HID 8 bit。
 - 链路：UDP 心跳帧 16 B（magic `0xA6`，100 ms）+ 数据帧 16 B（magic `0xA5`）。上位机每收到一个心跳回 2 B ack（`0xA7`），固件 **200 ms 收不到即判为断线**（`ACK_TIMEOUT_MS`，`LINK_CHK_MS=50` 轮询，理论最坏 250 ms，实测回中 212 ms）、数据帧轴值强制回中，ack/客户端回来即恢复；不回 ack 的老客户端退回「无客户端 + 3 s」兜底。
-- 参数：**NVS 持久化**（`Preferences`，命名空间 `dwgc`）。串口 `c` 一键校准（零点 + 已累计的极值）、`r` 清空极值重学、`+`/`-` 调死区、`m` 切输出模式，全部落盘，上电自动加载；`s` 临时关掉待机逻辑（不落盘）。
+- 参数：**NVS 持久化**（`Preferences`，命名空间 `dwgc`）。串口 `c` 一键校准（零点 + 已累计的极值）、`r` 清空极值重学、`+`/`-` 调死区、`m` 切输出模式，全部落盘，上电自动加载；`s` 临时关掉待机逻辑（不落盘）。四套命名档案 `p1..p4`（串口 `1`–`4` 切换 / `W` 存入 / `P` 列清单）。
+- 手机端（M32）：`android/DWGC_Mobile`（Qt 6.10 + QML）。连 `DWGC-AP` 后自动向 `192.168.4.1:4210` 握手，显示左右摇杆/扳机实时值，可改死区、输出模式、切四套档案；参数走 `0xA8` 请求 / `0xA9` 应答（8 B），固件把 `0xA5/0xA6` 给最近客户端补发一份，手机与电脑可同时在线。APK 与构建说明见 `android/README.md`。
+- 云端（可选，`ONENET_ENABLE=1`）：APSTA 双模，AP 给上位机、STA 连热点上 OneNET。当前档案与四套备份经 MQTT 托管（`cfg_archive` / `cfg_p1..p4` / `cfg_type`），固件可经云端元信息触发 OTA 自升级、失败不切分区，串口 `R` 回退。
 - 本地提示：OLED 状态页（SSD1306 128×64，I2C GPIO8/9）+ 板载 WS2812 四色灯（绿正常/黄断链/红低电/紫漂移）。
 - 电源管理：30 s 无操作进待机（关屏 + 停上报，动一下即恢复），15 min 自动进深度休眠；按 A/B 可唤醒（v0.9.23 起把按键上拉切进 RTC 域，无需外部电阻），另有 10 min RTC 定时器兜底。**深休眠电流未实测**，理论约 0.15 mA 量级（RTC 上拉约 150 µA 计入），不引用芯片手册的 10 µA。
 
@@ -57,7 +60,9 @@ KY-023 ×3（左右摇杆四轴 + 扳机） ┐
     ├── 测试手册.md                    每项指标的采集步骤与排障黑名单
     ├── 第0波测量操作卡.md             12-13 一轮测完 9 项的现场操作卡
     ├── M14_AP连接稳定性定位分析.md    12-14 十七轮排查全过程与归因
-    ├── OneNET接入速查.md              物模型、topic、三元组与导入导出日志口径
+    ├── OneNET接入速查.md              物模型（12 属性）、topic、三元组、API 签名与 OTA 下发口径
+    ├── OneNET物模型_v0935.json         可直接导入控制台的物模型（四套档案 + OTA 五条）
+    ├── 串口指令手册.md                 28 条串口指令、横幅解读、十条坑、12-15 实测结论
     └── images/                      接线实物照片（分压电阻插法、面包板走线）
 ```
 
@@ -68,13 +73,15 @@ KY-023 ×3（左右摇杆四轴 + 扳机） ┐
 固件（Arduino 框架，core `esp32:esp32@3.3.10`）：
 
 ```
-arduino-cli compile --fqbn esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=default,FlashSize=8M,PSRAM=enabled firmware/DWGC_Joystick
-arduino-cli upload  --fqbn esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=default,FlashSize=8M,PSRAM=enabled -p COMx firmware/DWGC_Joystick
+arduino-cli compile --fqbn esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=cdc,FlashSize=8M,EraseFlash=none --build-path D:\DWGC\_build firmware/DWGC_Joystick
+esptool --chip esp32s3 -p COM15 -b 921600 --before no-reset --after watchdog-reset write-flash 0x10000 build/DWGC_Joystick.ino.bin
 ```
 
-`USBMode=default` 是 HID 与 CDC 共存的关键；**`CDCOnBoot` 必须用 `default`**（12-13 实测：用 `cdc` 时烧完 CH343 口一行输出都没有）。验收固件（要做 M2/M14 那类信道敏感测试）再加 `-DONENET_ENABLE=0` 关掉 MQTT 回纯 AP。
+**FQBN 的选项值不是 IDE 里显示的文字**：TinyUSB 写作 `USBMode=default`、CDC 开在启动写作 `CDCOnBoot=cdc`，写 `tinyusb` / `Enabled` 会直接报 `invalid value`。验收固件（要做 M2/M14 那类信道敏感测试）再加 `-DONENET_ENABLE=0` 关掉 MQTT 回纯 AP。
 
-烧写注意：固件跑 TinyUSB 时，直接对复合设备的 CDC 口 upload 会 `Failed to connect`，需改走板载 USB-UART 的 COM 口，或先按住 BOOT 进下载模式。
+烧写注意：①固件跑 TinyUSB 时，直接对复合设备的 CDC 口烧会 `Failed to connect`，要么走板载 USB-UART 的 COM 口，要么按住 BOOT 进下载模式（枚举成另一个「USB 串行设备」）；②烧完加 `--after watchdog-reset` 能直接进应用，**不用再手按 RST**（原生 USB 不受 RTS 控制，`hard-reset` 与 `esptool run` 都无效）；③编译必须能调到 `cmd.exe`，PATH 里缺 `C:\Windows\System32` 会报 `exec: "cmd": executable file not found`；④换全新 `--build-path` 会在库探测阶段挂死，复用已含 `includes.cache` 的目录。
+
+固件升级（v0.9.35 起，不用线）：物模型下发 `ota_url / ota_size / ota_crc` 再 `ota_cmd=1`，bin 由电脑 `python -m http.server 8000 --directory D:\DWGC\_ota` 托管（防火墙需放行 8000）；失败不切分区，串口 `R` 可手动回退。
 
 上位机（Qt 6，CMake + Ninja）：
 
@@ -145,15 +152,21 @@ python tools/serial_bridge.py --port COMx      # 无 Qt SerialPort 时，串口�
 | **整机功耗 / 续航推算（12-13）** | 5.14 V × 0.15 A = **0.771 W**（M30，≤1.5 W 的 51%）；按 37 Wh 电芯 / 85% 升压推算 **40.8—47.3 h**，未连跑 40 h（M29） |
 | **供电中断检测（12-13）** | `bat=3.26 V low=0` 稳定，3V3 轨 3.106—3.140 V（M27 新口径） |
 | **第 0 波收口总账（12-13）** | 验收基数 **31 项**（删 M25/M31）：**22 达标 / 5 未达 / 2 部分 / 0 未测 / 2 未启动**，逐项见 `docs/验收规格台账.md` |
-| **上下电持久化（M21，12-14）** | **22 次**拔插零丢失，每次加载同一份 `cfgA seq=27`；写盘 **15.0 / 26.4 ms**；双槽轮换 seq=28→29→30（口径：双份快照，不做 4 套切换） |
+| **上下电持久化（M21，12-14）** | **22 次**拔插零丢失，每次加载同一份 `cfgA seq=27`；写盘 **15.0 / 26.4 ms**；双槽轮换 seq=28→29→30（当前生效参数的双份快照；**四套命名档案 p1–p4 于 12-15 补测，见下**） |
 | **延迟 P99（M13，12-14 补算）** | **P99 11.72 / 11.71 / 11.46 ms**（三轮，单向 RTT/2）全部 ≤20 ms；峰峰 33.4—41.1 ms 仍超，两口径并列 |
 | **5 m 丢包（M14，12-14 十七轮后定稿）** | 5 m×604 s 三轮 **20.92 / 27.74 / 20.30%（中位 20.92%）**、79.7 fps；1 m 十三轮 0.38—40.34%；最好单段 **0.172%**、历史整轮 0.13%（12-11 run20）；**定稿「未达」，成因同频干扰 + 偶发射频卡死态** |
 | **深睡唤醒（M28，12-14）** | 复位→首帧 **845 / 825 / 837 ms**（中位 837），待机唤醒结构上界 250 ms；「休眠 ≤50 mW」子项 12-14 删除 |
-| **档案云托管（M33，12-14）** | 串口 `E` 导出 **143 ms**（判据 5 s）、空板换机恢复 **6.9 s**（判据 30 s），92 B 带 CRC16 整包还原 |
+| **档案云托管（M33，12-14）** | 串口 `E` 导出 **143 ms**（判据 5 s）、空板换机恢复 **6.9 s**（判据 30 s），92 B 带 CRC16 整包还原；12-15 起 `E` 带 `fw_ver`+`cfg_type`，实测 **310 B / 162 ms** |
 | **编译占用（v0.9.27 + M33，12-14）** | Flash **1,043,733 B / 79%**；RAM **96,196 B / 29%**（横幅仍未升版，见 §7） |
 | **编译占用（v0.9.30，12-14 23:24）** | Flash **1,043,904 B / 79%**；RAM **96,322 B / 29%**（tinyusb 模式，产物归档 `firmware/_build_v0930_tinyusb/`；含体感通道 + 四套档案） |
 | **编译占用（v0.9.31，12-15）** | Flash **1,043,793 B / 79%**；RAM **96,324 B / 29%**（`firmware/_build_v0931_tinyusb/`；D8/D9/D10 修复 + D7 悬空判据首次上板。FQBN 值是 `USBMode=default,CDCOnBoot=cdc`，写 `tinyusb`/`Enabled` 会报 invalid value） |
 | **12-14 总账** | 31 项：**25 达标 / 4 未达（M1 M12 M14 M23）/ 1 部分（M28）/ 0 未测 / 1 未启动（M32）** |
+| **云端四套 + 档案类型（12-15）** | 四套存满 p1–p4（dz 75/90/105/116）；`E` 310 B / ack **162 ms**、`F` 923 B / 4 套 / ack **646 ms**，平台均回 `code 200`；API 回读 `cfg_type=p1-竞速`、`cfg_p1..p4` 各有 184 位 hex，前缀 `43475744 0100 …`（magic+ver+CRC+seq），与机内 seq=7/crc=35B0 一致 |
+| **OTA 升级（12-15，v0.9.35）** | 云端下发 url/size/crc + `ota_cmd=1` → `# ota: ok, rebooting`，~15 s 拉完 1.09 MiB；重启后 `fw_ver` v0.9.35→**v0.9.36**，`cfg_type` 与四套档案完好（OTA 不动 NVS） |
+| **OTA 异常回退（12-15）** | 错 CRC → `# ota: crc 0FA2600D!=00003039`，**不重启、版本不变、分区不切换**；串口 `R` 从 v0.9.37 回落 v0.9.36 成功 |
+| **编译占用（v0.9.35，12-15）** | Flash **1,175,673 B / 89%**；RAM **100,108 B / 30%**（`HTTPClient` 把 TLS 目标文件链了进来，槽 1.25 MB 余 135 KB）；产物 `firmware/_build_v0935/` |
+| **M32 手机端（12-15 夜，代码落地）** | QML 工程 + 固件 `0xA8/0xA9`；arm64 APK **55.5 MB**（`android/dist/DWGC_Mobile_v0.1.0.apk`，debug 签名）；x86_64 模拟器启动通过；板上仍 v0.9.36，待烧 v0.9.38 后按 T11 采建立时间与 RTT |
+| **编译占用（v0.9.38，12-15 夜）** | Flash **1,176,749 B / 89%**；RAM **100,140 B / 30%**；产物 `firmware/_build_v0938/DWGC_Joystick_v0938.bin` |
 
 ## 7. 已知限制
 
@@ -174,11 +187,11 @@ python tools/serial_bridge.py --port COMx      # 无 Qt SerialPort 时，串口�
 - **串口 CSV 是调试值，不等于对外值**：v0.9.2 起 CSV 打滤波原始值 `s.x..s.trig`，不经过断线回中；`rx..rt` 才是 UDP/HID 的对外值。12-08 11:00—11:22 那批旧口径 CSV（`_t/serial_lj2.txt`、`_t/serial_rj4.txt`）五轴恒 0，不能当「摇杆没接」的证据，也不能引用其轴值。
 - **左摇杆的极值标定还没采到行程**：12-08 的 `e` 只采到 `# ext LX: span 102 mV`、`LY: 108 mV`（阈值 200 mV），退回标称 0/3100；同一天的扫描里左摇杆能到 ±2000，说明行程存在、是标定步骤没抓住，需重做。
 - 截至 2026-12-12：左右摇杆、扳机、电量分压、三只按键、**OLED（GPIO8/9）与 WS2812 均已上板确认并正常工作**；六路模拟 + I2C + 三键 + 原生 USB 全链路可用。
-- 云端（OneNET）只作配置档案托管：一条属性 `cfg_archive`（184 位 hex = 92 B 带 CRC16）承载整份快照，串口 `E` 导出、平台下发即换机恢复（**12-14 实测导出 143 ms、空板恢复 6.9 s**）。实时链路仍走局域网 UDP。**升级包/OTA 不做**（不在任务书七项内）；**M32 手机端未启动**。另注：连云时是 APSTA，AP 信道会跟随所连热点，验收固件须 `-DONENET_ENABLE=0`。
-- **指标基数 31 项**（12-13 按用户决定删去 M25「20 组偏移 ≥80%」与 M31「结构尺寸/重量」，12-14 已从量化书表1 删除这两行，表1 现为 31 项）：**25 达标 / 4 未达（M1 M12 M14 M23）/ 1 部分（M28）/ 0 未测 / 1 未启动（M32）**，逐项见 `docs/验收规格台账.md`。M28 的深睡唤醒 837 ms 与「休眠 ≤50 mW 子项已删」按台账写法处理。
-- **版本号已升到 v0.9.30（12-14 夜）**：`.ino` 头部、横幅、OLED 三处统一，随「体感通道 + 四套参数档案」一起发布；`ONENET_ENABLE` 默认仍是 1，**验收固件仍须 `-DONENET_ENABLE=0` 单编**（APSTA 会跟随热点信道，影响 M2/M14 类测试）。
-- **板卡选项硬性要求（12-14 踩坑）**：必须 `USBMode=tinyusb`（USB-OTG）+ `CDCOnBoot=Enabled`。误设 `hwcdc`（硬件 CDC+JTAG）时固件只会枚举出手柄、**一个 COM 口都没有**（缺陷 D6），而且编译体积会虚高约 5 KB。
-- **体感通道已有代码、没有硬件**：MPU6050/GY-521 尚未采购，`y` 命令目前会走「悬空判定」分支并打印原因（缺陷 D7 加固后）；四套档案 `1..4`/`W`/`P` 可立即演练。
+- 云端（OneNET）现在承担三件事：①**当前生效档案** `cfg_archive`（184 位 hex = 92 B 带 CRC16，串口 `E` 导出、平台下发即换机恢复，12-14 实测导出 143 ms、空板恢复 6.9 s）；②**四套命名档案** `cfg_p1..cfg_p4` + `cfg_type`（串口 `F` 一次推四套，12-15 实测 923 B / code 200）；③**升级包元信息与 OTA**（`ota_url/ota_size/ota_crc/ota_cmd/ota_state`，12-15 实测升级成功、错 CRC 不切换、串口 `R` 回退成功）。**升级包本身托管在电脑的静态 HTTP 服务**——OneNET 个人版没有文件存储，报告不得写「升级包存在平台上」。实时链路仍走局域网 UDP。另注：连云时是 APSTA，AP 信道会跟随所连热点，验收固件须 `-DONENET_ENABLE=0`。
+- **指标基数 31 项**（12-13 按用户决定删去 M25「20 组偏移 ≥80%」与 M31「结构尺寸/重量」，12-14 已从量化书表1 删除这两行，表1 现为 31 项）：**25 达标 / 4 未达（M1 M12 M14 M23）/ 1 部分（M28）/ 0 未测 / 1 进行中（M32）**，逐项见 `docs/验收规格台账.md`。M28 的深睡唤醒 837 ms 与「休眠 ≤50 mW 子项已删」按台账写法处理。
+- **版本号已到 v0.9.38（12-15 夜）**：`.ino` 头部、横幅、OLED 三处统一，新增手机端 `0xA8/0xA9` 参数协议与客户端补发。板上当前跑 **v0.9.36**（`R` 回退后停在上一槽的最后成功版本，逻辑与 v0.9.35 相同，OTA 三段实测就是用它做的）；v0.9.38 需重新烧录后才能与手机端联调。`ONENET_ENABLE` 默认仍是 1，**验收固件仍须 `-DONENET_ENABLE=0` 单编**（APSTA 会跟随热点信道，影响 M2/M14 类测试）。
+- **板卡选项硬性要求**：必须 `USBMode=default`（即 IDE 里的 USB-OTG/TinyUSB）+ `CDCOnBoot=cdc`。误设 `hwcdc`（硬件 CDC+JTAG）时固件只会枚举出手柄、**一个 COM 口都没有**（缺陷 D6）。12-13 那条「CDCOnBoot 必须 default，用 cdc 没输出」是针对 CH343 口的老观察，12-15 用原生 USB 复核：`cdc` 正常出 COM 口与日志。
+- **体感通道已有代码、没有硬件**：MPU6050/GY-521 已于 12-15 晚购买，待接线实测，`y` 命令目前会走「悬空判定」分支并打印原因（缺陷 D7 加固后）；四套档案 `1..4`/`W`/`P`/`F` 已实机演练通过。
 
 ## 8. 说明
 

@@ -1,0 +1,14 @@
+-I
+D:/DWGC/android/build-android
+-I
+D:/DWGC/android/build-android/DWGC_Mobile
+-I
+D:/DWGC/android/build-android
+-I
+D:/QT/6.10.3/android_arm64_v8a/qml
+--resource
+D:/DWGC/android/build-android/.qt/rcc/qmake_DWGC_Mobile.qrc
+--resource
+D:/DWGC/android/build-android/.qt/rcc/appDWGC_Mobile_raw_qml_0.qrc
+--module
+DWGC_Mobile

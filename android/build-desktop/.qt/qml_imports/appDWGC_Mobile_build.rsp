@@ -1,0 +1,14 @@
+-rootPath
+D:/DWGC/android/DWGC_Mobile
+-cmake-output
+-output-file
+D:/DWGC/android/build-desktop/.qt/qml_imports/appDWGC_Mobile_build.cmake
+-importPath
+D:/DWGC/android/build-desktop
+-importPath
+D:/DWGC/android/build-desktop/DWGC_Mobile
+-importPath
+D:/QT/6.10.3/mingw_64/qml
+-qrcFiles
+D:/DWGC/android/build-desktop/.qt/rcc/qmake_DWGC_Mobile.qrc
+D:/DWGC/android/build-desktop/.qt/rcc/appDWGC_Mobile_raw_qml_0.qrc

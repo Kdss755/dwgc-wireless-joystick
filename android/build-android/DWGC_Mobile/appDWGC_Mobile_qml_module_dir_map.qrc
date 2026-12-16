@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/">
+    <file alias="/qt/qml/DWGC_Mobile">D:/DWGC/android/build-android/DWGC_Mobile</file>
+
+  </qresource>
+</RCC>

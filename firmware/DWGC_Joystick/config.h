@@ -186,7 +186,8 @@
 #define ONENET_POLL_MS  200    // 主循环多久跑一次 mqtt.loop()
 #define ONENET_RETRY_MS 5000   // 连不上时的重试间隔
 #define ONENET_BUF_SIZE 1400    // v0.9.32：一条消息要装 fw_ver + 最多 4×184 hex（约 900 B）
-#define FW_VERSION      "v0.9.34"   // 上报到物模型 fw_ver，同时用于 OTA 比对
+#define FW_VERSION      "v0.9.38"   // 上报到物模型 fw_ver，同时用于 OTA 比对
+#define FW_VER_NUM      938         // 手机端 0xA9 参数应答里的版本号：9*100+38
 
 // —— 报文格式（小端，定长 16 B）——
 // magic(1) id(1) seq(2) x(2) y(2) x2(2) y2(2) trig(2) buttons(1) vbat(1)
@@ -210,6 +211,8 @@
 //   ② 从没收到过 ack（例如只跑 tools/udp_recv.py 收包）：退回「无客户端 + 3 s」判据。
 //      这条兜底保证老上位机不会因为不发 ack 就被判成断线、轴值全变 0。
 #define ACK_MAGIC           0xA7
+#define PARAM_REQ_MAGIC     0xA8    // 手机端参数请求
+#define PARAM_RSP_MAGIC     0xA9    // 设备参数应答
 // 2026-12-13：M15 精确实测 338 ms（停 ack 后回中），超 ≤300 ms 判据 38 ms。
 //   根因是 300 ms 超时 + 100 ms 轮询量化 = 理论最坏 400 ms。
 //   改为 200 ms 超时 + 50 ms 轮询 = 最坏 250 ms，留 50 ms 余量。

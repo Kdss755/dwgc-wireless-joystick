@@ -1,8 +1,19 @@
 #include <Arduino.h>
 #line 1 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.34
+// 无线体感游戏摇杆系统 —— 固件 v0.9.38
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
+//
+// v0.9.35 的改动（2026-12-15，任务书 2(4) 下半段：升级包与异常回退）：
+//   ① 物模型新增 ota_url / ota_size / ota_crc / ota_cmd（rw）+ ota_state（r）。
+//   ② 云端下发 url+size+crc 元信息，再下发 ota_cmd=1 触发；OTA 跑在独立任务里，
+//      主循环与 200 Hz 采样不受影响。
+//   ③ 升级包写进**另一个** app 槽（分区表本来就是 otadata + ota_0/ota_1 双槽），
+//      边收边算 CRC32；长度或 CRC 不符就 Update.abort()、**不切换启动分区**，
+//      老固件照常跑 —— 这就是"升级异常回退"的自动那一半。
+//   ④ 全对才 Update.end(true) 置启动分区并重启，重启后 fw_ver 自动报到新版本。
+//   ⑤ 串口新增 R：手动把启动分区切到另一个槽再重启（升级后跑不顺时用）。
+//   ⑥ `i` 补打 STA IP 与 MQTT 状态——原来只打 softAPIP（恒 192.168.4.1），会误判"没联网"。
 //
 // v0.9.34 的改动（2026-12-15，修「四套只能存一套」的设计缺陷）：1-4 撞到空槽时不再拒绝，
 //   而是把该槽设成目标套（参数不动），接着 W 就能把当前参数存进去。
@@ -279,6 +290,10 @@
 
 #if ONENET_ENABLE
 #include <PubSubClient.h>   // v0.9.28：M33 档案云端托管，默认关，-DONENET_ENABLE=1 才编进来
+#include <HTTPClient.h>      // v0.9.35：OTA 拉升级包
+#include <Update.h>          // v0.9.35：写另一个 app 分区
+#include "esp_rom_crc.h"     // v0.9.35：边收边算 CRC32
+#include "esp_ota_ops.h"     // v0.9.35：切启动分区 / 手动回退
 #endif
 
 // ---------------- 报文结构（必须与上位机一致，按字节对齐） ----------------
@@ -364,111 +379,119 @@ bool csvOn = true;
 // ADC 抗串扰：同一通道连读 3 次，前两次用于给采样保持电容充电，只取最后一次。
 // 摇杆是 10 kΩ 电位器，源阻抗高，单次采样窗口内电容充不满，会把上一通道的电压带进来。
 // 连读 3 次相当于给电容多两个采样周期，可显著压低跨通道串扰（代价：单路耗时约×3）。
-#line 365 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 380 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static float readMvStable(uint8_t pin);
-#line 378 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 393 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static uint8_t readButtons();
-#line 405 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 420 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void trackExtremes();
-#line 444 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 459 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void onSampleTimer(void *arg);
-#line 611 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 637 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void zeroBaseSnapshot();
-#line 665 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 691 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static uint16_t crc16_ccitt(const uint8_t *p, size_t n);
-#line 678 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 704 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static uint16_t blobCrc(const void *raw);
-#line 684 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 710 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void fillBlob(void *raw);
-#line 716 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 742 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool calSane(const void *raw);
-#line 730 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 756 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool centersOk(float lx, float ly, float rx, float ry, float t);
-#line 739 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 765 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool readSlot(const char *key, void *outRaw);
-#line 755 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 781 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void saveParams();
-#line 801 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 827 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void applyBlob(const void *raw, bool persist);
-#line 831 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 857 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool loadParams();
-#line 863 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
-static const char * profileName(uint8_t n);
-#line 874 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
-static const char * cfgTypeStr();
-#line 883 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
-static void profileTypeStore(uint8_t t);
 #line 889 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+static const char * profileName(uint8_t n);
+#line 900 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+static const char * cfgTypeStr();
+#line 909 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+static void profileTypeStore(uint8_t t);
+#line 915 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void profileTypeRestore();
-#line 896 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 922 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static const char * profileKey(uint8_t n);
-#line 902 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 928 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void profileStoreIdx(uint8_t n);
-#line 910 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 936 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void profileRestoreIdx();
-#line 918 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 944 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool profileSave(uint8_t n);
-#line 951 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 977 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool profileLoad(uint8_t n);
-#line 979 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1109 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void profileList();
-#line 1009 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1139 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool mpuRegWrite(uint8_t reg, uint8_t val);
-#line 1016 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1146 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool vibeBegin();
-#line 1071 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1201 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void vibeUpdate(uint32_t mnow);
-#line 1147 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1277 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void vibePrint();
-#line 1161 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1291 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void purgeWifiNvs();
-#line 1181 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1311 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void applyExtremes();
-#line 1215 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1345 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void oledBegin();
-#line 1237 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1367 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static uint8_t batPercent();
-#line 1253 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1383 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void oledDraw();
-#line 1306 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1436 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void oledTask(void *arg);
-#line 1317 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1447 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void doDeepSleep();
-#line 1344 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1474 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void ledUpdate();
-#line 1366 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1496 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void applyWifiProtocol();
-#line 1395 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1525 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static int onenetHexVal(char c);
-#line 1402 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1532 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void onenetToHex(const void *raw, char *out);
-#line 1412 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1542 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool onenetFromHex(const char *hex, size_t n, void *out);
-#line 1426 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1556 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool blobAcceptable(const void *raw, const char *tag);
-#line 1441 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1571 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool onenetWriteBlob(void *raw);
-#line 1466 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1596 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool onenetWriteProfile(uint8_t n, void *raw);
-#line 1484 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1614 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void onenetPublishArchive();
-#line 1527 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1657 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void onenetReply(const char *id);
-#line 1535 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1665 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void onenetPublishProfiles();
-#line 1565 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1695 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static bool onenetFindStr(const char *rx, const char *key, const char **out, size_t *olen);
-#line 1593 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1723 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+static bool onenetFindNum(const char *rx, const char *key, long *out);
+#line 1762 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+static void otaSetMsg(uint8_t st, const char *m);
+#line 1769 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+static void otaPublishState();
+#line 1777 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+static void otaTask(void *arg);
+#line 1848 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void onenetOnMessage(char *topic, uint8_t *pl, unsigned int len);
-#line 1659 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1932 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void onenetBegin();
-#line 1670 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1943 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static void onenetLoop(uint32_t nowMs);
-#line 1700 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 1981 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 void setup();
-#line 1891 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 2172 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 void loop();
-#line 365 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
+#line 380 "D:\\DWGC\\firmware\\DWGC_Joystick\\DWGC_Joystick.ino"
 static inline float readMvStable(uint8_t pin) {
   (void)analogReadMilliVolts(pin);
   (void)analogReadMilliVolts(pin);
@@ -695,6 +718,17 @@ static volatile uint32_t g_lastLinkMs = 0;    // 上次判定"有客户端"的�
 static volatile uint32_t g_lastAckMs = 0;     // 最近一次收到上位机 ack 的时刻（判据①）
 static volatile uint8_t g_ackSeen = 0;        // 1 = 本局上位机发过 ack，此后以 ack 判链路
 static volatile uint32_t g_ackCnt = 0;        // 累计收到的 ack 数，串口统计行用来确认上位机版本
+// v0.9.38：手机端（M32）接入。固件原来只会把数据/心跳单播给 HOST_IP，
+// 手机拿不到实时帧；这里记住最近发过包的客户端地址，5 s 内有效，
+// 数据帧与心跳同时给它补一份（与 HOST_IP 相同则不重复发）。
+static IPAddress g_peerIp(0, 0, 0, 0);
+static uint16_t g_peerPort = 0;
+static uint32_t g_peerMs = 0;
+#define PEER_TIMEOUT_MS 5000
+
+static void udpSendTelemetry(const void *p, size_t n);
+static void paramReply(IPAddress ip, uint16_t port, uint8_t seq, uint8_t field, uint16_t val, uint8_t result);
+static void handleParamReq(const uint8_t *d, int n, IPAddress ip, uint16_t port);
 static volatile uint8_t g_linkLost = 0;       // 1 = 断线，数据帧轴值回中
 static volatile uint32_t g_lastClientMs = 0;  // 最近一次有客户端在线的时刻（决定发送周期）
 static volatile uint32_t g_txStall = 0;       // endPacket 阻塞超过 TX_STALL_LOG_US 的次数
@@ -1083,6 +1117,110 @@ static bool profileLoad(uint8_t n) {
   return true;
 }
 
+// ---------------- 手机端参数协议（v0.9.38，M32） ----------------
+// 0xA8 请求 / 0xA9 应答，都是 8 B 定长：
+//   A8: magic seq cmd field valL valH rsv rsv   cmd 0=读 1=写
+//   A9: magic seq field valL valH result rsv rsv
+// result: 0=OK 1=字段不存在 2=值越界 3=档案为空
+// 字段：1=摇杆死区mV 2=输出模式 3=供电轨mV 4=当前档案 6=固件版本号(9*100+38)
+static void udpSendTelemetry(const void *p, size_t n) {
+  udp.beginPacket(HOST_IP, UDP_PORT);
+  udp.write((const uint8_t *)p, n);
+  udp.endPacket();
+
+  if (g_peerPort != 0 && (uint32_t)(millis() - g_peerMs) < PEER_TIMEOUT_MS) {
+    IPAddress host;
+    host.fromString(HOST_IP);
+    if (!(g_peerIp == host && g_peerPort == UDP_PORT)) {
+      udp.beginPacket(g_peerIp, g_peerPort);
+      udp.write((const uint8_t *)p, n);
+      udp.endPacket();
+    }
+  }
+}
+
+static void paramReply(IPAddress ip, uint16_t port, uint8_t seq, uint8_t field, uint16_t val, uint8_t result) {
+  uint8_t r[8];
+  r[0] = PARAM_RSP_MAGIC;
+  r[1] = seq;
+  r[2] = field;
+  r[3] = (uint8_t)(val & 0xFF);
+  r[4] = (uint8_t)(val >> 8);
+  r[5] = result;
+  r[6] = 0;
+  r[7] = 0;
+  udp.beginPacket(ip, port);
+  udp.write(r, sizeof(r));
+  udp.endPacket();
+}
+
+static void handleParamReq(const uint8_t *d, int n, IPAddress ip, uint16_t port) {
+  if (n < 6) return;
+  const uint8_t seq = d[1];
+  const uint8_t cmd = d[2];
+  const uint8_t field = d[3];
+  const uint16_t val = (uint16_t)d[4] | ((uint16_t)d[5] << 8);
+
+  uint8_t res = 0;
+  uint16_t out = 0;
+
+  if (cmd == 0) {                       // 读
+    switch (field) {
+      case 1: out = (uint16_t)(g_cfg.joy_deadzone_mv + 0.5f); break;
+      case 2: out = (uint16_t)g_outMode; break;
+      case 3: {
+        float r = g_railMv;
+        out = (uint16_t)(r < 0 ? 0 : (r > 65535 ? 65535 : r + 0.5f));
+        break;
+      }
+      case 4: out = g_profIdx; break;
+      case 6: out = FW_VER_NUM; break;
+      default: res = 1; break;
+    }
+  } else if (cmd == 1) {                // 写
+    switch (field) {
+      case 1:
+        if (val < 10 || val > 400) {
+          res = 2;
+        } else {
+          g_cfg.joy_deadzone_mv = (float)val;
+          saveParams();
+          out = val;
+        }
+        break;
+      case 2:
+        if (val > 2) {
+          res = 2;
+        } else {
+          g_outMode = (uint8_t)val;
+          saveParams();
+          out = g_outMode;
+        }
+        break;
+      case 4:
+        if (val < 1 || val > PROFILE_N) {
+          res = 2;
+        } else if (!profileLoad((uint8_t)val)) {
+          res = 3;                      // 空槽：只改了目标套，参数没动
+          out = g_profIdx;
+        } else {
+          out = g_profIdx;
+        }
+        break;
+      default: res = 1; break;
+    }
+  } else {
+    res = 1;
+  }
+
+  paramReply(ip, port, seq, field, out, res);
+  if (cmd == 1 || res != 0) {
+    Serial.printf("# app: %s field=%u val=%u -> res=%u out=%u\r\n",
+                  cmd == 0 ? "get" : "set", (unsigned)field, (unsigned)val,
+                  (unsigned)res, (unsigned)out);
+  }
+}
+
 static void profileList() {
   Serial.printf("# prof: current=%u of %d\r\n", (unsigned)g_profIdx, PROFILE_N);
   for (uint8_t i = 1; i <= PROFILE_N; i++) {
@@ -1330,7 +1468,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.34");
+  g_oled.println("DWGC joystick v0.9.38");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -1375,7 +1513,7 @@ static void oledDraw() {
   const char *md = (g_outMode == OUT_HID)   ? "HID "
                    : (g_outMode == OUT_UDP) ? "UDP "
                                             : "BOTH";
-  g_oled.printf("DWGC v0.9.34 out=%s\n", md);
+  g_oled.printf("DWGC v0.9.38 out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -1696,6 +1834,131 @@ static bool onenetFindStr(const char *rx, const char *key, const char **out, siz
   return true;
 }
 
+// v0.9.35：同上，但取数字（可带引号、也可以是 {"value":123}）
+static bool onenetFindNum(const char *rx, const char *key, long *out) {
+  char pat[24];
+  snprintf(pat, sizeof(pat), "\"%s\"", key);
+  const char *p = strstr(rx, pat);
+  if (!p) return false;
+  const char *c = strchr(p + strlen(pat), ':');
+  if (!c) return false;
+  const char *s = c + 1;
+  while (*s == ' ' || *s == '\t') s++;
+  if (*s == '{') {
+    const char *v = strstr(s, "\"value\"");
+    if (!v) return false;
+    const char *q = strchr(v + 7, ':');
+    if (!q) return false;
+    s = q + 1;
+    while (*s == ' ' || *s == '\t') s++;
+  }
+  if (*s == '"') s++;
+  if (!*s) return false;
+  *out = strtol(s, NULL, 10);
+  return true;
+}
+
+// ---------------- OTA 升级（v0.9.35）----------------
+// 流程：云端下发 ota_url / ota_size / ota_crc（十进制或 0x 十六进制的 CRC32）→ 再下发 ota_cmd=1 触发。
+//       任务里 HTTP 拉 bin → 写进**另一个** app 分区（Update 自动挑）→ 边收边算 CRC32 →
+//       长度或 CRC 不对就 Update.abort()，**不切换启动分区**，老固件继续跑；
+//       全对才 Update.end(true) 置启动分区并重启，重启后 fw_ver 上报新版本。
+// 回退：串口 R = 把启动分区切到另一个槽再重启（换机/升级出问题时用）。
+#if ONENET_ENABLE
+static char g_otaUrl[256] = {0};
+static uint32_t g_otaSize = 0;
+static uint32_t g_otaCrc = 0;
+static volatile bool g_otaReq = false;
+static volatile bool g_otaRunning = false;
+static volatile uint8_t g_otaState = 0;     // 0 空闲 1 进行 2 成功 3 下载失败 4 长度不符 5 CRC 不符 6 镜像/写失败
+static char g_otaMsg[48] = "idle";
+static volatile bool g_otaDirty = false;
+
+static void otaSetMsg(uint8_t st, const char *m) {
+  g_otaState = st;
+  snprintf(g_otaMsg, sizeof(g_otaMsg), "%s", m);
+  g_otaDirty = true;
+  Serial.printf("# ota: %s\n", m);
+}
+
+static void otaPublishState() {
+  static char pay[160];
+  snprintf(pay, sizeof(pay),
+           "{\"id\":\"%u\",\"version\":\"1.0\",\"params\":{\"ota_state\":{\"value\":\"%s\"}}}",
+           (unsigned)g_mqttId++, g_otaMsg);
+  g_mqtt.publish(ONENET_T_POST, pay);
+}
+
+static void otaTask(void *arg) {
+  (void)arg;
+  g_otaRunning = true;
+  otaSetMsg(1, "downloading");
+  if (!g_otaUrl[0]) { otaSetMsg(3, "no url"); goto done; }
+  {
+    HTTPClient http;
+    http.setTimeout(20000);
+    if (!http.begin(g_otaUrl)) { otaSetMsg(3, "http begin fail"); goto done; }
+    int code = http.GET();
+    if (code != 200) {
+      char m[40]; snprintf(m, sizeof(m), "http %d", code);
+      otaSetMsg(3, m); http.end(); goto done;
+    }
+    int len = http.getSize();
+    uint32_t expect = g_otaSize ? g_otaSize : (uint32_t)len;
+    if (expect == 0 || (len > 0 && (uint32_t)len != expect)) {
+      char m[40]; snprintf(m, sizeof(m), "size %ld != %lu", (long)len, (unsigned long)expect);
+      otaSetMsg(4, m); http.end(); goto done;
+    }
+    if (!Update.begin(expect)) {
+      char m[40]; snprintf(m, sizeof(m), "begin err=%u", (unsigned)Update.getError());
+      otaSetMsg(6, m); http.end(); goto done;
+    }
+    WiFiClient *st = http.getStreamPtr();
+    uint32_t crc = 0, got = 0;
+    uint8_t buf[1024];
+    while (got < expect) {
+      size_t avail = st->available();
+      if (!avail) {
+        if (!http.connected()) break;
+        vTaskDelay(pdMS_TO_TICKS(5));
+        continue;
+      }
+      size_t want = expect - got;
+      if (want > sizeof(buf)) want = sizeof(buf);
+      if (avail < want) want = avail;
+      int n = st->readBytes(buf, want);
+      if (n <= 0) break;
+      if (Update.write(buf, (size_t)n) != (size_t)n) { otaSetMsg(6, "write fail"); break; }
+      crc = esp_rom_crc32_le(crc, buf, (uint32_t)n);
+      got += (uint32_t)n;
+    }
+    http.end();
+    if (got != expect) {
+      Update.abort();
+      char m[40]; snprintf(m, sizeof(m), "short %lu/%lu", (unsigned long)got, (unsigned long)expect);
+      otaSetMsg(4, m); goto done;
+    }
+    if (g_otaCrc && crc != g_otaCrc) {
+      Update.abort();     // 关键：不切换分区，老固件继续跑
+      char m[40]; snprintf(m, sizeof(m), "crc %08lX!=%08lX", (unsigned long)crc, (unsigned long)g_otaCrc);
+      otaSetMsg(5, m); goto done;
+    }
+    if (!Update.end(true)) {
+      char m[40]; snprintf(m, sizeof(m), "end err=%u", (unsigned)Update.getError());
+      Update.abort(); otaSetMsg(6, m); goto done;
+    }
+  }
+  otaSetMsg(2, "ok, rebooting");
+  vTaskDelay(pdMS_TO_TICKS(1500));   // 给 ota_state 上报留时间
+  ESP.restart();
+
+done:
+  g_otaRunning = false;
+  g_otaReq = false;
+  vTaskDelete(NULL);
+}
+#endif  // ONENET_ENABLE
+
 // 收到属性设置下发：抓 cfg_archive 的 value（hex），写 NVS 后重启
 static void onenetOnMessage(char *topic, uint8_t *pl, unsigned int len) {
   static char rx[1200];   // v0.9.32：四套一起下发约 900 B，384 不够
@@ -1726,7 +1989,7 @@ static void onenetOnMessage(char *topic, uint8_t *pl, unsigned int len) {
     id[k] = 0;
   }
 
-  bool any = false, needRestart = false;
+  bool any = false, needRestart = false, sawOta = false;
   const char *s = NULL;
   size_t hn = 0;
   ParamBlob b;
@@ -1749,6 +2012,24 @@ static void onenetOnMessage(char *topic, uint8_t *pl, unsigned int len) {
     }
     if (onenetWriteProfile(i, &b)) any = true;
   }
+
+  // v0.9.35：OTA 元信息。顺序无所谓，但只有 ota_cmd=1 那一下才真开始下载。
+  if (onenetFindStr(rx, "ota_url", &s, &hn)) {
+    size_t k = hn < sizeof(g_otaUrl) - 1 ? hn : sizeof(g_otaUrl) - 1;
+    if (k > 0) { memcpy(g_otaUrl, s, k); g_otaUrl[k] = 0; sawOta = true; }
+    Serial.printf("# onenet: ota_url=%s\n", g_otaUrl);
+  }
+  long v = 0;
+  if (onenetFindNum(rx, "ota_size", &v)) { g_otaSize = (uint32_t)v; sawOta = true; Serial.printf("# onenet: ota_size=%lu\n", (unsigned long)g_otaSize); }
+  if (onenetFindNum(rx, "ota_crc", &v)) { g_otaCrc = (uint32_t)v; sawOta = true; Serial.printf("# onenet: ota_crc=%08lX\n", (unsigned long)g_otaCrc); }
+  if (onenetFindNum(rx, "ota_cmd", &v)) {
+    sawOta = true;
+    if (v == 1) {
+      if (g_otaRunning) { Serial.println("# ota: busy, ignored"); }
+      else { g_otaReq = true; Serial.printf("# ota: requested, %lu B from %s\n", (unsigned long)g_otaSize, g_otaUrl); }
+    }
+  }
+  if (sawOta) any = true;
 
   if (!any) { Serial.println("# onenet: nothing applicable in payload, ignored"); return; }
 
@@ -1801,6 +2082,14 @@ static void onenetLoop(uint32_t nowMs) {
     Serial.println("# onenet: export ack timeout (>5000 ms)");
   }
   g_mqtt.loop();
+
+  // v0.9.35：OTA 状态变了就上报（在 loop 里发，PubSubClient 不是线程安全的）
+  if (g_otaDirty) { g_otaDirty = false; otaPublishState(); }
+  // 收到 ota_cmd=1 就起一个独立任务去下载，别把主循环卡死（采样还在 200 Hz 跑）
+  if (g_otaReq && !g_otaRunning) {
+    if (xTaskCreatePinnedToCore(otaTask, "ota", 8192, NULL, 1, NULL, 0) != pdPASS)
+      Serial.println("# ota: task create failed");
+  }
 }
 #endif  // ONENET_ENABLE
 
@@ -1973,7 +2262,7 @@ void setup() {
 
   // v0.9.13：横幅再带回 idle=，待机总开关是开着还是关着一眼可见
   // （1 = 30 s 进待机、15 min 深度休眠；串口 s 可切）。
-  Serial.printf("# DWGC joystick v0.9.34 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
+  Serial.printf("# DWGC joystick v0.9.38 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS,
                 js_group_delay_ms(g_alpha, (float)SAMPLE_HZ),
                 g_cfg.trig_invert, g_cfg.axis_inv, g_idleEn, g_autoZeroEn,
@@ -2080,9 +2369,7 @@ void loop() {
         // 阻塞本身取消不掉，但至少要能被统计出来（串口 hz 行的 stall / stallmax），
         // 而不是像 v0.9.6 那样只表现为 seq 停滞、被上位机误记成丢包。
         uint32_t tTx = micros();
-        udp.beginPacket(HOST_IP, UDP_PORT);
-        udp.write((uint8_t *)&pkt, PACKET_SIZE);
-        udp.endPacket();
+        udpSendTelemetry(&pkt, PACKET_SIZE);
         g_txCnt++;  // 只统计真的发出去了的帧，M2 由此可自证
 
         // v0.9.18：这一帧把按键新状态带出去了，结算 M11 时延
@@ -2177,9 +2464,7 @@ void loop() {
     hb.flags = 0;
     hb.rsv = 0;
     if (!g_standby && g_outMode != OUT_HID) {
-      udp.beginPacket(HOST_IP, UDP_PORT);
-      udp.write((uint8_t *)&hb, HB_SIZE);
-      udp.endPacket();
+      udpSendTelemetry(&hb, HB_SIZE);
       // v0.9.16：记下"这一帧真的发出去了"的时刻，ack 回来时算往返。
       // 放在 endPacket 之后而不是之前：endPacket 本身可能阻塞（stall 统计就是抓它），
       // 记在之前会把阻塞时间算进 RTT，虚高且不稳定。
@@ -2195,6 +2480,17 @@ void loop() {
   while (udp.parsePacket() > 0) {
     uint8_t rxbuf[8];
     int rn = udp.read(rxbuf, sizeof(rxbuf));
+
+    // v0.9.38：任何来自客户端的包都刷新"手机/上位机地址"。
+    // 固件之后把 0xA5/0xA6 同时补发给它，手机端才能看到实时轴值与心跳。
+    IPAddress rip = udp.remoteIP();
+    uint16_t rport = udp.remotePort();
+    if (rn > 0 && rip != IPAddress(0, 0, 0, 0)) {
+      g_peerIp = rip;
+      g_peerPort = rport;
+      g_peerMs = millis();
+    }
+
     if (rn >= 2 && rxbuf[0] == ACK_MAGIC) {
       g_lastAckMs = millis();
       g_ackSeen = 1;
@@ -2214,6 +2510,9 @@ void loop() {
                         (unsigned long)(rtt / 1000UL), (unsigned long)(rtt % 1000UL));
         }
       }
+    } else if (rn >= 6 && rxbuf[0] == PARAM_REQ_MAGIC) {
+      // 手机端的读/写参数请求；应答直接回给请求方地址
+      handleParamReq(rxbuf, rn, rip, rport);
     }
   }
 
@@ -2522,10 +2821,20 @@ void loop() {
       csvOn = !csvOn;
       Serial.printf("# csv=%s\r\n", csvOn ? "on" : "off");
     } else if (c == 'i') {
-      Serial.printf("# IP=%s clients=%d heap=%lu\r\n",
+      // v0.9.35：原来只打 softAPIP（恒 192.168.4.1），看不出 STA 到底连没连上热点，
+      // 12-15 就因此误判过"没联网"。现在把 STA 的 IP 与 MQTT 状态一起打。
+      char sta[20] = "-";
+      int st = WiFi.status();
+      if (st == WL_CONNECTED) snprintf(sta, sizeof(sta), "%s", WiFi.localIP().toString().c_str());
+      int mq = 0;
+      #if ONENET_ENABLE
+      mq = g_mqttUp;
+      #endif
+      Serial.printf("# IP=%s clients=%d heap=%lu | sta=%s(%d) mqtt=%d\r\n",
                     WiFi.softAPIP().toString().c_str(),
                     WiFi.softAPgetStationNum(),
-                    (unsigned long)ESP.getFreeHeap());
+                    (unsigned long)ESP.getFreeHeap(),
+                    sta, st, mq);
     } else if (c == 'w') {
       // v0.9.4：AP 重试 + 状态回读。若启动时 softap=0（射频没起），
       // 敲一次 w 当场重试，不必拔电重启；重试成功即刻开始发信标。
@@ -2633,6 +2942,27 @@ void loop() {
     // v0.9.32：四套档案一起上云（cfg_p1..cfg_p4 + fw_ver）。大写 F，别和小写 f 混。
     onenetPublishProfiles();
   #endif
+  } else if (c == 'R') {
+    // v0.9.35：手动回退——把启动分区切到另一个 app 槽再重启。
+    // 升级后跑不顺、或想退回上一版时用；两个槽都在 1.25 MB 内，新老固件各占一个。
+    const esp_partition_t *cur = esp_ota_get_running_partition();
+    const esp_partition_t *a0 = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_0, NULL);
+    const esp_partition_t *a1 = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_1, NULL);
+    const esp_partition_t *oth = (cur && a0 && cur->address == a0->address) ? a1 : a0;
+    if (!cur || !oth) {
+      Serial.println("# ota: 分区表里没有另一个 app 槽，无法回退");
+    } else {
+      uint8_t magic = 0;
+      esp_partition_read(oth, 0, &magic, 1);
+      if (magic != 0xE9) {
+        Serial.printf("# ota: 另一个槽(%s)首字节 0x%02X 不是镜像，回退会变砖，已拒绝\n",
+                      oth->label, magic);
+      } else {
+        esp_err_t e = esp_ota_set_boot_partition(oth);
+        Serial.printf("# ota: boot -> %s (%s), restarting\n", oth->label, e == ESP_OK ? "ok" : "fail");
+        if (e == ESP_OK) { delay(300); ESP.restart(); }
+      }
+    }
   } else if (c == 'x') {
       // v0.9.30：M8 阶跃自测。向 LX 注入 1650→2650 mV 理想阶跃，200 Hz 逐拍吐
       // "STEP,el_us,raw,filt"，10 s 自动结束。判的是**群延迟**，不是时间常数 τ。

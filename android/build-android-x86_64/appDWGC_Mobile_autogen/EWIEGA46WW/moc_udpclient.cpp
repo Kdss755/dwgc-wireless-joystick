@@ -1,0 +1,281 @@
+/****************************************************************************
+** Meta object code from reading C++ file 'udpclient.h'
+**
+** Created by: The Qt Meta Object Compiler version 69 (Qt 6.10.3)
+**
+** WARNING! All changes made in this file will be lost!
+*****************************************************************************/
+
+#include "../../../DWGC_Mobile/udpclient.h"
+#include <QtCore/qmetatype.h>
+
+#include <QtCore/qtmochelpers.h>
+
+#include <memory>
+
+
+#include <QtCore/qxptype_traits.h>
+#if !defined(Q_MOC_OUTPUT_REVISION)
+#error "The header file 'udpclient.h' doesn't include <QObject>."
+#elif Q_MOC_OUTPUT_REVISION != 69
+#error "This file was generated using the moc from 6.10.3. It"
+#error "cannot be used with the include files from this version of Qt."
+#error "(The moc has changed too much.)"
+#endif
+
+#ifndef Q_CONSTINIT
+#define Q_CONSTINIT
+#endif
+
+QT_WARNING_PUSH
+QT_WARNING_DISABLE_DEPRECATED
+QT_WARNING_DISABLE_GCC("-Wuseless-cast")
+namespace {
+struct qt_meta_tag_ZN9UdpClientE_t {};
+} // unnamed namespace
+
+template <> constexpr inline auto UdpClient::qt_create_metaobjectdata<qt_meta_tag_ZN9UdpClientE_t>()
+{
+    namespace QMC = QtMocConstants;
+    QtMocHelpers::StringRefStorage qt_stringData {
+        "UdpClient",
+        "stateChanged",
+        "",
+        "logChanged",
+        "axesChanged",
+        "paramsChanged",
+        "rttChanged",
+        "onReadyRead",
+        "onPoll",
+        "start",
+        "ip",
+        "stop",
+        "refresh",
+        "setDeadzone",
+        "mv",
+        "setMode",
+        "mode",
+        "setProfile",
+        "n",
+        "connected",
+        "status",
+        "logText",
+        "x",
+        "y",
+        "x2",
+        "y2",
+        "trig",
+        "buttons",
+        "railMv",
+        "deadzone",
+        "profile",
+        "fwVer",
+        "rttMs"
+    };
+
+    QtMocHelpers::UintData qt_methods {
+        // Signal 'stateChanged'
+        QtMocHelpers::SignalData<void()>(1, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'logChanged'
+        QtMocHelpers::SignalData<void()>(3, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'axesChanged'
+        QtMocHelpers::SignalData<void()>(4, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'paramsChanged'
+        QtMocHelpers::SignalData<void()>(5, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'rttChanged'
+        QtMocHelpers::SignalData<void()>(6, 2, QMC::AccessPublic, QMetaType::Void),
+        // Slot 'onReadyRead'
+        QtMocHelpers::SlotData<void()>(7, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'onPoll'
+        QtMocHelpers::SlotData<void()>(8, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Method 'start'
+        QtMocHelpers::MethodData<void(const QString &)>(9, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::QString, 10 },
+        }}),
+        // Method 'stop'
+        QtMocHelpers::MethodData<void()>(11, 2, QMC::AccessPublic, QMetaType::Void),
+        // Method 'refresh'
+        QtMocHelpers::MethodData<void()>(12, 2, QMC::AccessPublic, QMetaType::Void),
+        // Method 'setDeadzone'
+        QtMocHelpers::MethodData<void(int)>(13, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Int, 14 },
+        }}),
+        // Method 'setMode'
+        QtMocHelpers::MethodData<void(int)>(15, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Int, 16 },
+        }}),
+        // Method 'setProfile'
+        QtMocHelpers::MethodData<void(int)>(17, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Int, 18 },
+        }}),
+    };
+    QtMocHelpers::UintData qt_properties {
+        // property 'connected'
+        QtMocHelpers::PropertyData<bool>(19, QMetaType::Bool, QMC::DefaultPropertyFlags, 0),
+        // property 'status'
+        QtMocHelpers::PropertyData<QString>(20, QMetaType::QString, QMC::DefaultPropertyFlags, 0),
+        // property 'logText'
+        QtMocHelpers::PropertyData<QString>(21, QMetaType::QString, QMC::DefaultPropertyFlags, 1),
+        // property 'x'
+        QtMocHelpers::PropertyData<int>(22, QMetaType::Int, QMC::DefaultPropertyFlags, 2),
+        // property 'y'
+        QtMocHelpers::PropertyData<int>(23, QMetaType::Int, QMC::DefaultPropertyFlags, 2),
+        // property 'x2'
+        QtMocHelpers::PropertyData<int>(24, QMetaType::Int, QMC::DefaultPropertyFlags, 2),
+        // property 'y2'
+        QtMocHelpers::PropertyData<int>(25, QMetaType::Int, QMC::DefaultPropertyFlags, 2),
+        // property 'trig'
+        QtMocHelpers::PropertyData<int>(26, QMetaType::Int, QMC::DefaultPropertyFlags, 2),
+        // property 'buttons'
+        QtMocHelpers::PropertyData<int>(27, QMetaType::Int, QMC::DefaultPropertyFlags, 2),
+        // property 'railMv'
+        QtMocHelpers::PropertyData<int>(28, QMetaType::Int, QMC::DefaultPropertyFlags, 3),
+        // property 'deadzone'
+        QtMocHelpers::PropertyData<int>(29, QMetaType::Int, QMC::DefaultPropertyFlags, 3),
+        // property 'mode'
+        QtMocHelpers::PropertyData<int>(16, QMetaType::Int, QMC::DefaultPropertyFlags, 3),
+        // property 'profile'
+        QtMocHelpers::PropertyData<int>(30, QMetaType::Int, QMC::DefaultPropertyFlags, 3),
+        // property 'fwVer'
+        QtMocHelpers::PropertyData<int>(31, QMetaType::Int, QMC::DefaultPropertyFlags, 3),
+        // property 'rttMs'
+        QtMocHelpers::PropertyData<int>(32, QMetaType::Int, QMC::DefaultPropertyFlags, 4),
+    };
+    QtMocHelpers::UintData qt_enums {
+    };
+    return QtMocHelpers::metaObjectData<UdpClient, qt_meta_tag_ZN9UdpClientE_t>(QMC::MetaObjectFlag{}, qt_stringData,
+            qt_methods, qt_properties, qt_enums);
+}
+Q_CONSTINIT const QMetaObject UdpClient::staticMetaObject = { {
+    QMetaObject::SuperData::link<QObject::staticMetaObject>(),
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN9UdpClientE_t>.stringdata,
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN9UdpClientE_t>.data,
+    qt_static_metacall,
+    nullptr,
+    qt_staticMetaObjectRelocatingContent<qt_meta_tag_ZN9UdpClientE_t>.metaTypes,
+    nullptr
+} };
+
+void UdpClient::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    auto *_t = static_cast<UdpClient *>(_o);
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        switch (_id) {
+        case 0: _t->stateChanged(); break;
+        case 1: _t->logChanged(); break;
+        case 2: _t->axesChanged(); break;
+        case 3: _t->paramsChanged(); break;
+        case 4: _t->rttChanged(); break;
+        case 5: _t->onReadyRead(); break;
+        case 6: _t->onPoll(); break;
+        case 7: _t->start((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1]))); break;
+        case 8: _t->stop(); break;
+        case 9: _t->refresh(); break;
+        case 10: _t->setDeadzone((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
+        case 11: _t->setMode((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
+        case 12: _t->setProfile((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
+        default: ;
+        }
+    }
+    if (_c == QMetaObject::IndexOfMethod) {
+        if (QtMocHelpers::indexOfMethod<void (UdpClient::*)()>(_a, &UdpClient::stateChanged, 0))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (UdpClient::*)()>(_a, &UdpClient::logChanged, 1))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (UdpClient::*)()>(_a, &UdpClient::axesChanged, 2))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (UdpClient::*)()>(_a, &UdpClient::paramsChanged, 3))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (UdpClient::*)()>(_a, &UdpClient::rttChanged, 4))
+            return;
+    }
+    if (_c == QMetaObject::ReadProperty) {
+        void *_v = _a[0];
+        switch (_id) {
+        case 0: *reinterpret_cast<bool*>(_v) = _t->connected(); break;
+        case 1: *reinterpret_cast<QString*>(_v) = _t->status(); break;
+        case 2: *reinterpret_cast<QString*>(_v) = _t->logText(); break;
+        case 3: *reinterpret_cast<int*>(_v) = _t->x(); break;
+        case 4: *reinterpret_cast<int*>(_v) = _t->y(); break;
+        case 5: *reinterpret_cast<int*>(_v) = _t->x2(); break;
+        case 6: *reinterpret_cast<int*>(_v) = _t->y2(); break;
+        case 7: *reinterpret_cast<int*>(_v) = _t->trig(); break;
+        case 8: *reinterpret_cast<int*>(_v) = _t->buttons(); break;
+        case 9: *reinterpret_cast<int*>(_v) = _t->railMv(); break;
+        case 10: *reinterpret_cast<int*>(_v) = _t->deadzone(); break;
+        case 11: *reinterpret_cast<int*>(_v) = _t->mode(); break;
+        case 12: *reinterpret_cast<int*>(_v) = _t->profile(); break;
+        case 13: *reinterpret_cast<int*>(_v) = _t->fwVer(); break;
+        case 14: *reinterpret_cast<int*>(_v) = _t->rttMs(); break;
+        default: break;
+        }
+    }
+}
+
+const QMetaObject *UdpClient::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->dynamicMetaObject() : &staticMetaObject;
+}
+
+void *UdpClient::qt_metacast(const char *_clname)
+{
+    if (!_clname) return nullptr;
+    if (!strcmp(_clname, qt_staticMetaObjectStaticContent<qt_meta_tag_ZN9UdpClientE_t>.strings))
+        return static_cast<void*>(this);
+    return QObject::qt_metacast(_clname);
+}
+
+int UdpClient::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QObject::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 13)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 13;
+    }
+    if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
+        if (_id < 13)
+            *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
+        _id -= 13;
+    }
+    if (_c == QMetaObject::ReadProperty || _c == QMetaObject::WriteProperty
+            || _c == QMetaObject::ResetProperty || _c == QMetaObject::BindableProperty
+            || _c == QMetaObject::RegisterPropertyMetaType) {
+        qt_static_metacall(this, _c, _id, _a);
+        _id -= 15;
+    }
+    return _id;
+}
+
+// SIGNAL 0
+void UdpClient::stateChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 0, nullptr);
+}
+
+// SIGNAL 1
+void UdpClient::logChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 1, nullptr);
+}
+
+// SIGNAL 2
+void UdpClient::axesChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 2, nullptr);
+}
+
+// SIGNAL 3
+void UdpClient::paramsChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 3, nullptr);
+}
+
+// SIGNAL 4
+void UdpClient::rttChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 4, nullptr);
+}
+QT_WARNING_POP

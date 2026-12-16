@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"D:/DWGC/android/build-android/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
