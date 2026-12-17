@@ -1,0 +1,25 @@
+Sketch uses 1033621 bytes (78%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 95188 bytes (29%) of dynamic memory, leaving 232492 bytes for local variables. Maximum is 327680 bytes.
+Copy-Item : The process cannot access the file 'D:\DWGC\firmware\DWGC_Joystick\build\esp32.esp32.esp32s3\DWGC_Joystick.
+ino.bin' because it is being used by another process.
+At line:1 char:249
++ ... | Out-Null; Copy-Item -Force -ErrorAction SilentlyContinue -Path 'D:\ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Copy-Item], IOException
+    + FullyQualifiedErrorId : System.IO.IOException,Microsoft.PowerShell.Commands.CopyItemCommand
+ 
+Error during build: exit status 1
+
+[92mUsed library[0m         [92mVersion[0m [90mPath[0m
+[93mWiFi[0m                 3.3.10  [90mC:\Users\Admin\AppData\Local\Arduino15\packages\esp32\hardware\esp32\3.3.10\libraries\WiFi[0m
+[93mNetworking[0m           3.3.10  [90mC:\Users\Admin\AppData\Local\Arduino15\packages\esp32\hardware\esp32\3.3.10\libraries\Network[0m
+[93mPreferences[0m          3.3.10  [90mC:\Users\Admin\AppData\Local\Arduino15\packages\esp32\hardware\esp32\3.3.10\libraries\Preferences[0m
+[93mUSB[0m                  3.3.10  [90mC:\Users\Admin\AppData\Local\Arduino15\packages\esp32\hardware\esp32\3.3.10\libraries\USB[0m
+[93mWire[0m                 3.3.10  [90mC:\Users\Admin\AppData\Local\Arduino15\packages\esp32\hardware\esp32\3.3.10\libraries\Wire[0m
+[93mAdafruit GFX Library[0m 2.0.1   [90mE:\OneDrive\文档\Arduino\libraries\Adafruit_GFX_Library[0m
+[93mAdafruit BusIO[0m       1.17.4  [90mE:\OneDrive\文档\Arduino\libraries\Adafruit_BusIO[0m
+[93mSPI[0m                  3.3.10  [90mC:\Users\Admin\AppData\Local\Arduino15\packages\esp32\hardware\esp32\3.3.10\libraries\SPI[0m
+[93mAdafruit SSD1306[0m     2.5.18  [90mE:\OneDrive\文档\Arduino\libraries\Adafruit_SSD1306[0m
+
+[92mUsed platform[0m [92mVersion[0m [90mPath[0m
+[93mesp32:esp32[0m   3.3.10  [90mC:\Users\Admin\AppData\Local\Arduino15\packages\esp32\hardware\esp32\3.3.10[0m

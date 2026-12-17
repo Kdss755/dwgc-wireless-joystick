@@ -12,21 +12,21 @@
                             "type": "QString"
                         }
                     ],
-                    "index": 8,
+                    "index": 9,
                     "lineNumber": 64,
                     "name": "start",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
-                    "index": 9,
+                    "index": 10,
                     "lineNumber": 65,
                     "name": "stop",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
-                    "index": 10,
+                    "index": 11,
                     "lineNumber": 66,
                     "name": "refresh",
                     "returnType": "void"
@@ -39,7 +39,7 @@
                             "type": "int"
                         }
                     ],
-                    "index": 11,
+                    "index": 12,
                     "lineNumber": 67,
                     "name": "setDeadzone",
                     "returnType": "void"
@@ -52,7 +52,7 @@
                             "type": "int"
                         }
                     ],
-                    "index": 12,
+                    "index": 13,
                     "lineNumber": 68,
                     "name": "setMode",
                     "returnType": "void"
@@ -65,21 +65,21 @@
                             "type": "int"
                         }
                     ],
-                    "index": 13,
+                    "index": 14,
                     "lineNumber": 69,
                     "name": "setProfile",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
-                    "index": 14,
+                    "index": 15,
                     "lineNumber": 70,
                     "name": "resetRttStats",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
-                    "index": 15,
+                    "index": 16,
                     "lineNumber": 71,
                     "name": "exportRttCsv",
                     "returnType": "void"
@@ -446,6 +446,13 @@
                     "index": 7,
                     "lineNumber": 83,
                     "name": "onPoll",
+                    "returnType": "void"
+                },
+                {
+                    "access": "private",
+                    "index": 8,
+                    "lineNumber": 84,
+                    "name": "onWatchdog",
                     "returnType": "void"
                 }
             ],

@@ -1,0 +1,48 @@
+DWGC M32 T11-3 参数闭环测试日志
+开始时间: 2026-12-17 10:57:49
+设备固件: v0.9.44 / ch11, APK v0.1.3
+
+
+[01] 点档案2
+UI: 设备 IP | 断开 | 清零 | 导出 | 90 | 应用 | 双模 | HID | UDP | 刷新参数
+串口:
+# prof:  4 = seq=4 dz=116 knee=0.30 gain=0.15 mode=0
+# prof: switched to 2 (seq=12 crc=8FB1) dz=90 knee=0.30 mode=0
+# app: set field=4 val=2 -> res=0 out=2
+# prof: current=2 of 4
+# prof:  1 = seq=10 dz=75 knee=0.30 gain=0.15 mode=0
+# prof:  2 = seq=12 dz=90 knee=0.30 gain=0.15 mode=0  <= current
+# prof:  3 = seq=1 dz=105 knee=0.30 gain=0.15 mode=0
+# prof:  4 = seq=4 dz=116 knee=0.30 gain=0.15 mode=0
+
+[02] 档案2(HID) 下拖死区到120并点应用
+UI: 设备 IP | 断开 | 清零 | 导出 | 120 | 应用 | 双模 | HID | UDP | 刷新参数
+串口:
+# prof: saved to slot 2 seq=14
+# app: set field=1 val=120 -> res=0 out=120
+# prof: current=2 of 4
+# prof:  1 = seq=10 dz=75 knee=0.30 gain=0.15 mode=0
+# prof:  2 = seq=14 dz=120 knee=0.30 gain=0.15 mode=1  <= current
+# prof:  3 = seq=1 dz=105 knee=0.30 gain=0.15 mode=0
+# prof:  4 = seq=4 dz=116 knee=0.30 gain=0.15 mode=0
+
+[03a] 切到档案1
+串口:
+# prof: switched to 1 (seq=10 crc=A1DD) dz=75 knee=0.30 mode=0
+# app: set field=4 val=1 -> res=0 out=1
+# prof: current=1 of 4
+# prof:  1 = seq=10 dz=75 knee=0.30 gain=0.15 mode=0  <= current
+# prof:  2 = seq=14 dz=120 knee=0.30 gain=0.15 mode=1
+# prof:  3 = seq=1 dz=105 knee=0.30 gain=0.15 mode=0
+# prof:  4 = seq=4 dz=116 knee=0.30 gain=0.15 mode=0
+
+[03b] 切回档案2
+UI: 设备 IP | 断开 | 清零 | 导出 | 120 | 应用 | 双模 | HID | UDP | 刷新参数
+串口:
+# prof: switched to 2 (seq=14 crc=BE38) dz=120 knee=0.30 mode=1
+# app: set field=4 val=2 -> res=0 out=2
+# prof: current=2 of 4
+# prof:  1 = seq=10 dz=75 knee=0.30 gain=0.15 mode=0
+# prof:  2 = seq=14 dz=120 knee=0.30 gain=0.15 mode=1  <= current
+# prof:  3 = seq=1 dz=105 knee=0.30 gain=0.15 mode=0
+# prof:  4 = seq=4 dz=116 knee=0.30 gain=0.15 mode=0

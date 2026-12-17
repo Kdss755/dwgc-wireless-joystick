@@ -1,6 +1,12 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.43
+// 无线体感游戏摇杆系统 —— 固件 v0.9.49
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
+//
+// v0.9.49 的改动（2026-12-17，对齐任务书两处硬缺口）：
+//   ① 滤波改为「3 点滑动平均 + 一阶低通」组合（joystick_core.c）：先 3 点均值再 EMA，
+//      总群延迟 = 5.0 ms + 1.41 ms ≈ 6.41 ms（仍 ≤7 ms 量化目标）；OLED/横幅同步显示新口径。
+//   ② 出厂预设档案 2「精准」默认死区 90 mV → 73 mV（73/1450≈5.03%，对齐任务书默认 5%）。
+//   ③ 版本串统一升到 v0.9.49（config.h、启动横幅、OLED 三处），OLED 原先停在 v0.9.45 一并修。
 //
 // v0.9.35 的改动（2026-12-15，任务书 2(4) 下半段：升级包与异常回退）：
 //   ① 物模型新增 ota_url / ota_size / ota_crc / ota_cmd（rw）+ ota_state（r）。
@@ -276,6 +282,7 @@
 #include "driver/rtc_io.h"  // v0.9.23：深睡前把按键上拉搬到 RTC 域，否则睡下去立刻被"按下"叫醒
 #include "esp_wifi.h"       // v0.9.24：WIFI_LEGACY_ONLY 用 esp_wifi_set_protocol 关掉 11n
 #include "esp_sleep.h"
+#include "esp_ota_ops.h"     // v0.9.46：串口 R 回退命令在 ONENET_ENABLE=0 时也要用到分区 API
 #include "pins.h"
 #include "config.h"
 #include "joystick_core.h"
@@ -1124,6 +1131,35 @@ static void handleParamReq(const uint8_t *d, int n, IPAddress ip, uint16_t port)
   }
 }
 
+// v0.9.48：维护命令 C/S 用。C 删除当前槽的 pN 键（用于验收 T11③ 空档案拒绝），
+// 不擦其他槽和标定；S 恢复四套出厂预设（只覆盖 p1..p4，不动 A/B 当前值）。
+static bool profileClear(uint8_t n) {
+  if (n < 1 || n > PROFILE_N) {
+    Serial.printf("# prof: index %u out of range 1..%d\r\n", (unsigned)n, PROFILE_N);
+    return false;
+  }
+  if (!g_nvs.begin(NVS_NAMESPACE, false)) {
+    Serial.println("# prof: nvs open for clear failed");
+    return false;
+  }
+  bool ok = g_nvs.remove(profileKey(n));
+  g_nvs.end();
+  if (ok) Serial.printf("# prof: slot %u cleared -> empty (NVS key removed)\r\n", (unsigned)n);
+  else Serial.printf("# prof: slot %u clear failed\r\n", (unsigned)n);
+  return ok;
+}
+
+static bool profileReseedDefaults() {
+  if (!g_nvs.begin(NVS_NAMESPACE, false)) {
+    Serial.println("# prof: nvs open for reseed failed");
+    return false;
+  }
+  g_nvs.remove(PROFILE_KEY_SEED);
+  g_nvs.end();
+  Serial.println("# prof: restore factory presets p1..p4 (overwrites all 4 slots)");
+  return profileSeedDefaultsIfNeeded();
+}
+
 static void profileList() {
   Serial.printf("# prof: current=%u of %d\r\n", (unsigned)g_profIdx, PROFILE_N);
   for (uint8_t i = 1; i <= PROFILE_N; i++) {
@@ -1135,6 +1171,64 @@ static void profileList() {
     else
       Serial.printf("# prof:  %u = empty%s\r\n", (unsigned)i, (i == g_profIdx) ? "  <= current" : "");
   }
+}
+
+// ---------------- v0.9.45：四套差异化出厂预设 ----------------
+// 之前四套只有死区不同（75/90/105/116），曲线都是 knee=0.30/gain=0.15，切档案手感几乎一样。
+// 现在按玩法把差异做进档案本身，且不改变 ParamBlob 92 B 布局（云端 E/F 兼容）：
+//   1 竞速：dz=60 mV，knee=0.40/gain=0.30 → 内圈斜率 0.75、外圈 1.17，接近线性、转向直接
+//   2 精准：dz=73 mV（v0.9.49，默认 5% 半径），knee=0.45/gain=0.15 → 内圈斜率 0.33、外圈 1.55，中位附近细调、外圈甩枪快
+//   3 格斗：dz=105 mV，knee=0.25/gain=0.25 → 内/外斜率均 1.00，去死区后严格线性，搓方向更直
+//   4 自定义：dz=75 mV，knee=0.30/gain=0.15 → 编译期默认曲线，留给用户按 App 自行微调
+// 四套都保持 OUT_BOTH（双模），这样手机 App 仍能看到实时输入/参数，不会被切成 HID-only 断遥测。
+struct ProfilePreset {
+  float dz;
+  float knee;
+  float gain;
+  uint8_t mode;
+};
+static const ProfilePreset kProfilePresets[PROFILE_N] = {
+  { 60.0f, 0.40f, 0.30f, OUT_BOTH },  // p1 竞速
+  { 73.0f, 0.45f, 0.15f, OUT_BOTH },  // p2 精准（v0.9.49：90→73 mV，73/1450≈5.03%，对齐任务书默认 5%）
+  {105.0f, 0.25f, 0.25f, OUT_BOTH },  // p3 格斗
+  { 75.0f, 0.30f, 0.15f, OUT_BOTH },  // p4 自定义
+};
+
+// 首次升级到 v0.9.45（或以后递增 PROFILE_SEED_VER）时，把四套预设写入 NVS。
+// 只写 p1..p4，不动 A/B 当前参数；是否把当前套同步成预设由调用方负责。
+// 用独立的 profv 标记，之后用户改过的档案不会被后续上电覆盖。
+static bool profileSeedDefaultsIfNeeded() {
+  if (!g_nvs.begin(NVS_NAMESPACE, false)) {
+    Serial.println("# prof: seed open nvs failed");
+    return false;
+  }
+  uint8_t v = g_nvs.getUChar(PROFILE_KEY_SEED, 0);
+  if (v >= PROFILE_SEED_VER) {
+    g_nvs.end();
+    return false;
+  }
+  bool ok = true;
+  for (uint8_t i = 0; i < PROFILE_N; i++) {
+    ParamBlob b;
+    fillBlob(&b);
+    b.dz = kProfilePresets[i].dz;
+    b.knee = kProfilePresets[i].knee;
+    b.gain = kProfilePresets[i].gain;
+    b.mode = kProfilePresets[i].mode;
+    b.seq = 1;
+    b.crc = blobCrc(&b);
+    size_t w = g_nvs.putBytes(profileKey((uint8_t)(i + 1)), &b, sizeof(b));
+    if (w != sizeof(b)) {
+      Serial.printf("# prof: seed WRITE FAILED p%u (%u/%u)\r\n",
+                    (unsigned)(i + 1), (unsigned)w, (unsigned)sizeof(b));
+      ok = false;
+      break;
+    }
+  }
+  if (ok) g_nvs.putUChar(PROFILE_KEY_SEED, (uint8_t)PROFILE_SEED_VER);
+  g_nvs.end();
+  if (ok) Serial.println("# prof: seeded 4 presets v1 (p1 竞速 / p2 精准 / p3 格斗 / p4 自定义)");
+  return ok;
 }
 
 // ---------------- 体感通道（MPU6050 / GY-521） ----------------
@@ -1445,7 +1539,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.43");
+  g_oled.println("DWGC joystick v0.9.49");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -1490,7 +1584,7 @@ static void oledDraw() {
   const char *md = (g_outMode == OUT_HID)   ? "HID "
                    : (g_outMode == OUT_UDP) ? "UDP "
                                             : "BOTH";
-  g_oled.printf("DWGC v0.9.43 out=%s\n", md);
+  g_oled.printf("DWGC v0.9.49 out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -2154,6 +2248,24 @@ void setup() {
   // v0.9.26：把"本次上电生效的中位"固化为漂移检测基准，并清空跟踪量
   zeroBaseSnapshot();
 
+  // v0.9.45：首次升级/新板把四套差异化预设写入 NVS；若当前选中套也被刷新，
+  // 立刻把对应预设灌进运行时并写回 A/B，避免 App 显示仍是旧的 120mV/HID 测试值。
+  if (profileSeedDefaultsIfNeeded()) {
+    ParamBlob pb;
+    if (readSlot(profileKey(g_profIdx), &pb)) {
+      applyBlob(&pb, false);
+      saveParams();
+      if (haveCal) {
+        g_profType = g_profIdx;
+        profileTypeStore(g_profType);
+      }
+      Serial.printf("# prof: preset %u applied (dz=%.0f knee=%.2f gain=%.2f mode=%d)\r\n",
+                    (unsigned)g_profIdx, (double)g_cfg.joy_deadzone_mv,
+                    (double)g_cfg.curve_knee_norm, (double)g_cfg.curve_low_gain,
+                    (int)g_outMode);
+    }
+  }
+
   // 滤波器直接停在当前姿态，避免上电从 0 爬升（否则前 100 ms 轴值是假的）
   float raw0[6];
   raw0[0] = g_cal.off_x;
@@ -2243,9 +2355,11 @@ void setup() {
 
   // v0.9.13：横幅再带回 idle=，待机总开关是开着还是关着一眼可见
   // （1 = 30 s 进待机、15 min 深度休眠；串口 s 可切）。
-  Serial.printf("# DWGC joystick v0.9.43 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms Gd=%.1f ms | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
-                SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS,
-                js_group_delay_ms(g_alpha, (float)SAMPLE_HZ),
+  // v0.9.49：滤波口径 = 3 点滑动平均 + 一阶低通；Gd 打组合总群延迟，GdE 为其中 EMA 分量。
+  float gd_ema = js_group_delay_ms(g_alpha, (float)SAMPLE_HZ);
+  float gd_tot = gd_ema + js_ma_group_delay_ms((float)SAMPLE_HZ);
+  Serial.printf("# DWGC joystick v0.9.49 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms MA=%d Gd=%.1f ms GdE=%.2f | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
+                SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS, FILTER_MA_WIN, gd_tot, gd_ema,
                 g_cfg.trig_invert, g_cfg.axis_inv, g_idleEn, g_autoZeroEn,
                 g_cfg.trig_dead_mv, g_cfg.joy_deadzone_mv);
   // v0.9.4：AP 真假判定行。softap=1 且 ch 合理才是真的起来了；
@@ -2973,6 +3087,12 @@ void loop() {
       profileSave(g_profIdx);
     } else if (c == 'P') {
       profileList();
+    } else if (c == 'C') {
+      // v0.9.48：清空当前槽（先按 1..4 切到目标套，再按 C）；只删 NVS 的 pN，不动标定。
+      profileClear(g_profIdx);
+    } else if (c == 'S') {
+      // v0.9.48：四套出厂预设恢复（先 1..4 选中目标套再切回立即生效）。
+      profileReseedDefaults();
     } else if (c == 'y') {
       // 体感自检：不打数据流，只回一帧当前姿态，用来判断"模块到底通没通、角度对不对"
       #if VIBE_ENABLE

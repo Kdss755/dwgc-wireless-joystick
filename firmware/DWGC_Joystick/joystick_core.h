@@ -6,7 +6,7 @@
  *   2) 输入是 mV，输出是归一化轴值，中间没有任何全局状态
  *   3) 可在 PC 上用普通 C 编译器直接编译 + 单元测试
  *
- * 数据流：raw mV → 一阶低通 → 去中位 → 死区 → 归一化 → int16
+ * 数据流：raw mV → 3 点滑动平均 → 一阶低通 → 去中位 → 死区 → 归一化 → int16
  * 每个环节的常数都从结构体传入，固件与 PC 测试用同一份实现。
  * ============================================================ */
 #ifndef JOYSTICK_CORE_H
@@ -58,11 +58,14 @@ typedef struct {
     float trig_span_neg_mv;              /* 中位 → 负方向满偏的实测跨度 */
 } JsCalib;
 
-/* —— 滤波器状态：只保存滤波后的 mV，不含任何硬件句柄 —— */
+/* —— 滤波器状态：只保存滤波后的 mV，不含任何硬件句柄 ——
+ * v0.9.49：先做 3 点滑动平均（ma[c][0..2] 环形缓存，ma_idx 指向最新），再进一阶低通。 */
 typedef struct {
     float x, y, x2, y2;  /* 四轴滤波后 mV */
     float trig;          /* 扳机滤波后 mV */
     float vbat;          /* 电源分压点滤波后 mV */
+    float ma[6][3];      /* 六通道 3 点滑动平均环缓：lx,ly,rx,ry,trig,vbat */
+    uint8_t ma_idx;      /* 最新样本所在槽位 0..2 */
 } JsFilter;
 
 /* —— 输出：归一化轴值 —— */
@@ -79,10 +82,14 @@ float js_alpha_from_tau(float tau_ms, float sample_hz);
    注意：这是离散域口径，与连续域时间常数 tau 是两个数，报告里必须写清用的是哪一个。 */
 float js_group_delay_ms(float alpha, float sample_hz);
 
-/* 用第一帧原始值把滤波器拉到当前姿态，避免上电从 0 爬升 */
+/* 3 点滑动平均的群延迟：Gd_MA = (N - 1) / 2 * Ts，单位 ms（N=3、200 Hz 时为 5.0 ms）。
+   组合滤波总群延迟 = Gd_MA + Gd_EMA。 */
+float js_ma_group_delay_ms(float sample_hz);
+
+/* 用第一帧原始值把滤波器拉到当前姿态（含 3 点均值缓存），避免上电从 0 爬升 */
 void js_filter_reset(JsFilter *f, const float raw[6]);
 
-/* 单步滤波。raw[6] 顺序：lx, ly, rx, ry, trig, vbat（均为 mV） */
+/* 单步滤波：先 3 点滑动平均，再一阶低通 EMA。raw[6] 顺序：lx, ly, rx, ry, trig, vbat（mV） */
 void js_filter_update(JsFilter *f, const float raw[6], float alpha);
 
 /* 摇杆单轴：去中位 → 死区 → 按该方向实际跨度归一化 → 截断（保留给单轴场景） */

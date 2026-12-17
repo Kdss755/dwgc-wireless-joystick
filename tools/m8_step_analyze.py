@@ -1,8 +1,16 @@
-"""M8 step response analysis (tau + group delay) from STEP csv."""
+"""M8 step response analysis (step CSV).
+
+v0.9.49 起滤波 = 3 点滑动平均 + 一阶低通（tau=3.3 ms, alpha≈0.7802）。
+组合滤波器含 2 拍纯延迟，直接对 5%-95% 段做单指数拟合得到的“表观 tau”会偏小且
+不具物理意义，判定以设计群延迟 Gd=Gd_MA+Gd_EMA≈6.41 ms 和实测首拍到 90% 的拍数为准。
+"""
 import math, sys
 
 P = sys.argv[1] if len(sys.argv) > 1 else r"D:\DWGC\_t\w0_m8_step.csv"
 TOTAL_MS = 10000.0
+TAU_MS = 3.3
+MA_WIN = 3
+SAMPLE_HZ = 200.0
 
 rows = []
 with open(P, encoding="utf-8") as f:
@@ -58,9 +66,12 @@ def cross(level):
 for lv in (0.632, 0.9, 0.95):
     print("  t(%.1f%%) = %.2f ms" % (lv * 100, cross(lv)))
 
-Ts = 5.0
-alpha = 1 - math.exp(-Ts / 7.0)
-print("design: alpha=%.4f tau=%.2f Gd=%.2f ms" % (alpha, Ts / -math.log(1 - alpha), (1 - alpha) / alpha * Ts))
+Ts = 1000.0 / SAMPLE_HZ
+alpha = 1 - math.exp(-Ts / TAU_MS)
+gd_ema = (1 - alpha) / alpha * Ts
+gd_ma = (MA_WIN - 1) / 2.0 * Ts
+print("design: MA=%d + EMA  alpha=%.4f tau=%.2f Gd_MA=%.2f Gd_EMA=%.2f Gd_total=%.2f ms" % (
+    MA_WIN, alpha, Ts / -math.log(1 - alpha), gd_ma, gd_ema, gd_ma + gd_ema))
 
 down_i = next(i for i, r in enumerate(rows) if r[1] < mid and i > up_i + 10)
 t_dn = rows[down_i][0]

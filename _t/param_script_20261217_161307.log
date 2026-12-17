@@ -1,0 +1,11 @@
+﻿=== DWGC param probe 20261217_161307 ===
+target 192.168.4.1:4210  localPort=4210  timeout=800ms  retries=2  mode=READ-ONLY
+NOTE: PC must be on Wi-Fi DWGC-AP (192.168.4.2); DWGC_Host.exe must be closed.
+
+NO REPLY from 192.168.4.1:4210 (UDP 0xA9).
+Checklist:
+  1) PC Wi-Fi is connected to DWGC-AP and PC IP is 192.168.4.2
+  2) Board is powered, running v0.9.45, mode is BOTH or UDP+CSV
+  3) Windows firewall allows incoming UDP 4210 for pwsh
+  4) DWGC_Host.exe is NOT running (it also binds UDP 4210)
+Stats: telemetry0xA5=0 heartbeat0xA6=0 other=0

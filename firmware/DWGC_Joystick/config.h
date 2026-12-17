@@ -60,19 +60,19 @@
 // 故翻 bit0|bit2 = 0x05，只对 X 取反，Y 方向保持不变。
 // 只翻符号，不动中位与跨度，改完不需要重做 c 标定。
 #define JS_AXIS_INV_MASK    0x05
-// —— 一阶低通：用时间常数定义，不再手填 alpha ——
-// 口径说明（这处以前是文档与代码不一致的根源，v0.6 起统一为"由 tau 反算 alpha"）：
-//   连续域时间常数 tau 与离散域群延迟 Gd 是两个数，报告里必须写清用的是哪个。
-//   tau = 7.0 ms，200 Hz 下 alpha = 1 - exp(-5/7) ≈ 0.510，群延迟 Gd ≈ 4.8 ms。
-//   选 7 ms 的理由：方案书 M8 要求群延迟 ≤ 7 ms（必达），M7 的 0.5 LSB 噪声目标
-//   与之直接对立，因此按 M8 定 tau，M7 降为记录项并在报告里给噪声分析。
-#define FILTER_TAU_MS 7.0f
+// —— 3 点滑动平均 + 一阶低通组合滤波（v0.9.49，对齐任务书 1(3)）——
+//   3 点滑动平均群延迟 = (N-1)/2 * Ts = 1 * 5 ms = 5.0 ms；
+//   后接一阶低通，tau = 3.3 ms → alpha = 1 - exp(-5/3.3) ≈ 0.780，Gd_EMA ≈ 1.41 ms；
+//   组合群延迟 ≈ 6.41 ms，仍满足 M8 量化目标 ≤7 ms（任务书底线 ≤15 ms）。
+//   阶跃 90% 到达时间约 3 拍 ≈ 15 ms；噪声在进入 EMA 前先被 3 点均值压一次。
+#define FILTER_MA_WIN 3        // 3 点滑动平均（当前拍 + 前 2 拍）
+#define FILTER_TAU_MS 3.3f
 
 // —— M8 阶跃自测（v0.9.27）——
 // 11-30 预研是在 STM32F407 / 100 Hz 上做的（τ=23.2 ms、Gd≈18.6 ms）。
-// 现在是 S3 / 200 Hz / τ=7 ms / Gd=4.8 ms，折算值能算出来，但任务书 M8 是"必达"，
+// 现在是 S3 / 200 Hz / 3 点滑动平均 + 一阶低通（α≈0.780、Gd≈6.41 ms），折算值能算出来，但任务书 M8 是"必达"，
 // 只有真注入一次阶跃才算实测。串口发 'x' 触发：向 LX 通道注入理想阶跃，
-// 走完 EMA → 归一化同一条路径，200 Hz 逐拍打印，10 s 自动结束。
+// 走完 3 点均值 + EMA → 归一化同一条路径，200 Hz 逐拍打印，10 s 自动结束。
 #define STEP_LO_MV     1650.0f   // 阶跃低电平（= 标称中位）
 #define STEP_HI_MV     2650.0f   // 阶跃高电平（+1000 mV，与预研同幅度）
 #define STEP_UP_MS     2000      // 2 s 处上跳
@@ -148,7 +148,7 @@
 // —— 网络 ——
 #define WIFI_SSID "DWGC-AP"
 #define WIFI_PASS "dwgc1234"
-#define WIFI_CHANNEL 1         // 12-16 手机实测扫描：ch11 有同频强 AP CQUST-T(-42 dBm) 与本机(-41)几乎同强，手机重传 6000+、心跳 ack 大量超时；ch1 只有 -81 dBm 弱 AP，改 ch1
+#define WIFI_CHANNEL 11        // v0.9.47：12-17 实测 ch13 手机和电脑都扫不到 DWGC-AP（设备不认 13 信道），回退 ch11；稳定根因已确认是 ONENET STA，不再依赖换信道
 #define WIFI_MAX_CONN 2        // AP 最多允许 2 个客户端
 // —— 仅 11b/g、关闭 11n（v0.9.24，M14 攻坚用）——
 // 置 1 时在 softAP 之后调 esp_wifi_set_protocol(WIFI_IF_AP, 11B|11G)，AP 只跑
@@ -169,8 +169,11 @@
 // 开关：默认 0 = 验收固件不带 MQTT，保持 M2/M14 的干净口径；
 //       做 M33 时用 -DONENET_ENABLE=1 单独编一份（AP 会跟着 STA 热点换信道，别混用）。
 #ifndef ONENET_ENABLE
-#define ONENET_ENABLE 1   // 12-14：M33 开工，默认值临时改成 1 方便 IDE 直接编；
-                          //        编验收固件时显式传 -DONENET_ENABLE=0
+#define ONENET_ENABLE 1   // 2026-12-17 深夜临时切 1：编译 OneNET 联网版 v0.9.49；编译后恢复默认 0
+                          // 2026-12-17 实测发现：ONENET_ENABLE=1 时 onenetBegin() 会把 AP 升为 APSTA
+                          // 并让 STA 持续扫描/重连手机热点 dwgc；STA 扫描期间 SoftAP 信标被拖停，
+                          // 表现为手机、电脑都很难扫到 DWGC-AP、连上很快断，且 w 重开热点后只稳 10 分钟。
+                          // 做 M33 云端托管时单独用 -DONENET_ENABLE=1 编一份，不要与固定信道 AP 混用。
 #endif
 
 // STA：板子必须能上公网才连得到 OneNET。填手机热点（2.4 GHz）的名字与密码。
@@ -194,8 +197,8 @@
 #define ONENET_POLL_MS  200    // 主循环多久跑一次 mqtt.loop()
 #define ONENET_RETRY_MS 5000   // 连不上时的重试间隔
 #define ONENET_BUF_SIZE 1400    // v0.9.32：一条消息要装 fw_ver + 最多 4×184 hex（约 900 B）
-#define FW_VERSION      "v0.9.43"   // 上报到物模型 fw_ver，同时用于 OTA 比对
-#define FW_VER_NUM      943         // 手机端 0xA9 参数应答里的版本号：9*100+43
+#define FW_VERSION      "v0.9.49"   // 上报到物模型 fw_ver，同时用于 OTA 比对
+#define FW_VER_NUM      949         // 手机端 0xA9 参数应答里的版本号：9*100+49
 
 // —— 报文格式（小端，定长 16 B）——
 // magic(1) id(1) seq(2) x(2) y(2) x2(2) y2(2) trig(2) buttons(1) vbat(1)
@@ -269,5 +272,7 @@
 #define PROFILE_N        4
 #define PROFILE_KEY_IDX  "pidx"       // 上次使用的档案号 1..4
 #define PROFILE_KEY_TYPE "ptype"      // v0.9.33：当前生效档案的来源类型 0..4（0=未归档）
+#define PROFILE_KEY_SEED "profv"      // v0.9.45：四套预设是否已写入 NVS（0/缺省=未写，1=已写）
+#define PROFILE_SEED_VER 1            // 修改预设参数时递增，下一次上电自动重新灌入四套
 
 #endif // CONFIG_H

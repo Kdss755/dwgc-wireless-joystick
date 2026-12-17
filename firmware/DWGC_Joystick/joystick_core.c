@@ -22,7 +22,18 @@ float js_group_delay_ms(float alpha, float sample_hz) {
     float ts_ms = 1000.0f / sample_hz;
     return ((1.0f - alpha) / alpha) * ts_ms;
 }
+float js_ma_group_delay_ms(float sample_hz) {
+    if (sample_hz <= 0.0f) return 0.0f;
+    float ts_ms = 1000.0f / sample_hz;
+    return 0.5f * (3.0f - 1.0f) * ts_ms;   /* 3 点因果均值：(N-1)/2 * Ts = 5 ms @200Hz */
+}
 void js_filter_reset(JsFilter *f, const float raw[6]) {
+    for (int c = 0; c < 6; c++) {
+        f->ma[c][0] = raw[c];
+        f->ma[c][1] = raw[c];
+        f->ma[c][2] = raw[c];
+    }
+    f->ma_idx = 0;
     f->x    = raw[0];
     f->y    = raw[1];
     f->x2   = raw[2];
@@ -32,12 +43,13 @@ void js_filter_reset(JsFilter *f, const float raw[6]) {
 }
 
 void js_filter_update(JsFilter *f, const float raw[6], float alpha) {
-    f->x    = alpha * raw[0] + (1.0f - alpha) * f->x;
-    f->y    = alpha * raw[1] + (1.0f - alpha) * f->y;
-    f->x2   = alpha * raw[2] + (1.0f - alpha) * f->x2;
-    f->y2   = alpha * raw[3] + (1.0f - alpha) * f->y2;
-    f->trig = alpha * raw[4] + (1.0f - alpha) * f->trig;
-    f->vbat = alpha * raw[5] + (1.0f - alpha) * f->vbat;
+    float *st[6] = { &f->x, &f->y, &f->x2, &f->y2, &f->trig, &f->vbat };
+    f->ma_idx = (uint8_t)((f->ma_idx + 1u) % 3u);
+    for (int c = 0; c < 6; c++) {
+        f->ma[c][f->ma_idx] = raw[c];
+        float avg = (f->ma[c][0] + f->ma[c][1] + f->ma[c][2]) * (1.0f / 3.0f);
+        *st[c] = alpha * avg + (1.0f - alpha) * (*st[c]);
+    }
 }
 
 int16_t js_axis_out(float mv, float center_mv, float dead_mv,

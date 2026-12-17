@@ -4,6 +4,7 @@
 #include <QNetworkDatagram>
 #include <QtEndian>
 #include <QDateTime>
+#include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QStandardPaths>
@@ -32,6 +33,10 @@ UdpClient::UdpClient(QObject *parent)
     connect(&m_sock, &QUdpSocket::readyRead, this, &UdpClient::onReadyRead);
     m_poll.setInterval(1000);
     connect(&m_poll, &QTimer::timeout, this, &UdpClient::onPoll);
+    // v0.1.5：断链看门狗独立于 1 Hz 轮询；否则最坏要等 1.5 s 阈值 + 最多 1 s 轮询间隔才变红，
+    // 无法满足测试手册「板子断电 → App 1.5 s 内变红」。阈值 1.3 s + 50 ms 检查间隔。
+    m_watch.setInterval(50);
+    connect(&m_watch, &QTimer::timeout, this, &UdpClient::onWatchdog);
     // 100 Hz 遥测如果逐帧通知 QML，手机会被绑定重算/动画拖到卡顿，输入事件和
     // 回包处理都被排队（实测 RTT 被抬到几百 ms 甚至秒级）。这里合并成最多 25 Hz。
     m_axesTimer.setSingleShot(true);
@@ -57,6 +62,8 @@ void UdpClient::setConnected(bool on, const QString &why)
 {
     if (m_connected != on) {
         m_connected = on;
+        qInfo().noquote() << "DWGC_STATE" << (on ? "GREEN" : "RED")
+                          << QDateTime::currentMSecsSinceEpoch();
         emit stateChanged();
     }
     if (m_status != why) {
@@ -92,6 +99,7 @@ void UdpClient::start(const QString &ip)
     m_profWriteSeq = -1;
     m_rttMs = -1;
     m_poll.start();
+    m_watch.start();
     logLine("开始连接 " + m_ip + ":4210");
     setConnected(false, "正在握手…");
     sendReq(0, F_FWVER, 0);   // 首包：让固件记住手机 IP，并测首包 RTT
@@ -100,6 +108,7 @@ void UdpClient::start(const QString &ip)
 void UdpClient::stop()
 {
     m_poll.stop();
+    m_watch.stop();
     if (m_sock.state() != QAbstractSocket::UnconnectedState)
         m_sock.close();
     m_running = false;
@@ -354,16 +363,21 @@ void UdpClient::onReadyRead()
     }
 }
 
+void UdpClient::onWatchdog()
+{
+    if (!m_running)
+        return;
+    const qint64 now = m_clock.nsecsElapsed();
+    // v0.1.6：阈值 1.2 s（原先 1.3 s），给测试手册「断电 1.5 s 内变红」留 250 ms 余量。
+    const bool alive = m_lastRxNs > 0 && (now - m_lastRxNs) < 1200000000LL;
+    if (!alive)
+        setConnected(false, "等待设备…动一下摇杆或按键，或检查是否连上 DWGC-AP");
+}
+
 void UdpClient::onPoll()
 {
     if (!m_running)
         return;
-
-    const qint64 now = m_clock.nsecsElapsed();
-    const bool alive = m_lastRxNs > 0 && (now - m_lastRxNs) < 1500000000LL;
-    if (!alive) {
-        setConnected(false, "等待设备…动一下摇杆或按键，或检查是否连上 DWGC-AP");
-    }
 
     // 每秒一问：既做保活（让固件持续记住手机 IP），也刷新 RTT。
     sendReq(0, F_FWVER, 0);
