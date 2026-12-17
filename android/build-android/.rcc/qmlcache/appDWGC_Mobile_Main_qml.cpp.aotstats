@@ -304,7 +304,7 @@
                         {
                             "codegenResult": 2,
                             "column": 35,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "text",
                             "line": 179,
                             "message": "Cannot access value for name link"
@@ -866,7 +866,7 @@
                             "column": 71,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 418,
+                            "line": 421,
                             "message": "Cannot load property down from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -874,7 +874,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 420,
+                            "line": 423,
                             "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -882,7 +882,7 @@
                             "column": 59,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 420,
+                            "line": 423,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -890,7 +890,7 @@
                             "column": 54,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 421,
+                            "line": 424,
                             "message": ""
                         },
                         {
@@ -898,7 +898,7 @@
                             "column": 92,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 421,
+                            "line": 424,
                             "message": ""
                         },
                         {
@@ -906,7 +906,7 @@
                             "column": 33,
                             "durationMicroseconds": 0,
                             "functionName": "target",
-                            "line": 427,
+                            "line": 430,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -914,7 +914,7 @@
                             "column": 25,
                             "durationMicroseconds": 0,
                             "functionName": "onParamsChanged",
-                            "line": 428,
+                            "line": 431,
                             "message": "Cannot retrieve a non-object type by ID: dz"
                         },
                         {
@@ -922,7 +922,7 @@
                             "column": 53,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 434,
+                            "line": 442,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -930,7 +930,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "model",
-                            "line": 436,
+                            "line": 444,
                             "message": "Cannot generate efficient code for storing an array in a non-sequence type"
                         },
                         {
@@ -938,7 +938,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 442,
+                            "line": 450,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -946,7 +946,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 443,
+                            "line": 451,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -954,7 +954,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 446,
+                            "line": 454,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -962,7 +962,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 447,
+                            "line": 455,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -970,7 +970,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 450,
+                            "line": 458,
                             "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -978,7 +978,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 451,
+                            "line": 459,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -986,7 +986,7 @@
                             "column": 58,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 453,
+                            "line": 461,
                             "message": ""
                         },
                         {
@@ -994,7 +994,7 @@
                             "column": 56,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 454,
+                            "line": 462,
                             "message": ""
                         },
                         {
@@ -1002,7 +1002,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 463,
+                            "line": 471,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1010,7 +1010,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "model",
-                            "line": 465,
+                            "line": 473,
                             "message": "Cannot generate efficient code for storing an array in a non-sequence type"
                         },
                         {
@@ -1018,7 +1018,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 471,
+                            "line": 479,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -1026,7 +1026,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 474,
+                            "line": 487,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -1034,7 +1034,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 475,
+                            "line": 488,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -1042,7 +1042,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 478,
+                            "line": 491,
                             "message": "Cannot access value for name modelData"
                         },
                         {
@@ -1050,7 +1050,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 479,
+                            "line": 492,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -1058,7 +1058,7 @@
                             "column": 58,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 481,
+                            "line": 494,
                             "message": ""
                         },
                         {
@@ -1066,15 +1066,15 @@
                             "column": 56,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 482,
+                            "line": 495,
                             "message": ""
                         },
                         {
                             "codegenResult": 2,
                             "column": 31,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 489,
+                            "line": 502,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -1082,7 +1082,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 490,
+                            "line": 503,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1090,7 +1090,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 504,
+                            "line": 517,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1098,7 +1098,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 505,
+                            "line": 518,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1106,7 +1106,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 508,
+                            "line": 521,
                             "message": ""
                         },
                         {
@@ -1114,7 +1114,7 @@
                             "column": 53,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 512,
+                            "line": 525,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1122,7 +1122,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 517,
+                            "line": 530,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -1130,7 +1130,7 @@
                             "column": 96,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 518,
+                            "line": 531,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -1138,7 +1138,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 520,
+                            "line": 533,
                             "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -1146,7 +1146,7 @@
                             "column": 59,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 520,
+                            "line": 533,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -1154,7 +1154,7 @@
                             "column": 54,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 521,
+                            "line": 534,
                             "message": ""
                         },
                         {
@@ -1162,7 +1162,7 @@
                             "column": 92,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 521,
+                            "line": 534,
                             "message": ""
                         },
                         {
@@ -1170,7 +1170,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "contentHeight",
-                            "line": 529,
+                            "line": 542,
                             "message": ""
                         },
                         {
@@ -1178,7 +1178,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "width",
-                            "line": 533,
+                            "line": 546,
                             "message": ""
                         },
                         {
@@ -1186,7 +1186,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 534,
+                            "line": 547,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -1194,7 +1194,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 538,
+                            "line": 551,
                             "message": ""
                         }
                     ],

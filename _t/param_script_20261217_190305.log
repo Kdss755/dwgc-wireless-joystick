@@ -1,0 +1,13 @@
+﻿=== DWGC param probe 20261217_190305 ===
+target 192.168.4.1:4210  localPort=4210  timeout=800ms  retries=2  mode=READ-ONLY
+NOTE: PC must be on Wi-Fi DWGC-AP (192.168.4.2); DWGC_Host.exe must be closed.
+
+--- current parameters ---
+deadzone_mV    90                 OK (5 ms)
+mode           0 (BOTH)           OK (9 ms)
+rail_mV        3208               OK (4 ms)
+profile        2 (precise)        OK (9 ms)
+fw_version     947 (v0.9.47)      OK (27 ms)
+
+Stats: telemetry0xA5=0 heartbeat0xA6=0 other=0
+RESULT: PASS

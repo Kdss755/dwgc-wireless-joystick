@@ -414,7 +414,10 @@ ApplicationWindow {
                             Layout.preferredWidth: 54
                             Layout.preferredHeight: 30
                             opacity: enabled ? 1.0 : 0.45
-                            onClicked: link.setDeadzone(Math.round(dz.value))
+                            onClicked: {
+                                win.dzPending = false
+                                link.setDeadzone(Math.round(dz.value))
+                            }
                             background: Rectangle { radius: 8; color: parent.down ? "#1E9E72" : "#1B4A3A" }
                             contentItem: Text {
                                 text: parent.text; color: win.accent; font.pixelSize: 12
@@ -425,7 +428,12 @@ ApplicationWindow {
 
                     Connections {
                         target: link
-                        function onParamsChanged() { dz.syncFromDevice(); dzPending = false }
+                        function onParamsChanged() {
+                            // v0.1.4：周期回读不能覆盖用户正在拖或尚未应用的死区改动，
+                            // 否则每 5 s 刷新会把滑条拉回设备旧值。
+                            if (!dz.pressed && !win.dzPending)
+                                dz.syncFromDevice()
+                        }
                     }
 
                     // 输出模式
@@ -468,7 +476,12 @@ ApplicationWindow {
                                 required property int index
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 34
-                                onClicked: link.setProfile(index + 1)
+                                onClicked: {
+                                    // 切档案时丢弃未应用的滑条拖动，等新档案参数回读后再同步。
+                                    win.dzPending = false
+                                    dz.syncFromDevice()
+                                    link.setProfile(index + 1)
+                                }
                                 background: Rectangle {
                                     radius: 8
                                     color: link.profile === index + 1 ? "#16344F" : "#0A1018"

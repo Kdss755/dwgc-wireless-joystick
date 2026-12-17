@@ -81,6 +81,7 @@ signals:
 private slots:
     void onReadyRead();
     void onPoll();
+    void onWatchdog();
 
 private:
     void sendReq(quint8 cmd, quint8 field, quint16 val);
@@ -98,6 +99,7 @@ private:
 
     QUdpSocket m_sock;
     QTimer m_poll;
+    QTimer m_watch;                  // v0.1.5：50 ms 断链看门狗（保证断电 1.5 s 内变红）
     QTimer m_axesTimer;              // 轴值刷新节流：0xA5 100 Hz 收，界面最多 25 Hz 通知
     QElapsedTimer m_clock;
     QHash<int, qint64> m_pending;   // seq -> 发送时刻(ns)

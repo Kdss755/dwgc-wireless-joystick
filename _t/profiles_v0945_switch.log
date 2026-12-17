@@ -1,0 +1,24 @@
+# prof: current=1 of 4
+# prof:  1 = seq=1 dz=60 knee=0.40 gain=0.30 mode=0  <= current
+# prof:  2 = seq=1 dz=90 knee=0.45 gain=0.15 mode=0
+# prof:  3 = seq=1 dz=105 knee=0.25 gain=0.25 mode=0
+# prof:  4 = seq=1 dz=75 knee=0.30 gain=0.15 mode=0
+# prof: switched to 2 (seq=1 crc=A56B) dz=90 knee=0.45 mode=0
+# prof: current=2 of 4
+# prof:  1 = seq=1 dz=60 knee=0.40 gain=0.30 mode=0
+# prof:  2 = seq=1 dz=90 knee=0.45 gain=0.15 mode=0  <= current
+# prof:  3 = seq=1 dz=105 knee=0.25 gain=0.25 mode=0
+# prof:  4 = seq=1 dz=75 knee=0.30 gain=0.15 mode=0
+# prof: switched to 3 (seq=1 crc=47F4) dz=105 knee=0.25 mode=0
+# prof: current=3 of 4
+# prof:  1 = seq=1 dz=60 knee=0.40 gain=0.30 mode=0
+# prof:  2 = seq=1 dz=90 knee=0.45 gain=0.15 mode=0
+# prof:  3 = seq=1 dz=105 knee=0.25 gain=0.25 mode=0  <= current
+# prof:  4 = seq=1 dz=75 knee=0.30 gain=0.15 mode=0
+# prof: switched to 4 (seq=1 crc=EC3B) dz=75 knee=0.30 mode=0
+# prof: current=4 of 4
+# prof:  1 = seq=1 dz=60 knee=0.40 gain=0.30 mode=0
+# prof:  2 = seq=1 dz=90 knee=0.45 gain=0.15 mode=0
+# prof:  3 = seq=1 dz=105 knee=0.25 gain=0.25 mode=0
+# prof:  4 = seq=1 dz=75 knee=0.30 gain=0.15 mode=0  <= current
+# prof: switched to 2 (seq=1 crc=A56B) dz=90 knee=0.45 mode=0

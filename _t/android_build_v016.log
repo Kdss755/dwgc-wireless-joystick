@@ -1,0 +1,137 @@
+[0/1] Re-running CMake...
+-- Android toolchain file within NDK detected: D:\QT\ndk\27.2.12479018/build/cmake/android.toolchain.cmake
+CMake Warning (deprecated) at D:/QT/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  D:/QT/6.10.3/android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake:135 (include)
+  D:/DWGC/android/build-android/CMakeFiles/4.4.5/CMakeSystem.cmake:6 (include)
+  CMakeLists.txt:3 (project)
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+CMake Warning (deprecated) at D:/QT/ndk/27.2.12479018/build/cmake/android-legacy.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  D:/QT/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:55 (include)
+  D:/QT/6.10.3/android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake:135 (include)
+  D:/DWGC/android/build-android/CMakeFiles/4.4.5/CMakeSystem.cmake:6 (include)
+  CMakeLists.txt:3 (project)
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+CMake Warning (deprecated) at D:/QT/ndk/27.2.12479018/build/cmake/flags.cmake:18 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  D:/Tools/cmake/share/cmake-4.4/Modules/Platform/Android-Clang.cmake:23 (include)
+  D:/Tools/cmake/share/cmake-4.4/Modules/Platform/Android-Clang-CXX.cmake:1 (include)
+  D:/Tools/cmake/share/cmake-4.4/Modules/CMakeCXXInformation.cmake:48 (include)
+  CMakeLists.txt:3 (project)
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+-- Configuring 'appDWGC_Mobile' for the following Android ABIs: arm64-v8a (default)
+-- Found android platform plugin at: D:/QT/6.10.3/android_arm64_v8a/plugins/platforms/libplugins_platforms_qtforandroid_arm64-v8a.so
+-- Configuring done (2.1s)
+-- Generating done (0.4s)
+-- Build files have been written to: D:/DWGC/android/build-android
+[1/13] Automatic MOC and UIC for target appDWGC_Mobile
+[2/12] Running AUTOMOC file extraction for target appDWGC_Mobile
+[3/12] Running moc --collect-json for target appDWGC_Mobile
+[4/8] Building CXX object CMakeFiles/appDWGC_Mobile.dir/udpclient.cpp.o
+[5/8] Linking CXX shared module libappDWGC_Mobile_arm64-v8a.so
+[6/8] Copying appDWGC_Mobile binary to apk folder
+[7/8] Creating APK for appDWGC_Mobile
+Generating Android Package
+  Input file: D:/DWGC/android/build-android/android-appDWGC_Mobile-deployment-settings.json
+  Output directory: D:/DWGC/android/build-android/android-build/
+  Application binary: appDWGC_Mobile
+  Android build platform: android-36
+  Install to device: No
+Warning: QML import could not be resolved in any of the import paths: QtQuick.Controls.Windows
+Warning: QML import could not be resolved in any of the import paths: QtQuick.Controls.macOS
+Warning: QML import could not be resolved in any of the import paths: QtQuick.Controls.iOS
+> Task :preBuild UP-TO-DATE
+> Task :preReleaseBuild UP-TO-DATE
+> Task :mergeReleaseJniLibFolders
+> Task :checkReleaseDuplicateClasses UP-TO-DATE
+> Task :javaPreCompileRelease UP-TO-DATE
+> Task :checkReleaseAarMetadata UP-TO-DATE
+> Task :generateReleaseResValues UP-TO-DATE
+> Task :mapReleaseSourceSetPaths UP-TO-DATE
+> Task :generateReleaseResources UP-TO-DATE
+> Task :mergeReleaseResources UP-TO-DATE
+> Task :packageReleaseResources UP-TO-DATE
+> Task :parseReleaseLocalResources UP-TO-DATE
+> Task :createReleaseCompatibleScreenManifests
+> Task :extractDeepLinksRelease UP-TO-DATE
+
+> Task :processReleaseMainManifest
+package="com.dwgc.mobile" found in source AndroidManifest.xml: D:\DWGC\android\build-android\android-build\AndroidManifest.xml.
+Setting the namespace via the package attribute in the source AndroidManifest.xml is no longer supported, and the value is ignored.
+Recommendation: remove package="com.dwgc.mobile" from the source AndroidManifest.xml: D:\DWGC\android\build-android\android-build\AndroidManifest.xml.
+
+> Task :mergeReleaseNativeLibs
+> Task :processReleaseManifest
+> Task :desugarReleaseFileDependencies UP-TO-DATE
+> Task :mergeReleaseStartupProfile UP-TO-DATE
+> Task :mergeExtDexRelease UP-TO-DATE
+> Task :processReleaseManifestForPackage
+> Task :mergeReleaseArtProfile UP-TO-DATE
+> Task :mergeReleaseShaders UP-TO-DATE
+> Task :compileReleaseShaders NO-SOURCE
+> Task :stripReleaseDebugSymbols
+> Task :generateReleaseAssets UP-TO-DATE
+> Task :mergeReleaseAssets UP-TO-DATE
+> Task :compressReleaseAssets UP-TO-DATE
+> Task :extractReleaseVersionControlInfo UP-TO-DATE
+> Task :extractProguardFiles UP-TO-DATE
+> Task :processReleaseJavaRes NO-SOURCE
+> Task :mergeReleaseJavaResource UP-TO-DATE
+> Task :collectReleaseDependencies UP-TO-DATE
+> Task :sdkReleaseDependencyData UP-TO-DATE
+> Task :writeReleaseAppMetadata UP-TO-DATE
+> Task :writeReleaseSigningConfigVersions UP-TO-DATE
+> Task :extractReleaseNativeSymbolTables
+> Task :mergeReleaseNativeDebugMetadata
+> Task :processReleaseResources
+> Task :compileReleaseJavaWithJavac UP-TO-DATE
+> Task :dexBuilderRelease UP-TO-DATE
+> Task :mergeDexRelease UP-TO-DATE
+> Task :mergeReleaseGlobalSynthetics UP-TO-DATE
+> Task :compileReleaseArtProfile UP-TO-DATE
+> Task :generateReleaseLintVitalReportModel
+> Task :optimizeReleaseResources
+> Task :lintVitalAnalyzeRelease
+> Task :lintVitalReportRelease UP-TO-DATE
+> Task :lintVitalRelease
+> Task :packageRelease
+> Task :createReleaseApkListingFileRedirect
+> Task :assembleRelease
+
+[Incubating] Problems report is available at: file:///D:/DWGC/android/build-android/android-build/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 9s
+46 actionable tasks: 16 executed, 30 up-to-date
+Android package built successfully in 30.457 ms.
+  -- File: D:/DWGC/android/build-android/android-build//build/outputs/apk/release/android-build-release-unsigned.apk
