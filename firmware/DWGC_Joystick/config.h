@@ -169,7 +169,9 @@
 // 开关：默认 0 = 验收固件不带 MQTT，保持 M2/M14 的干净口径；
 //       做 M33 时用 -DONENET_ENABLE=1 单独编一份（AP 会跟着 STA 热点换信道，别混用）。
 #ifndef ONENET_ENABLE
-#define ONENET_ENABLE 1   // 2026-12-17 深夜临时切 1：编译 OneNET 联网版 v0.9.49；编译后恢复默认 0
+#define ONENET_ENABLE 0   // v0.9.46：默认关闭 OneNET MQTT，恢复“纯 AP”验收固件口径。
+                          // 2026-12-17 深夜已单独编过一版 ONENET_ENABLE=1 的 v0.9.49 并烧板：
+                          // firmware/_build_v0946/DWGC_Joystick_v0949_onenet.bin（SHA256 C5C33E23…A8EA4），源码默认仍为 0。
                           // 2026-12-17 实测发现：ONENET_ENABLE=1 时 onenetBegin() 会把 AP 升为 APSTA
                           // 并让 STA 持续扫描/重连手机热点 dwgc；STA 扫描期间 SoftAP 信标被拖停，
                           // 表现为手机、电脑都很难扫到 DWGC-AP、连上很快断，且 w 重开热点后只稳 10 分钟。
