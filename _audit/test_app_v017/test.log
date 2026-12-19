@@ -1,0 +1,32 @@
+[TEST] 连接 127.0.0.1:4210…
+  app-log: 09:28:57  开始连接 127.0.0.1:4210
+  app-log: 09:28:57  收到参数应答，设备在线（RTT 2 ms）
+[PASS] UDP 握手/参数通道已连接
+[TEST] 开始本地 JSON 备份…
+[TEST] configStatus: 正在读取四套档案…
+  app-log: 09:28:58  开始备份四套档案到本地 JSON
+  app-log: 09:28:58  配置备份成功：3/4 套，772 字节 → C:/Users/Admin/AppData/Roaming/app_test_v017/dwgc_backup.json
+[TEST] configStatus: 备份完成（3/4 套）→ C:/Users/Admin/AppData/Roaming/app_test_v017/dwgc_backup.json
+[PASS] 本地 JSON 备份完成：备份完成（3/4 套）→ C:/Users/Admin/AppData/Roaming/app_test_v017/dwgc_backup.json
+[TEST] 开始从本地 JSON 恢复…
+[TEST] configStatus: 正在恢复 3 套档案…
+  app-log: 09:28:58  开始从本地 JSON 恢复四套档案（目标档案 2）
+[TEST] configStatus: 恢复完成：四套已写入，切回档案 2
+[PASS] 本地 JSON 恢复完成并切回档案：恢复完成：四套已写入，切回档案 2
+  app-log: 09:28:58  四套档案写入成功，切换至档案 2
+[PASS] 恢复后自动切回档案 2
+[TEST] 开始校准引导测试（raw 轮询 + 重置 + 一键校准）
+  app-log: 09:28:58  校准引导：开始读取实时原始值（250 ms）
+[PASS] 校准引导 raw mV 五路读取：LX=1650 LY=1660 RX=1670 RY=1640 T=1700
+  app-log: 09:28:59  已清空极值记录：请把左右摇杆推到底转 2–3 圈，扳机前后各推到底
+[TEST] calibrationFinished cmd=1 result=0
+  app-log: 09:28:59  一键校准完成：零点与实测极值已写入 NVS
+[TEST] calibrationFinished cmd=2 result=0
+[PASS] 校准引导一键校准 UDP 触发并收到成功应答
+  app-log: 09:29:00  校准引导：停止读取实时原始值
+[TEST] 固件升级：列表=DWGC_v0936.bin, DWGC_v0937.bin
+  app-log: 09:29:00  开始本地 AP OTA：DWGC_v0937.bin，1175920 字节，CRC32 1140704464 → http://127.0.0.1/api/ota
+  app-log: 09:29:00  固件上传成功：v0.9.50（1175920 字节，CRC32 1140704464），设备重启中
+[PASS] 本地 AP HTTP OTA 上传成功：升级成功，设备校验通过并重启中…
+[TEST] otaProgress=1
+[RESULT] ALL PASS

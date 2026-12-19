@@ -7,10 +7,14 @@
 #include <QTimer>
 #include <QStringList>
 #include <QVector>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
 
 // DWGC 手机端链路层：
 //   接收 0xA5 数据帧 / 0xA6 心跳，收到心跳回 0xA7；
-//   参数读写用 0xA8（请求）/ 0xA9（应答），8 字节定长，顺带测 RTT。
+//   参数读写用 0xA8（请求）/ 0xA9（应答），8 字节定长，顺带测 RTT；
+//   v0.1.7：0xAB/0xAC 整包档案（JSON 备份/恢复）、field 10 校准触发 + field 11..15 raw mV、
+//           AP 本地 HTTP OTA 上传（QHttpMultiPart → POST /api/ota）。
 class UdpClient : public QObject
 {
     Q_OBJECT
@@ -35,6 +39,24 @@ class UdpClient : public QObject
     Q_PROPERTY(int rttP50 READ rttP50 NOTIFY rttStatsChanged)
     Q_PROPERTY(int rttP95 READ rttP95 NOTIFY rttStatsChanged)
     Q_PROPERTY(int rttMax READ rttMax NOTIFY rttStatsChanged)
+
+    // —— v0.1.7 校准引导 ——
+    Q_PROPERTY(int rawLx READ rawLx NOTIFY rawChanged)
+    Q_PROPERTY(int rawLy READ rawLy NOTIFY rawChanged)
+    Q_PROPERTY(int rawRx READ rawRx NOTIFY rawChanged)
+    Q_PROPERTY(int rawRy READ rawRy NOTIFY rawChanged)
+    Q_PROPERTY(int rawTrig READ rawTrig NOTIFY rawChanged)
+
+    // —— v0.1.7 本地 JSON 配置备份/恢复 ——
+    Q_PROPERTY(QString configStatus READ configStatus NOTIFY configChanged)
+    Q_PROPERTY(bool configBusy READ configBusy NOTIFY configChanged)
+
+    // —— v0.1.7 本地 AP HTTP 固件升级 ——
+    Q_PROPERTY(QString otaStatus READ otaStatus NOTIFY otaChanged)
+    Q_PROPERTY(double otaProgress READ otaProgress NOTIFY otaChanged)
+    Q_PROPERTY(bool otaBusy READ otaBusy NOTIFY otaChanged)
+    Q_PROPERTY(QStringList firmwareFiles READ firmwareFiles NOTIFY firmwareChanged)
+    Q_PROPERTY(QString firmwareDir READ firmwareDir NOTIFY firmwareChanged)
 
 public:
     explicit UdpClient(QObject *parent = nullptr);
@@ -61,6 +83,19 @@ public:
     int rttP95() const { return m_rttP95; }
     int rttMax() const { return m_rttMax; }
 
+    int rawLx() const { return m_rawLx; }
+    int rawLy() const { return m_rawLy; }
+    int rawRx() const { return m_rawRx; }
+    int rawRy() const { return m_rawRy; }
+    int rawTrig() const { return m_rawTrig; }
+    QString configStatus() const { return m_configStatus; }
+    bool configBusy() const { return m_cfgBusy; }
+    QString otaStatus() const { return m_otaStatus; }
+    double otaProgress() const { return m_otaProgress; }
+    bool otaBusy() const { return m_otaBusy; }
+    QStringList firmwareFiles() const { return m_fwFiles; }
+    QString firmwareDir() const { return m_fwDir; }
+
     Q_INVOKABLE void start(const QString &ip);
     Q_INVOKABLE void stop();
     Q_INVOKABLE void refresh();
@@ -70,6 +105,21 @@ public:
     Q_INVOKABLE void resetRttStats();
     Q_INVOKABLE void exportRttCsv();
 
+    // 校准引导
+    Q_INVOKABLE void setRawPolling(bool on);
+    Q_INVOKABLE void refreshRaw();
+    Q_INVOKABLE void resetExtremes();
+    Q_INVOKABLE void applyCalibration();
+    Q_INVOKABLE void zeroCalibration();
+
+    // 配置备份 / 恢复
+    Q_INVOKABLE void backupConfig();
+    Q_INVOKABLE void restoreConfig();
+
+    // 固件升级
+    Q_INVOKABLE void refreshFirmwareFiles();
+    Q_INVOKABLE void startFirmwareUpgrade(const QString &fileName);
+
 signals:
     void stateChanged();
     void logChanged();
@@ -77,6 +127,11 @@ signals:
     void paramsChanged();
     void rttChanged();
     void rttStatsChanged();
+    void rawChanged();
+    void calibrationFinished(int cmd, int result);
+    void configChanged();
+    void otaChanged();
+    void firmwareChanged();
 
 private slots:
     void onReadyRead();
@@ -92,6 +147,18 @@ private:
     void addRttSample(int ms);
     void recomputeRttStats();
 
+    // v0.1.7 整包档案传输（0xAB/0xAC）
+    void sendCfgGet(quint8 slot);
+    void sendCfgPut(quint8 slot, const QByteArray &blob);
+    void handleCfgRsp(const QByteArray &d);
+    void finishBackup();
+    void abortConfig(const QString &why);
+    QString configFilePath();
+
+    // v0.1.7 固件升级
+    QString firmwareDirectory();
+    static quint32 crc32Ieee(const QByteArray &data);
+
     // 一条 RTT 样本：t 为开机以来的毫秒数（用于 CSV 对照），ms 为 0xA8→0xA9 往返
     struct RttSample { qint64 t; int ms; };
     QVector<RttSample> m_rtt;
@@ -101,6 +168,8 @@ private:
     QTimer m_poll;
     QTimer m_watch;                  // v0.1.5：50 ms 断链看门狗（保证断电 1.5 s 内变红）
     QTimer m_axesTimer;              // 轴值刷新节流：0xA5 100 Hz 收，界面最多 25 Hz 通知
+    QTimer m_rawPoll;                // v0.1.7：校准引导期间 250 ms 轮询 raw mV
+    QTimer m_cfgTimer;               // v0.1.7：备份/恢复 1.5 s 超时保护
     QElapsedTimer m_clock;
     QHash<int, qint64> m_pending;   // seq -> 发送时刻(ns)
 
@@ -126,4 +195,24 @@ private:
     int m_x = 0, m_y = 0, m_x2 = 0, m_y2 = 0, m_trig = 0, m_buttons = 0;
     int m_railMv = 0, m_deadzone = 0, m_mode = 0, m_profile = 0, m_fwVer = 0;
     int m_rttMs = -1;
+    int m_rawLx = 0, m_rawLy = 0, m_rawRx = 0, m_rawRy = 0, m_rawTrig = 0;
+
+    // 0：空闲；1：备份（依次收 4 个 pN）；2：恢复（批量写 pN，等全部 ack）
+    int m_cfgMode = 0;
+    quint8 m_cfgSeq = 0;
+    quint8 m_cfgGetMask = 0;         // bit0..3 对应 p1..p4 尚未收到
+    bool m_cfgHas[4] = { false, false, false, false };
+    QByteArray m_cfgBlob[4];
+    quint8 m_cfgPutMask = 0;         // bit0..3 对应 p1..p4 尚未收到写入确认
+    int m_cfgRestoreProfile = 1;
+    bool m_cfgBusy = false;
+    QString m_configStatus = QStringLiteral("尚未备份");
+
+    // 固件升级
+    QNetworkAccessManager m_nam;
+    QString m_otaStatus = QStringLiteral("未开始");
+    double m_otaProgress = 0.0;
+    bool m_otaBusy = false;
+    QStringList m_fwFiles;
+    QString m_fwDir;
 };

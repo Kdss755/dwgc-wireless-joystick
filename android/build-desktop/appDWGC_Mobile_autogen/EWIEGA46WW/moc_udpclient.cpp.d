@@ -1,18 +1,31 @@
 D:/DWGC/android/build-desktop/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cpp: D:/DWGC/android/DWGC_Mobile/udpclient.h \
   D:/DWGC/android/build-desktop/appDWGC_Mobile_autogen/moc_predefs.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/QElapsedTimer \
+  D:/QT/6.10.3/mingw_64/include/QtCore/QFlags \
   D:/QT/6.10.3/mingw_64/include/QtCore/QHash \
+  D:/QT/6.10.3/mingw_64/include/QtCore/QIODevice \
+  D:/QT/6.10.3/mingw_64/include/QtCore/QList \
+  D:/QT/6.10.3/mingw_64/include/QtCore/QMetaType \
   D:/QT/6.10.3/mingw_64/include/QtCore/QObject \
+  D:/QT/6.10.3/mingw_64/include/QtCore/QSharedDataPointer \
+  D:/QT/6.10.3/mingw_64/include/QtCore/QString \
   D:/QT/6.10.3/mingw_64/include/QtCore/QStringList \
   D:/QT/6.10.3/mingw_64/include/QtCore/QTimer \
+  D:/QT/6.10.3/mingw_64/include/QtCore/QUrl \
+  D:/QT/6.10.3/mingw_64/include/QtCore/QVariant \
+  D:/QT/6.10.3/mingw_64/include/QtCore/QVector \
   D:/QT/6.10.3/mingw_64/include/QtCore/q17memory.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/q20functional.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/q20iterator.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/q20memory.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/q20type_traits.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/q20utility.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/q23type_traits.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/q23utility.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/q26numeric.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qabstracteventdispatcher.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qalgorithms.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qalloc.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qanystringview.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qarraydata.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qarraydataops.h \
@@ -27,6 +40,7 @@ D:/DWGC/android/build-desktop/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/6.10.3/mingw_64/include/QtCore/qbytearrayalgorithms.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qbytearraylist.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qbytearrayview.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qcalendar.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qchar.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qcompare.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qcompare_impl.h \
@@ -37,9 +51,13 @@ D:/DWGC/android/build-desktop/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/6.10.3/mingw_64/include/QtCore/qcontainerfwd.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qcontainerinfo.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qcontainertools_impl.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qcontiguouscache.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qcryptographichash.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qdarwinhelpers.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qdatastream.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qdatetime.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qdeadlinetimer.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qdebug.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qelapsedtimer.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qeventloop.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qexceptionhandling.h \
@@ -59,10 +77,13 @@ D:/DWGC/android/build-desktop/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/6.10.3/mingw_64/include/QtCore/qiterator.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qlatin1stringview.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qlist.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qlocale.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qlogging.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qmalloc.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qmap.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qmath.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qmetacontainer.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qmetaobject.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qmetatype.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qminmax.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qnamespace.h \
@@ -77,7 +98,11 @@ D:/DWGC/android/build-desktop/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/6.10.3/mingw_64/include/QtCore/qrefcount.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qscopedpointer.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qscopeguard.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qset.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qshareddata.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qshareddata_impl.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qsharedpointer.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qsharedpointer_impl.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qspan.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qstdlibdetection.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qstring.h \
@@ -103,6 +128,7 @@ D:/DWGC/android/build-desktop/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/6.10.3/mingw_64/include/QtCore/qtdeprecationdefinitions.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qtdeprecationmarkers.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qtenvironmentvariables.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qtextstream.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qtformat_impl.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qtimer.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qtmetamacros.h \
@@ -115,13 +141,33 @@ D:/DWGC/android/build-desktop/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/6.10.3/mingw_64/include/QtCore/qtversionchecks.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qtypeinfo.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qtypes.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qurl.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qutf8stringview.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qvariant.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qvarlengtharray.h \
+  D:/QT/6.10.3/mingw_64/include/QtCore/qvector.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qversiontagging.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qxptype_traits.h \
   D:/QT/6.10.3/mingw_64/include/QtCore/qyieldcpu.h \
+  D:/QT/6.10.3/mingw_64/include/QtNetwork/QNetworkAccessManager \
+  D:/QT/6.10.3/mingw_64/include/QtNetwork/QNetworkReply \
+  D:/QT/6.10.3/mingw_64/include/QtNetwork/QNetworkRequest \
+  D:/QT/6.10.3/mingw_64/include/QtNetwork/QSslConfiguration \
+  D:/QT/6.10.3/mingw_64/include/QtNetwork/QSslPreSharedKeyAuthenticator \
   D:/QT/6.10.3/mingw_64/include/QtNetwork/QUdpSocket \
   D:/QT/6.10.3/mingw_64/include/QtNetwork/qabstractsocket.h \
   D:/QT/6.10.3/mingw_64/include/QtNetwork/qhostaddress.h \
+  D:/QT/6.10.3/mingw_64/include/QtNetwork/qhttpheaders.h \
+  D:/QT/6.10.3/mingw_64/include/QtNetwork/qnetworkaccessmanager.h \
+  D:/QT/6.10.3/mingw_64/include/QtNetwork/qnetworkreply.h \
+  D:/QT/6.10.3/mingw_64/include/QtNetwork/qnetworkrequest.h \
+  D:/QT/6.10.3/mingw_64/include/QtNetwork/qssl.h \
+  D:/QT/6.10.3/mingw_64/include/QtNetwork/qsslcertificate.h \
+  D:/QT/6.10.3/mingw_64/include/QtNetwork/qsslconfiguration.h \
+  D:/QT/6.10.3/mingw_64/include/QtNetwork/qsslerror.h \
+  D:/QT/6.10.3/mingw_64/include/QtNetwork/qsslpresharedkeyauthenticator.h \
+  D:/QT/6.10.3/mingw_64/include/QtNetwork/qsslsocket.h \
+  D:/QT/6.10.3/mingw_64/include/QtNetwork/qtcpsocket.h \
   D:/QT/6.10.3/mingw_64/include/QtNetwork/qtnetwork-config.h \
   D:/QT/6.10.3/mingw_64/include/QtNetwork/qtnetworkexports.h \
   D:/QT/6.10.3/mingw_64/include/QtNetwork/qtnetworkglobal.h \
@@ -196,10 +242,12 @@ D:/DWGC/android/build-desktop/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_list.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_map.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_multimap.h \
+  D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_multiset.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_numeric.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_pair.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_raw_storage_iter.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_relops.h \
+  D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_set.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_tempbuf.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_tree.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_uninitialized.h \
@@ -212,6 +260,7 @@ D:/DWGC/android/build-desktop/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/uniform_int_dist.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/unique_ptr.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/unordered_map.h \
+  D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/unordered_set.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/uses_allocator.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/uses_allocator_args.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/utility.h \
@@ -220,6 +269,7 @@ D:/DWGC/android/build-desktop/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/cctype \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/cerrno \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/chrono \
+  D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/climits \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/clocale \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/cmath \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/compare \
@@ -257,6 +307,7 @@ D:/DWGC/android/build-desktop/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/pstl/glue_numeric_defs.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/pstl/pstl_config.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/ratio \
+  D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/set \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/stdexcept \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/stdlib.h \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/streambuf \
@@ -279,6 +330,7 @@ D:/DWGC/android/build-desktop/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/type_traits \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/typeinfo \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/unordered_map \
+  D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/unordered_set \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/utility \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/variant \
   D:/QT/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/vector \

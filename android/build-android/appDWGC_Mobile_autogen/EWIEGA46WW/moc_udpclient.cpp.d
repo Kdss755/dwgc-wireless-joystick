@@ -1,19 +1,31 @@
 D:/DWGC/android/build-android/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cpp: D:/DWGC/android/DWGC_Mobile/udpclient.h \
   D:/DWGC/android/build-android/appDWGC_Mobile_autogen/moc_predefs.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QElapsedTimer \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QFlags \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QHash \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QIODevice \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QList \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QMetaType \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QObject \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QSharedDataPointer \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QString \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QStringList \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QTimer \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QUrl \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QVariant \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/QVector \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/q17memory.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/q20functional.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/q20iterator.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/q20memory.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/q20type_traits.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/q20utility.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/q23type_traits.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/q23utility.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/q26numeric.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qabstracteventdispatcher.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qalgorithms.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qalloc.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qanystringview.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qarraydata.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qarraydataops.h \
@@ -28,6 +40,7 @@ D:/DWGC/android/build-android/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qbytearrayalgorithms.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qbytearraylist.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qbytearrayview.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qcalendar.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qchar.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qcompare.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qcompare_impl.h \
@@ -38,9 +51,13 @@ D:/DWGC/android/build-android/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qcontainerfwd.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qcontainerinfo.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qcontainertools_impl.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qcontiguouscache.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qcryptographichash.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qdarwinhelpers.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qdatastream.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qdatetime.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qdeadlinetimer.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qdebug.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qelapsedtimer.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qeventloop.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qexceptionhandling.h \
@@ -60,10 +77,13 @@ D:/DWGC/android/build-android/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qiterator.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qlatin1stringview.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qlist.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qlocale.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qlogging.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qmalloc.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qmap.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qmath.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qmetacontainer.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qmetaobject.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qmetatype.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qminmax.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qnamespace.h \
@@ -78,7 +98,11 @@ D:/DWGC/android/build-android/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qrefcount.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qscopedpointer.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qscopeguard.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qset.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qshareddata.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qshareddata_impl.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qsharedpointer.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qsharedpointer_impl.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qspan.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qstdlibdetection.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qstring.h \
@@ -104,6 +128,7 @@ D:/DWGC/android/build-android/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qtdeprecationdefinitions.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qtdeprecationmarkers.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qtenvironmentvariables.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qtextstream.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qtformat_impl.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qtimer.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qtmetamacros.h \
@@ -116,14 +141,33 @@ D:/DWGC/android/build-android/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qtversionchecks.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qtypeinfo.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qtypes.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qurl.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qutf8stringview.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qvariant.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qvarlengtharray.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qvector.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qversiontagging.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qxptype_traits.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtCore/qyieldcpu.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/QNetworkAccessManager \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/QNetworkReply \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/QNetworkRequest \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/QSslConfiguration \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/QSslPreSharedKeyAuthenticator \
   D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/QUdpSocket \
   D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/qabstractsocket.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/qhostaddress.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/qhttpheaders.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/qnetworkaccessmanager.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/qnetworkreply.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/qnetworkrequest.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/qssl.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/qsslcertificate.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/qsslconfiguration.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/qsslerror.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/qsslpresharedkeyauthenticator.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/qsslsocket.h \
+  D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/qtcpsocket.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/qtnetwork-config.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/qtnetworkexports.h \
   D:/QT/6.10.3/android_arm64_v8a/include/QtNetwork/qtnetworkglobal.h \
@@ -904,6 +948,7 @@ D:/DWGC/android/build-android/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/c++/v1/numeric \
   D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/c++/v1/optional \
   D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/c++/v1/ratio \
+  D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/c++/v1/set \
   D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/c++/v1/stdbool.h \
   D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/c++/v1/stddef.h \
   D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/c++/v1/stdexcept \
@@ -915,6 +960,7 @@ D:/DWGC/android/build-android/appDWGC_Mobile_autogen/EWIEGA46WW/moc_udpclient.cp
   D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/c++/v1/type_traits \
   D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/c++/v1/typeinfo \
   D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/c++/v1/unordered_map \
+  D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/c++/v1/unordered_set \
   D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/c++/v1/utility \
   D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/c++/v1/variant \
   D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/c++/v1/vector \

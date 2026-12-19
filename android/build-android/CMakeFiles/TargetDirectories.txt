@@ -15,6 +15,7 @@ D:/DWGC/android/build-android/CMakeFiles/appDWGC_Mobile_copy_res.dir
 D:/DWGC/android/build-android/CMakeFiles/generate_qmlls_build_ini_file.dir
 D:/DWGC/android/build-android/CMakeFiles/module_appDWGC_Mobile_aotstats_target.dir
 D:/DWGC/android/build-android/CMakeFiles/all_aotstats.dir
+D:/DWGC/android/build-android/CMakeFiles/appDWGC_Mobile_other_files.dir
 D:/DWGC/android/build-android/CMakeFiles/appDWGC_Mobile_copy_apk_dependencies.dir
 D:/DWGC/android/build-android/CMakeFiles/_qt_internal_apk_dependencies.dir
 D:/DWGC/android/build-android/CMakeFiles/apk_all.dir

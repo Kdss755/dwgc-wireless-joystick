@@ -1,6 +1,15 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.49
+// 无线体感游戏摇杆系统 —— 固件 v0.9.50
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
+//
+// v0.9.50 的改动（2026-12-18，补手机 App 三项任务书功能所需固件接口）：
+//   ① 0xA8/0xA9 参数协议扩展：field 10 校准命令（1=清极值、2=一键校准 c、3=只重取中位 z），
+//      field 11..15 只读实时 raw mV（LX/LY/RX/RY/TRIG），供 App 校准引导页显示。
+//   ② 新增 0xAB/0xAC 整包档案传输：按槽读取/写回 ParamBlob（92 B，带 magic/ver/CRC16/合理性校验），
+//      供 App 本地 JSON 备份/恢复四套档案（不改当前运行参数，恢复后由 App 切回备份时的档案号）。
+//   ③ 纯 AP 模式启用本地 HTTP OTA：POST /api/ota（multipart 固件文件 + size/crc32 查询参数），
+//      边写 Update 边算 CRC32；校验失败 Update.abort() 不切启动分区，成功 Update.end(true) 重启。
+//      该服务只在 ONENET_ENABLE=0 时编译，OneNET 固件仍走原有云端属性 OTA。
 //
 // v0.9.49 的改动（2026-12-17，对齐任务书两处硬缺口）：
 //   ① 滤波改为「3 点滑动平均 + 一阶低通」组合（joystick_core.c）：先 3 点均值再 EMA，
@@ -283,6 +292,8 @@
 #include "esp_wifi.h"       // v0.9.24：WIFI_LEGACY_ONLY 用 esp_wifi_set_protocol 关掉 11n
 #include "esp_sleep.h"
 #include "esp_ota_ops.h"     // v0.9.46：串口 R 回退命令在 ONENET_ENABLE=0 时也要用到分区 API
+#include <Update.h>          // v0.9.50：纯 AP HTTP OTA 与 OneNET 云端 OTA 共用
+#include "esp_rom_crc.h"     // v0.9.50：边收边算 CRC32
 #include "pins.h"
 #include "config.h"
 #include "joystick_core.h"
@@ -296,9 +307,8 @@
 #if ONENET_ENABLE
 #include <PubSubClient.h>   // v0.9.28：M33 档案云端托管，默认关，-DONENET_ENABLE=1 才编进来
 #include <HTTPClient.h>      // v0.9.35：OTA 拉升级包
-#include <Update.h>          // v0.9.35：写另一个 app 分区
-#include "esp_rom_crc.h"     // v0.9.35：边收边算 CRC32
-#include "esp_ota_ops.h"     // v0.9.35：切启动分区 / 手动回退
+#else
+#include <WebServer.h>       // v0.9.50：纯 AP 本地 HTTP OTA（手机 App 上传 bin）
 #endif
 
 // ---------------- 报文结构（必须与上位机一致，按字节对齐） ----------------
@@ -423,6 +433,16 @@ static uint8_t readButtons() {
 static volatile float g_extLo[4] = { 1e9f, 1e9f, 1e9f, 1e9f };
 static volatile float g_extHi[4] = { -1e9f, -1e9f, -1e9f, -1e9f };
 static volatile float g_extTrigLo = 1e9f, g_extTrigHi = -1e9f;
+
+// v0.9.50：串口 r 与 App 校准引导（field 10 val=1）共用，清空本次上电累计的极值。
+static void clearExtremes() {
+  for (int i = 0; i < 4; i++) {
+    g_extLo[i] = 1e9f;
+    g_extHi[i] = -1e9f;
+  }
+  g_extTrigLo = 1e9f;
+  g_extTrigHi = -1e9f;
+}
 
 static void trackExtremes() {
   const float v[4] = { g_filt.x, g_filt.y, g_filt.x2, g_filt.y2 };
@@ -1021,12 +1041,104 @@ static bool profileLoad(uint8_t n) {
   return true;
 }
 
-// ---------------- 手机端参数协议（v0.9.38，M32） ----------------
+// ---------------- 手机端整包档案传输（v0.9.50，供 App 本地 JSON 备份/恢复） ----------------
+// 请求：AB seq op slot len [payload...]     op 1=读槽，2=写槽；slot=1..4（p1..p4）
+// 应答：AC seq op slot status len [payload...]   status 0=OK 1=包/CRC/版本不符 2=合理性失败
+//                                               3=空槽 4=NVS 写失败 5=槽号越界
+// 写槽只更新 pN 备份槽（不切换当前运行参数、不改 g_profType）；App 恢复后再用 field=4 切回原档案。
+static void cfgXferReply(IPAddress ip, uint16_t port, uint8_t seq, uint8_t op, uint8_t slot,
+                         uint8_t status, const uint8_t *payload, uint8_t len) {
+  uint8_t r[6 + sizeof(ParamBlob)];
+  r[0] = CFG_XFER_RSP_MAGIC;
+  r[1] = seq;
+  r[2] = op;
+  r[3] = slot;
+  r[4] = status;
+  r[5] = len;
+  if (len > 0 && payload) memcpy(r + 6, payload, len);
+  udp.beginPacket(ip, port);
+  udp.write(r, (size_t)6 + len);
+  udp.endPacket();
+}
+
+static void handleCfgXfer(const uint8_t *d, int n, IPAddress ip, uint16_t port) {
+  if (n < 5) return;
+  const uint8_t seq = d[1];
+  const uint8_t op = d[2];
+  const uint8_t slot = d[3];
+  const uint8_t len = d[4];
+
+  if (slot < 1 || slot > PROFILE_N) {
+    cfgXferReply(ip, port, seq, op, slot, 5, NULL, 0);
+    Serial.printf("# app: cfg %s slot=%u -> res=5\r\n", op == 1 ? "get" : "put", (unsigned)slot);
+    return;
+  }
+
+  if (op == 1) {
+    ParamBlob b;
+    if (!readSlot(profileKey(slot), &b)) {
+      cfgXferReply(ip, port, seq, op, slot, 3, NULL, 0);
+      Serial.printf("# app: cfg get p%u -> empty\r\n", (unsigned)slot);
+      return;
+    }
+    cfgXferReply(ip, port, seq, op, slot, 0, (const uint8_t *)&b, (uint8_t)sizeof(b));
+    Serial.printf("# app: cfg get p%u seq=%lu crc=%04X (%u B)\r\n",
+                  (unsigned)slot, (unsigned long)b.seq, b.crc, (unsigned)sizeof(b));
+    return;
+  }
+
+  if (op == 2) {
+    ParamBlob b;
+    if (len != (uint8_t)sizeof(ParamBlob) || n < 5 + (int)len) {
+      cfgXferReply(ip, port, seq, op, slot, 1, NULL, 0);
+      Serial.printf("# app: cfg put p%u rejected (len=%u)\r\n", (unsigned)slot, (unsigned)len);
+      return;
+    }
+    memcpy(&b, d + 5, sizeof(b));
+    if (b.magic != PARAM_MAGIC || b.ver != PARAM_VERSION || blobCrc(&b) != b.crc) {
+      cfgXferReply(ip, port, seq, op, slot, 1, NULL, 0);
+      Serial.printf("# app: cfg put p%u rejected (magic/ver/crc)\r\n", (unsigned)slot);
+      return;
+    }
+    if (!calSane(&b)) {
+      cfgXferReply(ip, port, seq, op, slot, 2, NULL, 0);
+      Serial.printf("# app: cfg put p%u rejected (sanity)\r\n", (unsigned)slot);
+      return;
+    }
+    ParamBlob old;
+    uint32_t s = readSlot(profileKey(slot), &old) ? old.seq : 0;
+    b.seq = s + 1;
+    b.crc = blobCrc(&b);
+    bool ok = false;
+    if (g_nvs.begin(NVS_NAMESPACE, false)) {
+      size_t w = g_nvs.putBytes(profileKey(slot), &b, sizeof(b));
+      g_nvs.end();
+      ok = (w == sizeof(b));
+    }
+    if (ok) {
+      cfgXferReply(ip, port, seq, op, slot, 0, NULL, 0);
+      Serial.printf("# app: cfg put p%u stored seq=%lu crc=%04X\r\n",
+                    (unsigned)slot, (unsigned long)b.seq, b.crc);
+    } else {
+      cfgXferReply(ip, port, seq, op, slot, 4, NULL, 0);
+      Serial.printf("# app: cfg put p%u nvs write failed\r\n", (unsigned)slot);
+    }
+    return;
+  }
+
+  cfgXferReply(ip, port, seq, op, slot, 1, NULL, 0);
+}
+
+// ---------------- 手机端参数协议（v0.9.38，M32；v0.9.50 扩展校准/原始值） ----------------
 // 0xA8 请求 / 0xA9 应答，都是 8 B 定长：
 //   A8: magic seq cmd field valL valH rsv rsv   cmd 0=读 1=写
 //   A9: magic seq field valL valH result rsv rsv
-// result: 0=OK 1=字段不存在 2=值越界 3=档案为空
-// 字段：1=摇杆死区mV 2=输出模式 3=供电轨mV 4=当前档案 6=固件版本号(9*100+38)
+// result: 0=OK 1=字段不存在 2=值越界 3=档案为空 4=校准被拒/暂无采样
+// 字段：1=摇杆死区mV 2=输出模式 3=供电轨mV 4=当前档案 6=固件版本号(9*100+50)
+//      10=校准命令(写: 1 清极值、2 一键校准、3 只重取中位；读回最近一次状态 0/4)
+//      11..15=实时原始值 mV：LX/LY/RX/RY/TRIG（只读）
+static uint8_t runCalibFromLatest(bool withExtremes);
+
 static void udpSendTelemetry(const void *p, size_t n) {
   udp.beginPacket(HOST_IP, UDP_PORT);
   udp.write((const uint8_t *)p, n);
@@ -1079,6 +1191,19 @@ static void handleParamReq(const uint8_t *d, int n, IPAddress ip, uint16_t port)
       }
       case 4: out = g_profIdx; break;
       case 6: out = FW_VER_NUM; break;
+      case 10: out = 0; break;         // v0.9.50：校准命令回读占位（结果以写应答为准）
+      case 11: case 12: case 13: case 14: case 15: {
+        // v0.9.50：实时原始 mV，与串口 v 命令同源（环形缓冲最新一帧 raw[]）
+        uint32_t wr = g_wr;
+        if (wr != g_rd && (wr - g_rd) <= RING_CAP) {
+          const SampleRec &s = g_ring[(wr - 1) & (RING_CAP - 1)];
+          float m = s.raw[field - 11];
+          out = (uint16_t)(m < 0 ? 0 : (m > 65535 ? 65535 : m + 0.5f));
+        } else {
+          out = 0;
+        }
+        break;
+      }
       default: res = 1; break;
     }
   } else if (cmd == 1) {                // 写
@@ -1115,6 +1240,21 @@ static void handleParamReq(const uint8_t *d, int n, IPAddress ip, uint16_t port)
           out = g_profIdx;
         } else {
           out = g_profIdx;
+        }
+        break;
+      case 10:                          // v0.9.50：App 校准引导
+        if (val == 1) {
+          clearExtremes();
+          Serial.println("# ext: reset (app)");
+          out = 1;
+        } else if (val == 2) {
+          res = runCalibFromLatest(true);
+          out = 2;
+        } else if (val == 3) {
+          res = runCalibFromLatest(false);
+          out = 3;
+        } else {
+          res = 2;
         }
         break;
       default: res = 1; break;
@@ -1526,6 +1666,49 @@ static void applyExtremes() {
   }
 }
 
+// v0.9.50：串口 c/z 与 App 校准引导共用同一实现，保证「手机点完成」和「串口按 c」完全等价。
+// 返回值 0=成功，4=暂无采样或原始值不合理（悬空/断线保护，拒绝写入）。
+// 注意顺序：先 zeroBaseSnapshot() 再 saveParams()，否则 fillBlob() 取的还是旧基准，
+// 新标定的中位不会落进 A/B 与当前档案槽（校准后断电又回到旧零点）。
+static uint8_t runCalibFromLatest(bool withExtremes) {
+  uint32_t wr = g_wr;
+  if (wr == g_rd || (wr - g_rd) > RING_CAP) {
+    if (withExtremes) Serial.println("# cal: refused, no sample yet");
+    else Serial.println("# zero: refused, no sample yet");
+    return 4;
+  }
+  SampleRec s = g_ring[(wr - 1) & (RING_CAP - 1)];
+  if (!centersOk(s.raw[0], s.raw[1], s.raw[2], s.raw[3], s.raw[4])) {
+    if (withExtremes)
+      Serial.printf("# cal: refused, raw LX=%.0f LY=%.0f RX=%.0f RY=%.0f T=%.0f mV look disconnected\r\n",
+                    s.raw[0], s.raw[1], s.raw[2], s.raw[3], s.raw[4]);
+    else
+      Serial.printf("# zero: refused, raw LX=%.0f LY=%.0f RX=%.0f RY=%.0f T=%.0f mV look disconnected\r\n",
+                    s.raw[0], s.raw[1], s.raw[2], s.raw[3], s.raw[4]);
+    return 4;
+  }
+  g_cal.off_x = s.raw[0];
+  g_cal.off_y = s.raw[1];
+  g_cal.off_x2 = s.raw[2];
+  g_cal.off_y2 = s.raw[3];
+  g_cal.trig_center_mv = s.raw[4];
+  if (withExtremes) {
+    Serial.printf("# calibrated center L=%.0f/%.0f R=%.0f/%.0f T=%.0f mV\r\n",
+                  g_cal.off_x, g_cal.off_y, g_cal.off_x2, g_cal.off_y2,
+                  g_cal.trig_center_mv);
+    applyExtremes();
+  } else {
+    Serial.printf("# zero: center L=%.0f/%.0f R=%.0f/%.0f T=%.0f mV (spans untouched)\r\n",
+                  g_cal.off_x, g_cal.off_y, g_cal.off_x2, g_cal.off_y2,
+                  g_cal.trig_center_mv);
+  }
+  zeroBaseSnapshot();   // 新标定即新基准，跟踪量归零
+  saveParams();         // 落盘的是新基准（fillBlob 取 g_zeroBase）
+  // 已归档时同步写回当前档案槽，避免 App 切走再切回时又读到旧校准
+  if (g_profType >= 1 && g_profType <= PROFILE_N) profileSave(g_profType);
+  return 0;
+}
+
 // ---------------- 本地显示与指示灯（任务书 1(6)） ----------------
 #if OLED_ENABLE
 static void oledBegin() {
@@ -1539,7 +1722,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.49");
+  g_oled.println("DWGC joystick v0.9.50");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -1584,7 +1767,7 @@ static void oledDraw() {
   const char *md = (g_outMode == OUT_HID)   ? "HID "
                    : (g_outMode == OUT_UDP) ? "UDP "
                                             : "BOTH";
-  g_oled.printf("DWGC v0.9.49 out=%s\n", md);
+  g_oled.printf("DWGC v0.9.50 out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -2164,6 +2347,144 @@ static void onenetLoop(uint32_t nowMs) {
 }
 #endif  // ONENET_ENABLE
 
+// ---------------- 纯 AP 本地 HTTP OTA（v0.9.50，手机 App 固件升级） ----------------
+// 仅 ONENET_ENABLE=0 编译：OneNET 固件继续走云端属性 OTA，避免两套 HTTP 栈叠加挤爆 RAM/Flash。
+// 接口：
+//   GET  /api/ota/status  → {"version","state","got","size","crc32"}
+//   POST /api/ota?size=<字节>&crc32=<十进制CRC32>  multipart/form-data（文件字段名 firmware）
+// 流程：上传回调分块 Update.write() 并累计 CRC32 → 最后请求处理函数先比对长度与 CRC32，
+//       全对才 Update.end(true) 置启动分区并延迟重启；任何一项不符 Update.abort()，旧固件继续跑。
+#if !ONENET_ENABLE
+static WebServer g_http(AP_OTA_PORT);
+static bool g_apOtaActive = false;
+static bool g_apOtaOk = false;
+static uint32_t g_apOtaGot = 0;
+static uint32_t g_apOtaExpected = 0;
+static uint32_t g_apOtaCrc = 0;
+static uint32_t g_apOtaExpectedCrc = 0;
+static uint32_t g_apOtaRebootAt = 0;
+static char g_apOtaMsg[48] = "idle";
+
+static void apOtaSendResult(int code, bool ok, const char *msg) {
+  char pay[192];
+  snprintf(pay, sizeof(pay),
+           "{\"ok\":%s,\"version\":\"%s\",\"state\":\"%s\",\"got\":%lu,\"size\":%lu,\"crc32\":%lu}",
+           ok ? "true" : "false", FW_VERSION, msg,
+           (unsigned long)g_apOtaGot, (unsigned long)g_apOtaExpected, (unsigned long)g_apOtaCrc);
+  g_http.send(code, "application/json", pay);
+}
+
+static void apOtaStatus() {
+  apOtaSendResult(200, g_apOtaOk, g_apOtaMsg);
+}
+
+static void apOtaUpload() {
+  HTTPUpload &up = g_http.upload();
+  if (up.status == UPLOAD_FILE_START) {
+    g_apOtaActive = true;
+    g_apOtaOk = false;
+    g_apOtaGot = 0;
+    g_apOtaCrc = 0;
+    g_apOtaExpected = g_http.hasArg("size") ? (uint32_t)strtoul(g_http.arg("size").c_str(), NULL, 10) : 0;
+    g_apOtaExpectedCrc = g_http.hasArg("crc32") ? (uint32_t)strtoul(g_http.arg("crc32").c_str(), NULL, 10) : 0;
+    snprintf(g_apOtaMsg, sizeof(g_apOtaMsg), "uploading");
+    Serial.printf("# ota(ap): start name=%s size=%lu crc=%08lX\n",
+                  up.filename.c_str(), (unsigned long)g_apOtaExpected, (unsigned long)g_apOtaExpectedCrc);
+    if (!Update.begin(g_apOtaExpected ? g_apOtaExpected : UPDATE_SIZE_UNKNOWN)) {
+      snprintf(g_apOtaMsg, sizeof(g_apOtaMsg), "begin err=%u", (unsigned)Update.getError());
+      Serial.printf("# ota(ap): %s\n", g_apOtaMsg);
+    }
+  } else if (up.status == UPLOAD_FILE_WRITE) {
+    if (!g_apOtaActive || Update.hasError()) return;
+    if (up.currentSize == 0) return;
+    if (Update.write(up.buf, up.currentSize) != up.currentSize) {
+      snprintf(g_apOtaMsg, sizeof(g_apOtaMsg), "write err=%u", (unsigned)Update.getError());
+      Serial.printf("# ota(ap): %s at %lu\n", g_apOtaMsg, (unsigned long)g_apOtaGot);
+      return;
+    }
+    g_apOtaCrc = esp_rom_crc32_le(g_apOtaCrc, up.buf, up.currentSize);
+    g_apOtaGot += (uint32_t)up.currentSize;
+  } else if (up.status == UPLOAD_FILE_END) {
+    if (g_apOtaActive && !Update.hasError())
+      snprintf(g_apOtaMsg, sizeof(g_apOtaMsg), "uploaded");
+    Serial.printf("# ota(ap): upload end got=%lu crc=%08lX\n",
+                  (unsigned long)g_apOtaGot, (unsigned long)g_apOtaCrc);
+  } else if (up.status == UPLOAD_FILE_ABORTED) {
+    Update.abort();
+    g_apOtaActive = false;
+    snprintf(g_apOtaMsg, sizeof(g_apOtaMsg), "aborted");
+    Serial.println("# ota(ap): upload aborted");
+  }
+}
+
+static void apOtaFinal() {
+  if (!g_apOtaActive || g_apOtaGot == 0) {
+    snprintf(g_apOtaMsg, sizeof(g_apOtaMsg), "no firmware uploaded");
+    apOtaSendResult(400, false, g_apOtaMsg);
+    return;
+  }
+  if (Update.hasError()) {
+    char m[48];
+    snprintf(m, sizeof(m), "%s", g_apOtaMsg);
+    Update.abort();
+    g_apOtaActive = false;
+    apOtaSendResult(400, false, m);
+    return;
+  }
+  if (g_apOtaExpected && g_apOtaGot != g_apOtaExpected) {
+    snprintf(g_apOtaMsg, sizeof(g_apOtaMsg), "size %lu != %lu", (unsigned long)g_apOtaGot, (unsigned long)g_apOtaExpected);
+    Update.abort();
+    g_apOtaActive = false;
+    Serial.printf("# ota(ap): %s\n", g_apOtaMsg);
+    apOtaSendResult(400, false, g_apOtaMsg);
+    return;
+  }
+  if (g_apOtaExpectedCrc && g_apOtaCrc != g_apOtaExpectedCrc) {
+    snprintf(g_apOtaMsg, sizeof(g_apOtaMsg), "crc %08lX != %08lX",
+             (unsigned long)g_apOtaCrc, (unsigned long)g_apOtaExpectedCrc);
+    Update.abort();
+    g_apOtaActive = false;
+    Serial.printf("# ota(ap): %s\n", g_apOtaMsg);
+    apOtaSendResult(400, false, g_apOtaMsg);
+    return;
+  }
+  if (!Update.end(true)) {
+    snprintf(g_apOtaMsg, sizeof(g_apOtaMsg), "end err=%u", (unsigned)Update.getError());
+    Update.abort();
+    g_apOtaActive = false;
+    Serial.printf("# ota(ap): %s\n", g_apOtaMsg);
+    apOtaSendResult(500, false, g_apOtaMsg);
+    return;
+  }
+  g_apOtaActive = false;
+  g_apOtaOk = true;
+  snprintf(g_apOtaMsg, sizeof(g_apOtaMsg), "ok, rebooting");
+  g_apOtaRebootAt = millis() + 1500;
+  Serial.printf("# ota(ap): ok, got=%lu crc=%08lX, rebooting\n",
+                (unsigned long)g_apOtaGot, (unsigned long)g_apOtaCrc);
+  apOtaSendResult(200, true, g_apOtaMsg);
+}
+
+static void apOtaBegin() {
+  g_http.on("/api/ota/status", HTTP_GET, apOtaStatus);
+  g_http.on("/api/ota", HTTP_POST, apOtaFinal, apOtaUpload);
+  g_http.onNotFound([]() {
+    g_http.send(404, "application/json", "{\"ok\":false,\"error\":\"not found\"}");
+  });
+  g_http.begin();
+  Serial.printf("# ota(ap): http server on :%d (POST /api/ota)\n", AP_OTA_PORT);
+}
+
+static void apOtaLoop() {
+  g_http.handleClient();
+  if (g_apOtaRebootAt && (int32_t)(millis() - g_apOtaRebootAt) >= 0) {
+    g_apOtaRebootAt = 0;
+    delay(50);
+    ESP.restart();
+  }
+}
+#endif  // !ONENET_ENABLE
+
 void setup() {
   // USB 复合设备：先注册各功能，最后再 USB.begin() 统一启动（官方 CompositeDevice 示例的顺序）。
   // 注意两件事，别再被绕进去（2026-12-14 踩了一晚）：
@@ -2338,6 +2659,9 @@ void setup() {
   WiFi.setSleep(false);
   applyWifiProtocol();  // v0.9.24：WIFI_LEGACY_ONLY 时只留 11b/11g（M14 对照）
   udp.begin(UDP_PORT);
+#if !ONENET_ENABLE
+  apOtaBegin();   // v0.9.50：纯 AP 本地 HTTP OTA（手机 App 上传 bin）
+#endif
 
   // 本地显示：OLED 找不到不会中止启动，只是把显示功能降级掉
 #if OLED_ENABLE
@@ -2358,7 +2682,7 @@ void setup() {
   // v0.9.49：滤波口径 = 3 点滑动平均 + 一阶低通；Gd 打组合总群延迟，GdE 为其中 EMA 分量。
   float gd_ema = js_group_delay_ms(g_alpha, (float)SAMPLE_HZ);
   float gd_tot = gd_ema + js_ma_group_delay_ms((float)SAMPLE_HZ);
-  Serial.printf("# DWGC joystick v0.9.49 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms MA=%d Gd=%.1f ms GdE=%.2f | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
+  Serial.printf("# DWGC joystick v0.9.50 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms MA=%d Gd=%.1f ms GdE=%.2f | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS, FILTER_MA_WIN, gd_tot, gd_ema,
                 g_cfg.trig_invert, g_cfg.axis_inv, g_idleEn, g_autoZeroEn,
                 g_cfg.trig_dead_mv, g_cfg.joy_deadzone_mv);
@@ -2387,6 +2711,9 @@ void loop() {
   //   没人听 → 10 Hz 保活，避免对着空口 100 Hz 灌包把 TX 队列堵死、把主循环钉住。
   uint8_t staNum = WiFi.softAPgetStationNum();
   uint32_t mnow = millis();
+#if !ONENET_ENABLE
+  apOtaLoop();    // v0.9.50：处理手机端 HTTP OTA 上传/状态查询
+#endif
 #if VIBE_ENABLE
   // 体感通道自己按 100 Hz 节流；MPU 不在线时立即返回，成本是一次 bool 判断
   vibeUpdate(mnow);
@@ -2573,7 +2900,7 @@ void loop() {
   // 这里 100 ms 就有一个包；连续 3 个收不到即 300 ms，对应方案书 M15 的判定窗。
   // 用 while 把缓冲抽干：一次 parsePacket 可能同时躺着数据帧回环和多个 ack。
   while (udp.parsePacket() > 0) {
-    uint8_t rxbuf[8];
+    uint8_t rxbuf[128];   // v0.9.50：0xAB 整包写槽 = 5 B 头 + 92 B ParamBlob，原 8 B 缓冲会截断
     int rn = udp.read(rxbuf, sizeof(rxbuf));
 
     // v0.9.38：任何来自客户端的包都刷新"手机/上位机地址"。
@@ -2608,6 +2935,9 @@ void loop() {
     } else if (rn >= 6 && rxbuf[0] == PARAM_REQ_MAGIC) {
       // 手机端的读/写参数请求；应答直接回给请求方地址
       handleParamReq(rxbuf, rn, rip, rport);
+    } else if (rn >= 5 && rxbuf[0] == CFG_XFER_REQ_MAGIC) {
+      // v0.9.50：手机端整包读取/恢复四套档案
+      handleCfgXfer(rxbuf, rn, rip, rport);
     }
   }
 
@@ -2846,60 +3176,17 @@ void loop() {
   while (Serial.available()) {
     char c = Serial.read();
     if (c == 'c') {
-      uint32_t wr = g_wr;
-      if (wr != g_rd) {
-        SampleRec s = g_ring[(wr - 1) & (RING_CAP - 1)];
-        if (!centersOk(s.raw[0], s.raw[1], s.raw[2], s.raw[3], s.raw[4])) {
-          Serial.printf("# cal: refused, raw LX=%.0f LY=%.0f RX=%.0f RY=%.0f T=%.0f mV look disconnected\r\n",
-                        s.raw[0], s.raw[1], s.raw[2], s.raw[3], s.raw[4]);
-          continue;
-        }
-        g_cal.off_x = s.raw[0];
-        g_cal.off_y = s.raw[1];
-        g_cal.off_x2 = s.raw[2];
-        g_cal.off_y2 = s.raw[3];
-        // 扳机中位必须一起重标：原实现只标四轴，扳机中心一直是编译期常数 1650，
-        // 实物偏离时表现为松手就有输出、或某一侧永远到不了满偏。按 c 时扳机须在中位。
-        g_cal.trig_center_mv = s.raw[4];
-        Serial.printf("# calibrated center L=%.0f/%.0f R=%.0f/%.0f T=%.0f mV\r\n",
-                      g_cal.off_x, g_cal.off_y, g_cal.off_x2, g_cal.off_y2,
-                      g_cal.trig_center_mv);
-        applyExtremes();  // 任务书 1(5)：零点 + 极值 → 完整校准曲线
-        saveParams();     // 任务书 1(7)：校准结果立即落盘，断电不丢
-        zeroBaseSnapshot();  // v0.9.26：新标定即新基准，跟踪量归零
-      }
+      // v0.9.50：与 App field 10 val=2 共用 runCalibFromLatest()；按下时摇杆、扳机须在中位。
+      runCalibFromLatest(true);  // 任务书 1(5)：零点 + 极值 → 完整校准曲线，并落盘
     } else if (c == 'z') {
       // v0.9.14：只重取中位，不动实测量程。
       // c 会把极值一起写，而极值只认"本次上电后真正推到的端点"——
       // 上电后没把每根轴推到底就按 c，会把 54..3135 这类实测端点退回标称 0..3100，
       // 等于把标定做坏一次。中位漂移（松手还有几到几十 mV 输出、待机进不去）时用 z。
-      uint32_t wr = g_wr;
-      if (wr != g_rd) {
-        SampleRec s = g_ring[(wr - 1) & (RING_CAP - 1)];
-        if (!centersOk(s.raw[0], s.raw[1], s.raw[2], s.raw[3], s.raw[4])) {
-          Serial.printf("# zero: refused, raw LX=%.0f LY=%.0f RX=%.0f RY=%.0f T=%.0f mV look disconnected\r\n",
-                        s.raw[0], s.raw[1], s.raw[2], s.raw[3], s.raw[4]);
-          continue;
-        }
-        g_cal.off_x = s.raw[0];
-        g_cal.off_y = s.raw[1];
-        g_cal.off_x2 = s.raw[2];
-        g_cal.off_y2 = s.raw[3];
-        g_cal.trig_center_mv = s.raw[4];
-        Serial.printf("# zero: center L=%.0f/%.0f R=%.0f/%.0f T=%.0f mV (spans untouched)\r\n",
-                      g_cal.off_x, g_cal.off_y, g_cal.off_x2, g_cal.off_y2,
-                      g_cal.trig_center_mv);
-        saveParams();
-        zeroBaseSnapshot();  // v0.9.26：重取中位即重置漂移基准与跟踪量
-      }
+      runCalibFromLatest(false); // v0.9.50：与 App field 10 val=3 共用
     } else if (c == 'r') {
       // 极值重新学习：换了电位器、或发现曲线被一次误操作带偏时用
-      for (int i = 0; i < 4; i++) {
-        g_extLo[i] = 1e9f;
-        g_extHi[i] = -1e9f;
-      }
-      g_extTrigLo = 1e9f;
-      g_extTrigHi = -1e9f;
+      clearExtremes();
       Serial.println("# ext: reset. push every axis to its limits, then press c");
     } else if (c == 'm') {
       // 任务书 1(3)：双模输出可切换。三档循环 BOTH→HID→UDP。

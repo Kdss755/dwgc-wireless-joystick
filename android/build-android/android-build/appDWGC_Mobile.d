@@ -105,4 +105,5 @@ android-build/appDWGC_Mobile.apk:  \
     D:/QT/6.10.3/android_arm64_v8a/qml/QtQuick/Shapes/qmldir \
     D:/QT/6.10.3/android_arm64_v8a/qml/QtQuick/Controls/Basic/impl/libqml_QtQuick_Controls_Basic_impl_qtquickcontrols2basicstyleimplplugin_arm64-v8a.so \
     D:/QT/6.10.3/android_arm64_v8a/qml/QtQuick/Controls/Basic/impl/qmldir \
-    D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/lib//aarch64-linux-android/libc++_shared.so
+    D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/lib//aarch64-linux-android/libc++_shared.so \
+    D:/DWGC/android/DWGC_Mobile/android/AndroidManifest.xml

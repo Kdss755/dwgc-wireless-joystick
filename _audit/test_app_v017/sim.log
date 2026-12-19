@@ -1,0 +1,13 @@
+09:28:55 udp listen 4210
+09:28:55 http listen 80
+09:28:58 CFG GET 1
+09:28:58 CFG GET 2
+09:28:58 CFG GET 3
+09:28:58 CFG GET 4
+09:28:58 CFG PUT 1 match_export= True
+09:28:58 CFG PUT 2 match_export= True
+09:28:58 CFG PUT 3 match_export= True
+09:28:59 CAL cmd 1
+09:28:59 CAL cmd 2
+09:29:00 OTA POST path=/api/ota size=1175920 got=1175920 crc_want=1140704464 crc_got=1140704464 ok=True
+09:29:00 HTTP "POST /api/ota?size=1175920&crc32=1140704464&name=DWGC_v0937.bin HTTP/1.1" 200 -

@@ -1,0 +1,68 @@
+-- Android toolchain file within NDK detected: D:\QT\ndk\27.2.12479018/build/cmake/android.toolchain.cmake
+CMake Warning (deprecated) at D:/QT/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  D:/QT/6.10.3/android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake:135 (include)
+  D:/DWGC/android/build-android/CMakeFiles/4.4.5/CMakeSystem.cmake:6 (include)
+  CMakeLists.txt:3 (project)
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+CMake Warning (deprecated) at D:/QT/ndk/27.2.12479018/build/cmake/android-legacy.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  D:/QT/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:55 (include)
+  D:/QT/6.10.3/android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake:135 (include)
+  D:/DWGC/android/build-android/CMakeFiles/4.4.5/CMakeSystem.cmake:6 (include)
+  CMakeLists.txt:3 (project)
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+CMake Warning (deprecated) at D:/QT/ndk/27.2.12479018/build/cmake/flags.cmake:18 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  D:/Tools/cmake/share/cmake-4.4/Modules/Platform/Android-Clang.cmake:23 (include)
+  D:/Tools/cmake/share/cmake-4.4/Modules/Platform/Android-Clang-CXX.cmake:1 (include)
+  D:/Tools/cmake/share/cmake-4.4/Modules/CMakeCXXInformation.cmake:48 (include)
+  CMakeLists.txt:3 (project)
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+-- Configuring 'appDWGC_Mobile' for the following Android ABIs: arm64-v8a (default)
+CMake Warning (author) at D:/QT/6.10.3/android_arm64_v8a/lib/cmake/Qt6Core/Qt6CoreMacros.cmake:3544 (message):
+  Qt policy QTP0002 is not set: Target properties that specify
+  android-specific paths may contain generator expressions but they must
+  evaluate to valid JSON strings.  Check
+  https://doc.qt.io/qt-6/qt-cmake-policy-qtp0002.html for policy details.
+  Use the qt_policy command to set the policy and suppress this warning.
+
+Call Stack (most recent call first):
+  D:/QT/6.10.3/android_arm64_v8a/lib/cmake/Qt6Core/Qt6AndroidMacros.cmake:1153 (__qt_internal_setup_policy)
+  D:/QT/6.10.3/android_arm64_v8a/lib/cmake/Qt6Core/Qt6AndroidMacros.cmake:136 (_qt_internal_android_format_deployment_paths)
+  D:/QT/6.10.3/android_arm64_v8a/lib/cmake/Qt6Core/Qt6AndroidMacros.cmake:1699 (qt6_android_generate_deployment_settings)
+  D:/QT/6.10.3/android_arm64_v8a/lib/cmake/Qt6Core/Qt6CoreMacros.cmake:815 (_qt_internal_android_executable_finalizer)
+  D:/QT/6.10.3/android_arm64_v8a/lib/cmake/Qt6Core/Qt6CoreMacros.cmake:815 (cmake_language)
+  D:/QT/6.10.3/android_arm64_v8a/lib/cmake/Qt6Core/Qt6CoreMacros.cmake:893 (_qt_internal_finalize_executable)
+  D:/QT/6.10.3/android_arm64_v8a/lib/cmake/Qt6Core/Qt6CoreMacros.cmake:862:EVAL:1 (qt6_finalize_target)
+  CMakeLists.txt:DEFERRED
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+-- Found android platform plugin at: D:/QT/6.10.3/android_arm64_v8a/plugins/platforms/libplugins_platforms_qtforandroid_arm64-v8a.so
+-- Configuring done (12.1s)
+-- Generating done (0.7s)
+-- Build files have been written to: D:/DWGC/android/build-android

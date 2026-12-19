@@ -248,6 +248,12 @@ build all_aotstats: phony CMakeFiles/all_aotstats .rcc/qmlcache/all_aotstats.aot
 
 
 #############################################
+# Utility command for appDWGC_Mobile_other_files
+
+build appDWGC_Mobile_other_files: phony
+
+
+#############################################
 # Utility command for appDWGC_Mobile_copy_apk_dependencies
 
 build appDWGC_Mobile_copy_apk_dependencies: phony

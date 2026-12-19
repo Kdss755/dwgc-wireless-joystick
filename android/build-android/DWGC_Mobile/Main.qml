@@ -21,6 +21,16 @@ ApplicationWindow {
     readonly property color textDim: "#7D8EA3"
     // 死区滑条相对设备当前值是否有未应用的改动（决定「应用」按钮是否可点）
     property bool dzPending: false
+    // v0.1.7：校准引导步骤 0 未开始 / 1 准备回中 / 2 扫幅 / 3 待完成 / 4 完成
+    property int calStep: 0
+    property bool calBusy: false
+    property bool otaConfirm: false
+
+    function cancelCalGuide() {
+        calStep = 0
+        calBusy = false
+        link.setRawPolling(false)
+    }
 
     function modeName(m) {
         return m === 1 ? "仅 HID" : (m === 2 ? "仅 UDP" : "双模")
@@ -38,7 +48,10 @@ ApplicationWindow {
     }
 
     // 进入应用即自动握手：开机到看到轴值不超过 5 s（任务书 M32 判据）。
-    Component.onCompleted: link.start(ipField.text)
+    Component.onCompleted: {
+        link.start(ipField.text)
+        link.refreshFirmwareFiles()
+    }
 
     ScrollView {
         anchors.fill: parent
@@ -506,6 +519,381 @@ ApplicationWindow {
                 }
             }
 
+            // —— 配置备份 / 恢复卡（v0.1.7） ——
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.leftMargin: 14
+                Layout.rightMargin: 14
+                implicitHeight: cfgCol.implicitHeight + 24
+                radius: 16
+                color: win.cardBg
+                border.color: win.cardLine
+
+                ColumnLayout {
+                    id: cfgCol
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: 12
+                    spacing: 8
+
+                    RowLayout {
+                        Text { text: "配置备份 / 恢复"; color: win.textMain; font.pixelSize: 13; font.bold: true }
+                        Item { Layout.fillWidth: true }
+                        Text { text: "本地 JSON"; color: win.accent2; font.pixelSize: 10 }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: "把四套档案（含零点/量程标定、死区、曲线、模式）整体备份为一个本地 JSON；恢复时写回四套并自动切回备份时的档案号。"
+                        color: win.textDim
+                        font.pixelSize: 11
+                        wrapMode: Text.Wrap
+                    }
+                    RowLayout {
+                        spacing: 8
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 38
+                            text: link.configBusy ? "处理中…" : "备份到 JSON"
+                            enabled: link.connected && !link.configBusy && !link.otaBusy
+                            onClicked: link.backupConfig()
+                            background: Rectangle {
+                                radius: 9
+                                color: parent.enabled ? "#16344F" : "#101822"
+                                border.color: parent.enabled ? win.accent2 : win.cardLine
+                            }
+                            contentItem: Text {
+                                text: parent.text
+                                color: parent.enabled ? win.accent2 : win.textDim
+                                font.pixelSize: 12
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                        }
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 38
+                            text: "从 JSON 恢复"
+                            enabled: link.connected && !link.configBusy && !link.otaBusy
+                            onClicked: link.restoreConfig()
+                            background: Rectangle {
+                                radius: 9
+                                color: parent.enabled ? "#0A1018" : "#101822"
+                                border.color: win.cardLine
+                            }
+                            contentItem: Text {
+                                text: parent.text
+                                color: parent.enabled ? win.textMain : win.textDim
+                                font.pixelSize: 12
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                        }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: link.configStatus
+                        color: link.configStatus.indexOf("失败") >= 0 ? "#FF7B72" : win.textDim
+                        font.pixelSize: 11
+                        wrapMode: Text.Wrap
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: "文件位置：Android/media/com.dwgc.mobile/dwgc_backup.json"
+                        color: "#526981"
+                        font.pixelSize: 9
+                        wrapMode: Text.Wrap
+                    }
+                }
+            }
+
+            // —— 校准引导卡（v0.1.7） ——
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.leftMargin: 14
+                Layout.rightMargin: 14
+                implicitHeight: calCol.implicitHeight + 24
+                radius: 16
+                color: win.cardBg
+                border.color: win.cardLine
+
+                ColumnLayout {
+                    id: calCol
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: 12
+                    spacing: 8
+
+                    RowLayout {
+                        Text { text: "校准引导"; color: win.textMain; font.pixelSize: 13; font.bold: true }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: win.calStep === 0 ? "未开始" : win.calStep === 4 ? "已完成" : ("步骤 " + win.calStep + "/3")
+                            color: win.calStep === 4 ? win.accent : win.accent2
+                            font.pixelSize: 10
+                        }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        color: win.textDim
+                        font.pixelSize: 11
+                        wrapMode: Text.Wrap
+                        text: win.calStep === 0
+                              ? "引导会通过 UDP 让设备清空本次极值，实时显示五路原始 mV，最后在回中状态触发一键校准（等价于串口按 c）；也可只重取中位（等价于 z）。"
+                              : win.calStep === 1
+                                ? "① 松开左右摇杆和扳机，让它们自然回中。确认下面五路 mV 在 200–2950 之间且读数稳定，再点「清空极值，开始扫幅」。"
+                                : win.calStep === 2
+                                  ? "② 把左、右摇杆沿外圈推到底各转 2–3 圈；扳机向前、向后各推到底 2 次。看到 L/R 轴值接近 ±1000、扳机接近 ±1000 即可继续。"
+                                  : win.calStep === 3
+                                    ? "③ 松开所有轴让它们回到中位（原始值应接近步骤①），然后点「完成一键校准」。校准会保存零点与实测极值，断电不丢。"
+                                    : "校准完成：新零点与实测极值已写入设备 NVS；如果改过当前档案，切换其他档案再切回来也会保留。"
+                    }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: rawInfo.implicitHeight + 14
+                        radius: 8
+                        color: "#0A1018"
+                        border.color: win.cardLine
+                        Text {
+                            id: rawInfo
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.leftMargin: 8
+                            anchors.rightMargin: 8
+                            color: "#8FB3C9"
+                            font.family: "Consolas"
+                            font.pixelSize: 10
+                            lineHeight: 1.25
+                            wrapMode: Text.Wrap
+                            text: "raw mV  LX " + link.rawLx + "  LY " + link.rawLy + "  RX " + link.rawRx + "  RY " + link.rawRy + "  T " + link.rawTrig
+                                  + "\n轴值    L(" + link.x + "," + link.y + ")  R(" + link.x2 + "," + link.y2 + ")  T " + link.trig
+                        }
+                    }
+                    RowLayout {
+                        spacing: 8
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 38
+                            visible: win.calStep === 0
+                            text: "开始校准引导"
+                            enabled: link.connected && !link.otaBusy && !link.configBusy
+                            onClicked: {
+                                win.calStep = 1
+                                win.calBusy = false
+                                link.setRawPolling(true)
+                            }
+                            background: Rectangle { radius: 9; color: parent.enabled ? "#16344F" : "#101822"; border.color: parent.enabled ? win.accent2 : win.cardLine }
+                            contentItem: Text { text: parent.text; color: parent.enabled ? win.accent2 : win.textDim; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                        }
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 38
+                            visible: win.calStep === 1
+                            text: "清空极值，开始扫幅"
+                            enabled: link.connected
+                            onClicked: {
+                                link.resetExtremes()
+                                win.calStep = 2
+                            }
+                            background: Rectangle { radius: 9; color: parent.enabled ? "#16344F" : "#101822"; border.color: parent.enabled ? win.accent2 : win.cardLine }
+                            contentItem: Text { text: parent.text; color: parent.enabled ? win.accent2 : win.textDim; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                        }
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 38
+                            visible: win.calStep === 2
+                            text: "扫幅完成，准备回中"
+                            onClicked: win.calStep = 3
+                            background: Rectangle { radius: 9; color: "#16344F"; border.color: win.accent2 }
+                            contentItem: Text { text: parent.text; color: win.accent2; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                        }
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 38
+                            visible: win.calStep === 3
+                            text: win.calBusy ? "校准中…" : "完成一键校准"
+                            enabled: link.connected && !win.calBusy
+                            onClicked: {
+                                win.calBusy = true
+                                link.applyCalibration()
+                            }
+                            background: Rectangle { radius: 9; color: parent.enabled ? "#16344F" : "#101822"; border.color: parent.enabled ? win.accent2 : win.cardLine }
+                            contentItem: Text { text: parent.text; color: parent.enabled ? win.accent2 : win.textDim; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                        }
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 38
+                            visible: win.calStep === 3
+                            text: win.calBusy ? "处理中…" : "仅重取中位"
+                            enabled: link.connected && !win.calBusy
+                            onClicked: {
+                                win.calBusy = true
+                                link.zeroCalibration()
+                            }
+                            background: Rectangle { radius: 9; color: "#0A1018"; border.color: win.cardLine }
+                            contentItem: Text { text: parent.text; color: parent.enabled ? win.textMain : win.textDim; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                        }
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 38
+                            visible: win.calStep === 4
+                            text: "完成，退出引导"
+                            onClicked: win.cancelCalGuide()
+                            background: Rectangle { radius: 9; color: "#14352B"; border.color: win.accent }
+                            contentItem: Text { text: parent.text; color: win.accent; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                        }
+                        Button {
+                            Layout.preferredWidth: 68
+                            Layout.preferredHeight: 38
+                            visible: win.calStep >= 1 && win.calStep <= 3
+                            text: "取消"
+                            onClicked: win.cancelCalGuide()
+                            background: Rectangle { radius: 9; color: "#0A1018"; border.color: win.cardLine }
+                            contentItem: Text { text: parent.text; color: win.textDim; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                        }
+                    }
+                }
+            }
+
+            // —— 固件升级卡（v0.1.7：纯 AP 本地 HTTP OTA） ——
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.leftMargin: 14
+                Layout.rightMargin: 14
+                implicitHeight: otaCol.implicitHeight + 24
+                radius: 16
+                color: win.cardBg
+                border.color: win.cardLine
+
+                ColumnLayout {
+                    id: otaCol
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: 12
+                    spacing: 8
+
+                    RowLayout {
+                        Text { text: "固件升级"; color: win.textMain; font.pixelSize: 13; font.bold: true }
+                        Item { Layout.fillWidth: true }
+                        Text { text: "当前 " + win.fwText(link.fwVer); color: win.textDim; font.pixelSize: 10 }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: "纯 AP 本地 HTTP OTA：手机连 DWGC-AP 后把 .bin 上传到设备（POST /api/ota），设备边写分区边校验字节数与 CRC32，校验失败不切换分区。固件需为纯 AP 版 v0.9.50。"
+                        color: win.textDim
+                        font.pixelSize: 11
+                        wrapMode: Text.Wrap
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: "把固件 .bin 放到手机目录：" + link.firmwareDir
+                        color: "#526981"
+                        font.pixelSize: 9
+                        wrapMode: Text.Wrap
+                    }
+                    ComboBox {
+                        id: fwCombo
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 38
+                        model: link.firmwareFiles
+                        enabled: !link.otaBusy
+                        onCountChanged: {
+                            if (count > 0 && currentIndex < 0)
+                                currentIndex = 0
+                            win.otaConfirm = false
+                        }
+                        contentItem: Text {
+                            text: fwCombo.count > 0 ? fwCombo.currentText : "未找到 .bin（放入目录后点刷新）"
+                            color: fwCombo.count > 0 ? win.textMain : win.textDim
+                            font.pixelSize: 11
+                            elide: Text.ElideRight
+                            verticalAlignment: Text.AlignVCenter
+                            leftPadding: 10
+                        }
+                        background: Rectangle {
+                            radius: 8
+                            color: "#0A1018"
+                            border.color: win.cardLine
+                        }
+                    }
+                    RowLayout {
+                        spacing: 8
+                        Button {
+                            Layout.preferredWidth: 92
+                            Layout.preferredHeight: 38
+                            text: "刷新列表"
+                            enabled: !link.otaBusy
+                            onClicked: {
+                                link.refreshFirmwareFiles()
+                                win.otaConfirm = false
+                            }
+                            background: Rectangle { radius: 9; color: "#0A1018"; border.color: win.cardLine }
+                            contentItem: Text { text: parent.text; color: parent.enabled ? win.textMain : win.textDim; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                        }
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 38
+                            text: link.otaBusy ? "正在升级…" : (win.otaConfirm ? "确认升级？再点一次" : "开始升级")
+                            enabled: link.connected && !link.otaBusy && fwCombo.count > 0
+                            onClicked: {
+                                if (!win.otaConfirm) {
+                                    win.otaConfirm = true
+                                } else {
+                                    win.otaConfirm = false
+                                    link.startFirmwareUpgrade(fwCombo.currentText)
+                                }
+                            }
+                            background: Rectangle {
+                                radius: 9
+                                color: parent.enabled ? (win.otaConfirm ? "#4A2A12" : "#16344F") : "#101822"
+                                border.color: parent.enabled ? (win.otaConfirm ? "#FFB454" : win.accent2) : win.cardLine
+                            }
+                            contentItem: Text {
+                                text: parent.text
+                                color: parent.enabled ? (win.otaConfirm ? "#FFB454" : win.accent2) : win.textDim
+                                font.pixelSize: 12
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                        }
+                    }
+                    ProgressBar {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 8
+                        visible: link.otaBusy || link.otaProgress > 0
+                        from: 0
+                        to: 1
+                        value: link.otaProgress
+                        background: Rectangle { radius: 4; color: "#0A1018"; border.color: win.cardLine }
+                        contentItem: Item {
+                            Rectangle {
+                                width: parent.width * Math.max(0, Math.min(1, link.otaProgress))
+                                height: parent.height
+                                radius: 4
+                                color: win.accent2
+                            }
+                        }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: link.otaStatus
+                        color: link.otaStatus.indexOf("失败") >= 0 ? "#FF7B72" : win.textDim
+                        font.pixelSize: 11
+                        wrapMode: Text.Wrap
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: "升级成功后设备会自动重启，App 会短暂变红再自动重连；重连后看顶部固件版本是否更新。升级期间不要断电。"
+                        color: "#526981"
+                        font.pixelSize: 9
+                        wrapMode: Text.Wrap
+                    }
+                }
+            }
+
             // —— 日志卡 ——
             Rectangle {
                 Layout.fillWidth: true
@@ -555,6 +943,22 @@ ApplicationWindow {
             }
 
             Item { Layout.preferredHeight: 4 }
+        }
+    }
+
+    Connections {
+        target: link
+        function onCalibrationFinished(cmd, result) {
+            if (cmd === 1)
+                return
+            win.calBusy = false
+            if (cmd === 2 || cmd === 3) {
+                if (result === 0) {
+                    win.calStep = 4
+                    link.setRawPolling(false)
+                    link.refresh()
+                }
+            }
         }
     }
 }

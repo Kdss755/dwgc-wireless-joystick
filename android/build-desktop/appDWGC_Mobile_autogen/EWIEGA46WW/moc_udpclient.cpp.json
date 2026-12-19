@@ -2,7 +2,7 @@
     "classes": [
         {
             "className": "UdpClient",
-            "lineNumber": 13,
+            "lineNumber": 18,
             "methods": [
                 {
                     "access": "public",
@@ -12,22 +12,22 @@
                             "type": "QString"
                         }
                     ],
-                    "index": 7,
-                    "lineNumber": 52,
+                    "index": 14,
+                    "lineNumber": 99,
                     "name": "start",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
-                    "index": 8,
-                    "lineNumber": 53,
+                    "index": 15,
+                    "lineNumber": 100,
                     "name": "stop",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
-                    "index": 9,
-                    "lineNumber": 54,
+                    "index": 16,
+                    "lineNumber": 101,
                     "name": "refresh",
                     "returnType": "void"
                 },
@@ -39,8 +39,8 @@
                             "type": "int"
                         }
                     ],
-                    "index": 10,
-                    "lineNumber": 55,
+                    "index": 17,
+                    "lineNumber": 102,
                     "name": "setDeadzone",
                     "returnType": "void"
                 },
@@ -52,8 +52,8 @@
                             "type": "int"
                         }
                     ],
-                    "index": 11,
-                    "lineNumber": 56,
+                    "index": 18,
+                    "lineNumber": 103,
                     "name": "setMode",
                     "returnType": "void"
                 },
@@ -65,9 +65,98 @@
                             "type": "int"
                         }
                     ],
-                    "index": 12,
-                    "lineNumber": 57,
+                    "index": 19,
+                    "lineNumber": 104,
                     "name": "setProfile",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 20,
+                    "lineNumber": 105,
+                    "name": "resetRttStats",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 21,
+                    "lineNumber": 106,
+                    "name": "exportRttCsv",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "on",
+                            "type": "bool"
+                        }
+                    ],
+                    "index": 22,
+                    "lineNumber": 109,
+                    "name": "setRawPolling",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 23,
+                    "lineNumber": 110,
+                    "name": "refreshRaw",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 24,
+                    "lineNumber": 111,
+                    "name": "resetExtremes",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 25,
+                    "lineNumber": 112,
+                    "name": "applyCalibration",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 26,
+                    "lineNumber": 113,
+                    "name": "zeroCalibration",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 27,
+                    "lineNumber": 116,
+                    "name": "backupConfig",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 28,
+                    "lineNumber": 117,
+                    "name": "restoreConfig",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 29,
+                    "lineNumber": 120,
+                    "name": "refreshFirmwareFiles",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "fileName",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 30,
+                    "lineNumber": 121,
+                    "name": "startFirmwareUpgrade",
                     "returnType": "void"
                 }
             ],
@@ -78,7 +167,7 @@
                     "designable": true,
                     "final": false,
                     "index": 0,
-                    "lineNumber": 16,
+                    "lineNumber": 21,
                     "name": "connected",
                     "notify": "stateChanged",
                     "read": "connected",
@@ -93,7 +182,7 @@
                     "designable": true,
                     "final": false,
                     "index": 1,
-                    "lineNumber": 17,
+                    "lineNumber": 22,
                     "name": "status",
                     "notify": "stateChanged",
                     "read": "status",
@@ -108,7 +197,7 @@
                     "designable": true,
                     "final": false,
                     "index": 2,
-                    "lineNumber": 18,
+                    "lineNumber": 23,
                     "name": "logText",
                     "notify": "logChanged",
                     "read": "logText",
@@ -123,7 +212,7 @@
                     "designable": true,
                     "final": false,
                     "index": 3,
-                    "lineNumber": 19,
+                    "lineNumber": 24,
                     "name": "x",
                     "notify": "axesChanged",
                     "read": "x",
@@ -138,7 +227,7 @@
                     "designable": true,
                     "final": false,
                     "index": 4,
-                    "lineNumber": 20,
+                    "lineNumber": 25,
                     "name": "y",
                     "notify": "axesChanged",
                     "read": "y",
@@ -153,7 +242,7 @@
                     "designable": true,
                     "final": false,
                     "index": 5,
-                    "lineNumber": 21,
+                    "lineNumber": 26,
                     "name": "x2",
                     "notify": "axesChanged",
                     "read": "x2",
@@ -168,7 +257,7 @@
                     "designable": true,
                     "final": false,
                     "index": 6,
-                    "lineNumber": 22,
+                    "lineNumber": 27,
                     "name": "y2",
                     "notify": "axesChanged",
                     "read": "y2",
@@ -183,7 +272,7 @@
                     "designable": true,
                     "final": false,
                     "index": 7,
-                    "lineNumber": 23,
+                    "lineNumber": 28,
                     "name": "trig",
                     "notify": "axesChanged",
                     "read": "trig",
@@ -198,7 +287,7 @@
                     "designable": true,
                     "final": false,
                     "index": 8,
-                    "lineNumber": 24,
+                    "lineNumber": 29,
                     "name": "buttons",
                     "notify": "axesChanged",
                     "read": "buttons",
@@ -213,7 +302,7 @@
                     "designable": true,
                     "final": false,
                     "index": 9,
-                    "lineNumber": 25,
+                    "lineNumber": 30,
                     "name": "railMv",
                     "notify": "paramsChanged",
                     "read": "railMv",
@@ -228,7 +317,7 @@
                     "designable": true,
                     "final": false,
                     "index": 10,
-                    "lineNumber": 26,
+                    "lineNumber": 31,
                     "name": "deadzone",
                     "notify": "paramsChanged",
                     "read": "deadzone",
@@ -243,7 +332,7 @@
                     "designable": true,
                     "final": false,
                     "index": 11,
-                    "lineNumber": 27,
+                    "lineNumber": 32,
                     "name": "mode",
                     "notify": "paramsChanged",
                     "read": "mode",
@@ -258,7 +347,7 @@
                     "designable": true,
                     "final": false,
                     "index": 12,
-                    "lineNumber": 28,
+                    "lineNumber": 33,
                     "name": "profile",
                     "notify": "paramsChanged",
                     "read": "profile",
@@ -273,7 +362,7 @@
                     "designable": true,
                     "final": false,
                     "index": 13,
-                    "lineNumber": 29,
+                    "lineNumber": 34,
                     "name": "fwVer",
                     "notify": "paramsChanged",
                     "read": "fwVer",
@@ -288,7 +377,7 @@
                     "designable": true,
                     "final": false,
                     "index": 14,
-                    "lineNumber": 30,
+                    "lineNumber": 35,
                     "name": "rttMs",
                     "notify": "rttChanged",
                     "read": "rttMs",
@@ -297,6 +386,261 @@
                     "stored": true,
                     "type": "int",
                     "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 15,
+                    "lineNumber": 37,
+                    "name": "rttCount",
+                    "notify": "rttStatsChanged",
+                    "read": "rttCount",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "int",
+                    "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 16,
+                    "lineNumber": 38,
+                    "name": "rttMin",
+                    "notify": "rttStatsChanged",
+                    "read": "rttMin",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "int",
+                    "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 17,
+                    "lineNumber": 39,
+                    "name": "rttP50",
+                    "notify": "rttStatsChanged",
+                    "read": "rttP50",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "int",
+                    "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 18,
+                    "lineNumber": 40,
+                    "name": "rttP95",
+                    "notify": "rttStatsChanged",
+                    "read": "rttP95",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "int",
+                    "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 19,
+                    "lineNumber": 41,
+                    "name": "rttMax",
+                    "notify": "rttStatsChanged",
+                    "read": "rttMax",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "int",
+                    "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 20,
+                    "lineNumber": 44,
+                    "name": "rawLx",
+                    "notify": "rawChanged",
+                    "read": "rawLx",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "int",
+                    "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 21,
+                    "lineNumber": 45,
+                    "name": "rawLy",
+                    "notify": "rawChanged",
+                    "read": "rawLy",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "int",
+                    "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 22,
+                    "lineNumber": 46,
+                    "name": "rawRx",
+                    "notify": "rawChanged",
+                    "read": "rawRx",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "int",
+                    "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 23,
+                    "lineNumber": 47,
+                    "name": "rawRy",
+                    "notify": "rawChanged",
+                    "read": "rawRy",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "int",
+                    "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 24,
+                    "lineNumber": 48,
+                    "name": "rawTrig",
+                    "notify": "rawChanged",
+                    "read": "rawTrig",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "int",
+                    "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 25,
+                    "lineNumber": 51,
+                    "name": "configStatus",
+                    "notify": "configChanged",
+                    "read": "configStatus",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "QString",
+                    "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 26,
+                    "lineNumber": 52,
+                    "name": "configBusy",
+                    "notify": "configChanged",
+                    "read": "configBusy",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "bool",
+                    "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 27,
+                    "lineNumber": 55,
+                    "name": "otaStatus",
+                    "notify": "otaChanged",
+                    "read": "otaStatus",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "QString",
+                    "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 28,
+                    "lineNumber": 56,
+                    "name": "otaProgress",
+                    "notify": "otaChanged",
+                    "read": "otaProgress",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "double",
+                    "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 29,
+                    "lineNumber": 57,
+                    "name": "otaBusy",
+                    "notify": "otaChanged",
+                    "read": "otaBusy",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "bool",
+                    "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 30,
+                    "lineNumber": 58,
+                    "name": "firmwareFiles",
+                    "notify": "firmwareChanged",
+                    "read": "firmwareFiles",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "QStringList",
+                    "user": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 31,
+                    "lineNumber": 59,
+                    "name": "firmwareDir",
+                    "notify": "firmwareChanged",
+                    "read": "firmwareDir",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "QString",
+                    "user": false
                 }
             ],
             "qualifiedClassName": "UdpClient",
@@ -304,52 +648,111 @@
                 {
                     "access": "public",
                     "index": 0,
-                    "lineNumber": 60,
+                    "lineNumber": 124,
                     "name": "stateChanged",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
                     "index": 1,
-                    "lineNumber": 61,
+                    "lineNumber": 125,
                     "name": "logChanged",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
                     "index": 2,
-                    "lineNumber": 62,
+                    "lineNumber": 126,
                     "name": "axesChanged",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
                     "index": 3,
-                    "lineNumber": 63,
+                    "lineNumber": 127,
                     "name": "paramsChanged",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
                     "index": 4,
-                    "lineNumber": 64,
+                    "lineNumber": 128,
                     "name": "rttChanged",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 5,
+                    "lineNumber": 129,
+                    "name": "rttStatsChanged",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 6,
+                    "lineNumber": 130,
+                    "name": "rawChanged",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "cmd",
+                            "type": "int"
+                        },
+                        {
+                            "name": "result",
+                            "type": "int"
+                        }
+                    ],
+                    "index": 7,
+                    "lineNumber": 131,
+                    "name": "calibrationFinished",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 8,
+                    "lineNumber": 132,
+                    "name": "configChanged",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 9,
+                    "lineNumber": 133,
+                    "name": "otaChanged",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 10,
+                    "lineNumber": 134,
+                    "name": "firmwareChanged",
                     "returnType": "void"
                 }
             ],
             "slots": [
                 {
                     "access": "private",
-                    "index": 5,
-                    "lineNumber": 67,
+                    "index": 11,
+                    "lineNumber": 137,
                     "name": "onReadyRead",
                     "returnType": "void"
                 },
                 {
                     "access": "private",
-                    "index": 6,
-                    "lineNumber": 68,
+                    "index": 12,
+                    "lineNumber": 138,
                     "name": "onPoll",
+                    "returnType": "void"
+                },
+                {
+                    "access": "private",
+                    "index": 13,
+                    "lineNumber": 139,
+                    "name": "onWatchdog",
                     "returnType": "void"
                 }
             ],

@@ -199,8 +199,8 @@
 #define ONENET_POLL_MS  200    // 主循环多久跑一次 mqtt.loop()
 #define ONENET_RETRY_MS 5000   // 连不上时的重试间隔
 #define ONENET_BUF_SIZE 1400    // v0.9.32：一条消息要装 fw_ver + 最多 4×184 hex（约 900 B）
-#define FW_VERSION      "v0.9.49"   // 上报到物模型 fw_ver，同时用于 OTA 比对
-#define FW_VER_NUM      949         // 手机端 0xA9 参数应答里的版本号：9*100+49
+#define FW_VERSION      "v0.9.50"   // 上报到物模型 fw_ver，同时用于 OTA 比对
+#define FW_VER_NUM      950         // 手机端 0xA9 参数应答里的版本号：9*100+50
 
 // —— 报文格式（小端，定长 16 B）——
 // magic(1) id(1) seq(2) x(2) y(2) x2(2) y2(2) trig(2) buttons(1) vbat(1)
@@ -226,6 +226,9 @@
 #define ACK_MAGIC           0xA7
 #define PARAM_REQ_MAGIC     0xA8    // 手机端参数请求
 #define PARAM_RSP_MAGIC     0xA9    // 设备参数应答
+#define CFG_XFER_REQ_MAGIC  0xAB    // v0.9.50：手机端整包读取/恢复单套档案（ParamBlob）
+#define CFG_XFER_RSP_MAGIC  0xAC    // v0.9.50：固件回传/写入确认
+#define AP_OTA_PORT         80      // v0.9.50：纯 AP 模式下手机端 HTTP OTA 上传端口
 // 2026-12-13：M15 精确实测 338 ms（停 ack 后回中），超 ≤300 ms 判据 38 ms。
 //   根因是 300 ms 超时 + 100 ms 轮询量化 = 理论最坏 400 ms。
 //   改为 200 ms 超时 + 50 ms 轮询 = 最坏 250 ms，留 50 ms 余量。
