@@ -1,0 +1,11 @@
+[1/14] Copying appDWGC_Mobile qml sources into build dir
+[2/14] Running qmlimportscanner for appDWGC_Mobile
+[3/14] Automatic MOC and UIC for target appDWGC_Mobile
+[4/13] Running rcc for resource appDWGC_Mobile_raw_qml_0
+[5/13] Running AUTOMOC file extraction for target appDWGC_Mobile
+[6/13] Running moc --collect-json for target appDWGC_Mobile
+[7/11] Generating .rcc/qmlcache/appDWGC_Mobile_Main_qml.cpp, .rcc/qmlcache/appDWGC_Mobile_Main_qml.cpp.aotstats
+[8/11] Building CXX object CMakeFiles/appDWGC_Mobile.dir/.qt/rcc/qrc_appDWGC_Mobile_raw_qml_0.cpp.obj
+[9/11] Building CXX object CMakeFiles/appDWGC_Mobile.dir/udpclient.cpp.obj
+[10/11] Building CXX object CMakeFiles/appDWGC_Mobile.dir/.rcc/qmlcache/appDWGC_Mobile_Main_qml.cpp.obj
+[11/11] Linking CXX executable appDWGC_Mobile.exe

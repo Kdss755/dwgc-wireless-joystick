@@ -85,7 +85,7 @@
 [   5292 ms] 4891905,-23,19,-25,24,13,0,33,122
 [   5480 ms] 5091900,-14,21,-23,24,32,0,33,124
 [   5603 ms] # onenet: connecting mqtts.heclouds.com:1883 ...
-[   5974 ms] # onenet: ok, ip=10.77.105.111, t=5566 ms, sub=$sys/ISUd4u5eWs/DWGC-01/thing/property/set
+[   5974 ms] # onenet: ok, ip=10.77.105.111, t=5566 ms, sub=$sys/REDACTED_PID/DWGC-01/thing/property/set
 [   6013 ms] # --- pushed cfg_archive to platform ---
 [   6014 ms] # onenet: export start t=5567 ms, seq=1 crc=99EA
 [   6016 ms] # onenet: export sent, 248 B, seq=1

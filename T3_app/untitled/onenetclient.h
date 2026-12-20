@@ -30,7 +30,7 @@ struct OneNetConfig
     QString accessKey;                                   // API 访问密钥（用于自动签名）
     // 直接粘贴现成的 Authorization（本机实测：设备级 token 也能查属性，有效期到 et 为止）
     QString rawToken  = QStringLiteral(
-        "<ONENET_TOKEN_REDACTED>"
+        "<MQTT_PASSWORD_TOKEN>"
         "");
     // 旧版数据流模式专用
     QString deviceId;

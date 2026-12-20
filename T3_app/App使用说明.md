@@ -109,7 +109,7 @@ mainwindow.ui      旧空壳文件，已不在构建中，留着不影响
 | 端口 | `1883`（**非 TLS**，不要开 SSL；mqtts 域名走 1883 是明文） |
 | Client ID | `device` |
 | User Name | `Emmy79L1pK` |
-| Password | `<ONENET_TOKEN_REDACTED>` |
+| Password | `<MQTT_PASSWORD_TOKEN>` |
 
 ⚠️ Client ID 必须严格是 `device`：token 里的 `res` 已经绑死了这个设备名，换名字会鉴权失败。
 ⚠️ **同一个 Client ID 只能有一个连接**，你用电脑连上会顶掉 STM32；调试前先把板子断电，

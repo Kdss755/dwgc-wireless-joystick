@@ -30,13 +30,14 @@
 #define CURVE_LOW_GAIN  0.15f
 // 扳机改为第三只 KY-023 摇杆的 RY 轴（左右摇杆占掉四轴后，单独一只作扳机），双向、以中位为 0：
 //   前推 → 0…+1000，回拉 → 0…−1000，两侧各自按实测跨度归一化。
-// 中心值取 1650 mV（3V3 供电时的理论中位）；两侧跨度先各填 1450 mV（约 3100 mV 满偏）；
-// 上板实测后必须用实测值替换这三组数，口径见 docs/接线表.md「扳机标定」。
-#define TRIGGER_CENTER_MV   1650
-#define TRIGGER_SPAN_MV     1450  // 前推侧跨度（中心 → 前推满偏）
-#define TRIGGER_SPAN_NEG_MV 1450  // 回拉侧跨度（中心 → 回拉满偏），两侧不对称时分别填
+// 中心值取实测中位；两侧跨度按 2026-12-10 第三轮完整标定（TRIG 20..3135 mV、中心 1666 mV）
+// 写入实测默认：前推 3135-1666 = 1469 mV，回拉 1666-20 = 1646 mV；各档案运行时仍以 NVS 标定值为准。
+// 上板实测后仍可用 `c`/`e` 或 App 一键校准覆盖这三组数，口径见 docs/接线表.md「扳机标定」。
+#define TRIGGER_CENTER_MV   1666
+#define TRIGGER_SPAN_MV     1469  // 前推侧跨度（中心 → 前推满偏，2026-12-10 实测）
+#define TRIGGER_SPAN_NEG_MV 1646  // 回拉侧跨度（中心 → 回拉满偏，2026-12-10 实测）
 // v0.9.40（2026-12-16）：扳机跨度的合理窗口。真机满行程实测两侧 ≈1469/1646 mV，
-//   标称 1450 的 0.9 倍（1305）作下限：自动极值学习只采纳 >= 这个数的实测跨度，
+//   标称 1469 的 0.9 倍（约 1322）作下限：自动极值学习只采纳 >= 这个数的实测跨度，
 //   读档时小于它（或大于 2 倍标称）的跨度视为坏标定、回退标称值。
 //   原因：applyExtremes 原门槛是「上电以来总摆幅 ≥200 mV、单侧 >50 mV」，
 //   误按一次 c（扳机只被轻推过、或自己漂了几十 mV）就把跨度学成几十到几百 mV，
@@ -178,18 +179,24 @@
                           // 做 M33 云端托管时单独用 -DONENET_ENABLE=1 编一份，不要与固定信道 AP 混用。
 #endif
 
-// STA：板子必须能上公网才连得到 OneNET。填手机热点（2.4 GHz）的名字与密码。
-#define ONENET_STA_SSID "dwgc"
-#define ONENET_STA_PASS "<WIFI_STA_PASS_REDACTED>"
+// STA：板子必须能上公网才连得到 OneNET。手机热点名/密码与 OneNET 三元组
+// 统一放在本地 `onenet_secrets.h`（已加入 .gitignore，不随仓库公开）；
+// 新环境复制 `onenet_secrets.example.h` 为 `onenet_secrets.h` 后填入真实值。
+#if __has_include("onenet_secrets.h")
+#include "onenet_secrets.h"
+#elif ONENET_ENABLE
+#error "onenet_secrets.h missing: copy onenet_secrets.example.h to onenet_secrets.h and fill in local credentials"
+#else
+#define ONENET_STA_SSID ""
+#define ONENET_STA_PASS ""
+#define ONENET_PID      ""
+#define ONENET_DEVID    ""
+#define ONENET_PASS     ""
+#endif
 
 #define ONENET_HOST  "mqtts.heclouds.com"
 #define ONENET_PORT  1883
-#define ONENET_PID   "ISUd4u5eWs"
-#define ONENET_DEVID "DWGC-01"
 #define ONENET_USER  ONENET_PID
-// 12-14 用设备密钥本地签发（sha1），et=1893456000 → 2030-01-01 到期；
-// 已用该 token 调 query-thing-model 验证通过，物模型三条齐全
-#define ONENET_PASS  "<ONENET_TOKEN_REDACTED>"
 
 #define ONENET_T_POST     "$sys/" ONENET_PID "/" ONENET_DEVID "/thing/property/post"
 #define ONENET_T_SET      "$sys/" ONENET_PID "/" ONENET_DEVID "/thing/property/set"
@@ -199,8 +206,8 @@
 #define ONENET_POLL_MS  200    // 主循环多久跑一次 mqtt.loop()
 #define ONENET_RETRY_MS 5000   // 连不上时的重试间隔
 #define ONENET_BUF_SIZE 1400    // v0.9.32：一条消息要装 fw_ver + 最多 4×184 hex（约 900 B）
-#define FW_VERSION      "v0.9.50"   // 上报到物模型 fw_ver，同时用于 OTA 比对
-#define FW_VER_NUM      950         // 手机端 0xA9 参数应答里的版本号：9*100+50
+#define FW_VERSION      "v0.9.53"   // 上报到物模型 fw_ver，同时用于 OTA 比对
+#define FW_VER_NUM      953         // 手机端 0xA9 参数应答里的版本号：9*100+53
 
 // —— 报文格式（小端，定长 16 B）——
 // magic(1) id(1) seq(2) x(2) y(2) x2(2) y2(2) trig(2) buttons(1) vbat(1)

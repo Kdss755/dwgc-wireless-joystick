@@ -81,7 +81,7 @@ while ((Get-Date) -lt $deadline) {
         Log $line
         if (-not $pushed -and $line -match "# onenet: ok") {
           $pushed = $true
-          $body = '{"product_id":"ISUd4u5eWs","device_name":"DWGC-01","params":{"cfg_archive":"' + $hexClean + '"}}'
+          $body = '{"product_id":"REDACTED_PID","device_name":"DWGC-01","params":{"cfg_archive":"' + $hexClean + '"}}'
           try {
             $cli = New-Object System.Net.Http.HttpClient
             $cli.Timeout = [TimeSpan]::FromSeconds(20)

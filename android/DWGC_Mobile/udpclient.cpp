@@ -542,6 +542,15 @@ void UdpClient::startFirmwareUpgrade(const QString &fileName)
 {
     if (m_otaBusy)
         return;
+    // v0.1.8：本地 HTTP OTA 接口是固件 v0.9.50 才加的。若当前跑的是 v0.9.49 或更老，
+    // 设备上根本没有 /api/ota 服务，发过去只会连接失败/超时；这里直接拦住并说明怎么恢复。
+    if (m_fwVer > 0 && m_fwVer < 950) {
+        m_otaStatus = QStringLiteral("当前固件 v%1 不支持本地 HTTP OTA（该功能从 v0.9.50 才有）。请先用 USB 烧录 v0.9.50 或更高版本，再回到 App 里升级。")
+                          .arg(m_fwVer);
+        logLine(m_otaStatus);
+        emit otaChanged();
+        return;
+    }
     const QString base = QFileInfo(fileName).fileName();
     if (base.isEmpty()) {
         m_otaStatus = QStringLiteral("请先选择固件文件");
@@ -589,7 +598,7 @@ void UdpClient::startFirmwareUpgrade(const QString &fileName)
     multi->append(part);
 
     QNetworkRequest req(url);
-    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("DWGC_Mobile/0.1.7"));
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("DWGC_Mobile/0.1.8"));
     req.setTransferTimeout(60000);
     QNetworkReply *reply = m_nam.post(req, multi);
     multi->setParent(reply);

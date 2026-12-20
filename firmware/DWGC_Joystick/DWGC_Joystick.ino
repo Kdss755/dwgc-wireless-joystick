@@ -1,6 +1,24 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.50
+// 无线体感游戏摇杆系统 —— 固件 v0.9.53
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
+//
+// v0.9.53 的改动（2026-12-20，按用户拍板把扳机宏改为实测，并抽离 OneNET 凭据）：
+//   ① 扳机默认标定改为 2026-12-10 第三轮实测：TRIGGER_CENTER_MV=1666、
+//      TRIGGER_SPAN_MV=1469（前推）、TRIGGER_SPAN_NEG_MV=1646（回拉）；
+//   ② OneNET 产品 ID/设备名/token 与热点密码从 config.h 抽到本地 onenet_secrets.h
+//      （已 .gitignore，模板 onenet_secrets.example.h），公开源码只保留空占位；
+//      ONENET_ENABLE=1 且缺少 onenet_secrets.h 时编译直接 #error 提醒。
+//
+// v0.9.52 的改动（2026-12-20，按用户拍板撤掉 11 dBm 限功率）：
+//   setup() 与串口 w 两处删除 `WiFi.setTxPower(WIFI_POWER_11dBm)`，恢复 ESP32-S3 默认满功率
+//   （WiFi.getTxPower() 回读 80 ≈ 20 dBm）。之前 12-16 因共用 USB 根集线器拉塌 5 V 而临时限到
+//   11 dBm；用户确认交付固件不保留 11 dBm。若在弱 USB 口/共用集线器上再现 softAP 不发信标，
+//   先换独立 USB 口或供电，再按注释里的顺序临时限功率。
+//
+// v0.9.51 的改动（2026-12-20，修复 App 校准引导实时 raw mV 只有一路非 0）：
+//   field 11..15、串口 v、runCalibFromLatest() 原来用 `g_wr != g_rd` 判断“环形缓冲有无样本”；
+//   但主循环发送遥测时会把 g_rd 追到 g_wr，手机 UDP 请求多半落在空环窗口，于是 raw 返回 0、
+//   校准命令偶发报 no sample。现改为只要 g_wr != 0 就读取最近写入的一帧（copyLatestSample）。
 //
 // v0.9.50 的改动（2026-12-18，补手机 App 三项任务书功能所需固件接口）：
 //   ① 0xA8/0xA9 参数协议扩展：field 10 校准命令（1=清极值、2=一键校准 c、3=只重取中位 z），
@@ -349,6 +367,18 @@ typedef struct {
 
 static SampleRec g_ring[RING_CAP];
 static volatile uint32_t g_wr = 0, g_rd = 0, g_drop = 0;
+
+// v0.9.51：取最近一帧“已写入”样本。不能用 g_wr != g_rd 判有无样本：
+// 主循环发送遥测时会推进 g_rd，参数/校准请求多数落在 g_rd == g_wr 的窗口，
+// 旧判断会误以为空环 → field 11..15 返回 0、校准报 no sample。环形槽内容在 g_rd 推进后仍在，
+// 只有 g_wr == 0（采样任务还没跑过）才真的没有样本。
+static bool copyLatestSample(SampleRec *out) {
+  uint32_t wr = g_wr;
+  if (wr == 0) return false;
+  __sync_synchronize();
+  *out = g_ring[(wr - 1) & (RING_CAP - 1)];
+  return true;
+}
 
 // ---------------- 采样质量统计（每秒清零打印一次） ----------------
 static volatile uint32_t g_dt_min = 0xFFFFFFFF, g_dt_max = 0;
@@ -1194,9 +1224,9 @@ static void handleParamReq(const uint8_t *d, int n, IPAddress ip, uint16_t port)
       case 10: out = 0; break;         // v0.9.50：校准命令回读占位（结果以写应答为准）
       case 11: case 12: case 13: case 14: case 15: {
         // v0.9.50：实时原始 mV，与串口 v 命令同源（环形缓冲最新一帧 raw[]）
-        uint32_t wr = g_wr;
-        if (wr != g_rd && (wr - g_rd) <= RING_CAP) {
-          const SampleRec &s = g_ring[(wr - 1) & (RING_CAP - 1)];
+        // v0.9.51：用 copyLatestSample 而不是 wr != g_rd，避免主循环已消费时全部读成 0
+        SampleRec s;
+        if (copyLatestSample(&s)) {
           float m = s.raw[field - 11];
           out = (uint16_t)(m < 0 ? 0 : (m > 65535 ? 65535 : m + 0.5f));
         } else {
@@ -1671,13 +1701,14 @@ static void applyExtremes() {
 // 注意顺序：先 zeroBaseSnapshot() 再 saveParams()，否则 fillBlob() 取的还是旧基准，
 // 新标定的中位不会落进 A/B 与当前档案槽（校准后断电又回到旧零点）。
 static uint8_t runCalibFromLatest(bool withExtremes) {
-  uint32_t wr = g_wr;
-  if (wr == g_rd || (wr - g_rd) > RING_CAP) {
+  // v0.9.51：主循环每 20 ms 发送时推进 g_rd，命令处理时常常 g_rd == g_wr；
+  // 必须按“最近一帧已写入”取样本，不能用 wr == g_rd 判无样本（否则 App 校准经常被拒）。
+  SampleRec s;
+  if (!copyLatestSample(&s)) {
     if (withExtremes) Serial.println("# cal: refused, no sample yet");
     else Serial.println("# zero: refused, no sample yet");
     return 4;
   }
-  SampleRec s = g_ring[(wr - 1) & (RING_CAP - 1)];
   if (!centersOk(s.raw[0], s.raw[1], s.raw[2], s.raw[3], s.raw[4])) {
     if (withExtremes)
       Serial.printf("# cal: refused, raw LX=%.0f LY=%.0f RX=%.0f RY=%.0f T=%.0f mV look disconnected\r\n",
@@ -1722,7 +1753,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.50");
+  g_oled.println("DWGC joystick v0.9.53");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -1767,7 +1798,7 @@ static void oledDraw() {
   const char *md = (g_outMode == OUT_HID)   ? "HID "
                    : (g_outMode == OUT_UDP) ? "UDP "
                                             : "BOTH";
-  g_oled.printf("DWGC v0.9.50 out=%s\n", md);
+  g_oled.printf("DWGC v0.9.53 out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -2648,10 +2679,10 @@ void setup() {
   // 驱动从此只把配置放内存。必须在 WiFi.mode() 之前调用（core 在首次 mode() 时才 init）。
   WiFi.persistent(false);
   WiFi.mode(WIFI_AP);
-  // v0.9.41：20 dBm 满功率发射峰值约 350 mA，与手机充电共用一个 USB 根集线器时
-  // 会把 5 V 拉塌，表现为 softAP=1 但一个信标都不发 / 板子复位掉进 ROM。
-  // 11 dBm 峰值约 200 mA；5 m 路径损耗约 66 dB、接收灵敏度 -90 dBm，仍有约 35 dB 余量。
-  WiFi.setTxPower(WIFI_POWER_11dBm);
+  // v0.9.52：按用户 12-20 拍板撤掉 11 dBm 限功率，恢复 ESP32-S3 默认满功率（约 20 dBm）。
+  // 12-16 曾因与手机充电共用 USB 根集线器、20 dBm 峰值约 350 mA 拉塌 5 V 而临时限到 11 dBm；
+  // 现口径为交付固件不保留 11 dBm。若弱电源上再出现 softAP=1 不发信标，先换独立 USB 口/供电，
+  // 仍复现再按上方顺序临时加 setTxPower(WIFI_POWER_11dBm) 排查。
   bool apOk = WiFi.softAP(WIFI_SSID, WIFI_PASS, WIFI_CHANNEL, 0, WIFI_MAX_CONN);  // v0.9.4：返回值必须留，softAPIP() 判不了成败
   // v0.9.8：关掉 modem sleep。AP 模式下开着省电会让信标间歇停发、TX 排队阻塞，
   // 现象就是"扫描时有时无""握手到 authenticating 就断"以及主循环被 endPacket 卡住数秒。
@@ -2682,7 +2713,7 @@ void setup() {
   // v0.9.49：滤波口径 = 3 点滑动平均 + 一阶低通；Gd 打组合总群延迟，GdE 为其中 EMA 分量。
   float gd_ema = js_group_delay_ms(g_alpha, (float)SAMPLE_HZ);
   float gd_tot = gd_ema + js_ma_group_delay_ms((float)SAMPLE_HZ);
-  Serial.printf("# DWGC joystick v0.9.50 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms MA=%d Gd=%.1f ms GdE=%.2f | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
+  Serial.printf("# DWGC joystick v0.9.53 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms MA=%d Gd=%.1f ms GdE=%.2f | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS, FILTER_MA_WIN, gd_tot, gd_ema,
                 g_cfg.trig_invert, g_cfg.axis_inv, g_idleEn, g_autoZeroEn,
                 g_cfg.trig_dead_mv, g_cfg.joy_deadzone_mv);
@@ -3221,7 +3252,7 @@ void loop() {
       // v0.9.4：AP 重试 + 状态回读。若启动时 softap=0（射频没起），
       // 敲一次 w 当场重试，不必拔电重启；重试成功即刻开始发信标。
       WiFi.mode(WIFI_AP);
-      WiFi.setTxPower(WIFI_POWER_11dBm);  // v0.9.41：重开热点也保持 11 dBm，防 USB 供电拉塌
+      // v0.9.52：不设 setTxPower，保持默认满功率（txp 回读应为 80 ≈ 20 dBm）
       bool ok = WiFi.softAP(WIFI_SSID, WIFI_PASS, WIFI_CHANNEL, 0, WIFI_MAX_CONN);
       WiFi.setSleep(false);  // v0.9.8：重开热点也把 modem sleep 关掉
       applyWifiProtocol();   // v0.9.24：重开热点会重置协议，仅 11b/g 时要再设一次
@@ -3263,9 +3294,9 @@ void loop() {
     } else if (c == 'v') {
       // v0.9.15：原始 mV 回读。判断"接线脱开/ADC 悬空"最直接的手段：
       // 五路同时接近 3135 mV 就是悬空（输入被拉到 3V3），不是杆子推到边了。
-      uint32_t wr = g_wr;
-      if (wr != g_rd) {
-        SampleRec s = g_ring[(wr - 1) & (RING_CAP - 1)];
+      // v0.9.51：同 copyLatestSample 口径，避免 wr == g_rd 时串口 v 也不打印 raw
+      SampleRec s;
+      if (copyLatestSample(&s)) {
         Serial.printf("# raw mV: LX=%.0f LY=%.0f RX=%.0f RY=%.0f T=%.0f VBAT=%.1f\r\n",
                       s.raw[0], s.raw[1], s.raw[2], s.raw[3], s.raw[4], s.raw[5]);
         Serial.printf("# zero mV: LX=%.0f LY=%.0f RX=%.0f RY=%.0f T=%.0f\r\n",

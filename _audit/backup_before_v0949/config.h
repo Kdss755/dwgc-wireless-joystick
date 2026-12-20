@@ -182,7 +182,7 @@
 
 #define ONENET_HOST  "mqtts.heclouds.com"
 #define ONENET_PORT  1883
-#define ONENET_PID   "ISUd4u5eWs"
+#define ONENET_PID   "REDACTED_PID"
 #define ONENET_DEVID "DWGC-01"
 #define ONENET_USER  ONENET_PID
 // 12-14 用设备密钥本地签发（sha1），et=1893456000 → 2030-01-01 到期；

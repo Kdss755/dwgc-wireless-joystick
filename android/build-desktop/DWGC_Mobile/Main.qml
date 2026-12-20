@@ -25,6 +25,8 @@ ApplicationWindow {
     property int calStep: 0
     property bool calBusy: false
     property bool otaConfirm: false
+    // v0.1.8：本地 HTTP OTA 接口从固件 v0.9.50 才有；更低版本（如 v0.9.49）设备上没有 /api/ota
+    readonly property bool otaVersionOk: link.fwVer >= 950
 
     function cancelCalGuide() {
         calStep = 0
@@ -782,8 +784,16 @@ ApplicationWindow {
                     }
                     Text {
                         Layout.fillWidth: true
-                        text: "纯 AP 本地 HTTP OTA：手机连 DWGC-AP 后把 .bin 上传到设备（POST /api/ota），设备边写分区边校验字节数与 CRC32，校验失败不切换分区。固件需为纯 AP 版 v0.9.50。"
+                        text: "纯 AP 本地 HTTP OTA：手机连 DWGC-AP 后把 .bin 上传到设备（POST /api/ota），设备边写分区边校验字节数与 CRC32，校验失败不切换分区。固件需为纯 AP 版 v0.9.50 及以上；如果板子已经降到 v0.9.49，它没有 /api/ota 服务，只能用 USB 重新烧回 v0.9.50+，不能靠 App 升回来。"
                         color: win.textDim
+                        font.pixelSize: 11
+                        wrapMode: Text.Wrap
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        visible: link.connected && link.fwVer > 0 && link.fwVer < 950
+                        text: "当前固件 " + win.fwText(link.fwVer) + " 不支持本地 HTTP OTA（v0.9.50 起才有）。请先用 USB 烧录 v0.9.50 或更高版本，再回到 App 里升级。"
+                        color: "#FFB454"
                         font.pixelSize: 11
                         wrapMode: Text.Wrap
                     }
@@ -837,7 +847,7 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 38
                             text: link.otaBusy ? "正在升级…" : (win.otaConfirm ? "确认升级？再点一次" : "开始升级")
-                            enabled: link.connected && !link.otaBusy && fwCombo.count > 0
+                            enabled: link.connected && win.otaVersionOk && !link.otaBusy && fwCombo.count > 0
                             onClicked: {
                                 if (!win.otaConfirm) {
                                     win.otaConfirm = true

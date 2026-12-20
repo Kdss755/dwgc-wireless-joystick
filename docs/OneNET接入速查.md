@@ -21,7 +21,7 @@
 | 端口 | `1883`（明文；8883 才需要配 SSL/TLS） |
 | Client ID | `DWGC-01`（必须等于设备名，**别点 Generate**） |
 | Username | `ISUd4u5eWs`（产品 ID） |
-| Password | `<ONENET_TOKEN_REDACTED>`（控制台「MQTT 连接参数」原样抄） |
+| Password | `<MQTT_PASSWORD_TOKEN>`（控制台「MQTT 连接参数」原样抄） |
 
 明文 1883 是本项目的既定口径：Flash 只剩约 260 KB 余量，mbedtls 进来会顶死 1.25 MB 上限，报告里写明「未启用 TLS」即可，不硬上。
 

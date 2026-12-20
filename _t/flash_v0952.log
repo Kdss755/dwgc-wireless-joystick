@@ -1,0 +1,8 @@
+esptool v5.3.0
+Serial port COM16:
+
+A fatal error occurred: Could not open COM16, the port is busy or doesn't exist.
+(could not open port 'COM16': FileNotFoundError(2, 'ϵͳ�Ҳ���ָ�����ļ���', None, 2))
+
+Hint: Check if the port is correct and ESP connected
+
