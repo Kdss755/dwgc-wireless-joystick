@@ -35,6 +35,7 @@
         <item>arm64-v8a;Qt6QuickLayouts_arm64-v8a</item>
         <item>arm64-v8a;Qt6QuickShapes_arm64-v8a</item>
     </array>
+    <color name="ic_launcher_background">#0E1424</color>
     <string name="bundle_local_qt_libs">1</string>
     <string name="fatal_error_msg" ns1:ignore="UnusedResources">Your application encountered a fatal error and cannot continue.</string>
     <string name="system_libs_prefix"/>

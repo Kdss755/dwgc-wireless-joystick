@@ -1,0 +1,79 @@
+[1/11] Automatic MOC and UIC for target appDWGC_Mobile
+[2/10] Running AUTOMOC file extraction for target appDWGC_Mobile
+[3/10] Running moc --collect-json for target appDWGC_Mobile
+[4/5] Copying appDWGC_Mobile binary to apk folder
+[5/5] Creating APK for appDWGC_Mobile
+Generating Android Package
+  Input file: D:/DWGC/android/build-android/android-appDWGC_Mobile-deployment-settings.json
+  Output directory: D:/DWGC/android/build-android/android-build/
+  Application binary: appDWGC_Mobile
+  Android build platform: android-36
+  Install to device: No
+Warning: QML import could not be resolved in any of the import paths: QtQuick.Controls.Windows
+Warning: QML import could not be resolved in any of the import paths: QtQuick.Controls.macOS
+Warning: QML import could not be resolved in any of the import paths: QtQuick.Controls.iOS
+> Task :preBuild UP-TO-DATE
+> Task :preReleaseBuild UP-TO-DATE
+> Task :mergeReleaseJniLibFolders UP-TO-DATE
+> Task :mergeReleaseNativeLibs UP-TO-DATE
+> Task :stripReleaseDebugSymbols UP-TO-DATE
+> Task :extractReleaseNativeSymbolTables UP-TO-DATE
+> Task :mergeReleaseNativeDebugMetadata UP-TO-DATE
+> Task :checkReleaseDuplicateClasses UP-TO-DATE
+> Task :javaPreCompileRelease UP-TO-DATE
+> Task :checkReleaseAarMetadata UP-TO-DATE
+> Task :generateReleaseResValues UP-TO-DATE
+> Task :mapReleaseSourceSetPaths
+> Task :generateReleaseResources
+> Task :packageReleaseResources
+> Task :createReleaseCompatibleScreenManifests UP-TO-DATE
+> Task :extractDeepLinksRelease UP-TO-DATE
+> Task :processReleaseMainManifest UP-TO-DATE
+> Task :processReleaseManifest UP-TO-DATE
+> Task :processReleaseManifestForPackage UP-TO-DATE
+> Task :desugarReleaseFileDependencies UP-TO-DATE
+> Task :mergeReleaseStartupProfile UP-TO-DATE
+> Task :mergeExtDexRelease UP-TO-DATE
+> Task :mergeReleaseArtProfile UP-TO-DATE
+> Task :mergeReleaseShaders UP-TO-DATE
+> Task :compileReleaseShaders NO-SOURCE
+> Task :generateReleaseAssets UP-TO-DATE
+> Task :mergeReleaseAssets UP-TO-DATE
+> Task :parseReleaseLocalResources
+> Task :compressReleaseAssets UP-TO-DATE
+> Task :extractReleaseVersionControlInfo UP-TO-DATE
+> Task :extractProguardFiles UP-TO-DATE
+> Task :processReleaseJavaRes NO-SOURCE
+> Task :mergeReleaseJavaResource UP-TO-DATE
+> Task :collectReleaseDependencies UP-TO-DATE
+> Task :sdkReleaseDependencyData UP-TO-DATE
+> Task :writeReleaseAppMetadata UP-TO-DATE
+> Task :writeReleaseSigningConfigVersions UP-TO-DATE
+> Task :mergeReleaseResources
+> Task :processReleaseResources
+> Task :compileReleaseJavaWithJavac UP-TO-DATE
+> Task :dexBuilderRelease UP-TO-DATE
+> Task :mergeDexRelease UP-TO-DATE
+> Task :mergeReleaseGlobalSynthetics UP-TO-DATE
+> Task :compileReleaseArtProfile UP-TO-DATE
+> Task :generateReleaseLintVitalReportModel
+> Task :optimizeReleaseResources
+> Task :lintVitalAnalyzeRelease
+> Task :lintVitalReportRelease
+> Task :lintVitalRelease
+> Task :packageRelease
+> Task :createReleaseApkListingFileRedirect UP-TO-DATE
+> Task :assembleRelease
+
+[Incubating] Problems report is available at: file:///D:/DWGC/android/build-android/android-build/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 13s
+46 actionable tasks: 12 executed, 34 up-to-date
+Android package built successfully in 34.071 ms.
+  -- File: D:/DWGC/android/build-android/android-build//build/outputs/apk/release/android-build-release-unsigned.apk

@@ -1,0 +1,6 @@
+configure exit=0
+build exit=0
+zipalign exit=0
+sign exit=0
+verify exit=0
+final=56432030 B  SHA256=38B41C6409F513AD72E6811D5F56CA50F3576AC06373DFCB51999137C461B37E

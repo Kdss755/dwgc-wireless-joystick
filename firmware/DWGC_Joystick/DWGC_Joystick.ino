@@ -1,5 +1,5 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.54
+// 无线体感游戏摇杆系统 —— 固件 v0.9.55
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
 //
 // v0.9.54 的改动（2026-12-20 晚，按键映射与宏下发终端 HID——任务书 2(2) 收口）：
@@ -1976,7 +1976,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.54");
+  g_oled.println("DWGC joystick v0.9.55");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -2021,7 +2021,7 @@ static void oledDraw() {
   const char *md = (g_outMode == OUT_HID)   ? "HID "
                    : (g_outMode == OUT_UDP) ? "UDP "
                                             : "BOTH";
-  g_oled.printf("DWGC v0.9.54 out=%s\n", md);
+  g_oled.printf("DWGC v0.9.55 out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -2366,6 +2366,37 @@ static bool onenetFindNum(const char *rx, const char *key, long *out) {
   return true;
 }
 
+// v0.9.55：无符号 32 位解析（OTA 的 ota_crc/ota_size 用）。旧的 onenetFindNum 用
+// strtol（32 位 long），CRC32 ≥ 0x80000000 会被钳成 LONG_MAX=0x7FFFFFFF，导致
+// 合法包报 "crc xxxxxxxx!=7FFFFFFF"。这里改 strtoll（64 位）后做范围校验，兼容
+// 十进制/0x 十六进制/带引号/{"value":n}，也兼容旧的 32 位补码负数写法（如 -1296222597）。
+static bool onenetFindU32(const char *rx, const char *key, uint32_t *out) {
+  char pat[24];
+  snprintf(pat, sizeof(pat), "\"%s\"", key);
+  const char *p = strstr(rx, pat);
+  if (!p) return false;
+  const char *c = strchr(p + strlen(pat), ':');
+  if (!c) return false;
+  const char *s = c + 1;
+  while (*s == ' ' || *s == '\t') s++;
+  if (*s == '{') {
+    const char *v = strstr(s, "\"value\"");
+    if (!v) return false;
+    const char *q = strchr(v + 7, ':');
+    if (!q) return false;
+    s = q + 1;
+    while (*s == ' ' || *s == '\t') s++;
+  }
+  if (*s == '"') s++;
+  if (!*s) return false;
+  char *end = NULL;
+  long long v = strtoll(s, &end, 0);
+  if (end == s) return false;
+  if (v < -4294967295LL || v > 4294967295LL) return false;
+  *out = (uint32_t)v;
+  return true;
+}
+
 // ---------------- OTA 升级（v0.9.35）----------------
 // 流程：云端下发 ota_url / ota_size / ota_crc（十进制或 0x 十六进制的 CRC32）→ 再下发 ota_cmd=1 触发。
 //       任务里 HTTP 拉 bin → 写进**另一个** app 分区（Update 自动挑）→ 边收边算 CRC32 →
@@ -2378,6 +2409,7 @@ static uint32_t g_otaSize = 0;
 static uint32_t g_otaCrc = 0;
 static volatile bool g_otaReq = false;
 static volatile bool g_otaRunning = false;
+static long g_otaCmdVal = 0;                // v0.9.55：最近一次下发的 ota_cmd（用于属性回传）
 static volatile uint8_t g_otaState = 0;     // 0 空闲 1 进行 2 成功 3 下载失败 4 长度不符 5 CRC 不符 6 镜像/写失败
 static char g_otaMsg[48] = "idle";
 static volatile bool g_otaDirty = false;
@@ -2394,6 +2426,19 @@ static void otaPublishState() {
   snprintf(pay, sizeof(pay),
            "{\"id\":\"%u\",\"version\":\"1.0\",\"params\":{\"ota_state\":{\"value\":\"%s\"}}}",
            (unsigned)g_mqttId++, g_otaMsg);
+  g_mqtt.publish(ONENET_T_POST, pay);
+}
+
+// v0.9.55：OTA 元信息回传。之前 ota_url/ota_size/ota_crc/ota_cmd 只在串口打印、
+// 从不 publish，平台属性快照里一直是空的（控制台显示 undefined）。收到元信息时
+// 把当前值一并上报，让平台侧能看到实际下发的参数。
+static void otaPublishMeta(long cmdVal) {
+  static char pay[512];
+  int n = snprintf(pay, sizeof(pay),
+                   "{\"id\":\"%u\",\"version\":\"1.0\",\"params\":{\"ota_url\":{\"value\":\"%s\"},\"ota_size\":{\"value\":%lu},\"ota_crc\":{\"value\":\"%lu\"},\"ota_cmd\":{\"value\":%ld}}}",
+                   (unsigned)g_mqttId++, g_otaUrl, (unsigned long)g_otaSize,
+                   (unsigned long)g_otaCrc, cmdVal);
+  if (n <= 0 || n >= (int)sizeof(pay)) { Serial.println("# onenet: ota meta payload overflow"); return; }
   g_mqtt.publish(ONENET_T_POST, pay);
 }
 
@@ -2528,16 +2573,23 @@ static void onenetOnMessage(char *topic, uint8_t *pl, unsigned int len) {
     Serial.printf("# onenet: ota_url=%s\n", g_otaUrl);
   }
   long v = 0;
-  if (onenetFindNum(rx, "ota_size", &v)) { g_otaSize = (uint32_t)v; sawOta = true; Serial.printf("# onenet: ota_size=%lu\n", (unsigned long)g_otaSize); }
-  if (onenetFindNum(rx, "ota_crc", &v)) { g_otaCrc = (uint32_t)v; sawOta = true; Serial.printf("# onenet: ota_crc=%08lX\n", (unsigned long)g_otaCrc); }
+  uint32_t uv = 0;
+  if (onenetFindU32(rx, "ota_size", &uv)) { g_otaSize = uv; sawOta = true; Serial.printf("# onenet: ota_size=%lu\n", (unsigned long)g_otaSize); }
+  if (onenetFindU32(rx, "ota_crc", &uv)) { g_otaCrc = uv; sawOta = true; Serial.printf("# onenet: ota_crc=%08lX\n", (unsigned long)g_otaCrc); }
+  long cmdVal = g_otaCmdVal;
   if (onenetFindNum(rx, "ota_cmd", &v)) {
     sawOta = true;
+    g_otaCmdVal = v;
+    cmdVal = v;
     if (v == 1) {
       if (g_otaRunning) { Serial.println("# ota: busy, ignored"); }
       else { g_otaReq = true; Serial.printf("# ota: requested, %lu B from %s\n", (unsigned long)g_otaSize, g_otaUrl); }
     }
   }
-  if (sawOta) any = true;
+  if (sawOta) {
+    any = true;
+    otaPublishMeta(cmdVal);   // v0.9.55：回传 ota_url/size/crc/cmd，平台属性快照不再空
+  }
 
   if (!any) { Serial.println("# onenet: nothing applicable in payload, ignored"); return; }
 
@@ -2937,7 +2989,7 @@ void setup() {
   // v0.9.49：滤波口径 = 3 点滑动平均 + 一阶低通；Gd 打组合总群延迟，GdE 为其中 EMA 分量。
   float gd_ema = js_group_delay_ms(g_alpha, (float)SAMPLE_HZ);
   float gd_tot = gd_ema + js_ma_group_delay_ms((float)SAMPLE_HZ);
-  Serial.printf("# DWGC joystick v0.9.54 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms MA=%d Gd=%.1f ms GdE=%.2f | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
+  Serial.printf("# DWGC joystick v0.9.55 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms MA=%d Gd=%.1f ms GdE=%.2f | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS, FILTER_MA_WIN, gd_tot, gd_ema,
                 g_cfg.trig_invert, g_cfg.axis_inv, g_idleEn, g_autoZeroEn,
                 g_cfg.trig_dead_mv, g_cfg.joy_deadzone_mv);

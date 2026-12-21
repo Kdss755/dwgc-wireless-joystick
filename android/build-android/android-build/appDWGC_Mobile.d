@@ -106,4 +106,22 @@ android-build/appDWGC_Mobile.apk:  \
     D:/QT/6.10.3/android_arm64_v8a/qml/QtQuick/Controls/Basic/impl/libqml_QtQuick_Controls_Basic_impl_qtquickcontrols2basicstyleimplplugin_arm64-v8a.so \
     D:/QT/6.10.3/android_arm64_v8a/qml/QtQuick/Controls/Basic/impl/qmldir \
     D:/QT/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/lib//aarch64-linux-android/libc++_shared.so \
-    D:/DWGC/android/DWGC_Mobile/android/AndroidManifest.xml
+    D:/DWGC/android/DWGC_Mobile/android/AndroidManifest.xml \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-anydpi-v26/ic_launcher.xml \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-anydpi-v26/ic_launcher_round.xml \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-hdpi/ic_launcher.png \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-hdpi/ic_launcher_foreground.png \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-hdpi/ic_launcher_round.png \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-mdpi/ic_launcher.png \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-mdpi/ic_launcher_foreground.png \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-mdpi/ic_launcher_round.png \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-xhdpi/ic_launcher.png \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-xhdpi/ic_launcher_foreground.png \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-xhdpi/ic_launcher_round.png \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-xxhdpi/ic_launcher.png \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-xxhdpi/ic_launcher_foreground.png \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-xxhdpi/ic_launcher_round.png \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-xxxhdpi/ic_launcher.png \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-xxxhdpi/ic_launcher_foreground.png \
+    D:/DWGC/android/DWGC_Mobile/android/res/mipmap-xxxhdpi/ic_launcher_round.png \
+    D:/DWGC/android/DWGC_Mobile/android/res/values/ic_launcher_background.xml

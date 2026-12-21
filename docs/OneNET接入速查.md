@@ -116,6 +116,8 @@ $sys/ISUd4u5eWs/DWGC-01/thing/property/set_reply
 
 - `ota_crc` 是 **CRC32 十进制**（`python -c "import zlib;print(zlib.crc32(open('x.bin','rb').read())&0xffffffff)"`）。
 - 触发后串口 `# ota: downloading` → `# ota: ok, rebooting`；失败留一句原因：`http 404` / `size 不符` / `crc 0FA2600D!=00003039` / `end err=N`。**失败不切换分区，老固件继续跑。**
+- **CRC32 ≥ 2^31 的包（12-21 踩到，v0.9.55 已修）**：v0.9.35–v0.9.54 的 `onenetFindNum()` 用 `strtol()` 读 `ota_crc`，超过 `0x7FFFFFFF` 会被钳成 `2147483647`（实测报 `crc B2BD367B!=7FFFFFFF`）。**v0.9.55 起改用 `onenetFindU32()`（`strtoll`），正数十进制直接可用（已用 `2998744699` 实测通过）**；若还停在旧固件，可把 `ota_crc` 写成 32 位补码负数（`2998744699` → `-1296222597`）或写 `0` 跳过校验绕过。
+- **v0.9.55 起 OTA 元信息回传**：收到 `ota_url/ota_size/ota_crc/ota_cmd` 后固件会 `publish` 回 `property/post`，OneNET 控制台属性页可直接看到这些值（旧固件只在串口打印，平台显示 `undefined` 属正常）。
 - 包必须能被板子直接 HTTP GET 到（同一热点网段），Windows 防火墙要放行端口，否则固件拿到 `http -1`。
 
 ---
@@ -145,7 +147,7 @@ sign = base64( HMAC-SHA1( base64decode(key), et + "\n" + "sha1" + "\n" + "produc
 token = "version=2022-05-01&res=products%2F<PID>&et=<et>&method=sha1&sign=" + urlencode(sign)
 ```
 
-`res` 用 `products/<PID>`（产品级）。12-15 实测这套能查、能下发。
+`res` 用 `products/<PID>`（产品级）。12-15 实测这套能查、能下发。**12-21 补充**：用户重新生成的 access_key 只有用**设备级** `res=products/ISUd4u5eWs/devices/DWGC-01`（`version=2022-05-01`，签名串 `et\nsha1\nres\nversion` 不变）才返回 `code:0`；产品级 `products/ISUd4u5eWs` 报 `10403 invalid authorization`，`2018-10-31` 也无效。遇到 10403 先换设备级 res 再怀疑密钥。
 
 返回 `code:0` + `data:{code:200,id,msg:"success"}` 表示设备已回执；`code:0` 但 `data.code` 非 200 说明消息发出去了、设备没回，去串口看。
 

@@ -1,6 +1,134 @@
 [
     {
-        "merged": "com.dwgc.mobile-release-4:/xml_qtprovider_paths.xml.flat",
-        "source": "com.dwgc.mobile-android-build-5:/xml/qtprovider_paths.xml"
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-anydpi-v26\\ic_launcher.xml"
+    },
+    {
+        "merged": "com.dwgc.mobile-release-4:/mipmap-hdpi_ic_launcher_round.png.flat",
+        "source": "com.dwgc.mobile-android-build-5:/mipmap-hdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.dwgc.mobile-release-4:/mipmap-xxxhdpi_ic_launcher.png.flat",
+        "source": "com.dwgc.mobile-android-build-5:/mipmap-xxxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.dwgc.mobile-release-4:/mipmap-xxhdpi_ic_launcher_foreground.png.flat",
+        "source": "com.dwgc.mobile-android-build-5:/mipmap-xxhdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.dwgc.mobile-release-4:/mipmap-xhdpi_ic_launcher.png.flat",
+        "source": "com.dwgc.mobile-android-build-5:/mipmap-xhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.dwgc.mobile-release-4:/mipmap-xxhdpi_ic_launcher_round.png.flat",
+        "source": "com.dwgc.mobile-android-build-5:/mipmap-xxhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.dwgc.mobile-release-4:/mipmap-xxxhdpi_ic_launcher_foreground.png.flat",
+        "source": "com.dwgc.mobile-android-build-5:/mipmap-xxxhdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.dwgc.mobile-release-4:/mipmap-xhdpi_ic_launcher_foreground.png.flat",
+        "source": "com.dwgc.mobile-android-build-5:/mipmap-xhdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.dwgc.mobile-release-4:/mipmap-xxhdpi_ic_launcher.png.flat",
+        "source": "com.dwgc.mobile-android-build-5:/mipmap-xxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.dwgc.mobile-release-4:/mipmap-xxxhdpi_ic_launcher_round.png.flat",
+        "source": "com.dwgc.mobile-android-build-5:/mipmap-xxxhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-hdpi_ic_launcher.png.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-hdpi\\ic_launcher.png"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-mdpi_ic_launcher_foreground.png.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-mdpi\\ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.dwgc.mobile-release-4:/mipmap-hdpi_ic_launcher.png.flat",
+        "source": "com.dwgc.mobile-android-build-5:/mipmap-hdpi/ic_launcher.png"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\xml_qtprovider_paths.xml.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\xml\\qtprovider_paths.xml"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-xxxhdpi_ic_launcher_round.png.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-xxxhdpi\\ic_launcher_round.png"
+    },
+    {
+        "merged": "com.dwgc.mobile-release-4:/mipmap-hdpi_ic_launcher_foreground.png.flat",
+        "source": "com.dwgc.mobile-android-build-5:/mipmap-hdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-mdpi_ic_launcher.png.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-mdpi\\ic_launcher.png"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-hdpi_ic_launcher_foreground.png.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-hdpi\\ic_launcher_foreground.png"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-xxhdpi_ic_launcher_foreground.png.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-xxhdpi\\ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.dwgc.mobile-release-4:/mipmap-mdpi_ic_launcher.png.flat",
+        "source": "com.dwgc.mobile-android-build-5:/mipmap-mdpi/ic_launcher.png"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-xhdpi_ic_launcher_round.png.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-xhdpi\\ic_launcher_round.png"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-mdpi_ic_launcher_round.png.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-mdpi\\ic_launcher_round.png"
+    },
+    {
+        "merged": "com.dwgc.mobile-release-4:/mipmap-mdpi_ic_launcher_foreground.png.flat",
+        "source": "com.dwgc.mobile-android-build-5:/mipmap-mdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-xxhdpi_ic_launcher.png.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-xxhdpi\\ic_launcher.png"
+    },
+    {
+        "merged": "com.dwgc.mobile-release-4:/mipmap-xhdpi_ic_launcher_round.png.flat",
+        "source": "com.dwgc.mobile-android-build-5:/mipmap-xhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-xhdpi_ic_launcher.png.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-xhdpi\\ic_launcher.png"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-xxxhdpi_ic_launcher_foreground.png.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-xxxhdpi\\ic_launcher_foreground.png"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-xhdpi_ic_launcher_foreground.png.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-xhdpi\\ic_launcher_foreground.png"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-xxxhdpi_ic_launcher.png.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-xxxhdpi\\ic_launcher.png"
+    },
+    {
+        "merged": "com.dwgc.mobile-release-4:/mipmap-mdpi_ic_launcher_round.png.flat",
+        "source": "com.dwgc.mobile-android-build-5:/mipmap-mdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-xxhdpi_ic_launcher_round.png.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-xxhdpi\\ic_launcher_round.png"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-anydpi-v26\\ic_launcher_round.xml"
+    },
+    {
+        "merged": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-release-4:\\mipmap-hdpi_ic_launcher_round.png.flat",
+        "source": "D:\\gradle\\daemon\\8.14.3\\com.dwgc.mobile-android-build-5:\\mipmap-hdpi\\ic_launcher_round.png"
     }
 ]

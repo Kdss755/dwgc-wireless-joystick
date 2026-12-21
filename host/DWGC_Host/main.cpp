@@ -9,6 +9,14 @@
 // 五条通道分开画（LX/LY/RX/RY 量程 ±2100，T 量程 ±1100 双向），避免量纲混在一起。
 // 统计栏给出：包数、丢包率、数据到达率、间隔抖动 σ、界面重绘率。
 //
+// v0.8.2（2026-12-21，补齐任务书 三·2(5) 的自动判定与配置持久化）：
+//   ① 辅助诊断页新增两项自动判定（此前只展示数据/靠人工看阶梯标定）：
+//      - 单侧行程不足：正/负半轴最大利用率一侧 ≥50% 而小侧 <60%×大侧，提示检查机械限位/支架偏心并重标定；
+//      - 非线性：在诊断页停留时每 300 ms 经 0xA8 field 11–15 轮询五路原始 mV，与最近一帧输出配对，
+//        按正/负半轴分别最小二乘拟合「输出–原始值」直线，残差 RMS >3% FS 判为非线性并给修正建议。
+//   ② 「按键映射/宏」配置自动持久化：任何改动自动写入程序目录 dwgc_host_config.json，启动自动加载上次方案。
+//   （field 11–15 轮询为静默请求，不刷新「档案与参数」页状态栏；仅 UDP 实机数据源生效。）
+//
 // v0.8.1（2026-12-20 深夜，修“电脑不在 192.168.4.2 就收不到数据”）：
 //   固件只把 0xA5/0xA6 单播给 HOST_IP=192.168.4.2，外加最近 5 s 内发过包的 peer；电脑若因手机先连热点
 //   等原因经 DHCP 拿到 192.168.4.3，只监听就什么都收不到。上位机 UDP 源下每 2 s 发 1 字节 hello（0x00）
@@ -437,7 +445,7 @@ private:
 class HostWindow : public QWidget {
 public:
     explicit HostWindow(QWidget *parent = nullptr) : QWidget(parent) {
-        setWindowTitle("DWGC 体感摇杆 —— 上位机 v0.8.1");
+        setWindowTitle("DWGC 体感摇杆 —— 上位机 v0.8.2");
         resize(1280, 800);
 
         plot = new TracePlot(this);
@@ -544,6 +552,7 @@ public:
         paintTimer.start();
 
         loadDefaultConfigs();
+        autoLoadConfig();   // v0.8.2：程序目录存在 dwgc_host_config.json 则自动恢复上次方案
         clock.start();
         switchSource(0);
     }
@@ -584,7 +593,7 @@ private:
         cfgLay->addWidget(expBtn);
         v->addWidget(cfgBox);
 
-        cfgStatusLabel = new QLabel("配置文件：默认四套方案（可导出为 JSON）");
+        cfgStatusLabel = new QLabel("配置文件：默认四套方案（改动自动保存到程序目录 dwgc_host_config.json，可导出为 JSON）");
         cfgStatusLabel->setStyleSheet("color:#8a94a6;font-size:11px");
         cfgStatusLabel->setWordWrap(true);
         v->addWidget(cfgStatusLabel);
@@ -661,6 +670,7 @@ private:
             activeCfg = idx;
             applyCfgToUi();
             cfgStatusLabel->setText(QString("当前方案：%1（共 %2 套）").arg(configs[activeCfg].name).arg(configs.size()));
+            autoSaveConfig();
         });
         connect(copyBtn, &QPushButton::clicked, this, [this] {
             HostConfig c = configs[activeCfg];
@@ -669,6 +679,7 @@ private:
             refreshCfgCombo();
             cfgCombo->setCurrentIndex(configs.size() - 1);
             cfgStatusLabel->setText(QString("已复制为：%1").arg(c.name));
+            autoSaveConfig();
         });
         connect(impBtn, &QPushButton::clicked, this, [this] { importJson(); });
         connect(expBtn, &QPushButton::clicked, this, [this] { exportJson(); });
@@ -677,6 +688,7 @@ private:
             connect(mapCombo[i], &QComboBox::currentIndexChanged, this, [this, i](int) {
                 if (updatingUi || activeCfg < 0 || activeCfg >= configs.size()) return;
                 configs[activeCfg].map[i] = mapCombo[i]->currentData().toString();
+                autoSaveConfig();
             });
         }
         connect(macroList, &QListWidget::currentRowChanged, this, [this](int row) {
@@ -713,6 +725,7 @@ private:
             macroList->setCurrentRow(idx);
             rebuildMapCombos();
             macroStatusLabel->setText(QString("已保存宏「%1」（%2 步）").arg(name).arg(steps.size()));
+            autoSaveConfig();
         });
         connect(delMacroBtn, &QPushButton::clicked, this, [this] {
             if (activeCfg < 0 || activeCfg >= configs.size()) return;
@@ -724,6 +737,7 @@ private:
             refreshMacroList();
             rebuildMapCombos();
             macroStatusLabel->setText(QString("已删除宏「%1」").arg(name));
+            autoSaveConfig();
         });
         return w;
     }
@@ -853,6 +867,16 @@ private:
             calibLabel->setText("→ 读取原始 mV（field 11–15）…");
             for (int f = 11; f <= 15; ++f) sendParamReq(0, f, 0);
         });
+        // v0.8.2：诊断页停留期间每 300 ms 静默轮询五路原始 mV，与最近一帧输出配对做线性度（非线性）判定
+        rawPollTimer.setInterval(300);
+        connect(&rawPollTimer, &QTimer::timeout, this, [this] {
+            if (src != 0 || !isVisible() || tabs->currentIndex() != 2) return;
+            if (!haveHb || clock.elapsed() - lastHbMs > 200) return;
+            if (!haveLastSample) return;
+            for (int f = 11; f <= 15; ++f) sendParamReq(0, quint8(f), 0, true);
+            rawPollLastSeq = paramSeq;
+        });
+        rawPollTimer.start();
         return w;
     }
 
@@ -959,11 +983,12 @@ private:
         refreshLogicalOutputs();
     }
 
-    void exportJson() {
-        const QString path = QFileDialog::getSaveFileName(this, "导出上位机配置",
-                                                          QDir(QCoreApplication::applicationDirPath()).filePath("dwgc_host_config.json"),
-                                                          "JSON (*.json);;所有文件(*)");
-        if (path.isEmpty()) return;
+    // v0.8.2：配置自动持久化的固定路径（程序目录，与「导出」默认文件名一致）
+    static QString autoConfigPath() {
+        return QDir(QCoreApplication::applicationDirPath()).filePath("dwgc_host_config.json");
+    }
+
+    QJsonObject configsToJson() const {
         QJsonArray arr;
         for (const HostConfig &c : configs) {
             QJsonObject o;
@@ -985,31 +1010,30 @@ private:
         root["version"] = 1;
         root["active"] = activeCfg;
         root["configs"] = arr;
-        QFile f(path);
-        if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-            cfgStatusLabel->setText("导出失败：" + path);
-            return;
-        }
-        f.write(QJsonDocument(root).toJson(QJsonDocument::Indented));
-        f.close();
-        cfgStatusLabel->setText("已导出：" + path);
+        return root;
     }
 
-    void importJson() {
-        const QString path = QFileDialog::getOpenFileName(this, "导入上位机配置", QString(),
-                                                          "JSON (*.json);;所有文件(*)");
-        if (path.isEmpty()) return;
+    bool writeConfigsToFile(const QString &path) {
         QFile f(path);
-        if (!f.open(QIODevice::ReadOnly)) {
-            cfgStatusLabel->setText("导入失败：无法打开 " + path);
-            return;
-        }
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
+        f.write(QJsonDocument(configsToJson()).toJson(QJsonDocument::Indented));
+        f.close();
+        return true;
+    }
+
+    // v0.8.2：改动即静默写盘，不打断界面提示（失败时才覆盖状态栏）
+    void autoSaveConfig() {
+        if (updatingUi) return;
+        if (!writeConfigsToFile(autoConfigPath()))
+            cfgStatusLabel->setText("自动保存失败：无法写入 " + autoConfigPath());
+    }
+
+    bool applyJsonFile(const QString &path, QString *why) {
+        QFile f(path);
+        if (!f.open(QIODevice::ReadOnly)) { if (why) *why = "无法打开文件"; return false; }
         QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
         f.close();
-        if (!doc.isObject()) {
-            cfgStatusLabel->setText("导入失败：JSON 格式不正确");
-            return;
-        }
+        if (!doc.isObject()) { if (why) *why = "JSON 格式不正确"; return false; }
         const QJsonObject root = doc.object();
         const QJsonArray arr = root.value("configs").toArray();
         QVector<HostConfig> loaded;
@@ -1030,15 +1054,49 @@ private:
             }
             loaded.push_back(c);
         }
-        if (loaded.isEmpty()) {
-            cfgStatusLabel->setText("导入失败：configs 为空");
-            return;
-        }
+        if (loaded.isEmpty()) { if (why) *why = "configs 为空"; return false; }
         configs = loaded;
         activeCfg = qBound(0, root.value("active").toInt(0), configs.size() - 1);
         refreshCfgCombo();
         applyCfgToUi();
+        return true;
+    }
+
+    void autoLoadConfig() {
+        const QString path = autoConfigPath();
+        if (!QFile::exists(path)) return;
+        QString why;
+        if (applyJsonFile(path, &why)) {
+            cfgStatusLabel->setText(QString("已自动加载上次配置：%1（%2 套，当前方案：%3）")
+                                        .arg(path).arg(configs.size()).arg(configs[activeCfg].name));
+        } else {
+            cfgStatusLabel->setText(QString("上次配置自动加载失败（%1），已用默认四套方案；原文件保留在 %2").arg(why, path));
+        }
+    }
+
+    void exportJson() {
+        const QString path = QFileDialog::getSaveFileName(this, "导出上位机配置",
+                                                          QDir(QCoreApplication::applicationDirPath()).filePath("dwgc_host_config.json"),
+                                                          "JSON (*.json);;所有文件(*)");
+        if (path.isEmpty()) return;
+        if (!writeConfigsToFile(path)) {
+            cfgStatusLabel->setText("导出失败：" + path);
+            return;
+        }
+        cfgStatusLabel->setText("已导出：" + path);
+    }
+
+    void importJson() {
+        const QString path = QFileDialog::getOpenFileName(this, "导入上位机配置", QString(),
+                                                          "JSON (*.json);;所有文件(*)");
+        if (path.isEmpty()) return;
+        QString why;
+        if (!applyJsonFile(path, &why)) {
+            cfgStatusLabel->setText("导入失败：" + why + "（" + path + "）");
+            return;
+        }
         cfgStatusLabel->setText(QString("已导入 %1 套方案：%2").arg(configs.size()).arg(path));
+        autoSaveConfig();
     }
 
     // ================= 映射/宏下发终端（0xAD 请求 / 0xAE 应答，固件 v0.9.54） =================
@@ -1080,13 +1138,15 @@ private:
     }
 
     // ================= 终端参数 UDP 0xA8 =================
-    void sendParamReq(quint8 cmd, quint8 field, quint16 val = 0) {
+    // v0.8.2：raw 轮询用静默请求，只发不收状态（quiet=true 时不改 paramPending/paramStatusLabel）
+    void sendParamReq(quint8 cmd, quint8 field, quint16 val = 0, bool quiet = false) {
         ++paramSeq;
         if (paramSeq == 0) paramSeq = 1;
         quint8 b[8] = {PARAM_REQ_MAGIC, paramSeq, cmd, field,
                        quint8(val & 0xFF), quint8(val >> 8), 0, 0};
         sock.writeDatagram(reinterpret_cast<const char *>(b), 8,
                            QHostAddress("192.168.4.1"), 4210);
+        if (quiet) return;
         paramPending = true;
         paramPendingSeq = paramSeq;
         paramPendingMs = clock.elapsed();
@@ -1101,6 +1161,9 @@ private:
         const quint8 *d = reinterpret_cast<const quint8 *>(buf.constData());
         const quint8 seq = d[1], field = d[2], res = d[5];
         const quint16 val = quint16(d[3]) | (quint16(d[4]) << 8);
+        // v0.8.2：判断是否属于诊断页的静默 raw 轮询（最近 5 个 seq 内的 field 11–15）
+        const int quietAge = rawPollLastSeq == 0 ? 99 : int(quint8(rawPollLastSeq - seq));
+        const bool quietRaw = (field >= 11 && field <= 15 && quietAge >= 0 && quietAge < 5);
         // v0.7：补 result=4（runCalibFromLatest 拒绝：暂无采样或原始值不合理）
         const QString rs = res == 0 ? "OK" : res == 1 ? "字段不存在" : res == 2 ? "值越界" :
                            res == 3 ? "档案为空" : res == 4 ? "无采样或中线不合理" : "未知结果";
@@ -1125,6 +1188,15 @@ private:
                 rawGot |= quint8(1u << (field - 11));
                 rawHave = true;
                 rawStamp = QDateTime::currentDateTime().toString("HH:mm:ss");
+                // v0.8.2：与最近一帧输出配对存起来，供「输出–原始值」线性度回归
+                if (haveLastSample) {
+                    const int idx = field - 11;
+                    const float ov = idx == 0 ? float(lastSample.x) : idx == 1 ? float(lastSample.y) :
+                                     idx == 2 ? float(lastSample.x2) : idx == 3 ? float(lastSample.y2) :
+                                                float(lastSample.t);
+                    linPairs[idx].push_back({float(val), ov});
+                    if (linPairs[idx].size() > 800) linPairs[idx].remove(0, 200);
+                }
             }
         }
         // v0.7：field 10 写校准命令，结果以写应答为准；成功后清空统计并自动重读，形成复测闭环
@@ -1136,7 +1208,7 @@ private:
                 if (val == 2 || val == 3) {
                     diagBuf.clear();
                     rawGot = 0; rawHave = false; rawStamp.clear();
-                    for (int i = 0; i < 5; ++i) rawMv[i] = 0;
+                    for (int i = 0; i < 5; ++i) { rawMv[i] = 0; linPairs[i].clear(); }
                     for (int f = 11; f <= 15; ++f) sendParamReq(0, f, 0);
                     sendParamReq(0, 1);
                     sendParamReq(0, 2);
@@ -1160,6 +1232,10 @@ private:
                              : QString("  raw %1 读取失败").arg(QLatin1String(kRaw[field - 11]));
             if (res == 0 && rawGot == 0x1F && calibLabel)
                 calibLabel->setText(QString("已读取最新一帧原始值：%1").arg(rawSummary()));
+        }
+        if (quietRaw) {   // 轮询应答不刷「档案与参数」页状态栏
+            if (seq == paramPendingSeq) paramPending = false;
+            return;
         }
         paramStatusLabel->setText(QString("← seq=%1 field=%2 val=%3 result=%4%5%6")
                                       .arg(seq).arg(field).arg(val).arg(rs).arg(extra)
@@ -1313,9 +1389,77 @@ private:
                 suggestions << QString("%1 零输出率 %2% 偏高且未用满端点：可能死区偏大或行程未校准。")
                                    .arg(st[i].name).arg(zeroPct, 0, 'f', 1);
         }
-        if (suggestions.isEmpty()) suggestions << "未发现明显异常（非线性/单侧行程不足不自动判定，需结合阶梯标定数据）。";
+        // v0.8.2：单侧行程不足——正/负半轴利用率不对称（大侧已用 ≥50%，小侧不足大侧 60%）
+        for (int i = 0; i < 5; ++i) {
+            const double full = st[i].full;
+            const double pos = std::max(0.0, st[i].mx) / full;
+            const double neg = std::max(0.0, -st[i].mn) / full;
+            const double big = std::max(pos, neg), small = std::min(pos, neg);
+            if (n >= 100 && big >= 0.50 && small < 0.60 * big) {
+                suggestions << QString("%1 单侧行程不足：正向 %2% / 负向 %3% 满量程，两侧不对称。可能该方向机械限位/支架偏心或标定未推满；检查结构后「清空极值」→两端推满→「一键校准」。")
+                                   .arg(st[i].name).arg(pos * 100.0, 0, 'f', 0).arg(neg * 100.0, 0, 'f', 0);
+            }
+        }
+        // v0.8.2：非线性——输出 vs 原始 mV 分正/负半轴最小二乘拟合，看残差 RMS（% FS）
+        QString linLine = "线性度（输出–原始值回归残差 RMS，阈值 3% FS）";
+        bool anyLin = false;
+        for (int i = 0; i < 5; ++i) {
+            const double full = st[i].full;
+            const double minOut = 0.05 * full;   // 排除死区内恒 0 平台
+            double rmsMaxPct = 0.0;
+            int nUsed = 0;
+            bool flagged = false;
+            for (int side = 0; side < 2; ++side) {   // 0=正半轴 1=负半轴
+                double sx = 0, sy = 0, sxx = 0, sxy = 0;
+                double omin = 1e9, omax = -1e9;
+                int m = 0;
+                for (const RawPair &p : linPairs[i]) {
+                    if (p.raw <= 1.0f) continue;
+                    if (side == 0 ? p.out < minOut : p.out > -minOut) continue;
+                    const double x = p.raw, y = p.out;
+                    sx += x; sy += y; sxx += x * x; sxy += x * y;
+                    omin = std::min(omin, y); omax = std::max(omax, y);
+                    ++m;
+                }
+                if (m < 30 || omax - omin < 0.40 * full) continue;   // 该半轴扫过 ≥40% 量程才判
+                const double den = double(m) * sxx - sx * sx;
+                if (std::fabs(den) < 1e-9) continue;
+                const double a = (double(m) * sxy - sx * sy) / den;
+                const double b = (sy - a * sx) / double(m);
+                double sse = 0;
+                for (const RawPair &p : linPairs[i]) {
+                    if (p.raw <= 1.0f) continue;
+                    if (side == 0 ? p.out < minOut : p.out > -minOut) continue;
+                    const double r = p.out - (a * p.raw + b);
+                    sse += r * r;
+                }
+                const double rmsPct = 100.0 * std::sqrt(sse / m) / full;
+                nUsed += m;
+                rmsMaxPct = std::max(rmsMaxPct, rmsPct);
+                if (rmsPct > 3.0 && rmsPct < 100.0) flagged = true;
+            }
+            if (nUsed > 0) {
+                anyLin = true;
+                linLine += QString("\n  %1 %2% FS（%3 对）%4")
+                               .arg(st[i].name, -4)
+                               .arg(rmsMaxPct, 4, 'f', 1)
+                               .arg(nUsed)
+                               .arg(flagged ? "  ← 超 3%" : "");
+                if (flagged)
+                    suggestions << QString("%1 非线性：输出与原始值偏离直线（残差 RMS %2% FS > 3%）。可能电位器磨损/接触不良或极值标定偏差；建议推杆放慢（每方向约 1–2 s）再复测一次，仍超则重标定或更换摇杆。")
+                                       .arg(st[i].name).arg(rmsMaxPct, 0, 'f', 1);
+            } else {
+                linLine += QString("\n  %1 —（样本不足）").arg(st[i].name, -4);
+            }
+        }
+        if (!anyLin)
+            linLine = "线性度：暂无成对样本（需 UDP 实机并在本页停留约 10 s、慢速推满各轴以采集原始 mV）";
+        if (suggestions.isEmpty())
+            suggestions << (anyLin ? QStringLiteral("未发现明显异常（端点利用率、单侧行程与线性度均在阈值内）。")
+                                   : QStringLiteral("未发现明显异常（端点利用率/单侧行程正常；线性度需 UDP 实机在本页停留采集原始 mV 后给出）。"));
         out += QString("\n原始值（field 11–15）：%1\n")
                    .arg(src == 0 ? rawSummary() : QStringLiteral("（仅 UDP 实机数据源可读）"));
+        out += "\n" + linLine + "\n";
         out += "\n建议：\n";
         for (const QString &s : suggestions) out += "• " + s + "\n";
         diagText->setPlainText(out);
@@ -1330,7 +1474,9 @@ private:
         intervals.clear();
         diagBuf.clear();
         rawGot = 0; rawHave = false; rawStamp.clear();
-        for (int i = 0; i < 5; ++i) rawMv[i] = 0;
+        for (int i = 0; i < 5; ++i) { rawMv[i] = 0; linPairs[i].clear(); }
+        haveLastSample = false;
+        rawPollLastSeq = 0;
         lastHelloMs = 0;
         if (calibLabel) calibLabel->setText("校准状态：空闲");
         haveHb = false; hbCount = 0; hbSeq = 0; hbRail = 0; hbClients = 0;
@@ -1496,7 +1642,7 @@ private:
         s.y = int(1200 * std::cos(t * 3.0)) + int((std::rand() % 40) - 20);
         s.x2 = int(1500 * std::cos(t * 1.6)) + int((std::rand() % 40) - 20);
         s.y2 = int(1000 * std::sin(t * 2.4)) + int((std::rand() % 40) - 20);
-        s.t = int((std::sin(t * 1.0 - 1.2) * 0.5 + 0.5) * 1000);
+        s.t = int(std::sin(t * 1.0 - 1.2) * 1000);   // v0.8.2：扳机与固件一致为双向 ±1000（中心 0）
         s.buttons = (std::sin(t * 1.7) > 0.92) ? quint8(1) : quint8(0);
         s.ts = double(clock.elapsed());
         accept(s);
@@ -1543,6 +1689,8 @@ private:
 
     // ---- 统一入口：统计 + 绘图 + 实时标签 + 诊断缓存 ----
     void accept(const Sample &s) {
+        lastSample = s;        // v0.8.2：供诊断页 raw mV 配对做线性度回归
+        haveLastSample = true;
         plot->push(s);
         ++total;
         diagBuf.push_back(s);
@@ -1662,6 +1810,13 @@ private:
     quint8 rawGot = 0;            // bit0..4 已读到的通道
     bool rawHave = false;
     QString rawStamp;             // 最近一次读到原始值的本地时间
+    // v0.8.2：诊断页线性度判定（输出–原始 mV 成对样本 + 静默轮询）
+    QTimer rawPollTimer;
+    quint8 rawPollLastSeq = 0;    // quiet 轮询的最后一个 seq（用于识别静默应答）
+    struct RawPair { float raw; float out; };
+    QVector<RawPair> linPairs[5];
+    Sample lastSample{};
+    bool haveLastSample = false;
     // v0.8：映射/宏下发终端（0xAD/0xAE）
     QPushButton *kmSendBtn{};
     QPushButton *kmGetBtn{};
