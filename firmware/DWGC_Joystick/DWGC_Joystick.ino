@@ -1,6 +1,14 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.53
+// 无线体感游戏摇杆系统 —— 固件 v0.9.54
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
+//
+// v0.9.54 的改动（2026-12-20 晚，按键映射与宏下发终端 HID——任务书 2(2) 收口）：
+//   ① 新增 0xAD/0xAE 协议：上位机把「3 只物理键映射 + 最多 4 条宏（每条 ≤8 步）」整包下发，
+//      固件校验魔数/版本/CRC16/内容后写入 NVS 独立键 "keymap"（不动 92 B ParamBlob 布局）；
+//   ② loop() 的 HID 输出改为走 kmApplyHid()：直接映射按住生效，宏按键按下上升沿触发、
+//      按 10 ms 粒度推步（WAIT 步输出空掩码）；UDP 调试流的 buttons 仍是物理 A/B/C 原始位
+//      （16 B 报文与手机/上位机物理键显示不变）；
+//   ③ 未下发过映射时默认恒等（A→A B→B C→C），行为与 v0.9.53 完全一致。
 //
 // v0.9.53 的改动（2026-12-20，按用户拍板把扳机宏改为实测，并抽离 OneNET 凭据）：
 //   ① 扳机默认标定改为 2026-12-10 第三轮实测：TRIGGER_CENTER_MV=1666、
@@ -1159,6 +1167,221 @@ static void handleCfgXfer(const uint8_t *d, int n, IPAddress ip, uint16_t port) 
   cfgXferReply(ip, port, seq, op, slot, 1, NULL, 0);
 }
 
+// ---------------- 按键映射与宏（v0.9.54，上位机 0xAD/0xAE 下发；任务书 2(2)） ----------------
+// 逻辑键位 8 bit 与上位机 kLogicalNames 一一对应：bit0=A 1=B 2=C 3=X 4=Y 5=LB 6=RB 7=START。
+// 终端只在 HID 手柄输出上应用映射/宏；UDP 调试流的 buttons 仍上送物理 A/B/C 原始位，
+// 这样 16 B 报文、手机端与上位机的物理按键显示都不用改。
+// 注：函数形参一律 void*，避开 Arduino 自动原型插在结构体定义之前的坑（同 ParamBlob）。
+typedef struct __attribute__((packed)) {
+  uint8_t mask;    // 该步输出的逻辑键位掩码（0 = 只等待，如 WAIT 步）
+  uint8_t dur10;   // 持续时长，单位 10 ms（1..250 → 10..2500 ms；0 表示空步/结束）
+} KmStep;
+
+typedef struct __attribute__((packed)) {
+  uint16_t magic;                        // KM_BLOB_MAGIC
+  uint8_t  ver;                          // KM_BLOB_VER
+  uint8_t  nmacro;                       // 0..KM_MACRO_MAX
+  uint8_t  map[3];                       // 物理 A/B/C → 0..7 逻辑键 / KM_MAP_NONE / KM_MAP_MACRO|idx
+  uint8_t  pad;
+  KmStep   steps[KM_MACRO_MAX][KM_STEP_MAX];
+  uint16_t crc;                          // crc16_ccitt，覆盖 crc 之前的全部字节
+} KeyMapBlob;
+
+#define KM_BLOB_MAGIC 0x4B4Du
+#define KM_BLOB_VER   1
+
+static KeyMapBlob g_keymap;
+static uint8_t  g_kmLastPhys = 0;                 // 上一拍物理键位（上升沿判据）
+static uint8_t  g_kmMacroRun = 0;                 // bit i = 宏 i 正在运行
+static uint32_t g_kmMacroStart[KM_MACRO_MAX] = {0, 0, 0, 0};
+
+static void kmSetDefault(void) {
+  memset(&g_keymap, 0, sizeof(g_keymap));
+  g_keymap.magic = KM_BLOB_MAGIC;
+  g_keymap.ver = KM_BLOB_VER;
+  g_keymap.map[0] = 0;   // A → 逻辑 A
+  g_keymap.map[1] = 1;   // B → 逻辑 B
+  g_keymap.map[2] = 2;   // C → 逻辑 C
+  g_keymap.nmacro = 0;
+  g_keymap.crc = crc16_ccitt((const uint8_t *)&g_keymap, offsetof(KeyMapBlob, crc));
+}
+
+static uint16_t kmCrc(const void *raw) {
+  const KeyMapBlob *k = (const KeyMapBlob *)raw;
+  return crc16_ccitt((const uint8_t *)k, offsetof(KeyMapBlob, crc));
+}
+
+// 返回 0=合法；2=魔数/版本不符；4=内容非法（映射码/宏下标/步数/时长越界）
+static uint8_t kmValidate(const void *raw) {
+  const KeyMapBlob *k = (const KeyMapBlob *)raw;
+  if (k->magic != KM_BLOB_MAGIC || k->ver != KM_BLOB_VER) return 2;
+  if (k->nmacro > KM_MACRO_MAX) return 4;
+  for (int i = 0; i < 3; i++) {
+    const uint8_t m = k->map[i];
+    if (m == KM_MAP_NONE) continue;
+    if (m & KM_MAP_MACRO) {
+      if ((m & 0x0F) >= k->nmacro) return 4;
+    } else if (m > 7) {
+      return 4;
+    }
+  }
+  for (int m = 0; m < k->nmacro; m++) {
+    bool any = false, ended = false;
+    for (int s = 0; s < KM_STEP_MAX; s++) {
+      const KmStep &st = k->steps[m][s];
+      if (st.dur10 == 0) { ended = true; continue; }
+      if (ended) return 4;            // 空步之后不许再出现有效步（必须从 0 连续排）
+      if (st.dur10 > 250) return 4;   // 单步 >2500 ms 不接受
+      any = true;
+    }
+    if (!any) return 4;               // 空宏不接受
+  }
+  return 0;
+}
+
+static void kmLoad(void) {
+  kmSetDefault();
+  if (!g_nvs.begin(NVS_NAMESPACE, true)) return;
+  KeyMapBlob tmp;
+  size_t len = g_nvs.getBytesLength(KEYMAP_NVS_KEY);
+  bool got = (len == sizeof(tmp)) && (g_nvs.getBytes(KEYMAP_NVS_KEY, &tmp, sizeof(tmp)) == sizeof(tmp));
+  g_nvs.end();
+  if (!got) {
+    Serial.println("# keymap: none in nvs, identity map (A->A B->B C->C)");
+    return;
+  }
+  if (kmValidate(&tmp) != 0 || kmCrc(&tmp) != tmp.crc) {
+    Serial.println("# keymap: nvs blob invalid, fall back to identity map");
+    return;
+  }
+  g_keymap = tmp;
+  Serial.printf("# keymap: loaded from nvs nmacro=%u map=%u/%u/%u\r\n",
+                (unsigned)g_keymap.nmacro, (unsigned)g_keymap.map[0],
+                (unsigned)g_keymap.map[1], (unsigned)g_keymap.map[2]);
+}
+
+// 逻辑键位（8 bit）→ HID 报告按钮位。位序按内置 USBHIDGamepad 描述符：
+// A=0 B=1 C=2 X=3 Y=4 TL(LB)=6 TR(RB)=7 START=11。
+static uint32_t kmLogicalToHid(uint8_t mask) {
+  uint32_t bits = 0;
+  if (mask & 0x01) bits |= (1UL << 0);    // A
+  if (mask & 0x02) bits |= (1UL << 1);    // B
+  if (mask & 0x04) bits |= (1UL << 2);    // C
+  if (mask & 0x08) bits |= (1UL << 3);    // X
+  if (mask & 0x10) bits |= (1UL << 4);    // Y
+  if (mask & 0x20) bits |= (1UL << 6);    // LB → TL
+  if (mask & 0x40) bits |= (1UL << 7);    // RB → TR
+  if (mask & 0x80) bits |= (1UL << 11);   // START
+  return bits;
+}
+
+// 物理键位 phys（bit0..2）+ 当前毫秒时刻 → 本次 HID 报告的 32 bit 按钮掩码（含宏推进）。
+static uint32_t kmApplyHid(uint8_t phys, uint32_t nowMs) {
+  const uint8_t cur = phys & 0x07;
+  const uint8_t rising = cur & (uint8_t)~g_kmLastPhys;
+  g_kmLastPhys = cur;
+  for (int i = 0; i < 3; i++) {
+    if (!(rising & (1u << i))) continue;
+    const uint8_t m = g_keymap.map[i];
+    if (m == KM_MAP_NONE || !(m & KM_MAP_MACRO)) continue;
+    const uint8_t idx = m & 0x0F;
+    if (idx < g_keymap.nmacro) {
+      g_kmMacroStart[idx] = nowMs;
+      g_kmMacroRun |= (uint8_t)(1u << idx);
+      Serial.printf("# km: macro %u start (phys %c)\r\n", (unsigned)idx, (char)('A' + i));
+    }
+  }
+  uint32_t bits = 0;
+  for (int i = 0; i < 3; i++) {
+    if (!(cur & (1u << i))) continue;
+    const uint8_t m = g_keymap.map[i];
+    if (m == KM_MAP_NONE || (m & KM_MAP_MACRO)) continue;
+    bits |= kmLogicalToHid((uint8_t)(1u << m));
+  }
+  for (int idx = 0; idx < KM_MACRO_MAX; idx++) {
+    if (!(g_kmMacroRun & (1u << idx))) continue;
+    const uint32_t el = nowMs - g_kmMacroStart[idx];
+    uint32_t acc = 0;
+    bool inStep = false;
+    for (int s = 0; s < KM_STEP_MAX; s++) {
+      const KmStep &st = g_keymap.steps[idx][s];
+      if (st.dur10 == 0) break;
+      acc += (uint32_t)st.dur10 * 10u;
+      if (el < acc) { bits |= kmLogicalToHid(st.mask); inStep = true; break; }
+    }
+    if (!inStep) {
+      g_kmMacroRun &= (uint8_t)~(1u << idx);
+      Serial.printf("# km: macro %u done\r\n", (unsigned)idx);
+    }
+  }
+  return bits;
+}
+
+// 请求：AD cmd seq [KeyMapBlob]      cmd 0=读回 1=写
+// 应答：AE cmd seq result [KeyMapBlob]  result 0=OK 1=命令/长度错 2=魔数/版本错 3=CRC错 4=内容非法 5=NVS写失败
+// 任何应答都回带当前生效的 blob，上位机可据此确认终端状态。
+static void kmReply(IPAddress ip, uint16_t port, uint8_t cmd, uint8_t seq, uint8_t res, const void *raw) {
+  uint8_t r[4 + sizeof(KeyMapBlob)];
+  r[0] = KEYMAP_RSP_MAGIC;
+  r[1] = cmd;
+  r[2] = seq;
+  r[3] = res;
+  memcpy(r + 4, raw, sizeof(KeyMapBlob));
+  udp.beginPacket(ip, port);
+  udp.write(r, sizeof(r));
+  udp.endPacket();
+}
+
+static void handleKeyMap(const uint8_t *d, int n, IPAddress ip, uint16_t port) {
+  if (n < 3) return;
+  const uint8_t cmd = d[1];
+  const uint8_t seq = d[2];
+  if (cmd == 0) {
+    kmReply(ip, port, cmd, seq, 0, &g_keymap);
+    Serial.printf("# keymap: get -> nmacro=%u map=%u/%u/%u\r\n",
+                  (unsigned)g_keymap.nmacro, (unsigned)g_keymap.map[0],
+                  (unsigned)g_keymap.map[1], (unsigned)g_keymap.map[2]);
+    return;
+  }
+  if (cmd != 1) {
+    kmReply(ip, port, cmd, seq, 1, &g_keymap);
+    return;
+  }
+  if (n < 3 + (int)sizeof(KeyMapBlob)) {
+    kmReply(ip, port, cmd, seq, 1, &g_keymap);
+    Serial.printf("# keymap: put rejected (len=%d need %u)\r\n", n, (unsigned)(3 + sizeof(KeyMapBlob)));
+    return;
+  }
+  KeyMapBlob k;
+  memcpy(&k, d + 3, sizeof(k));
+  uint8_t res = kmValidate(&k);
+  if (res == 0 && kmCrc(&k) != k.crc) res = 3;
+  if (res != 0) {
+    kmReply(ip, port, cmd, seq, res, &g_keymap);
+    Serial.printf("# keymap: put rejected (res=%u)\r\n", (unsigned)res);
+    return;
+  }
+  k.crc = kmCrc(&k);
+  bool ok = false;
+  if (g_nvs.begin(NVS_NAMESPACE, false)) {
+    size_t w = g_nvs.putBytes(KEYMAP_NVS_KEY, &k, sizeof(k));
+    g_nvs.end();
+    ok = (w == sizeof(k));
+  }
+  if (!ok) {
+    kmReply(ip, port, cmd, seq, 5, &g_keymap);
+    Serial.println("# keymap: nvs write failed");
+    return;
+  }
+  g_keymap = k;
+  g_kmMacroRun = 0;
+  g_kmLastPhys = 0;
+  kmReply(ip, port, cmd, seq, 0, &g_keymap);
+  Serial.printf("# keymap: stored nmacro=%u map=%u/%u/%u\r\n",
+                (unsigned)g_keymap.nmacro, (unsigned)g_keymap.map[0],
+                (unsigned)g_keymap.map[1], (unsigned)g_keymap.map[2]);
+}
+
 // ---------------- 手机端参数协议（v0.9.38，M32；v0.9.50 扩展校准/原始值） ----------------
 // 0xA8 请求 / 0xA9 应答，都是 8 B 定长：
 //   A8: magic seq cmd field valL valH rsv rsv   cmd 0=读 1=写
@@ -1753,7 +1976,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.53");
+  g_oled.println("DWGC joystick v0.9.54");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -1798,7 +2021,7 @@ static void oledDraw() {
   const char *md = (g_outMode == OUT_HID)   ? "HID "
                    : (g_outMode == OUT_UDP) ? "UDP "
                                             : "BOTH";
-  g_oled.printf("DWGC v0.9.53 out=%s\n", md);
+  g_oled.printf("DWGC v0.9.54 out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -2575,6 +2798,7 @@ void setup() {
   // 所以 p1..p4 全空也不影响开机
   profileRestoreIdx();
   profileTypeRestore();   // v0.9.33：上次生效档案"是哪一套"，用于云端 cfg_type
+  kmLoad();               // v0.9.54：按键映射/宏（无 NVS 记录时为恒等映射 A→A B→B C→C）
   Serial.printf("# prof: active=%u of %d type=%s (串口 1..4 切换 / W 存入当前套 / P 列清单)\r\n",
                 (unsigned)g_profIdx, PROFILE_N, cfgTypeStr());
   if (!haveCal) {
@@ -2713,7 +2937,7 @@ void setup() {
   // v0.9.49：滤波口径 = 3 点滑动平均 + 一阶低通；Gd 打组合总群延迟，GdE 为其中 EMA 分量。
   float gd_ema = js_group_delay_ms(g_alpha, (float)SAMPLE_HZ);
   float gd_tot = gd_ema + js_ma_group_delay_ms((float)SAMPLE_HZ);
-  Serial.printf("# DWGC joystick v0.9.53 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms MA=%d Gd=%.1f ms GdE=%.2f | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
+  Serial.printf("# DWGC joystick v0.9.54 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms MA=%d Gd=%.1f ms GdE=%.2f | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
                 SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS, FILTER_MA_WIN, gd_tot, gd_ema,
                 g_cfg.trig_invert, g_cfg.axis_inv, g_idleEn, g_autoZeroEn,
                 g_cfg.trig_dead_mv, g_cfg.joy_deadzone_mv);
@@ -2864,10 +3088,9 @@ void loop() {
         int8_t nz = js_to_hid(s.x2, JS_AXIS_FULL);
         int8_t nrz = js_to_hid(s.y2, JS_AXIS_FULL);
         int8_t nt = js_to_hid(s.trig, TRIGGER_FULL);
-        uint32_t btns = 0;
-        if (s.buttons & 0x01) btns |= (1UL << BUTTON_A);
-        if (s.buttons & 0x02) btns |= (1UL << BUTTON_B);
-        if (s.buttons & 0x04) btns |= (1UL << BUTTON_C);
+        // v0.9.54：按键映射与宏由终端 HID 执行（0xAD 下发）。未下发过时是恒等映射，
+        // 与 v0.9.53 行为一致；UDP 调试流里 pkt.buttons 仍是物理 A/B/C 原始位。
+        uint32_t btns = kmApplyHid(s.buttons, millis());
 
         bool changed = (nx != hx) || (ny != hy) || (nz != hz) || (nrz != hrz) || (nt != htrig) || (btns != hBtn);
         if (!hidSent || changed || (millis() - tLastHid) >= HID_HEARTBEAT_MS) {
@@ -2969,6 +3192,9 @@ void loop() {
     } else if (rn >= 5 && rxbuf[0] == CFG_XFER_REQ_MAGIC) {
       // v0.9.50：手机端整包读取/恢复四套档案
       handleCfgXfer(rxbuf, rn, rip, rport);
+    } else if (rn >= 3 && rxbuf[0] == KEYMAP_REQ_MAGIC) {
+      // v0.9.54：上位机下发/读回按键映射与宏（任务书 2(2)，终端 HID 生效）
+      handleKeyMap(rxbuf, rn, rip, rport);
     }
   }
 
