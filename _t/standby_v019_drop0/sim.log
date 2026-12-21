@@ -1,0 +1,7 @@
+sim_standby on 4210 (telemetry 8s then standby)
+standby t=10s  A9 sent=17 dropped=0
+standby t=15s  A9 sent=27 dropped=0
+standby t=20s  A9 sent=37 dropped=0
+standby t=25s  A9 sent=47 dropped=0
+standby t=30s  A9 sent=57 dropped=0
+standby t=35s  A9 sent=67 dropped=0

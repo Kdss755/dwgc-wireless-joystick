@@ -1,6 +1,71 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.45
+// 无线体感游戏摇杆系统 —— 固件 v0.9.48
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
+//
+// v0.9.48 的改动（2026-12-17 晚，串口 C/S 恢复能力）：
+//   ① 新增 profileClear()/profileReseedDefaults() 与串口大写 C/S：C 清空当前选中的档案槽
+//      （先 1..4 选目标）并落盘，槽位变 empty；S 把 p1..p4 恢复为四套出厂差异化预设
+//      （竞速 60 / 精准 90 / 格斗 105 / 自定义 75，均双模 mode=0）。
+//   ② config.h 同步 FW_VERSION "v0.9.48" / FW_VER_NUM 948。
+//
+// v0.9.47 的改动（2026-12-17 下午，固定 AP 信道 ch11）：
+//   WIFI_CHANNEL 固定为 11（实测 ch13 手机和电脑均扫不到 DWGC-AP，ch1 也出现手机扫不到）；
+//   串口 w 回读 softap=1 ch=11 mode=2 txp=44 ps=0。
+//
+// v0.9.46 的改动（2026-12-17 下午，ONENET_ENABLE 默认关）：
+//   #ifndef ONENET_ENABLE 默认改为 0（纯 AP 验收固件口径）；需要 M33 云端测试时显式
+//   加 -DONENET_ENABLE=1 编译（APSTA 下 AP 信道跟随 STA 热点，不与固定信道 AP 混用）。
+//
+// v0.9.45 的改动（2026-12-17 中午，四套档案差异化出厂预设）：
+//   ① 新增 ProfilePreset kProfilePresets[4] 与 profileSeedDefaultsIfNeeded()（NVS 标记 profv，
+//      PROFILE_SEED_VER=1），首次烧录上电一次性灌入 p1..p4 四套预设，之后 App 修改不被覆盖。
+//   ② 预设：p1 竞速 dz=60/knee=0.40/gain=0.30、p2 精准 dz=90/knee=0.45/gain=0.15、
+//      p3 格斗 dz=105/knee=0.25/gain=0.25、p4 自定义 dz=75/knee=0.30/gain=0.15，均 mode=0 双模；
+//      ParamBlob 92 B 布局与云端 cfg_p1..p4 协议不变。
+//
+// v0.9.44 的改动（2026-12-17 上午，AP 信道 ch1 → ch11）：
+//   WIFI_CHANNEL 由 1 改回 11（用户实测 1 号信道手机扫不到 DWGC-AP），版本串四处升到 v0.9.44。
+//
+// v0.9.43 的改动（2026-12-16 夜，体感陀螺零偏校准 + 水平零位 Y）：
+//   ① vibeBegin() 末尾采样 50 次静止均值记录陀螺零偏 g_vGxOfs/g_vGyOfs/g_vGzOfs，
+//      vibeUpdate() 换算时减去零偏，并用相对零位的角判饱和/输出。
+//   ② 新增 vibeZeroLevel() 与串口大写 Y：平放按 Y 取 20 次读数平均记作水平 0°，
+//      互补滤波状态同步落到新零位；y 命令多打印 ofs=…/…。
+//   ③ 0xAA 帧格式不变；版本串四处统一 v0.9.43。
+//
+// v0.9.42 的改动（2026-12-16 傍晚，AP 信道 ch11 → ch1）：
+//   WIFI_CHANNEL 由 11 改为 1（手机实测 ch11 有同频强 AP CQUST-T -42 dBm 与本机 -41 dBm 几乎同强，
+//   导致重传与 ack 超时；ch1 当时仅有 -81 dBm 弱 AP）；版本串四处升到 v0.9.42，报文/引脚/量程不变。
+//
+// v0.9.41 的改动（2026-12-16 下午，WiFi 发射功率限到 11 dBm）：
+//   setup() 与串口 w 重试分支在 WiFi.mode(WIFI_AP) 后加 WiFi.setTxPower(WIFI_POWER_11dBm)，
+//   避免 20 dBm 峰值约 350 mA 在与手机充电共用 USB 根集线器时拉塌 5 V（表现为 softAP=1 不发信标）；
+//   11 dBm 峰值约 200 mA，5 m 链路仍有约 35 dB 余量；版本串四处升到 v0.9.41。
+//
+// v0.9.40 的改动（2026-12-16 中午，修扳机跨度被学小）：
+//   ① applyExtremes() 采纳扳机单侧跨度的门槛由 >50 mV 提高到实测 ∈[0.9×标称 1305, 2×标称 2900] mV，
+//      未达保留原值并打印 kept: sweep not full。
+//   ② applyBlob() 读到越界跨度回退标称 1450 并回写（persist=true 时 saveParams()），旧档切一次自动治愈。
+//   ③ v 命令新增 # trig cal: center=… span-=… span+=… dead=… invert=… (nominal 1450/1450)。
+//
+// v0.9.39 的改动（2026-12-16 上午，档案内改参持久化）：
+//   handleParamReq() 写 field=1 死区 / field=2 输出模式在 saveParams() 之后，若当前处于
+//   命名档案（g_profType 1..4）追加 profileSave(g_profType) 回写该档案槽；未归档（0）只改当前值。
+//
+// v0.9.38 的改动（2026-12-15 夜，0xA8/0xA9 参数协议与手机补发）：
+//   ① 新增 PARAM_REQ_MAGIC 0xA8 / PARAM_RSP_MAGIC 0xA9，8 B 定长：
+//      A8 seq cmd field valL valH 0 0 / A9 seq field valL valH result 0 0；
+//      cmd 0 读 1 写，field 1 死区/2 模式/3 供电轨/4 档案/6 版本号，result 0 成功/1 无字段/2 越界/3 空档案。
+//   ② 接收循环记 g_peerIp/g_peerPort/g_peerMs（5 s 有效），udpSendTelemetry() 先发 HOST_IP，
+//      peer 不同再补发一份，手机与电脑可同时在线。
+//   ③ 死区/模式写后 saveParams() 落 NVS；切档案调 profileLoad()，空槽返回 3 且只改目标套不动参数。
+//   ④ FW_VERSION "v0.9.38"、FW_VER_NUM 938，手机端 field=6 直接显示 v0.9.38。
+//
+// v0.9.37 的改动（2026-12-15 傍晚）：
+//   仅版本号递增到 v0.9.37，功能与 v0.9.35 的 OTA 升级/异常回退一致（用于验证回退到上一槽）。
+//
+// v0.9.36 的改动（2026-12-15 傍晚）：
+//   仅版本号递增到 v0.9.36，功能与 v0.9.35 的 OTA 升级/异常回退一致（用于验证 v0.9.35→v0.9.36 升级）。
 //
 // v0.9.35 的改动（2026-12-15，任务书 2(4) 下半段：升级包与异常回退）：
 //   ① 物模型新增 ota_url / ota_size / ota_crc / ota_cmd（rw）+ ota_state（r）。
@@ -46,7 +111,18 @@
 //      零点），不再取含本次上电自动零点跟踪量的 g_cal.off_*。改前同一块板两次 E
 //      会得到不同 crc（486E → 0963），云端快照不可复现。
 //
-// v0.9.30 的改动（2026-12-13，M8 群延迟实测）：
+// v0.9.30 的改动（2026-12-14 深夜，体感通道 MPU6050 + 四套参数档案）：
+//   ① config.h 新增体感段（VIBE_ENABLE/VIBE_ADDR 0x68/VIBE_HZ 100/VIBE_ALPHA 0.02f/
+//      VIBE_TILT_MAX 30/VIBE_TILT_DZ 6/VIBE_FLICK_DPS 120/VIBE_MAGIC 0xAA/VIBE_SIZE 6）
+//      与档案段（PROFILE_N 4、PROFILE_KEY_IDX "pidx"）。
+//   ② vibeBegin()/vibeUpdate()/vibePrint()：100 Hz 读 0x3B 起 14 B，互补滤波 α=0.02，
+//      输出 6 B 0xAA 帧（pitch/roll int8、ω 4°/s 一格、status），10 帧/s；不并入 16 B 主帧。
+//   ③ applyBlob() 从 loadParams() 抽出，新增 profileSave/profileLoad/profileList 等四套档案接口
+//      （p1..p4 存四套，A/B 两槽仍是当前生效的掉电副本）；串口 1..4 切档、W 存档、P 列表、y 体感自检。
+//   ④ vibeBegin() 增加 WHO_AM_I 0x00/0xFF 与 14 B 全 0x00/0xFF 两道悬空判据（缺陷 D7），
+//      避免 I2C 悬空假 ACK 时误报 mpu6050 ok。
+//
+// v0.9.27 的改动（2026-12-13，M8 群延迟实测）：
 //   新增串口 'x' 阶跃自测：向 LX 通道在滤波前注入 1650→2650 mV 理想阶跃
 //   （2 s 上跳、6 s 回落、10 s 结束），走同一条 EMA → 归一化路径，以 200 Hz
 //   逐拍打印 "STEP,el_us,raw_mv,filt_mv"。目的是把 M8 从"按 α 折算的 4.8 ms"
@@ -1533,7 +1609,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.45");
+  g_oled.println("DWGC joystick v0.9.48");
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -1578,7 +1654,7 @@ static void oledDraw() {
   const char *md = (g_outMode == OUT_HID)   ? "HID "
                    : (g_outMode == OUT_UDP) ? "UDP "
                                             : "BOTH";
-  g_oled.printf("DWGC v0.9.45 out=%s\n", md);
+  g_oled.printf("DWGC v0.9.48 out=%s\n", md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC

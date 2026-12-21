@@ -98,7 +98,7 @@ HTTP OTA（纯 AP 固件 v0.9.50 起，仅在 `ONENET_ENABLE=0` 编译）：`GET
 
 ## 5. 使用
 
-1. 给板子烧 **v0.9.51 纯 AP 版**（`firmware/_build_v0946/DWGC_Joystick_v0951.bin`，`ONENET_ENABLE=0`；已在 12-20 烧到当前板子并清空 otadata 确保从 app0 启动）。v0.9.50 起带 field 10/11..15、`0xAB/0xAC` 和 `/api/ota`；v0.9.51 修复校准引导五路 raw mV 因环形缓冲已消费而只偶发一路非 0 的 bug。OneNET 版 v0.9.49 不能用于这三项 App 功能。
+1. 给板子烧 **v0.9.51 纯 AP 版**（`firmware/releases/v0.9.51/DWGC_Joystick_v0951.bin`，`ONENET_ENABLE=0`；已在 12-20 烧到当前板子并清空 otadata 确保从 app0 启动）。v0.9.50 起带 field 10/11..15、`0xAB/0xAC` 和 `/api/ota`；v0.9.51 修复校准引导五路 raw mV 因环形缓冲已消费而只偶发一路非 0 的 bug。OneNET 版 v0.9.49 不能用于这三项 App 功能。
 2. 手机 Wi-Fi 连 `DWGC-AP`（默认密码见 `docs/接线表.md`）。
 3. 安装 `dist/DWGC_Mobile_v0.1.9.apk`，打开即自动连接。首包应答会立刻补读当前档案/死区/模式。
 4. 若一直“等待设备…”，先动一下摇杆/按键：固件无操作 30 s 进待机、停发 0xA5/0xA6，但 0xA8 参数仍会应答；做 T11 长测时先在串口发 `s` 关待机（`# idle: off`）。仍连不上再关移动数据：Android 在 Wi‑Fi 无外网时可能把 UDP 切到蜂窝。

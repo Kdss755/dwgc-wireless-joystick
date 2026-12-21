@@ -1,5 +1,6 @@
 // ============================================================
 // 无线体感游戏摇杆系统 —— 固件 v0.9.27
+// 文件：DWGC_Joystick_legacy.ino（legacy 对照版）｜ 对应归档：firmware/releases/v0.9.27/DWGC_Joystick_legacy_v0927.bin
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
 //
 // v0.9.27 的改动（2026-12-13，M8 群延迟实测）：

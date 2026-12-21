@@ -1,0 +1,5 @@
+soak seconds=150 clicks=23  GREEN=1 RED=0  cpu_total_s=9.09375 (per-second=0.061)  stderr_bytes=32
+--- DWGC_STATE lines:
+DWGC_STATE GREEN 1797850460169
+--- other stderr lines (first 20):
+--- sim.log lines: 1
