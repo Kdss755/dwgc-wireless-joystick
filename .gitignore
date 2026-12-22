@@ -38,6 +38,7 @@ _tools/
 
 # 构建产物
 firmware/_build*/
+firmware/releases/_build*/
 host/DWGC_Host/build/
 *.bin
 *.elf

@@ -17,7 +17,7 @@ KY-023 ×3（左右摇杆四轴 + 扳机） ┐
 - 输出：TinyUSB 复合设备，CDC 串口与 HID 手柄共存；**双模可切换**（串口 `m`：BOTH / HID / UDP）。UDP 100 帧/s（16 bit 轴），HID 8 bit。
 - 链路：UDP 心跳帧 16 B（magic `0xA6`，100 ms）+ 数据帧 16 B（magic `0xA5`）。上位机每收到一个心跳回 2 B ack（`0xA7`），固件 **200 ms 收不到即判为断线**（`ACK_TIMEOUT_MS`，`LINK_CHK_MS=50` 轮询，理论最坏 250 ms，实测回中 212 ms）、数据帧轴值强制回中，ack/客户端回来即恢复；不回 ack 的老客户端退回「无客户端 + 3 s」兜底。
 - 参数：**NVS 持久化**（`Preferences`，命名空间 `dwgc`）。串口 `c` 一键校准（零点 + 已累计的极值）、`r` 清空极值重学、`+`/`-` 调死区、`m` 切输出模式，全部落盘，上电自动加载；`s` 临时关掉待机逻辑（不落盘）。四套命名档案 `p1..p4`（串口 `1`–`4` 切换 / `W` 存入 / `P` 列清单 / 大写 `C` 清空当前槽 / 大写 `S` 恢复四套出厂差异化预设，v0.9.48 起；v0.9.49 起四套默认 60/73/105/75 mV）。
-- 手机端（M32）：`android/DWGC_Mobile`（Qt 6.10 + QML）。连 `DWGC-AP` 后自动向 `192.168.4.1:4210` 握手，显示左右摇杆/扳机实时值，可改死区、输出模式、切四套档案；参数走 `0xA8` 请求 / `0xA9` 应答（8 B），固件把 `0xA5/0xA6` 给最近客户端补发一份，手机与电脑可同时在线。APK v0.1.9（12-21）：在 v0.1.7/v0.1.8 三项功能（① 四套档案本地 JSON 备份/恢复，走 `0xAB/0xAC`；② 校准引导三步向导，走 `0xA8` field 10 与 field 11..15；③ 纯 AP 本地 HTTP OTA `POST /api/ota`；v0.1.8 对 `fwVer<950` 禁用本地 OTA）基础上升级界面为底部四页签（监控/调参/工具/日志）+ 固定顶栏状态胶囊、卡片布局与触控区，新增封面与桌面 launcher icon（首次图标未生效，重建重签）；最终包 56,432,030 B，versionCode 10，SHA256 `38B41C64…61B37E`，尚未真机安装验证。固件 v0.9.54 纯 AP（bin `firmware/releases/v0.9.54/DWGC_Joystick_v0954.bin` 1,082,992 B，CRC32 `2998744699`，SHA256 `E6B77F29…ADAE96`）12-21 经 App 本地 OTA 上板实测：连 AP 99.7—100.1 Hz、丢包 0，读回恒等映射 `A→A B→B C→C`，下发 `A→X` 后断电重启仍读回 `A→X`，`joy.cpl` 物理 A 亮 4 号按钮，宏触发通过。v0.9.54 联网版（`-DONENET_ENABLE=1`，1,183,568 B，CRC32 `2841205450`，SHA256 `20221ACC…3B317`）12-21 烧板后云端复测全过（设备签名查询 status=1、串口 `i` mqtt=1；`E` 310 B ack 351 ms / `F` 4 套 923 B ack 280 ms；平台下发 `cfg_archive` 死区 60→73 mV 生效；云端 OTA 纯 AP 包 26.1 s 成功、80 端口恢复；串口 `R` 回退联网版并重新上报）。v0.9.55 修 `ota_crc` ≥2^31 溢出（`onenetFindU32` 改 `strtoll` 按无符号 32 位解析）并回传 `ota_url/ota_size/ota_crc/ota_cmd` 元信息：联网版 bin 1,184,048 B（CRC32 `2728590576`，SHA256 `864B1630…9FB003`）经云端 OTA 18.9 s 烧入，正数 `ota_crc=2998744699` 复测纯 AP 包通过、串口 `R` 回退回联网槽，**当前板上运行 v0.9.55 联网版（APSTA），MQTT 在线**；纯 AP v0.9.55 bin `firmware/releases/v0.9.55/DWGC_Joystick_v0955.bin`（1,082,992 B，CRC32 `461796689`，SHA256 `D00202F5…2B5D`）已归档**未烧**，编译占用见 §6。**注意**：联网版 APSTA 无本地 `/api/ota`（80 端口关闭），只能 OneNET 云端 OTA 或 USB；要回纯 AP 可用云端 OTA 纯 AP 包或 USB 烧录。**已知小坑（v0.9.54 及更早）**：CRC32 ≥2^31 的包 `ota_crc` 会被 `strtol` 钳成 `0x7FFFFFFF`，旧版需写 32 位补码负数（v0.9.54 纯 AP 包为 `-1296222597`），详见 `docs/OneNET接入速查.md` §4。构建说明见 `android/README.md`。**12-21 追加**：v0.9.52/53（撤 11 dBm、扳机默认宏 1666/1469/1646、凭据抽到本地 `onenet_secrets.h`）已合并进 v0.9.54/v0.9.55；v0.9.54 纯 AP 与 v0.9.55 联网版均已烧板，满功率生效（串口 `w` 回读 `txp=80` 待补测）。上位机同步升至 **v0.8.2**（映射/宏可「下发到终端」；辅助诊断加单侧行程/非线性判定与配置自动持久化）。
+- 手机端（M32）：`android/DWGC_Mobile`（Qt 6.10 + QML）。连 `DWGC-AP` 后自动向 `192.168.4.1:4210` 握手，显示左右摇杆/扳机实时值，可改死区、输出模式、切四套档案；参数走 `0xA8` 请求 / `0xA9` 应答（8 B），固件把 `0xA5/0xA6` 给最近客户端补发一份，手机与电脑可同时在线。APK v0.1.9（12-21）：在 v0.1.7/v0.1.8 三项功能（① 四套档案本地 JSON 备份/恢复，走 `0xAB/0xAC`；② 校准引导三步向导，走 `0xA8` field 10 与 field 11..15；③ 纯 AP 本地 HTTP OTA `POST /api/ota`；v0.1.8 对 `fwVer<950` 禁用本地 OTA）基础上升级界面为底部四页签（监控/调参/工具/日志）+ 固定顶栏状态胶囊、卡片布局与触控区，新增封面与桌面 launcher icon（首次图标未生效，重建重签）；最终包 56,432,030 B，versionCode 10，SHA256 `38B41C64…61B37E`，尚未真机安装验证。固件 v0.9.54 纯 AP（bin `firmware/releases/v0.9.54/纯AP版/DWGC_Joystick_v0954.bin` 1,082,992 B，CRC32 `2998744699`，SHA256 `E6B77F29…ADAE96`）12-21 经 App 本地 OTA 上板实测：连 AP 99.7—100.1 Hz、丢包 0，读回恒等映射 `A→A B→B C→C`，下发 `A→X` 后断电重启仍读回 `A→X`，`joy.cpl` 物理 A 亮 4 号按钮，宏触发通过。v0.9.54 联网版（`-DONENET_ENABLE=1`，1,183,568 B，CRC32 `2841205450`，SHA256 `20221ACC…3B317`）12-21 烧板后云端复测全过（设备签名查询 status=1、串口 `i` mqtt=1；`E` 310 B ack 351 ms / `F` 4 套 923 B ack 280 ms；平台下发 `cfg_archive` 死区 60→73 mV 生效；云端 OTA 纯 AP 包 26.1 s 成功、80 端口恢复；串口 `R` 回退联网版并重新上报）。v0.9.55 修 `ota_crc` ≥2^31 溢出（`onenetFindU32` 改 `strtoll` 按无符号 32 位解析）并回传 `ota_url/ota_size/ota_crc/ota_cmd` 元信息：联网版 bin 1,184,048 B（CRC32 `2728590576`，SHA256 `864B1630…9FB003`）经云端 OTA 18.9 s 烧入，正数 `ota_crc=2998744699` 复测纯 AP 包通过、串口 `R` 回退回联网槽，**当前板上运行 v0.9.55 联网版（APSTA），MQTT 在线**；纯 AP v0.9.55 bin `firmware/releases/v0.9.55/纯AP版/DWGC_Joystick_v0955.bin`（1,082,992 B，CRC32 `461796689`，SHA256 `D00202F5…2B5D`）已归档**未烧**，编译占用见 §6。**注意**：联网版 APSTA 无本地 `/api/ota`（80 端口关闭），只能 OneNET 云端 OTA 或 USB；要回纯 AP 可用云端 OTA 纯 AP 包或 USB 烧录。**已知小坑（v0.9.54 及更早）**：CRC32 ≥2^31 的包 `ota_crc` 会被 `strtol` 钳成 `0x7FFFFFFF`，旧版需写 32 位补码负数（v0.9.54 纯 AP 包为 `-1296222597`），详见 `docs/OneNET接入速查.md` §4。构建说明见 `android/README.md`。**12-21 追加**：v0.9.52/53（撤 11 dBm、扳机默认宏 1666/1469/1646、凭据抽到本地 `onenet_secrets.h`）已合并进 v0.9.54/v0.9.55；v0.9.54 纯 AP 与 v0.9.55 联网版均已烧板，满功率生效（串口 `w` 回读 `txp=80` 待补测）。上位机同步升至 **v0.8.2**（映射/宏可「下发到终端」；辅助诊断加单侧行程/非线性判定与配置自动持久化）。
 - 上位机（**v0.8.2**，12-21）：Qt 6 Widgets 单文件 `host/DWGC_Host/main.cpp`，五通道波形 + 丢包/抖动/重绘率统计 + 2 B ack 链路栏 + 每 2 s 发 1 字节 hello 让固件登记本机为 peer（v0.8.1，电脑 IP 不是 192.168.4.2 也能收到数据）；右侧三页「按键映射/宏」「档案与参数（0xA8/0xA9）」「辅助诊断」：① 映射/宏经 0xAD/0xAE「下发到终端（HID 生效）/读回终端」（固件 v0.9.54），任何改动自动写入程序目录 `dwgc_host_config.json`、启动自动加载上次方案（v0.8.2）；② 辅助诊断页为「检测—一键校准—复测」闭环（0xA8 field 10 与 field 11–15 原始 mV），自动判定死区过大、行程未用满、**单侧行程不足**（正/负半轴利用率不对称）、**非线性**（诊断页停留时每 300 ms 静默轮询五路原始 mV 与输出配对，按正/负半轴最小二乘拟合，残差 RMS>3% FS 提示）、漂移与欠压（v0.8.2）。exe 见 `host/DWGC_Host/build/DWGC_Host.exe`。
 - 云端（可选，默认 `ONENET_ENABLE=0` 纯 AP；要测云端时用 `ONENET_ENABLE=1` 单编）：APSTA 双模，AP 给上位机、STA 连热点上 OneNET。当前档案与四套备份经 MQTT 托管（`cfg_archive` / `cfg_p1..p4` / `cfg_type`），固件可经云端元信息触发 OTA 自升级、失败不切分区，串口 `R` 回退。12-21 v0.9.54 联网版已烧板并完成云端复测（档案 E/F、cfg_archive 下发、云端 OTA、串口 R 回退全过）；v0.9.55 修复 ota_crc 溢出与元信息回传后经云端 OTA 18.9 s 烧入并再次复测通过，当前板运行 v0.9.55 联网版、MQTT 在线。APSTA 下无本地 `/api/ota`，升级走 OneNET OTA 或串口 `R` 回退。
 - 本地提示：OLED 状态页（SSD1306 128×64，I2C GPIO8/9）+ 板载 WS2812 四色灯（绿正常/黄断链/红低电/紫漂移）。
@@ -50,9 +50,10 @@ KY-023 ×3（左右摇杆四轴 + 扳机） ┐
 │   ├── I2CScan/            I2C 扫描小工具
 │   ├── WifiDiag/           Wi-Fi 复位/关联诊断（RTC 启动计数、事件回调、功率回读，纯 ASCII 日志）
 │   ├── WifiCheck/          最小热点固件（只开 AP 打 station 数，12-07 起停用，改用 WifiDiag）
-│   ├── _build_v0955/       当前 v0.9.55 纯 AP 的 arduino-cli 增量构建缓存
-│   ├── _build_v0955_onenet/ 当前 v0.9.55 联网版（-DONENET_ENABLE=1）增量构建缓存
 │   ├── releases/           按内置版本归档（v0.9.25 … v0.9.55；每版含 bin 与 SHA256SUMS.txt，v0.9.50 起纯 AP/联网版双 bin；说明见 releases/README.md）
+│   │   ├── _build_v0956/       当前 v0.9.56 纯 AP 的 arduino-cli 增量构建缓存（每个版本独立目录；2026-12-22 从 firmware/ 移入）
+│   │   ├── _build_v0955/       v0.9.55 时代的缓存母本（已清掉产物，只留 includes.cache/core/libraries 供复制）
+│   │   └── _build_v0955_onenet/ v0.9.55 联网版（-DONENET_ENABLE=1）增量构建缓存
 │   └── ModuleCheck/        六路上电自检
 ├── host/DWGC_Host/         Qt 6 Widgets 上位机 v0.8.2（CMake）：UDP 实时波形、丢包、抖动 + 映射/宏（0xAD 下发终端 HID，方案自动保存）+ 档案参数 + 辅助诊断（0xA8 field 10/11–15 校准闭环 + 单侧行程/非线性自动判定）
 ├── tools/                  收包落盘、抖动统计、串口转 UDP、标定与各指标采集脚本
@@ -80,15 +81,23 @@ KY-023 ×3（左右摇杆四轴 + 扳机） ┐
 固件（Arduino 框架，core `esp32:esp32@3.3.10`）：
 
 ```
-arduino-cli compile --fqbn esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=cdc,FlashSize=8M,EraseFlash=none --build-path D:\DWGC\firmware\_build_v0955 firmware/DWGC_Joystick
-esptool --chip esp32s3 -p COM15 -b 921600 --before no-reset --after watchdog-reset write-flash 0x10000 D:\DWGC\firmware\_build_v0955\DWGC_Joystick.ino.bin
+arduino-cli compile --fqbn esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=cdc,FlashSize=8M,EraseFlash=none --build-path D:\DWGC\firmware\releases\_build_v0956 firmware/DWGC_Joystick
+esptool --chip esp32s3 -p COM15 -b 921600 --before no-reset --after watchdog-reset write-flash 0x10000 D:\DWGC\firmware\releases\_build_v0956\DWGC_Joystick.ino.bin
 ```
 
 **FQBN 的选项值不是 IDE 里显示的文字**：TinyUSB 写作 `USBMode=default`、CDC 开在启动写作 `CDCOnBoot=cdc`，写 `tinyusb` / `Enabled` 会直接报 `invalid value`。验收固件（要做 M2/M14 那类信道敏感测试）再加 `-DONENET_ENABLE=0` 关掉 MQTT 回纯 AP。
 
-烧写注意：①固件跑 TinyUSB 时，直接对复合设备的 CDC 口烧会 `Failed to connect`，要么走板载 USB-UART 的 COM 口，要么按住 BOOT 进下载模式（枚举成另一个「USB 串行设备」）；②烧完加 `--after watchdog-reset` 能直接进应用，**不用再手按 RST**（原生 USB 不受 RTS 控制，`hard-reset` 与 `esptool run` 都无效）；③编译必须能调到 `cmd.exe`，PATH 里缺 `C:\Windows\System32` 会报 `exec: "cmd": executable file not found`；④换全新 `--build-path` 会在库探测阶段挂死，复用已含 `includes.cache` 的目录。当前缓存已按实际版本统一为 `_build_v0955` / `_build_v0955_onenet`；旧混合缓存整体在 `D:\DWGC_backups\firmware_reorg_20261221\old_build_dirs\`，版本对照见 `firmware/releases/README.md`。
+烧写注意：①固件跑 TinyUSB 时，直接对复合设备的 CDC 口烧会 `Failed to connect`，要么走板载 USB-UART 的 COM 口，要么按住 BOOT 进下载模式（枚举成另一个「USB 串行设备」）；②烧完加 `--after watchdog-reset` 能直接进应用，**不用再手按 RST**（原生 USB 不受 RTS 控制，`hard-reset` 与 `esptool run` 都无效）；③编译必须能调到 `cmd.exe`，PATH 里缺 `C:\Windows\System32` 会报 `exec: "cmd": executable file not found`；④换全新空目录做 `--build-path` 会在库探测阶段挂死；新版本要新建 `_build_v<版本>/`（如 `firmware/releases/_build_v0956/`，构建目录统一放 `firmware/releases/` 下，2026-12-22 起），做法是把上一版目录里 `includes.cache`、`libraries.cache`、`core/`、`libraries/` 等缓存复制过去再编——首次会重跑库探测并重建库/核心（约 25 分钟），之后同目录增量很快。**不要往旧版本目录里写新版本产物**（`_build_v0955` 现只作缓存母本，不再放 bin）。历史版本目录对照见 `firmware/releases/README.md`。
 
 固件升级（v0.9.35 起，不用线）：物模型下发 `ota_url / ota_size / ota_crc` 再 `ota_cmd=1`，bin 由电脑 `python -m http.server 8000 --directory D:\DWGC\_ota` 托管（防火墙需放行 8000）；失败不切分区，串口 `R` 可手动回退。
+
+算法层单元测试（PC 端，无需板子 / Arduino，`joystick_core.c` 直接编译）：
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\run_core_tests.ps1
+```
+
+断言见 `firmware/test/test_core.c`（27 条：alpha、组合群延迟 6.41 ms、圆形死区边界、两段折线、扳机 ±1000、符号掩码 0x05、HID 降位）；脚本自动找 gcc（PATH → Qt MinGW → msys64），exe 写到 `%TEMP%`。
 
 上位机（Qt 6，CMake + Ninja）：
 
@@ -176,11 +185,11 @@ python tools/serial_bridge.py --port COMx      # 无 Qt SerialPort 时，串口�
 | **OTA 异常回退（12-15）** | 错 CRC → `# ota: crc 0FA2600D!=00003039`，**不重启、版本不变、分区不切换**；串口 `R` 从 v0.9.37 回落 v0.9.36 成功 |
 | **编译占用（v0.9.35，12-15）** | Flash **1,175,673 B / 89%**；RAM **100,108 B / 30%**（`HTTPClient` 把 TLS 目标文件链了进来，槽 1.25 MB 余 135 KB）；产物 `firmware/releases/v0.9.35/` |
 | **M32 手机端（12-16 真机三轮）** | v0.9.38→v0.9.39 已上板。①目视：`s` 关待机后 min 7 / max 536 ms。②APK v0.1.1 401 样本 `_t/m32_rtt_20261216_run1.csv`：**P50 262 / P95 1335 / max 22123 ms**；另 195 样本 `run2.csv`：P50 619 / P95 1452 ms。③APK v0.1.2 518 样本 `_t/m32_rtt_20261216_run3.csv`：**P50 50 / P95 775 / P99 906 / max 2116 ms，≤100 ms 57.9%**——仍**未达标**。根因：v0.1.2 任何 field=4 回包都 refresh() → 自激刷新循环（修 **APK v0.1.3**）；扳机跨度被小摆幅 `c` 学小（修 **固件 v0.9.40**：跨度窗口 + 读档回退标称）。待烧装复测 |
-| **编译占用（v0.9.38，12-15 夜）** | Flash **1,176,749 B / 89%**；RAM **100,140 B / 30%**；产物 `firmware/releases/v0.9.38/DWGC_Joystick_v0938.bin` |
+| **编译占用（v0.9.38，12-15 夜）** | Flash **1,176,749 B / 89%**；RAM **100,140 B / 30%**；产物 `firmware/releases/v0.9.38/联网版/DWGC_Joystick_v0938.bin` |
 | **M32 第 4 轮（12-16 下午，v0.9.40 + APK v0.1.3）** | 294 样本 `_t/m32_rtt_20261216_run4.csv` 分三段：段1 P95 232、段2 **P95 130**、段3 P95 759 ms（段3 疑手机息屏/后台被限频）——仍**未达标** |
 | **M32 第 5 轮（12-16 19:07，v0.9.42 + ch1 + APK v0.1.3）** | **197 样本：min 4 / P50 11 / P95 28 / max 43 ms，≤100 ms 197/197（100%）**，截图 `_t/m32_screenshot_20261216_v0942_ch1.png`（`v9.42 · 3.25 V · 双模 · 死区 90 mV · RTT n=198`）→ **T11 ② RTT 判据通过** |
 | **M32 冷启动/断连（12-16 20:15—21:11）** | 5 次 force-stop 重启：`TotalTime 183—242 ms`、`wall_to_green 1262—1892 ms`、含首帧非零轴值 <2.5 s → **T11 ① 通过**；开机 588 ms 绿点，281 s 后链路断开绿→红并 0.67 s 闪红（`_t/m32_boot_app_20261216/boot_app_results.txt`、`_t/m32_boot_auto/boot_monitor.log`）。**T11 ③ 已于 12-17 晚补齐，M32 判达标（见下行）** |
-| **编译占用（v0.9.41 / v0.9.42，12-16）** | 两版均 **1,177,545 B / 89%、RAM 100,140 B / 30%**（`_audit/build_v0941.log`、`build_v0942.log`；`firmware/releases/v0.9.41/`、`firmware/releases/v0.9.42/DWGC_Joystick_v0942.bin`） |
+| **编译占用（v0.9.41 / v0.9.42，12-16）** | 两版均 **1,177,545 B / 89%、RAM 100,140 B / 30%**（`_audit/build_v0941.log`、`build_v0942.log`；`firmware/releases/v0.9.41/`、`firmware/releases/v0.9.42/联网版/DWGC_Joystick_v0942.bin`） |
 | **体感 0xAA 帧（12-16 21:49，T10 首抓）** | `_t/vibe.csv` 70.2 s 收 **419 条**（均值 5.97 帧/s，间隔 P50 128.9 / P95 391.6 / max 13.5 s），同期 `0xA5` 4243 条（seq 42548→49089 共 6541，约 65%）；pitch/roll ±30° 饱和、ω max 220 °/s、status≠0 201 帧；静止 `aaf80e010000` = pitch −8° / roll +14° / ω 4 °/s。首轮 150 s 零包是电脑 WLAN 被切走（`_t/t10_wlan_guard.log`）。v0.9.43 加陀螺零偏 + `Y` 水平零位，**已编译未烧（bin 22:33 出）** |
 
 | **编译占用（v0.9.54，12-21）** | 纯 AP Sketch **1,082,745 B / 82%**、RAM **96,068 B / 29%**（bin 1,082,992 B，CRC32 `2998744699`，SHA256 `E6B77F29…ADAE96`）；联网版 Sketch **1,183,313 B / 90%**、RAM **100,332 B / 30%**（bin 1,183,568 B，CRC32 `2841205450`，SHA256 `20221ACC…3B317`）；`_audit/build_v0954*.log`、`firmware/releases/v0.9.54/` |
@@ -190,7 +199,7 @@ python tools/serial_bridge.py --port COMx      # 无 Qt SerialPort 时，串口�
 | **上位机 v0.8.2（12-21）** | exe 361,640 B；演示模式诊断页与配置自动加载截图通过（`_t/host_v082_diag_demo.png`、`_t/host_v082_map_autoload.png`）；field 11–15 连续轮询/非线性样本**未在实机 UDP 验证** |
 | **APK v0.1.9（12-21）** | 56,432,030 B、versionCode 10、SHA256 `38B41C64…61B37E`；底部四页签（监控/调参/工具/日志）+ 固定顶栏、卡片/触控区、封面、launcher icon（`_t/app_v019_icon_badging.txt`）；模拟器截图通过，**未真机安装** |
 | **App 连接不稳定排查（12-21）** | v0.1.9 联网层与 v0.1.8 无 diff；桌面长跑 150 s + 23 次点击 GREEN=1 RED=0；复现 30 s 待机后只剩 1 Hz 轮询、看门狗 1.2 s 余量约 200 ms：模拟 25% 应答丢失 **42 s 翻转 7 次**、0 丢失 0 次（`_t/standby_v019/`、`_t/standby_v019_drop0/`）；联网版 APSTA 为高度疑似，**待现场确认**，未改代码 |
-| **归档与缓存（12-21 晚）** | `firmware/releases/` 按内置版本归档 v0.9.25…v0.9.55（v0.9.50 起纯 AP 与 `_onenet.bin` 双归档）；旧缓存移 `D:\DWGC_backups\firmware_reorg_20261221\old_build_dirs\`；当前缓存 `_build_v0955` / `_build_v0955_onenet` |
+| **归档与缓存（12-21 晚）** | `firmware/releases/` 按内置版本归档 v0.9.25…v0.9.55（v0.9.50 起纯 AP 与 `_onenet.bin` 双归档）；旧缓存移 `D:\DWGC_backups\firmware_reorg_20261221\old_build_dirs\`；当前缓存 `firmware/releases/_build_v0956`（v0.9.56 纯 AP，12-22）/ `_build_v0955` / `_build_v0955_onenet` |
 
 ## 6b. 收尾记录（截至 2026-12-21 口径）
 
@@ -225,7 +234,7 @@ python tools/serial_bridge.py --port COMx      # 无 Qt SerialPort 时，串口�
 
 - **APK v0.1.9（12-21）**：底部四页签（监控/调参/工具/日志）+ 固定顶栏状态胶囊，更新卡片布局、触控区、封面与桌面 launcher icon（首次图标资源未生效，重建重签后 `aapt2`/badging 确认），网络/Kalman 层与 v0.1.8 一致；最终包 `android/dist/DWGC_Mobile_v0.1.9.apk`（56,432,030 B，versionCode 10，SHA256 `38B41C64…61B37E`），模拟器 360×780 截图通过，**尚未真机安装验证**。
 - **App 连接不稳定排查（12-21，未改代码）**：`docs/App_v019_连接不稳定排查记录.md` 确认 v0.1.9 联网层与 v0.1.8 无 diff、桌面长跑 150 s + 23 次点击全绿；复现「30 s 待机后固件停发 0xA5/0xA6，只剩 1 Hz 轮询 0xA9 续命，看门狗 1.2 s 余量约 200 ms」，模拟 25% 应答丢失 42 s 翻转 7 次（0 丢失 0 次）。板载联网版 APSTA 为高度疑似因素（待现场确认），稳定测试与演示须先烧纯 AP v0.9.55；是否做 v0.1.10 待机态加固待用户拍板。
-- **归档与缓存重整（12-21 晚）**：`firmware/releases/` 按内置版本归档 v0.9.25…v0.9.55（v0.9.50 起同时含纯 AP 与 `*_onenet.bin`、`SHA256SUMS.txt`、README/版本备注）；旧混合缓存移至 `D:\DWGC_backups\firmware_reorg_20261221\old_build_dirs\`；当前仅保留 `_build_v0955` / `_build_v0955_onenet`，版本对照见 `firmware/releases/README.md`。
+- **归档与缓存重整（12-21 晚，12-22 补记）**：`firmware/releases/` 按内置版本归档 v0.9.25…v0.9.55（v0.9.50 起同时含纯 AP 与 `*_onenet.bin`、`SHA256SUMS.txt`、README/版本备注）；旧混合缓存移至 `D:\DWGC_backups\firmware_reorg_20261221\old_build_dirs\`；当前 `_build_v0955` / `_build_v0955_onenet` / `_build_v0956`（v0.9.56 纯 AP）三个构建目录于 12-22 整体移到 `firmware/releases/` 下，版本对照见 `firmware/releases/README.md`。
 
 ## 8. 说明
 

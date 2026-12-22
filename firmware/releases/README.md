@@ -44,9 +44,12 @@
 
 ## 当前构建缓存
 
-- `firmware/_build_v0955/`：当前 v0.9.55 纯 AP 的 `arduino-cli` 增量构建缓存（2026-12-21 重建校验通过；产物代码与归档 `v0.9.55` 纯 AP 一致，仅构建时间戳/ELF SHA 不同，本次缓存产物 SHA256 前缀 `59C5566D37A47C8D`）。
-- `firmware/_build_v0955_onenet/`：当前 v0.9.55 上网版（`-DONENET_ENABLE=1`）的增量构建缓存（2026-12-21 重建校验通过；产物代码与归档 `v0.9.55` 上网版一致，本次缓存产物 SHA256 前缀 `30A545BEC1091769`）。
-- 两个缓存由 `_build_v0954` / `_build_v0954_onenet` 更名而来；已同步把缓存文本（`includes.cache`、`libraries.cache`、`compile_commands.json`、`*.d`、`*.map`）里的旧路径替换为 `_build_v0955[_onenet]`，否则 `arduino-cli` 会重新做库探测并卡住。
+> 2026-12-22 11:47—12:02 起，以下三个活动构建目录统一位于 `firmware/releases/` 下（由 `firmware/` 整体移入，内容未改）；新版本继续新建 `firmware/releases/_build_v<版本号>/`。
+
+- `firmware/releases/_build_v0956/`：当前 v0.9.56 纯 AP 的 `arduino-cli` 增量构建缓存（12-22 新建并编译：Sketch 1,082,941 B / 82%、RAM 96,068 B / 29%，bin `DWGC_Joystick.ino.bin` 1,083,200 B、CRC32 `267215994`、SHA256 `15FB63F54CDF98D3D841E13D56E5AA05478F5FDE219F3F531A56E196855F6662`，内含 `v0.9.56` 不含 `v0.9.55`；联网版尚未编译）。
+- `firmware/releases/_build_v0955/`：v0.9.55 纯 AP 的 `arduino-cli` 增量构建缓存母本（已清掉 v0.9.56 产物，只留 `includes.cache`/`libraries.cache`/`core/`/`libraries/` 等缓存供复制；此前重建校验通过，缓存产物 SHA256 前缀 `59C5566D37A47C8D`）。
+- `firmware/releases/_build_v0955_onenet/`：v0.9.55 上网版（`-DONENET_ENABLE=1`）的增量构建缓存（2026-12-21 重建校验通过；产物代码与归档 `v0.9.55` 上网版一致，本次缓存产物 SHA256 前缀 `30A545BEC1091769`）。
+- 两个 v0.9.55 缓存由 `_build_v0954` / `_build_v0954_onenet` 更名而来；已同步把缓存文本（`includes.cache`、`libraries.cache`、`compile_commands.json`、`*.d`、`*.map`）里的旧路径替换为 `_build_v0955[_onenet]`，否则 `arduino-cli` 会重新做库探测并卡住。
 - 注意：ESP32 固件的 app 描述符里含编译时间/日期与 ELF SHA，每次重编译整包 SHA256 都会变；判断两份固件是否同源代码需忽略镜像头/时间串/尾部 SHA。
 - 下次升版本号若要再改缓存目录名，也必须同步替换这些缓存文件中的绝对路径（保持目录名与 `FW_VERSION` 一致的约定）。
 - 旧版无版本串/无有效 app bin 的缓存（`_build_v06`–`v10`、`_build_v0931`、`_build_wifidiag`、`_build_legacy2/3`、`_build_m33` 等）不属于某个正式版本，未生成 releases 目录，完整保留在备份区。
