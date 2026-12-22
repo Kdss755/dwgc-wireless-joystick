@@ -1,0 +1,98 @@
+# v0.9.57 HID-decoupling pre-check  time=2026-12-22 21:05:21 +08:00  host=DESKTOP-8KOGB9C
+
+## 1. Git HEAD / status (D:\DWGC)
+b9c9dec3513f28c60a89ad23976606c6acae3c02
+2026-12-22 19:55:18 +0800
+2026-12-22 App v0.1.10：修扳机双向条溢出（半宽*min(abs(trig),1000)/1000）+ 同步固件 v0.9.56 死区 29–145 mV 重打包（versionCode 11）
+
+ M "docs/\344\273\243\347\240\201\345\217\230\346\233\264\350\256\260\345\275\225.md"
+ M "docs/\351\252\214\346\224\266\350\247\204\346\240\274\345\217\260\350\264\246.md"
+ M tools/rtt_stats.py
+?? TRAE-DOUBAO/
+
+## 2. Firmware source version markers
+config.h FW_VERSION -> #define FW_VERSION      "v0.9.56"   // 上报到物模型 fw_ver，同时用于 OTA 比对；横幅/OLED 也统一引用它
+config.h FW_VER_NUM -> #define FW_VER_NUM      956         // 手机端 0xA9 参数应答里的版本号：9*100+56
+DWGC_Joystick.ino last-write -> 12/22/2026 10:27:28
+config.h last-write -> 12/22/2026 10:26:16
+
+## 3. Search for decoupling markers in firmware/DWGC_Joystick (HID_PERIOD_US / tud_ready / hkey)
+NO MATCH in firmware/DWGC_Joystick/* (0 hits)
+
+## 4. Search D:\DWGC (+ backups) text files for HID_PERIOD_US or v0.9.57 (excl .git)
+D:\DWGC\TRAE-DOUBAO\豆包执行提示词_HID解耦实机验证.md
+D:\DWGC\TRAE-DOUBAO\HID解耦验证单_v0.9.57.md
+D:\DWGC\TRAE-DOUBAO\HID解耦影响核对与重测清单.md
+
+## 5. Send-gate and HID block line numbers in DWGC_Joystick.ino
+L3167 -> if (now - tLastSend >= sendPeriod) {
+L3236 -> #if HID_ENABLE
+L3237 -> if (g_outMode != OUT_UDP) {
+L3256 -> bool changed = (nx != hx) || (ny != hy) || (nz != hz) || (nrz != hrz) || (nt != htrig) || (btns != hBtn);
+L3257 -> if (!hidSent || changed || (millis() - tLastHid) >= HID_HEARTBEAT_MS) {
+L3268 -> }
+
+## 6. Release artefacts / build dirs
+releases/_build_v0955
+releases/_build_v0955_onenet
+releases/_build_v0956
+releases/_build_v0956_onenet
+releases/v0.9.50
+releases/v0.9.51
+releases/v0.9.52
+releases/v0.9.53
+releases/v0.9.54
+releases/v0.9.55
+releases/v0.9.56
+
+## 7. Toolchain
+arduino-cli -> arduino-cli  Version: 1.6.0 Commit: 50a0e80da Date: 2026-11-10T15:30:44Z
+  ID          Installed Latest Name
+  arduino:avr 1.8.8     1.8.8  Arduino AVR Boards
+  esp32:esp32 3.3.10    3.3.12 esp32
+  
+tshark -> TShark (Wireshark) 4.6.10 (v4.6.10-0-geac916f07299).
+tshark -D interfaces:
+  1. \Device\NPF_{CF711FDE-F348-44D6-BC77-610E18434FEF} (本地连接* 12)
+  2. \Device\NPF_{3ED48CD9-FC57-4178-8D1C-5FF79D9EC68F} (本地连接* 10)
+  3. \Device\NPF_{4F74CC3C-F117-4D87-A2E1-FC52FFF7DB7B} (本地连接* 8)
+  4. \Device\NPF_{8097F39E-4ABE-41FF-970A-31292767FA45} (WLAN 2)
+  5. \Device\NPF_{603C41CC-C1DD-4A5C-98BA-0B7ABAB37A80} (VMware Network Adapter VMnet8)
+  6. \Device\NPF_{B7991B3C-956A-40BB-918A-174FE87BAEF6} (VMware Network Adapter VMnet1)
+  7. \Device\NPF_{28927DAA-92FA-40E3-9E61-6309CFD45BF9} (本地连接* 1)
+  8. \Device\NPF_{2B054820-C4DC-4BB0-8A5A-3397C304EAA0} (本地连接* 2)
+  9. \Device\NPF_Loopback (Adapter for loopback traffic capture)
+  10. \Device\NPF_{E0F7B36C-67A2-4D4F-82D6-16C99A9A005A} (以太网 4)
+  11. \Device\NPF_{B94D17F1-3A36-44F8-A622-43AEF6E2E209} (以太网 2)
+  12. ciscodump (Cisco remote capture)
+  13. sshdump (SSH remote capture)
+  14. udpdump (UDP Listener remote capture)
+  15. wifidump (Wi-Fi remote capture)
+USBPcap install dir exists (C:\Program Files\USBPcap): False
+USBPcap exe in Wireshark extcap: 0
+esptool (python -m, system py 3.13.7): C:\Users\Admin\AppData\Local\Programs\Python\Python313\python.exe: No module named esptool
+pyserial (system py): Version: 3.5
+host exe exists -> True
+
+## 8. Board / USB / COM
+SerialPort.GetPortNames() -> COM16
+PnP: [OK] HIDClass | HID-compliant game controller | HID\VID_303A&PID_1001&MI_00\7&146C69C8&0&0000
+PnP: [OK] USB | USB Composite Device | USB\VID_303A&PID_1001\10BDA363009C
+PnP: [OK] Ports | USB 串行设备 (COM16) | USB\VID_303A&PID_1001&MI_01\6&595CEEB&0&0001
+PnP: [OK] HIDClass | USB 输入设备 | USB\VID_303A&PID_1001&MI_00\6&595CEEB&0&0000
+COM16 open test: FAILED - Access to the path 'COM16' is denied. (held by sscom pid 8932)
+
+## 9. Wi-Fi state
+  Name                   : WLAN 2
+  State                  : connected
+  SSID                   : CQUST-M-3331
+  Signal                 : 96%
+
+## 10. Source snapshot identity check
+Working tree D:\DWGC\firmware\DWGC_Joystick vs firmware\releases\v0.9.56\source\DWGC_Joystick (SHA256, first 16 hex):
+DWGC_Joystick.ino: BC18EFED0AD06021 == BC18EFED0AD06021 (same=True)
+config.h:          C6BF7D95B976D660 == C6BF7D95B976D660 (same=True)
+joystick_core.c:   1A67F473660EAF95 == 1A67F473660EAF95 (same=True)
+joystick_core.h:   5C3EB933F980478C == 5C3EB933F980478C (same=True)
+pins.h:            077DDA0C5DFCBEAB == 077DDA0C5DFCBEAB (same=True)
+=> Working source is byte-identical to archived v0.9.56; no v0.9.57/decoupled source exists in the repo or backups.

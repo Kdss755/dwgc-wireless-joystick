@@ -93,6 +93,9 @@
 #define HID_ENABLE      1
 #define HID_AXIS_FULL   127   // 内置描述符是 int8 轴（8 位），轴值须显式降位
 #define HID_HEARTBEAT_MS 100  // 值不变时每 100 ms 补发一帧，避免主机判定无信号
+// v0.9.57：HID 报告独立节拍（µs）。改前 HID 写在 UDP 发送判据内，无客户端时被 10 Hz 保活周期
+//   拖到最长 100 ms；解耦后 HID 自带 5 ms（200 Hz）相位累加定时，与 TELEMETRY_HZ / 发送周期无关。
+#define HID_PERIOD_US    5000
 
 // —— OLED（0.96" SSD1306，I2C）——
 // 实物背面有 IIC 地址选择：0x78 → 7 位地址 0x3C（默认），0x7A → 0x3D
@@ -213,8 +216,8 @@
 #define ONENET_POLL_MS  200    // 主循环多久跑一次 mqtt.loop()
 #define ONENET_RETRY_MS 5000   // 连不上时的重试间隔
 #define ONENET_BUF_SIZE 1400    // v0.9.32：一条消息要装 fw_ver + 最多 4×184 hex（约 900 B）
-#define FW_VERSION      "v0.9.56"   // 上报到物模型 fw_ver，同时用于 OTA 比对；横幅/OLED 也统一引用它
-#define FW_VER_NUM      956         // 手机端 0xA9 参数应答里的版本号：9*100+56
+#define FW_VERSION      "v0.9.57"   // 上报到物模型 fw_ver，同时用于 OTA 比对；横幅/OLED 也统一引用它
+#define FW_VER_NUM      957         // 手机端 0xA9 参数应答里的版本号：9*100+57
 
 // —— 报文格式（小端，定长 16 B）——
 // magic(1) id(1) seq(2) x(2) y(2) x2(2) y2(2) trig(2) buttons(1) vbat(1)
