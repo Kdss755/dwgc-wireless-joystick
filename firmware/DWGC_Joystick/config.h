@@ -93,6 +93,7 @@
 #define HID_ENABLE      1
 #define HID_AXIS_FULL   127   // 内置描述符是 int8 轴（8 位），轴值须显式降位
 #define HID_HEARTBEAT_MS 100  // 值不变时每 100 ms 补发一帧，避免主机判定无信号
+#define HID_PERIOD_US   5000  // HID 独立节拍 5 ms（200 Hz，对齐采样），不再跟 UDP 遥测节拍走
 
 // —— OLED（0.96" SSD1306，I2C）——
 // 实物背面有 IIC 地址选择：0x78 → 7 位地址 0x3C（默认），0x7A → 0x3D

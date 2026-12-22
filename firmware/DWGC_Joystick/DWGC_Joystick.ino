@@ -3233,40 +3233,8 @@ void loop() {
       }
 
       // —— 游戏控制器输出（任务书 1(3) 的另一条）——
-#if HID_ENABLE
-      if (g_outMode != OUT_UDP) {
-        // HID 手柄：值变化就发，不变时按心跳补发
-        // 2026-12-08（v0.9.3）：把按键也放进 changed 判据。
-        //   原来只比五个轴，按键完全靠 100 ms 心跳兜底：按住不放能在 100 ms 内传到，
-        //   但一次短于 100 ms 的快按若整个落在两次心跳之间，上位机一次都收不到，
-        //   游戏里表现就是"点了没反应"。按键属于离散事件，必须和轴值一样即时上报。
-        static int8_t hx = 0, hy = 0, hz = 0, hrz = 0, htrig = 0;
-        static uint32_t hBtn = 0;
-        static uint32_t tLastHid = 0;
-        static bool hidSent = false;
-        int8_t nx = js_to_hid(s.x, JS_AXIS_FULL);
-        int8_t ny = js_to_hid(s.y, JS_AXIS_FULL);
-        int8_t nz = js_to_hid(s.x2, JS_AXIS_FULL);
-        int8_t nrz = js_to_hid(s.y2, JS_AXIS_FULL);
-        int8_t nt = js_to_hid(s.trig, TRIGGER_FULL);
-        // v0.9.54：按键映射与宏由终端 HID 执行（0xAD 下发）。未下发过时是恒等映射，
-        // 与 v0.9.53 行为一致；UDP 调试流里 pkt.buttons 仍是物理 A/B/C 原始位。
-        uint32_t btns = kmApplyHid(s.buttons, millis());
-
-        bool changed = (nx != hx) || (ny != hy) || (nz != hz) || (nrz != hrz) || (nt != htrig) || (btns != hBtn);
-        if (!hidSent || changed || (millis() - tLastHid) >= HID_HEARTBEAT_MS) {
-          Gamepad.send(nx, ny, nz, nrz, nt, 0, HAT_CENTER, btns);
-          hx = nx;
-          hy = ny;
-          hz = nz;
-          hrz = nrz;
-          htrig = nt;
-          hBtn = btns;
-          tLastHid = millis();
-          hidSent = true;
-        }
-      }
-#endif
+      // 2026-12-22：HID 已从本判据里移出，改由 loop() 里独立的 HID_PERIOD_US（5 ms）节拍驱动，
+      //   见下面「HID 手柄输出：独立 5 ms 节拍」段。此处不再发 HID，遥测节拍保持原样。
 
       // CSV 半速打印（50 Hz）；缓冲区不足时跳过该行，避免阻塞主循环连带拖慢采样
       // 注意：USB CDC 的发送缓冲只有 64 B，判据不能写 >80，否则永远进不去
@@ -3283,6 +3251,54 @@ void loop() {
       tLastSend = now;  // 无新样本时防止时间戳停滞导致突然连发
     }
   }
+
+  // —— HID 手柄输出：独立 5 ms 节拍（2026-12-22 与遥测解耦）——
+  // 原来整段 HID 嵌在 `if (now - tLastSend >= sendPeriod)` 里，于是一个 200 Hz 采样的手柄
+  // 被 UDP 遥测的节拍绑住：有客户端 100 Hz、没客户端只有 10 Hz，接游戏时推杆手感随
+  // "有没有上位机连着"变化。现在 HID 自己走 HID_PERIOD_US = 5 ms（200 Hz，与采样同频），
+  // UDP 遥测仍是原节拍（SEND_PERIOD_US / SEND_PERIOD_IDLE_US），两条输出互不影响。
+  // 行为口径不变：值有变化立即发，不变时每 HID_HEARTBEAT_MS 补一帧 —— 不是每 5 ms 无条件发。
+  // 取样本用 copyLatestSample()：只读最近一帧、不推进 g_rd，UDP 的消费进度与丢包统计不受影响。
+  // 轴值继续用 s.x 原始值，不继承 g_linkLost 的断线回中 —— 断链时手柄不能自己松手。
+  // guard 与改造前一致：OUT_UDP（纯调试流）不发 HID；待机/深睡逻辑不动（深睡在 idle 段，
+  // 采样在待机时仍继续，故待机行为与改造前相同）。
+#if HID_ENABLE
+  static int8_t hx = 0, hy = 0, hz = 0, hrz = 0, htrig = 0;
+  static uint32_t hBtn = 0;
+  static uint32_t tLastHid = 0;
+  static bool hidSent = false;
+  static uint32_t tHidTick = 0;
+  if (g_outMode != OUT_UDP && (uint32_t)(now - tHidTick) >= HID_PERIOD_US) {
+    tHidTick += HID_PERIOD_US;
+    if ((uint32_t)(now - tHidTick) > HID_PERIOD_US * 4) tHidTick = now;  // 落后超 4 拍就重锚，避免补发一串
+    SampleRec hs;
+    if (copyLatestSample(&hs)) {
+      int8_t nx = js_to_hid(hs.x, JS_AXIS_FULL);
+      int8_t ny = js_to_hid(hs.y, JS_AXIS_FULL);
+      int8_t nz = js_to_hid(hs.x2, JS_AXIS_FULL);
+      int8_t nrz = js_to_hid(hs.y2, JS_AXIS_FULL);
+      int8_t nt = js_to_hid(hs.trig, TRIGGER_FULL);
+      // v0.9.54：按键映射与宏由终端 HID 执行（0xAD 下发）。未下发过时是恒等映射；
+      // UDP 调试流里 pkt.buttons 仍是物理 A/B/C 原始位（本段只影响 HID）。
+      uint32_t btns = kmApplyHid(hs.buttons, millis());
+
+      // 2026-12-08（v0.9.3）：按键也放进 changed 判据 —— 短于 100 ms 的快按若整个落在
+      //   两次心跳之间，只靠心跳会丢事件，游戏里就是"点了没反应"。
+      bool changed = (nx != hx) || (ny != hy) || (nz != hz) || (nrz != hrz) || (nt != htrig) || (btns != hBtn);
+      if (!hidSent || changed || (millis() - tLastHid) >= HID_HEARTBEAT_MS) {
+        Gamepad.send(nx, ny, nz, nrz, nt, 0, HAT_CENTER, btns);
+        hx = nx;
+        hy = ny;
+        hz = nz;
+        hrz = nrz;
+        htrig = nt;
+        hBtn = btns;
+        tLastHid = millis();
+        hidSent = true;
+      }
+    }
+  }
+#endif
 
   // —— 心跳帧：固定 100 ms 一发，与数据帧独立计频 ——
   // 数据帧停发（无新样本 / 断线回中）时，心跳仍能让上位机判"设备在线"。
