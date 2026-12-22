@@ -24,7 +24,7 @@
                         {
                             "codegenResult": 0,
                             "column": 40,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "monoFont",
                             "line": 29,
                             "message": ""
@@ -40,7 +40,7 @@
                         {
                             "codegenResult": 2,
                             "column": 42,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "profileModels",
                             "line": 34,
                             "message": "Cannot generate efficient code for storing an array in a non-sequence type"
@@ -112,7 +112,7 @@
                         {
                             "codegenResult": 2,
                             "column": 28,
-                            "durationMicroseconds": 200000,
+                            "durationMicroseconds": 81000,
                             "functionName": "onCompleted",
                             "line": 81,
                             "message": "Cannot retrieve a non-object type by ID: win"
@@ -1176,7 +1176,7 @@
                         {
                             "codegenResult": 2,
                             "column": 51,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "text",
                             "line": 572,
                             "message": "Cannot access value for name link"
@@ -1495,18 +1495,26 @@
                         },
                         {
                             "codegenResult": 2,
+                            "column": 77,
+                            "durationMicroseconds": 0,
+                            "functionName": "trigMag",
+                            "line": 706,
+                            "message": "Cannot access value for name link"
+                        },
+                        {
+                            "codegenResult": 0,
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "width",
-                            "line": 704,
-                            "message": "Cannot access value for name link"
+                            "line": 707,
+                            "message": ""
                         },
                         {
                             "codegenResult": 2,
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "x",
-                            "line": 705,
+                            "line": 708,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -1514,7 +1522,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 706,
+                            "line": 709,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -1522,7 +1530,7 @@
                             "column": 54,
                             "durationMicroseconds": 0,
                             "functionName": "opacity",
-                            "line": 707,
+                            "line": 710,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -1538,7 +1546,7 @@
                             "column": 71,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalCenter",
-                            "line": 710,
+                            "line": 713,
                             "message": ""
                         },
                         {
@@ -1546,7 +1554,7 @@
                             "column": 69,
                             "durationMicroseconds": 0,
                             "functionName": "verticalCenter",
-                            "line": 711,
+                            "line": 714,
                             "message": ""
                         },
                         {
@@ -1554,7 +1562,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 719,
+                            "line": 722,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -1562,7 +1570,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 720,
+                            "line": 723,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1570,7 +1578,7 @@
                             "column": 62,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 725,
+                            "line": 728,
                             "message": ""
                         },
                         {
@@ -1578,7 +1586,7 @@
                             "column": 54,
                             "durationMicroseconds": 0,
                             "functionName": "family",
-                            "line": 722,
+                            "line": 725,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1586,7 +1594,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 734,
+                            "line": 737,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1594,7 +1602,7 @@
                             "column": 54,
                             "durationMicroseconds": 0,
                             "functionName": "family",
-                            "line": 736,
+                            "line": 739,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1602,7 +1610,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 741,
+                            "line": 744,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1610,7 +1618,7 @@
                             "column": 54,
                             "durationMicroseconds": 0,
                             "functionName": "family",
-                            "line": 743,
+                            "line": 746,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1618,7 +1626,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 748,
+                            "line": 751,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1626,7 +1634,7 @@
                             "column": 54,
                             "durationMicroseconds": 0,
                             "functionName": "family",
-                            "line": 750,
+                            "line": 753,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1634,7 +1642,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "contentWidth",
-                            "line": 765,
+                            "line": 768,
                             "message": "Could not find property \"contentWidth\"."
                         },
                         {
@@ -1642,7 +1650,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "policy",
-                            "line": 766,
+                            "line": 769,
                             "message": "Could not find property \"policy\"."
                         },
                         {
@@ -1650,7 +1658,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "width",
-                            "line": 769,
+                            "line": 772,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1658,7 +1666,7 @@
                             "column": 41,
                             "durationMicroseconds": 0,
                             "functionName": "implicitHeight",
-                            "line": 777,
+                            "line": 780,
                             "message": ""
                         },
                         {
@@ -1666,7 +1674,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 779,
+                            "line": 782,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1674,7 +1682,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 780,
+                            "line": 783,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1682,7 +1690,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 784,
+                            "line": 787,
                             "message": ""
                         },
                         {
@@ -1690,15 +1698,15 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 792,
+                            "line": 795,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
                             "codegenResult": 2,
                             "column": 43,
-                            "durationMicroseconds": 2000,
+                            "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 798,
+                            "line": 801,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -1706,7 +1714,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 799,
+                            "line": 802,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1714,7 +1722,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "family",
-                            "line": 801,
+                            "line": 804,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1722,7 +1730,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 819,
+                            "line": 822,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1730,7 +1738,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 824,
+                            "line": 827,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1738,7 +1746,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 831,
+                            "line": 834,
                             "message": "Cannot retrieve a non-object type by ID: dz"
                         },
                         {
@@ -1746,7 +1754,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 832,
+                            "line": 835,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1754,7 +1762,7 @@
                             "column": 54,
                             "durationMicroseconds": 0,
                             "functionName": "family",
-                            "line": 835,
+                            "line": 838,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1762,7 +1770,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "enabled",
-                            "line": 839,
+                            "line": 842,
                             "message": "Could not find property \"enabled\"."
                         },
                         {
@@ -1770,7 +1778,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "opacity",
-                            "line": 842,
+                            "line": 845,
                             "message": "Could not find property \"opacity\"."
                         },
                         {
@@ -1778,7 +1786,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 843,
+                            "line": 846,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -1786,7 +1794,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 849,
+                            "line": 852,
                             "message": "Cannot load property down from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -1794,7 +1802,7 @@
                             "column": 59,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 850,
+                            "line": 853,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -1802,7 +1810,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 854,
+                            "line": 857,
                             "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -1810,7 +1818,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 855,
+                            "line": 858,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -1818,7 +1826,7 @@
                             "column": 66,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 858,
+                            "line": 861,
                             "message": ""
                         },
                         {
@@ -1826,7 +1834,7 @@
                             "column": 64,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 859,
+                            "line": 862,
                             "message": ""
                         },
                         {
@@ -1834,7 +1842,7 @@
                             "column": 37,
                             "durationMicroseconds": 0,
                             "functionName": "syncFromDevice",
-                            "line": 868,
+                            "line": 871,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -1842,7 +1850,7 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "onMoved",
-                            "line": 873,
+                            "line": 876,
                             "message": "Could not find signal \"moved\"."
                         },
                         {
@@ -1850,7 +1858,7 @@
                             "column": 55,
                             "durationMicroseconds": 0,
                             "functionName": "onPressedChanged",
-                            "line": 874,
+                            "line": 877,
                             "message": "Could not find signal \"pressedChanged\"."
                         },
                         {
@@ -1858,7 +1866,7 @@
                             "column": 60,
                             "durationMicroseconds": 0,
                             "functionName": "onCompleted",
-                            "line": 872,
+                            "line": 875,
                             "message": ""
                         },
                         {
@@ -1866,7 +1874,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "x",
-                            "line": 876,
+                            "line": 879,
                             "message": "Cannot access value for name dz"
                         },
                         {
@@ -1874,7 +1882,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "y",
-                            "line": 877,
+                            "line": 880,
                             "message": "Cannot access value for name dz"
                         },
                         {
@@ -1882,7 +1890,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "width",
-                            "line": 880,
+                            "line": 883,
                             "message": "Cannot access value for name dz"
                         },
                         {
@@ -1890,7 +1898,7 @@
                             "column": 55,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 884,
+                            "line": 887,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -1898,7 +1906,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "width",
-                            "line": 887,
+                            "line": 890,
                             "message": "Cannot access value for name dz"
                         },
                         {
@@ -1906,7 +1914,7 @@
                             "column": 53,
                             "durationMicroseconds": 0,
                             "functionName": "height",
-                            "line": 888,
+                            "line": 891,
                             "message": ""
                         },
                         {
@@ -1914,7 +1922,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 890,
+                            "line": 893,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -1922,7 +1930,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "x",
-                            "line": 895,
+                            "line": 898,
                             "message": "Cannot access value for name dz"
                         },
                         {
@@ -1930,7 +1938,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "y",
-                            "line": 896,
+                            "line": 899,
                             "message": "Cannot access value for name dz"
                         },
                         {
@@ -1938,7 +1946,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 900,
+                            "line": 903,
                             "message": "Cannot access value for name dz"
                         },
                         {
@@ -1946,7 +1954,7 @@
                             "column": 55,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 901,
+                            "line": 904,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -1954,7 +1962,7 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 907,
+                            "line": 910,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1962,7 +1970,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 908,
+                            "line": 911,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -1970,7 +1978,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 909,
+                            "line": 912,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1978,7 +1986,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 917,
+                            "line": 920,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1986,7 +1994,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 928,
+                            "line": 931,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -1994,7 +2002,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 933,
+                            "line": 936,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2002,7 +2010,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 934,
+                            "line": 937,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2010,7 +2018,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "model",
-                            "line": 943,
+                            "line": 946,
                             "message": "Cannot generate efficient code for storing an array in a non-sequence type"
                         },
                         {
@@ -2018,7 +2026,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 949,
+                            "line": 952,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -2026,7 +2034,7 @@
                             "column": 56,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 950,
+                            "line": 953,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -2034,7 +2042,7 @@
                             "column": 56,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 953,
+                            "line": 956,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -2042,7 +2050,7 @@
                             "column": 63,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 954,
+                            "line": 957,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -2050,7 +2058,7 @@
                             "column": 55,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 957,
+                            "line": 960,
                             "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -2058,7 +2066,7 @@
                             "column": 56,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 958,
+                            "line": 961,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -2066,7 +2074,7 @@
                             "column": 70,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 961,
+                            "line": 964,
                             "message": ""
                         },
                         {
@@ -2074,7 +2082,7 @@
                             "column": 68,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 962,
+                            "line": 965,
                             "message": ""
                         },
                         {
@@ -2082,7 +2090,7 @@
                             "column": 60,
                             "durationMicroseconds": 0,
                             "functionName": "bold",
-                            "line": 960,
+                            "line": 963,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -2090,7 +2098,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 970,
+                            "line": 973,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2098,7 +2106,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 972,
+                            "line": 975,
                             "message": ""
                         },
                         {
@@ -2106,7 +2114,7 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 977,
+                            "line": 980,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -2114,7 +2122,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 979,
+                            "line": 982,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2122,7 +2130,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 981,
+                            "line": 984,
                             "message": ""
                         },
                         {
@@ -2130,7 +2138,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 988,
+                            "line": 991,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2138,7 +2146,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 999,
+                            "line": 1002,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2146,7 +2154,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1004,
+                            "line": 1007,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -2154,7 +2162,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1005,
+                            "line": 1008,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2162,7 +2170,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "model",
-                            "line": 1016,
+                            "line": 1019,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2170,7 +2178,7 @@
                             "column": 56,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 1025,
+                            "line": 1028,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -2178,7 +2186,7 @@
                             "column": 56,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1033,
+                            "line": 1036,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -2186,7 +2194,7 @@
                             "column": 63,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1034,
+                            "line": 1037,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -2194,7 +2202,7 @@
                             "column": 60,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1042,
+                            "line": 1045,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -2202,7 +2210,7 @@
                             "column": 67,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1043,
+                            "line": 1046,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -2210,7 +2218,7 @@
                             "column": 63,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1046,
+                            "line": 1049,
                             "message": "Cannot access value for name modelData"
                         },
                         {
@@ -2218,7 +2226,7 @@
                             "column": 64,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1047,
+                            "line": 1050,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -2226,7 +2234,7 @@
                             "column": 75,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 1045,
+                            "line": 1048,
                             "message": ""
                         },
                         {
@@ -2234,7 +2242,7 @@
                             "column": 70,
                             "durationMicroseconds": 0,
                             "functionName": "family",
-                            "line": 1050,
+                            "line": 1053,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -2242,7 +2250,7 @@
                             "column": 63,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1057,
+                            "line": 1060,
                             "message": "Cannot access value for name modelData"
                         },
                         {
@@ -2250,7 +2258,7 @@
                             "column": 64,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1058,
+                            "line": 1061,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -2258,7 +2266,7 @@
                             "column": 63,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1063,
+                            "line": 1066,
                             "message": "Cannot access value for name modelData"
                         },
                         {
@@ -2266,7 +2274,7 @@
                             "column": 64,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1064,
+                            "line": 1067,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -2274,7 +2282,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1075,
+                            "line": 1078,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2282,7 +2290,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 1077,
+                            "line": 1080,
                             "message": ""
                         },
                         {
@@ -2290,7 +2298,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "contentWidth",
-                            "line": 1092,
+                            "line": 1095,
                             "message": "Could not find property \"contentWidth\"."
                         },
                         {
@@ -2298,7 +2306,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "policy",
-                            "line": 1093,
+                            "line": 1096,
                             "message": "Could not find property \"policy\"."
                         },
                         {
@@ -2306,7 +2314,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "width",
-                            "line": 1096,
+                            "line": 1099,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2314,7 +2322,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1107,
+                            "line": 1110,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2322,7 +2330,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1113,
+                            "line": 1116,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2330,7 +2338,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1128,
+                            "line": 1131,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2338,15 +2346,15 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1129,
+                            "line": 1132,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
                             "codegenResult": 0,
                             "column": 47,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1131,
+                            "line": 1134,
                             "message": ""
                         },
                         {
@@ -2354,7 +2362,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1140,
+                            "line": 1143,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2362,7 +2370,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1144,
+                            "line": 1147,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2370,7 +2378,7 @@
                             "column": 59,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 1142,
+                            "line": 1145,
                             "message": ""
                         },
                         {
@@ -2378,7 +2386,7 @@
                             "column": 54,
                             "durationMicroseconds": 0,
                             "functionName": "family",
-                            "line": 1147,
+                            "line": 1150,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2386,7 +2394,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1155,
+                            "line": 1158,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2394,7 +2402,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1161,
+                            "line": 1164,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2402,7 +2410,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1164,
+                            "line": 1167,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2410,7 +2418,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "elide",
-                            "line": 1166,
+                            "line": 1169,
                             "message": ""
                         },
                         {
@@ -2418,7 +2426,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1173,
+                            "line": 1176,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2426,7 +2434,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1174,
+                            "line": 1177,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2434,7 +2442,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1177,
+                            "line": 1180,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2442,7 +2450,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1178,
+                            "line": 1181,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2450,7 +2458,7 @@
                             "column": 59,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 1176,
+                            "line": 1179,
                             "message": ""
                         },
                         {
@@ -2458,7 +2466,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 1185,
+                            "line": 1188,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2466,15 +2474,15 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1184,
+                            "line": 1187,
                             "message": ""
                         },
                         {
                             "codegenResult": 2,
                             "column": 38,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 1191,
+                            "line": 1194,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2482,7 +2490,7 @@
                             "column": 45,
                             "durationMicroseconds": 0,
                             "functionName": "implicitHeight",
-                            "line": 1193,
+                            "line": 1196,
                             "message": ""
                         },
                         {
@@ -2490,7 +2498,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1195,
+                            "line": 1198,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2498,15 +2506,15 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1196,
+                            "line": 1199,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
                             "codegenResult": 0,
                             "column": 47,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "left",
-                            "line": 1199,
+                            "line": 1202,
                             "message": ""
                         },
                         {
@@ -2514,15 +2522,15 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "right",
-                            "line": 1200,
+                            "line": 1203,
                             "message": ""
                         },
                         {
                             "codegenResult": 0,
                             "column": 46,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "top",
-                            "line": 1201,
+                            "line": 1204,
                             "message": ""
                         },
                         {
@@ -2530,7 +2538,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1206,
+                            "line": 1209,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2538,7 +2546,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 1208,
+                            "line": 1211,
                             "message": ""
                         },
                         {
@@ -2546,7 +2554,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1209,
+                            "line": 1212,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2554,7 +2562,7 @@
                             "column": 53,
                             "durationMicroseconds": 0,
                             "functionName": "implicitHeight",
-                            "line": 1221,
+                            "line": 1224,
                             "message": ""
                         },
                         {
@@ -2562,7 +2570,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1224,
+                            "line": 1227,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2570,15 +2578,15 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 1236,
+                            "line": 1239,
                             "message": ""
                         },
                         {
                             "codegenResult": 2,
                             "column": 47,
-                            "durationMicroseconds": 8000,
+                            "durationMicroseconds": 1000,
                             "functionName": "text",
-                            "line": 1237,
+                            "line": 1240,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -2586,7 +2594,7 @@
                             "column": 55,
                             "durationMicroseconds": 0,
                             "functionName": "left",
-                            "line": 1227,
+                            "line": 1230,
                             "message": ""
                         },
                         {
@@ -2594,7 +2602,7 @@
                             "column": 56,
                             "durationMicroseconds": 0,
                             "functionName": "right",
-                            "line": 1228,
+                            "line": 1231,
                             "message": ""
                         },
                         {
@@ -2602,7 +2610,7 @@
                             "column": 65,
                             "durationMicroseconds": 0,
                             "functionName": "verticalCenter",
-                            "line": 1229,
+                            "line": 1232,
                             "message": ""
                         },
                         {
@@ -2610,7 +2618,7 @@
                             "column": 54,
                             "durationMicroseconds": 0,
                             "functionName": "family",
-                            "line": 1233,
+                            "line": 1236,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -2618,79 +2626,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 1246,
-                            "message": "Could not find property \"visible\"."
-                        },
-                        {
-                            "codegenResult": 2,
-                            "column": 50,
-                            "durationMicroseconds": 0,
-                            "functionName": "enabled",
-                            "line": 1248,
-                            "message": "Could not find property \"enabled\"."
-                        },
-                        {
-                            "codegenResult": 2,
-                            "column": 52,
-                            "durationMicroseconds": 0,
-                            "functionName": "onClicked",
                             "line": 1249,
-                            "message": "Could not find signal \"clicked\"."
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 84,
-                            "durationMicroseconds": 0,
-                            "functionName": "color",
-                            "line": 1254,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 2,
-                            "column": 138,
-                            "durationMicroseconds": 0,
-                            "functionName": "color",
-                            "line": 1254,
-                            "message": "Cannot access value for name win"
-                        },
-                        {
-                            "codegenResult": 2,
-                            "column": 67,
-                            "durationMicroseconds": 2000,
-                            "functionName": "text",
-                            "line": 1255,
-                            "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
-                        },
-                        {
-                            "codegenResult": 2,
-                            "column": 87,
-                            "durationMicroseconds": 1000,
-                            "functionName": "color",
-                            "line": 1255,
-                            "message": "Cannot access value for name win"
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 189,
-                            "durationMicroseconds": 0,
-                            "functionName": "horizontalAlignment",
-                            "line": 1255,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 227,
-                            "durationMicroseconds": 0,
-                            "functionName": "verticalAlignment",
-                            "line": 1255,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 2,
-                            "column": 50,
-                            "durationMicroseconds": 0,
-                            "functionName": "visible",
-                            "line": 1260,
                             "message": "Could not find property \"visible\"."
                         },
                         {
@@ -2698,7 +2634,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "enabled",
-                            "line": 1262,
+                            "line": 1251,
                             "message": "Could not find property \"enabled\"."
                         },
                         {
@@ -2706,7 +2642,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 1263,
+                            "line": 1252,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -2714,7 +2650,7 @@
                             "column": 84,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1267,
+                            "line": 1257,
                             "message": ""
                         },
                         {
@@ -2722,7 +2658,7 @@
                             "column": 138,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1267,
+                            "line": 1257,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -2730,7 +2666,7 @@
                             "column": 67,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1268,
+                            "line": 1258,
                             "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -2738,7 +2674,7 @@
                             "column": 87,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1268,
+                            "line": 1258,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -2746,7 +2682,7 @@
                             "column": 189,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1268,
+                            "line": 1258,
                             "message": ""
                         },
                         {
@@ -2754,7 +2690,7 @@
                             "column": 227,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1268,
+                            "line": 1258,
                             "message": ""
                         },
                         {
@@ -2762,7 +2698,79 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 1273,
+                            "line": 1263,
+                            "message": "Could not find property \"visible\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 50,
+                            "durationMicroseconds": 0,
+                            "functionName": "enabled",
+                            "line": 1265,
+                            "message": "Could not find property \"enabled\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 52,
+                            "durationMicroseconds": 0,
+                            "functionName": "onClicked",
+                            "line": 1266,
+                            "message": "Could not find signal \"clicked\"."
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 84,
+                            "durationMicroseconds": 0,
+                            "functionName": "color",
+                            "line": 1270,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 138,
+                            "durationMicroseconds": 0,
+                            "functionName": "color",
+                            "line": 1270,
+                            "message": "Cannot access value for name win"
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 67,
+                            "durationMicroseconds": 0,
+                            "functionName": "text",
+                            "line": 1271,
+                            "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 87,
+                            "durationMicroseconds": 0,
+                            "functionName": "color",
+                            "line": 1271,
+                            "message": "Cannot access value for name win"
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 189,
+                            "durationMicroseconds": 0,
+                            "functionName": "horizontalAlignment",
+                            "line": 1271,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 227,
+                            "durationMicroseconds": 0,
+                            "functionName": "verticalAlignment",
+                            "line": 1271,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 50,
+                            "durationMicroseconds": 0,
+                            "functionName": "visible",
+                            "line": 1276,
                             "message": "Could not find property \"visible\"."
                         },
                         {
@@ -2770,7 +2778,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 1275,
+                            "line": 1278,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -2778,7 +2786,7 @@
                             "column": 109,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1276,
+                            "line": 1279,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -2786,7 +2794,7 @@
                             "column": 67,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1277,
+                            "line": 1280,
                             "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -2794,7 +2802,7 @@
                             "column": 87,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1277,
+                            "line": 1280,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -2802,7 +2810,7 @@
                             "column": 158,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1277,
+                            "line": 1280,
                             "message": ""
                         },
                         {
@@ -2810,7 +2818,7 @@
                             "column": 196,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1277,
+                            "line": 1280,
                             "message": ""
                         },
                         {
@@ -2818,7 +2826,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 1282,
+                            "line": 1285,
                             "message": "Could not find property \"visible\"."
                         },
                         {
@@ -2826,7 +2834,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1283,
+                            "line": 1286,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -2834,7 +2842,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "enabled",
-                            "line": 1284,
+                            "line": 1287,
                             "message": "Could not find property \"enabled\"."
                         },
                         {
@@ -2842,15 +2850,15 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 1285,
+                            "line": 1288,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
                             "codegenResult": 0,
                             "column": 84,
-                            "durationMicroseconds": 2000,
+                            "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1289,
+                            "line": 1292,
                             "message": ""
                         },
                         {
@@ -2858,7 +2866,7 @@
                             "column": 138,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1289,
+                            "line": 1292,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -2866,7 +2874,7 @@
                             "column": 67,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1290,
+                            "line": 1293,
                             "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -2874,7 +2882,7 @@
                             "column": 87,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1290,
+                            "line": 1293,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -2882,7 +2890,7 @@
                             "column": 189,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1290,
+                            "line": 1293,
                             "message": ""
                         },
                         {
@@ -2890,7 +2898,7 @@
                             "column": 227,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1290,
+                            "line": 1293,
                             "message": ""
                         },
                         {
@@ -2898,7 +2906,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 1295,
+                            "line": 1298,
                             "message": "Could not find property \"visible\"."
                         },
                         {
@@ -2906,7 +2914,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1296,
+                            "line": 1299,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -2914,7 +2922,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "enabled",
-                            "line": 1297,
+                            "line": 1300,
                             "message": "Could not find property \"enabled\"."
                         },
                         {
@@ -2922,7 +2930,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 1298,
+                            "line": 1301,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -2930,23 +2938,23 @@
                             "column": 109,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1302,
+                            "line": 1305,
                             "message": "Cannot access value for name win"
                         },
                         {
                             "codegenResult": 2,
                             "column": 67,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1303,
+                            "line": 1306,
                             "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
                             "codegenResult": 2,
                             "column": 87,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1303,
+                            "line": 1306,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -2954,7 +2962,7 @@
                             "column": 173,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1303,
+                            "line": 1306,
                             "message": ""
                         },
                         {
@@ -2962,7 +2970,7 @@
                             "column": 211,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1303,
+                            "line": 1306,
                             "message": ""
                         },
                         {
@@ -2970,7 +2978,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 1308,
+                            "line": 1311,
                             "message": "Could not find property \"visible\"."
                         },
                         {
@@ -2978,7 +2986,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 1310,
+                            "line": 1313,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -2986,7 +2994,7 @@
                             "column": 109,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1311,
+                            "line": 1314,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -2994,15 +3002,15 @@
                             "column": 67,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1312,
+                            "line": 1315,
                             "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
                             "codegenResult": 2,
                             "column": 87,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1312,
+                            "line": 1315,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -3010,7 +3018,7 @@
                             "column": 157,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1312,
+                            "line": 1315,
                             "message": ""
                         },
                         {
@@ -3018,7 +3026,7 @@
                             "column": 195,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1312,
+                            "line": 1315,
                             "message": ""
                         },
                         {
@@ -3026,7 +3034,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 1317,
+                            "line": 1320,
                             "message": "Could not find property \"visible\"."
                         },
                         {
@@ -3034,7 +3042,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 1319,
+                            "line": 1322,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -3042,7 +3050,7 @@
                             "column": 109,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1320,
+                            "line": 1323,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -3050,7 +3058,7 @@
                             "column": 67,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1321,
+                            "line": 1324,
                             "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -3058,7 +3066,7 @@
                             "column": 87,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1321,
+                            "line": 1324,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -3066,7 +3074,7 @@
                             "column": 141,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1321,
+                            "line": 1324,
                             "message": ""
                         },
                         {
@@ -3074,7 +3082,7 @@
                             "column": 179,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1321,
+                            "line": 1324,
                             "message": ""
                         },
                         {
@@ -3082,7 +3090,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1338,
+                            "line": 1341,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3090,7 +3098,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1339,
+                            "line": 1342,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3098,7 +3106,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1341,
+                            "line": 1344,
                             "message": ""
                         },
                         {
@@ -3106,7 +3114,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1350,
+                            "line": 1353,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3114,7 +3122,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1354,
+                            "line": 1357,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3122,7 +3130,7 @@
                             "column": 59,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 1352,
+                            "line": 1355,
                             "message": ""
                         },
                         {
@@ -3130,7 +3138,7 @@
                             "column": 54,
                             "durationMicroseconds": 0,
                             "functionName": "family",
-                            "line": 1357,
+                            "line": 1360,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3138,7 +3146,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1365,
+                            "line": 1368,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3146,15 +3154,15 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1371,
+                            "line": 1374,
                             "message": "Cannot access value for name link"
                         },
                         {
                             "codegenResult": 2,
                             "column": 48,
-                            "durationMicroseconds": 2000,
+                            "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1372,
+                            "line": 1375,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -3162,7 +3170,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "elide",
-                            "line": 1374,
+                            "line": 1377,
                             "message": ""
                         },
                         {
@@ -3170,7 +3178,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1381,
+                            "line": 1384,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3178,7 +3186,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1382,
+                            "line": 1385,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3186,7 +3194,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1385,
+                            "line": 1388,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3194,7 +3202,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1386,
+                            "line": 1389,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3202,7 +3210,7 @@
                             "column": 59,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 1384,
+                            "line": 1387,
                             "message": ""
                         },
                         {
@@ -3210,7 +3218,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 1393,
+                            "line": 1396,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3218,7 +3226,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1392,
+                            "line": 1395,
                             "message": ""
                         },
                         {
@@ -3226,7 +3234,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 1399,
+                            "line": 1402,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3234,7 +3242,7 @@
                             "column": 45,
                             "durationMicroseconds": 0,
                             "functionName": "implicitHeight",
-                            "line": 1401,
+                            "line": 1404,
                             "message": ""
                         },
                         {
@@ -3242,7 +3250,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1403,
+                            "line": 1406,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3250,7 +3258,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1404,
+                            "line": 1407,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3258,7 +3266,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "left",
-                            "line": 1407,
+                            "line": 1410,
                             "message": ""
                         },
                         {
@@ -3266,7 +3274,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "right",
-                            "line": 1408,
+                            "line": 1411,
                             "message": ""
                         },
                         {
@@ -3274,7 +3282,7 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "top",
-                            "line": 1409,
+                            "line": 1412,
                             "message": ""
                         },
                         {
@@ -3282,7 +3290,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1417,
+                            "line": 1420,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3290,7 +3298,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 1419,
+                            "line": 1422,
                             "message": ""
                         },
                         {
@@ -3298,7 +3306,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1423,
+                            "line": 1426,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3306,7 +3314,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1433,
+                            "line": 1436,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -3314,7 +3322,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "enabled",
-                            "line": 1434,
+                            "line": 1437,
                             "message": "Could not find property \"enabled\"."
                         },
                         {
@@ -3322,7 +3330,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 1435,
+                            "line": 1438,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -3330,7 +3338,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1438,
+                            "line": 1441,
                             "message": "Cannot load property down from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -3338,7 +3346,7 @@
                             "column": 59,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1439,
+                            "line": 1442,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -3346,7 +3354,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1442,
+                            "line": 1445,
                             "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -3354,7 +3362,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1443,
+                            "line": 1446,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -3362,7 +3370,7 @@
                             "column": 66,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1446,
+                            "line": 1449,
                             "message": ""
                         },
                         {
@@ -3370,7 +3378,7 @@
                             "column": 64,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1447,
+                            "line": 1450,
                             "message": ""
                         },
                         {
@@ -3378,7 +3386,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "enabled",
-                            "line": 1454,
+                            "line": 1457,
                             "message": "Could not find property \"enabled\"."
                         },
                         {
@@ -3386,7 +3394,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 1455,
+                            "line": 1458,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -3394,7 +3402,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1458,
+                            "line": 1461,
                             "message": "Cannot load property down from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -3402,7 +3410,7 @@
                             "column": 59,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1459,
+                            "line": 1462,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -3410,7 +3418,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1462,
+                            "line": 1465,
                             "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -3418,7 +3426,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1463,
+                            "line": 1466,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -3426,7 +3434,7 @@
                             "column": 66,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1465,
+                            "line": 1468,
                             "message": ""
                         },
                         {
@@ -3434,15 +3442,15 @@
                             "column": 64,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1466,
+                            "line": 1469,
                             "message": ""
                         },
                         {
                             "codegenResult": 2,
                             "column": 43,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1472,
+                            "line": 1475,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -3450,7 +3458,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1473,
+                            "line": 1476,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -3458,7 +3466,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 1475,
+                            "line": 1478,
                             "message": ""
                         },
                         {
@@ -3466,7 +3474,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1480,
+                            "line": 1483,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3474,7 +3482,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 1482,
+                            "line": 1485,
                             "message": ""
                         },
                         {
@@ -3482,7 +3490,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1498,
+                            "line": 1501,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3490,7 +3498,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1499,
+                            "line": 1502,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3498,7 +3506,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1501,
+                            "line": 1504,
                             "message": ""
                         },
                         {
@@ -3506,7 +3514,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1510,
+                            "line": 1513,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3514,7 +3522,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1514,
+                            "line": 1517,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3522,7 +3530,7 @@
                             "column": 59,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 1512,
+                            "line": 1515,
                             "message": ""
                         },
                         {
@@ -3530,7 +3538,7 @@
                             "column": 54,
                             "durationMicroseconds": 0,
                             "functionName": "family",
-                            "line": 1517,
+                            "line": 1520,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3538,15 +3546,15 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1525,
+                            "line": 1528,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
                             "codegenResult": 2,
                             "column": 47,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1531,
+                            "line": 1534,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -3554,7 +3562,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1533,
+                            "line": 1536,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3562,7 +3570,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "elide",
-                            "line": 1535,
+                            "line": 1538,
                             "message": ""
                         },
                         {
@@ -3570,7 +3578,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1542,
+                            "line": 1545,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3578,7 +3586,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1543,
+                            "line": 1546,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3586,7 +3594,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1546,
+                            "line": 1549,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3594,7 +3602,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1547,
+                            "line": 1550,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3602,7 +3610,7 @@
                             "column": 59,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 1545,
+                            "line": 1548,
                             "message": ""
                         },
                         {
@@ -3610,7 +3618,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 1554,
+                            "line": 1557,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3618,7 +3626,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1553,
+                            "line": 1556,
                             "message": ""
                         },
                         {
@@ -3626,7 +3634,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 1560,
+                            "line": 1563,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3634,7 +3642,7 @@
                             "column": 45,
                             "durationMicroseconds": 0,
                             "functionName": "implicitHeight",
-                            "line": 1562,
+                            "line": 1565,
                             "message": ""
                         },
                         {
@@ -3642,7 +3650,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1564,
+                            "line": 1567,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3650,7 +3658,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1565,
+                            "line": 1568,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3658,7 +3666,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "left",
-                            "line": 1568,
+                            "line": 1571,
                             "message": ""
                         },
                         {
@@ -3666,7 +3674,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "right",
-                            "line": 1569,
+                            "line": 1572,
                             "message": ""
                         },
                         {
@@ -3674,7 +3682,7 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "top",
-                            "line": 1570,
+                            "line": 1573,
                             "message": ""
                         },
                         {
@@ -3682,7 +3690,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1576,
+                            "line": 1579,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3690,7 +3698,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 1578,
+                            "line": 1581,
                             "message": ""
                         },
                         {
@@ -3698,7 +3706,7 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 1582,
+                            "line": 1585,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -3706,7 +3714,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1583,
+                            "line": 1586,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3714,7 +3722,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1584,
+                            "line": 1587,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3722,7 +3730,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 1586,
+                            "line": 1589,
                             "message": ""
                         },
                         {
@@ -3730,7 +3738,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1590,
+                            "line": 1593,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -3738,7 +3746,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1591,
+                            "line": 1594,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -3746,7 +3754,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 1593,
+                            "line": 1596,
                             "message": ""
                         },
                         {
@@ -3754,7 +3762,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "model",
-                            "line": 1599,
+                            "line": 1602,
                             "message": "Could not find property \"model\"."
                         },
                         {
@@ -3762,7 +3770,7 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "enabled",
-                            "line": 1600,
+                            "line": 1603,
                             "message": "Could not find property \"enabled\"."
                         },
                         {
@@ -3770,7 +3778,7 @@
                             "column": 53,
                             "durationMicroseconds": 0,
                             "functionName": "onCountChanged",
-                            "line": 1601,
+                            "line": 1604,
                             "message": "Could not find signal \"countChanged\"."
                         },
                         {
@@ -3778,7 +3786,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1607,
+                            "line": 1610,
                             "message": "Cannot access value for name fwCombo"
                         },
                         {
@@ -3786,7 +3794,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1608,
+                            "line": 1611,
                             "message": "Cannot access value for name fwCombo"
                         },
                         {
@@ -3794,7 +3802,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "elide",
-                            "line": 1610,
+                            "line": 1613,
                             "message": ""
                         },
                         {
@@ -3802,7 +3810,7 @@
                             "column": 60,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1611,
+                            "line": 1614,
                             "message": ""
                         },
                         {
@@ -3810,7 +3818,7 @@
                             "column": 55,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1617,
+                            "line": 1620,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -3818,7 +3826,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "enabled",
-                            "line": 1626,
+                            "line": 1629,
                             "message": "Could not find property \"enabled\"."
                         },
                         {
@@ -3826,7 +3834,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 1627,
+                            "line": 1630,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -3834,7 +3842,7 @@
                             "column": 84,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1631,
+                            "line": 1634,
                             "message": "Cannot load property down from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -3842,7 +3850,7 @@
                             "column": 135,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1631,
+                            "line": 1634,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -3850,7 +3858,7 @@
                             "column": 67,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1632,
+                            "line": 1635,
                             "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -3858,7 +3866,7 @@
                             "column": 87,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1632,
+                            "line": 1635,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -3866,7 +3874,7 @@
                             "column": 173,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1632,
+                            "line": 1635,
                             "message": ""
                         },
                         {
@@ -3874,7 +3882,7 @@
                             "column": 211,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1632,
+                            "line": 1635,
                             "message": ""
                         },
                         {
@@ -3882,7 +3890,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1637,
+                            "line": 1640,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -3890,7 +3898,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "enabled",
-                            "line": 1638,
+                            "line": 1641,
                             "message": "Could not find property \"enabled\"."
                         },
                         {
@@ -3898,7 +3906,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 1639,
+                            "line": 1642,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -3906,7 +3914,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1649,
+                            "line": 1652,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -3914,7 +3922,7 @@
                             "column": 59,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1650,
+                            "line": 1653,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -3922,7 +3930,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1653,
+                            "line": 1656,
                             "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -3930,7 +3938,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1654,
+                            "line": 1657,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -3938,7 +3946,7 @@
                             "column": 66,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1657,
+                            "line": 1660,
                             "message": ""
                         },
                         {
@@ -3946,7 +3954,7 @@
                             "column": 64,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1658,
+                            "line": 1661,
                             "message": ""
                         },
                         {
@@ -3954,7 +3962,7 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 1665,
+                            "line": 1668,
                             "message": "Could not find property \"visible\"."
                         },
                         {
@@ -3962,7 +3970,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "value",
-                            "line": 1668,
+                            "line": 1671,
                             "message": "Could not find property \"value\"."
                         },
                         {
@@ -3970,7 +3978,7 @@
                             "column": 104,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1669,
+                            "line": 1672,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -3978,7 +3986,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "width",
-                            "line": 1672,
+                            "line": 1675,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -3986,7 +3994,7 @@
                             "column": 53,
                             "durationMicroseconds": 0,
                             "functionName": "height",
-                            "line": 1673,
+                            "line": 1676,
                             "message": ""
                         },
                         {
@@ -3994,7 +4002,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1675,
+                            "line": 1678,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -4002,7 +4010,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1681,
+                            "line": 1684,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -4010,7 +4018,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1682,
+                            "line": 1685,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -4018,7 +4026,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 1684,
+                            "line": 1687,
                             "message": ""
                         },
                         {
@@ -4026,7 +4034,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1689,
+                            "line": 1692,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -4034,7 +4042,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 1691,
+                            "line": 1694,
                             "message": ""
                         },
                         {
@@ -4042,7 +4050,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1704,
+                            "line": 1707,
                             "message": ""
                         },
                         {
@@ -4050,7 +4058,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1718,
+                            "line": 1721,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -4058,7 +4066,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1725,
+                            "line": 1728,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -4066,7 +4074,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "elide",
-                            "line": 1727,
+                            "line": 1730,
                             "message": ""
                         },
                         {
@@ -4074,7 +4082,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 1734,
+                            "line": 1737,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -4082,7 +4090,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1737,
+                            "line": 1740,
                             "message": "Cannot load property down from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -4090,7 +4098,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1738,
+                            "line": 1741,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -4098,7 +4106,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1741,
+                            "line": 1744,
                             "message": "Cannot load property text from (component in D:/DWGC/android/DWGC_Mobile/Main.qml)::parent with type QQuickItem."
                         },
                         {
@@ -4106,7 +4114,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1742,
+                            "line": 1745,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -4114,7 +4122,7 @@
                             "column": 54,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1745,
+                            "line": 1748,
                             "message": ""
                         },
                         {
@@ -4122,7 +4130,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1746,
+                            "line": 1749,
                             "message": ""
                         },
                         {
@@ -4130,7 +4138,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1758,
+                            "line": 1761,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -4138,7 +4146,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1759,
+                            "line": 1762,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -4146,7 +4154,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "contentWidth",
-                            "line": 1766,
+                            "line": 1769,
                             "message": ""
                         },
                         {
@@ -4154,7 +4162,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "contentHeight",
-                            "line": 1767,
+                            "line": 1770,
                             "message": ""
                         },
                         {
@@ -4162,7 +4170,7 @@
                             "column": 45,
                             "durationMicroseconds": 0,
                             "functionName": "boundsBehavior",
-                            "line": 1768,
+                            "line": 1771,
                             "message": ""
                         },
                         {
@@ -4170,7 +4178,7 @@
                             "column": 53,
                             "durationMicroseconds": 0,
                             "functionName": "onContentHeightChanged",
-                            "line": 1770,
+                            "line": 1773,
                             "message": ""
                         },
                         {
@@ -4178,7 +4186,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1763,
+                            "line": 1766,
                             "message": ""
                         },
                         {
@@ -4186,7 +4194,7 @@
                             "column": 69,
                             "durationMicroseconds": 0,
                             "functionName": "policy",
-                            "line": 1769,
+                            "line": 1772,
                             "message": "Could not find property \"policy\"."
                         },
                         {
@@ -4194,7 +4202,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "width",
-                            "line": 1773,
+                            "line": 1776,
                             "message": ""
                         },
                         {
@@ -4202,7 +4210,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1774,
+                            "line": 1777,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -4210,7 +4218,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 1779,
+                            "line": 1782,
                             "message": ""
                         },
                         {
@@ -4218,7 +4226,7 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "family",
-                            "line": 1776,
+                            "line": 1779,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -4226,7 +4234,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1797,
+                            "line": 1800,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -4234,7 +4242,7 @@
                             "column": 30,
                             "durationMicroseconds": 0,
                             "functionName": "top",
-                            "line": 1793,
+                            "line": 1796,
                             "message": ""
                         },
                         {
@@ -4242,7 +4250,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "left",
-                            "line": 1794,
+                            "line": 1797,
                             "message": ""
                         },
                         {
@@ -4250,7 +4258,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "right",
-                            "line": 1795,
+                            "line": 1798,
                             "message": ""
                         },
                         {
@@ -4258,7 +4266,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1800,
+                            "line": 1803,
                             "message": ""
                         },
                         {
@@ -4266,7 +4274,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "model",
-                            "line": 1807,
+                            "line": 1810,
                             "message": "Cannot retrieve a non-object type by ID: win"
                         },
                         {
@@ -4274,7 +4282,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1815,
+                            "line": 1818,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -4282,7 +4290,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1816,
+                            "line": 1819,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -4290,7 +4298,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 1819,
+                            "line": 1822,
                             "message": ""
                         },
                         {
@@ -4298,7 +4306,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1825,
+                            "line": 1828,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -4306,7 +4314,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "opacity",
-                            "line": 1826,
+                            "line": 1829,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -4314,7 +4322,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 1829,
+                            "line": 1832,
                             "message": ""
                         },
                         {
@@ -4322,7 +4330,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 1830,
+                            "line": 1833,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -4330,7 +4338,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "bold",
-                            "line": 1832,
+                            "line": 1835,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -4338,7 +4346,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 1838,
+                            "line": 1841,
                             "message": "Cannot access value for name win"
                         },
                         {
@@ -4346,7 +4354,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1837,
+                            "line": 1840,
                             "message": ""
                         },
                         {
@@ -4354,7 +4362,7 @@
                             "column": 17,
                             "durationMicroseconds": 0,
                             "functionName": "target",
-                            "line": 1848,
+                            "line": 1851,
                             "message": "Cannot access value for name link"
                         },
                         {
@@ -4362,7 +4370,7 @@
                             "column": 9,
                             "durationMicroseconds": 0,
                             "functionName": "onParamsChanged",
-                            "line": 1849,
+                            "line": 1852,
                             "message": "Cannot retrieve a non-object type by ID: dz"
                         },
                         {
@@ -4370,7 +4378,7 @@
                             "column": 9,
                             "durationMicroseconds": 0,
                             "functionName": "onCalibrationFinished",
-                            "line": 1855,
+                            "line": 1858,
                             "message": "Functions without type annotations won't be compiled"
                         }
                     ],

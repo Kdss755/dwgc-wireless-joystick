@@ -1,0 +1,17 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=DWGC, OU=GraduationProject, O=CQUST, L=Chongqing, ST=Chongqing, C=CN
+Signer #1 certificate SHA-256 digest: b525f90b4ed48d9f78129ab57698cf81d1b9e453c6590915914fc238fcf641ae
+Signer #1 certificate SHA-1 digest: 2d0ff4985b9197efdeccc5f052cf3eb3606b82c1
+Signer #1 certificate MD5 digest: fda0d335077508343a1e6d416098c9de
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: 74ebc0bef2a8ca62b28481784ce3a5c0d8b89fc633afee57ef18ec4971874a71
+Signer #1 public key SHA-1 digest: 4a38425d0ff3828f84b61079bed336a14ccae140
+Signer #1 public key MD5 digest: a87dfbf6d763d117ed2c7a76b492b0a0

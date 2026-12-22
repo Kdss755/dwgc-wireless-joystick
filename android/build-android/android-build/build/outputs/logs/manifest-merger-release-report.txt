@@ -29,7 +29,7 @@ MERGED from [androidx.core:core-viewtree:1.0.0] D:\gradle\caches\8.14.3\transfor
 		ADDED from D:\DWGC\android\build-android\android-build\AndroidManifest.xml:3:5-30
 		INJECTED from D:\DWGC\android\build-android\android-build\AndroidManifest.xml
 	android:versionName
-		ADDED from D:\DWGC\android\build-android\android-build\AndroidManifest.xml:6:5-32
+		ADDED from D:\DWGC\android\build-android\android-build\AndroidManifest.xml:6:5-33
 		INJECTED from D:\DWGC\android\build-android\android-build\AndroidManifest.xml
 	xmlns:android
 		ADDED from D:\DWGC\android\build-android\android-build\AndroidManifest.xml:2:11-69

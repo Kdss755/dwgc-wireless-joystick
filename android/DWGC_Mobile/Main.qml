@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Window
 
-// DWGC 手机端 v0.1.9：底部四页签（监控 / 调参 / 工具 / 日志）+ 固定顶栏状态胶囊。
+// DWGC 手机端 v0.1.10：底部四页签（监控 / 调参 / 工具 / 日志）+ 固定顶栏状态胶囊；修扳机双向条溢出（|trig|>500 冲出显示槽）。
 // 只改界面与交互；link 的属性、信号、可调用函数与 v0.1.8 完全一致。
 ApplicationWindow {
     id: win
@@ -27,7 +27,7 @@ ApplicationWindow {
     readonly property color warn: "#FFB454"
     readonly property color danger: "#FF7B72"
     readonly property string monoFont: Qt.platform.os === "android" ? "monospace" : "Consolas"
-    readonly property string appVer: "0.1.9"
+    readonly property string appVer: "0.1.10"
     // 双摇杆盘边长：窗口宽 - 卡片外边距 24 - 卡片内边距 28 - 中间间距 12
     readonly property int padSize: Math.floor((win.width - 64) / 2)
     // 四套档案（死区为固件 v0.9.45+ 出厂预设 kProfilePresets 的值，仅作说明，实际以设备回读为准）
@@ -701,7 +701,10 @@ ApplicationWindow {
                                             anchors.verticalCenter: parent.verticalCenter
                                             height: 8
                                             radius: 4
-                                            width: Math.max(4, trigBar.width * Math.abs(link.trig) / 1000.0)
+                                            // 双向条以中线为零点，每侧只有整条的一半宽：满量程 ±1000 对应半宽。
+                                            // v0.1.10 修复：原先按整条宽 * |trig| / 1000 算，|trig|>500 就冲出显示槽。
+                                            readonly property real trigMag: Math.min(1000, Math.abs(link.trig))
+                                            width: Math.max(4, (trigBar.width / 2) * trigMag / 1000.0)
                                             x: link.trig >= 0 ? trigBar.width / 2 : trigBar.width / 2 - width
                                             color: link.trig >= 0 ? win.accent : win.accent2
                                             opacity: link.connected ? 1.0 : 0.55

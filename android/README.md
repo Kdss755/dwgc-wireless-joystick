@@ -7,17 +7,18 @@
 | 区域 | 内容 |
 |---|---|
 | 连接 | 启动即自动向 `192.168.4.1:4210` 握手；顶部红/绿点表示链路；显示 RTT |
-| 实时输入 | 左右摇杆圆盘、扳机双向条、按键字节 |
-| 设备参数 | 摇杆死区 29–145 mV（2%–10%，写入 NVS；App 滑条 v0.1.9 及以前为 10–400 mV）、输出模式 双模/HID/UDP、四套档案切换、固件版本、供电轨电压 |
+| 实时输入 | 左右摇杆圆盘、扳机双向条（±1000 满量程，每侧占整条一半；v0.1.10 修复 abs(trig)>500 冲出显示槽）、按键字节 |
+| 设备参数 | 摇杆死区 29–145 mV（2%–10%，写入 NVS；App 滑条 v0.1.10 起与固件 v0.9.56 同口径，v0.1.9 及以前为 10–400 mV）、输出模式 双模/HID/UDP、四套档案切换、固件版本、供电轨电压 |
 | 日志 | 握手、超时、参数被拒等事件，保留最近 80 行 |
 | RTT 统计（v0.1.1） | 每个 0xA8→0xA9 样本自动入表；连接卡显示 `n / min / P50 / P95 / max`，P95>200 变橙；「导出」写 `m32_rtt.csv`（优先 `/storage/emulated/0/Android/media/com.dwgc.mobile/`，失败退回应用私有目录），「清零」重新计数 |
 | 刷新与功耗（v0.1.2） | 0xA5 入站 100 Hz 但通知 QML 合并到最多 25 Hz（40 ms 单次定时器），去掉摇杆圆点动画 → 界面跟手；Android 启动即 `FLAG_KEEP_SCREEN_ON` 常亮；0xA6 仅在 mode/rail 变化时通知 |
-| 死区滑条（v0.1.2 / 修复 v0.1.4） | 可调范围标注「29–145 mV（2%–10%）」（v0.1.9 及以前为 10–400 mV）；拖动时只改本地点值，「应用」仅在未应用且有连接时可点。**v0.1.4 修复回弹**：按住滑条或 `dzPending` 未应用时，5 s 全量回读不再覆盖滑条；点“应用”先清 pending 再写，切档案清 pending 并同步 |
+| 死区滑条（v0.1.2 / 修复 v0.1.4） | 可调范围标注「29–145 mV（2%–10%）」（v0.1.10 起滑条 `from/to` 与固件 v0.9.56 `DEADZONE_MIN_MV/MAX_MV` 同步，v0.1.9 及以前为 10–400 mV）；拖动时只改本地点值，「应用」仅在未应用且有连接时可点。**v0.1.4 修复回弹**：按住滑条或 `dzPending` 未应用时，5 s 全量回读不再覆盖滑条；点“应用”先清 pending 再写，切档案清 pending 并同步 |
 | 配置备份/恢复（v0.1.7） | 把四套档案（各 92 B `ParamBlob`，含零点/量程/死区/曲线/模式）按槽读回并写成 `Android/media/com.dwgc.mobile/dwgc_backup.json`（`schema=dwgc.backup.v1`、`profiles.p1..p4` 为 184 位 hex 或 null、`activeProfile`）；恢复时逐槽写回 p1..p4 并自动切回备份时的档案号。走 `0xAB` 请求 / `0xAC` 应答 |
 | 校准引导（v0.1.7） | 三步向导：①松手回中看五路 raw mV（250 ms 轮询 field 11..15）→ ②发送 field 10 val=1 清极值，按提示扫满左右摇杆和扳机 → ③回中后发送 val=2 一键校准（等价串口 `c`），也可选「仅重取中位」（val=3，等价 `z`）。设备拒绝（原始中位不合理）时给出提示并留在当前步骤 |
 | 固件升级（v0.1.7） | 纯 AP 本地 HTTP OTA：列出 `Android/media/com.dwgc.mobile/*.bin`（可放多个，下拉框选定），选中后经 `QHttpMultiPart` POST 到 `http://192.168.4.1/api/ota?size=…&crc32=…`；上传过程显示进度，设备校验长度/CRC32 通过后才切分区重启；Android 清单显式 `usesCleartextTraffic=true` 允许本地 HTTP |
 | 旧固件 OTA 防护（v0.1.8） | 本地 `/api/ota` 是固件 v0.9.50 才有的接口。当前板子固件 `< 950`（例如从 v0.9.50 降到 v0.9.49）时，升级卡显示橙色警告并禁用「开始升级」，C++ 侧也拦截并提示「请先用 USB 烧录 v0.9.50+」；避免误以为目录放两个包冲突 |
 | 界面改版（v0.1.9） | 固定顶栏（D 徽标 + 标题 + 连接状态胶囊，红点呼吸 = 等待设备，点胶囊回「监控」页）＋底部四页签：**监控 / 调参 / 工具 / 日志**。监控页 = 连接卡（IP + 连接/断开 44 高、状态 + RTT 徽章、RTT 五格统计 `样本 N/MIN/P50/P95/MAX` + 清零/导出 58×32）＋「实时输入」主卡（双摇杆盘 168 px 同心圆/十字线/光晕、扳机双向条带 `-1000/0/+1000` 刻度、按键字节徽章）。调参页 = 设备参数卡（自定义深色滑条 + 未应用提示、输出模式 40 高分段按钮 + 模式差异说明 + 仅 HID 掉线警示、四套档案 2×2 卡片并标注出厂预设死区）。工具页 = 三组手风琴（校准引导 / 配置备份·恢复 / 固件升级），头部显示步骤或状态摘要，一次只展开一组；原有按钮、文案、禁用条件与 `link` 调用不变。日志页 = 整页等宽日志框（自动滚到底）+ 刷新参数。同时修正固件版本显示：`FW_VER_NUM 955` 原显示 `v9.55`，现按固件 `FW_VERSION` 口径显示 `v0.9.55` |
+| 扳机双向条修复（v0.1.10） | 填充矩形宽度改为 `(trigBar.width / 2) * Math.min(1000, Math.abs(link.trig)) / 1000.0`：±500 填到半侧一半、±1000 正好填满整条一侧、超量程（如 ±1200）钳在端点不越出显示槽；数值文字始终按原值显示（v0.1.9 原式按整条宽 /1000，abs(trig)>500 即冲出显示槽）。同版并入 12-22 的固件 v0.9.56 口径同步：死区滑条 29–145 mV、UA 取 `applicationVersion()`（`main.cpp` 设 0.1.10） |
 
 界面为竖屏四页签（v0.1.9 起；v0.1.8 及之前为单列滚动），窗口取 `min(400, Screen.width) × min(860, Screen.height)`；Android 上即手机屏宽，桌面调试时 400×860。桌面调试/截图可用命令行参数 `--tab=0..3`、`--tool=0..3`、`--ip=地址` 直接进入指定状态（Android 启动无这些参数，自动忽略）。
 
@@ -72,7 +73,7 @@ $env:Path='D:\QT\6.10.3\mingw_64\bin;D:\QT\jdk-21.0.13+9\bin;D:\QT\platform-tool
 & 'D:\Tools\cmake\bin\cmake.exe' --build 'D:\DWGC\android\build-android' --target apk
 ```
 
-产物：`build-android/android-build/build/outputs/apk/release/android-build-release-unsigned.apk`（未签名）→ `zipalign -f -p 4` → `apksigner` 用 `android/dwgc-debug.keystore`（alias `dwgc`）签成 `dist/DWGC_Mobile_v0.1.9.apk`。版本记录：**v0.1.9：界面改版为底部四页签（监控/调参/工具/日志）+ 固定顶栏状态胶囊 + 手风琴工具页 + 自定义滑条/摇杆盘；修正固件版本显示 v0.9.55；新增桌面调试参数 `--tab/--tool/--ip`；**v0.1.8：旧固件（<950）禁用本地 OTA + 橙色提示需 USB 烧回，C++ 侧同样拦截；**v0.1.7：三项功能（配置备份/恢复 JSON、校准引导、纯 AP HTTP 固件升级）+ 首次连上立即补读参数 + `DWGC_LOCAL_PORT` 测试口；v0.1.6：状态翻转 `DWGC_STATE` 日志、看门狗阈值 1.2 s；v0.1.5：50 ms 独立看门狗、阈值 1.3 s；v0.1.4：死区滑条不被 5 s 回读拉回；v0.1.3：修「档案读回包→refresh」自激刷新循环；v0.1.2：界面 25 Hz 节流、死区滑条范围提示、切档案自动重读、常亮屏；v0.1.1：RTT 统计与 CSV 导出；v0.1.0 首版。
+产物：`build-android/android-build/build/outputs/apk/release/android-build-release-unsigned.apk`（未签名）→ `zipalign -f -p 4` → `apksigner` 用 `android/dwgc-debug.keystore`（alias `dwgc`）签成 `dist/DWGC_Mobile_v0.1.10.apk`。版本记录：**v0.1.10：修扳机双向条溢出（宽度改按半宽 * min(abs(trig),1000) / 1000，±1000 满量程不再冲出显示槽）；同步固件 v0.9.56 死区口径（滑条 29–145 mV、`qBound(29,…,145)`）与 UA 取 `applicationVersion()`（0.1.10 / versionCode 11）；**v0.1.9：界面改版为底部四页签（监控/调参/工具/日志）+ 固定顶栏状态胶囊 + 手风琴工具页 + 自定义滑条/摇杆盘；修正固件版本显示 v0.9.55；新增桌面调试参数 `--tab/--tool/--ip`；**v0.1.8：旧固件（<950）禁用本地 OTA + 橙色提示需 USB 烧回，C++ 侧同样拦截；**v0.1.7：三项功能（配置备份/恢复 JSON、校准引导、纯 AP HTTP 固件升级）+ 首次连上立即补读参数 + `DWGC_LOCAL_PORT` 测试口；v0.1.6：状态翻转 `DWGC_STATE` 日志、看门狗阈值 1.2 s；v0.1.5：50 ms 独立看门狗、阈值 1.3 s；v0.1.4：死区滑条不被 5 s 回读拉回；v0.1.3：修「档案读回包→refresh」自激刷新循环；v0.1.2：界面 25 Hz 节流、死区滑条范围提示、切档案自动重读、常亮屏；v0.1.1：RTT 统计与 CSV 导出；v0.1.0 首版。
 
 桌面调试把 `qt-cmake.bat` 换成 `D:\QT\6.10.3\mingw_64\bin\qt-cmake.bat`，去掉 `-DANDROID_*` 与 `-DQT_HOST_PATH`。
 
@@ -100,7 +101,7 @@ HTTP OTA（纯 AP 固件 v0.9.50 起，仅在 `ONENET_ENABLE=0` 编译）：`GET
 
 1. 给板子烧 **v0.9.51 纯 AP 版**（`firmware/releases/v0.9.51/纯AP版/DWGC_Joystick_v0951.bin`，`ONENET_ENABLE=0`；已在 12-20 烧到当前板子并清空 otadata 确保从 app0 启动）。v0.9.50 起带 field 10/11..15、`0xAB/0xAC` 和 `/api/ota`；v0.9.51 修复校准引导五路 raw mV 因环形缓冲已消费而只偶发一路非 0 的 bug。OneNET 版 v0.9.49 不能用于这三项 App 功能。
 2. 手机 Wi-Fi 连 `DWGC-AP`（默认密码见 `docs/接线表.md`）。
-3. 安装 `dist/DWGC_Mobile_v0.1.9.apk`，打开即自动连接。首包应答会立刻补读当前档案/死区/模式。
+3. 安装 `dist/DWGC_Mobile_v0.1.10.apk`，打开即自动连接。首包应答会立刻补读当前档案/死区/模式。
 4. 若一直“等待设备…”，先动一下摇杆/按键：固件无操作 30 s 进待机、停发 0xA5/0xA6，但 0xA8 参数仍会应答；做 T11 长测时先在串口发 `s` 关待机（`# idle: off`）。仍连不上再关移动数据：Android 在 Wi‑Fi 无外网时可能把 UDP 切到蜂窝。
 5. 死区“应用”会写 NVS；频繁拖动只在松手后点一次，不要连续拖。
 6. 测 RTT：先「清零」（v0.1.2 起自动亮屏，不要切后台），测完点「导出」；文件在 `Android/media/com.dwgc.mobile/m32_rtt.csv`（列 `idx,t_s,rtt_ms`），日志会回显实际路径。
@@ -131,6 +132,7 @@ HTTP OTA（纯 AP 固件 v0.9.50 起，仅在 `ONENET_ENABLE=0` 编译）：`GET
 早期 `cover/DWGC_App_Cover_9x16.jpg` 为 v0.1.7 旧版封面，留档不再作为主封面；改版依据与验证记录见 `cover/封面与UI改版说明_v019.md`。
 
 - **12-21 v0.1.9 验证**：桌面构建 `appDWGC_Mobile.exe` 启动无 QML 报错；`--tab/--tool` 逐页截图核对（监控、调参、工具三态、日志）；鼠标点击实测底部页签切换与手风琴展开/收起；`DWGC_LOCAL_PORT=4211` + 本机模拟设备（`_audit/test_app_v019/sim2.py`，回 0xA9 + 推 0xA5/0xA6）实测绿灯常亮、轴值/扳机/按键/RTT 五格统计/档案 2 高亮/固件版本 `v0.9.55` 显示正确；APK 构建 `BUILD SUCCESSFUL`，zipalign + apksigner 签名通过 `verify`（versionCode 10 / versionName 0.1.9，证书指纹同 v0.1.8）。
+- **12-22 v0.1.10 验证（扳机条修复 + 死区口径同步）**：桌面构建通过；`DWGC_LOCAL_PORT=4211` + 本机模拟设备 `_audit/test_app_v0110/sim_trig.py`（trig 由 `trig_value.txt` 指定）+ `_t/app_v0110_trig_test.ps1` 逐值截图 `_t/app_v0110_trig/trig_{0,250,500,750,1000,-500,-1000,1200,-1200}.png`，拼图 `_t/app_v0110_trig/sheet_trig.png` 核对：±500 恰好填到半侧一半、±1000 填满整条一侧并贴合显示槽圆角端、±1200 钳在端点不越界，数值文字按原值显示（1000/±1000/±1200），`DWGC_STATE GREEN`、无 QML 报错；arm64 APK `BUILD SUCCESSFUL` + zipalign + apksigner `verify` 通过：`dist/DWGC_Mobile_v0.1.10.apk` 56,432,030 B，versionCode 11 / versionName 0.1.10，SHA256 `BD28A20FCED418E41630E7A2DFAF9D937DC807130568B1876BCCD3017F5C1788`（`_audit/app_v0110/{cfg,build,align,sign,verify}.log`、`badging.txt`、`status.txt`），包内 `libappDWGC_Mobile_arm64-v8a.so` 含 QML 串 `0.1.10` 与 `trigMag`。**未真机安装**（12-22 本机 adb 无设备），待装包复核。
 
 ## 8. 应用启动图标（icon/ + android/res，v0.1.9）
 
