@@ -1,5 +1,6 @@
 #include "udpclient.h"
 
+#include <QCoreApplication>
 #include <QHostAddress>
 #include <QNetworkDatagram>
 #include <QtEndian>
@@ -173,7 +174,8 @@ void UdpClient::refresh()
 
 void UdpClient::setDeadzone(int mv)
 {
-    sendReq(1, F_DEADZONE, quint16(qBound(10, mv, 400)));
+    // 29—145 mV（= 1450 mV 正向跨度的 2%—10%），与固件 config.h DEADZONE_MIN_MV/MAX_MV 一致（固件 v0.9.56 起）
+    sendReq(1, F_DEADZONE, quint16(qBound(29, mv, 145)));
 }
 
 void UdpClient::setMode(int mode)
@@ -598,7 +600,9 @@ void UdpClient::startFirmwareUpgrade(const QString &fileName)
     multi->append(part);
 
     QNetworkRequest req(url);
-    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("DWGC_Mobile/0.1.8"));
+    // v0.1.9 口径：UA 版本取 applicationVersion()（main.cpp 设定，与 CMakeLists QT_ANDROID_VERSION_NAME 一致），不再写死
+    req.setHeader(QNetworkRequest::UserAgentHeader,
+                  QStringLiteral("DWGC_Mobile/%1").arg(QCoreApplication::applicationVersion()));
     req.setTransferTimeout(60000);
     QNetworkReply *reply = m_nam.post(req, multi);
     multi->setParent(reply);

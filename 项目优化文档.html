@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>DWGC 项目优化文档 · 代码质量 / 架构 / 开发测试验收流程</title>
+<style>
+  :root{
+    --ink:#1b1f24; --muted:#5b6572; --line:#d8dee7; --soft:#f5f7fa;
+    --p0:#c0392b; --p1:#b7791f; --p2:#2c6e9b; --ok:#2f7d4f;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0 auto; padding:32px 40px 64px; max-width:1080px;
+    color:var(--ink); background:#fff;
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+    font-size:14px; line-height:1.72;
+  }
+  h1{font-size:26px; line-height:1.35; margin:0 0 6px; letter-spacing:.2px}
+  .sub{color:var(--muted); font-size:13px; margin:0 0 22px}
+  h2{font-size:19px; margin:38px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--ink)}
+  h3{font-size:15px; margin:26px 0 8px}
+  p{margin:8px 0}
+  code,.mono{font-family:Consolas,"Cascadia Mono",Menlo,monospace; font-size:12.5px}
+  code{background:var(--soft); border:1px solid var(--line); border-radius:3px; padding:0 4px; white-space:nowrap}
+  .ref{font-family:Consolas,Menlo,monospace; font-size:12.5px; color:#0b5fa5; word-break:break-all}
+  table{border-collapse:collapse; width:100%; margin:12px 0 18px; font-size:13px}
+  th,td{border:1px solid var(--line); padding:6px 9px; vertical-align:top; text-align:left}
+  th{background:var(--soft); font-weight:600}
+  td.num{text-align:right; font-family:Consolas,Menlo,monospace; white-space:nowrap}
+  .tag{display:inline-block; font-size:11.5px; padding:1px 7px; border-radius:10px; border:1px solid; white-space:nowrap}
+  .t-fw{color:#7a3ea8; border-color:#c9aee0; background:#f7f1fc}
+  .t-host{color:#1b6b8a; border-color:#a9cbdb; background:#f0f8fb}
+  .t-app{color:#8a5a1b; border-color:#dcc09a; background:#fdf7ee}
+  .t-doc{color:#4a5560; border-color:#c2cad3; background:#f6f7f9}
+  .p0{color:var(--p0); border-color:#e0b4ad; background:#fdf2f0}
+  .p1{color:var(--p1); border-color:#e2cfa6; background:#fdf8ec}
+  .p2{color:var(--p2); border-color:#aecbdd; background:#f1f7fb}
+  .item{border:1px solid var(--line); border-left:4px solid var(--line); border-radius:6px; padding:12px 16px; margin:14px 0; page-break-inside:avoid; break-inside:avoid}
+  .item.p0i{border-left-color:var(--p0)} .item.p1i{border-left-color:var(--p1)} .item.p2i{border-left-color:var(--p2)}
+  .item h4{margin:0 0 8px; font-size:15px; line-height:1.5}
+  .item dl{margin:0; display:grid; grid-template-columns:76px 1fr; gap:2px 10px}
+  .item dt{color:var(--muted); font-size:12.5px; padding-top:2px}
+  .item dd{margin:0 0 4px}
+  .note{background:var(--soft); border:1px solid var(--line); border-left:3px solid #94a3b8; padding:10px 14px; margin:14px 0; font-size:13px}
+  .ok{color:var(--ok); font-weight:600}
+  ul,ol{margin:6px 0 6px; padding-left:22px}
+  li{margin:3px 0}
+  .kpi{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:16px 0 6px}
+  .kpi div{border:1px solid var(--line); border-radius:6px; padding:10px 12px; background:#fcfdfe}
+  .kpi b{display:block; font-size:20px; line-height:1.25; font-family:Consolas,Menlo,monospace}
+  .kpi span{font-size:11.5px; color:var(--muted)}
+  @page{size:A4; margin:16mm 14mm}
+  @media print{
+    body{padding:0; font-size:11.6pt; max-width:none}
+    h2{page-break-after:avoid} .item{page-break-inside:avoid}
+    table{font-size:10.4pt} .kpi{grid-template-columns:repeat(4,1fr)}
+    a{color:inherit; text-decoration:none}
+  }
+</style>
+</head>
+<body>
+
+<h1>DWGC 无线体感游戏摇杆系统 · 项目优化文档</h1>
+<p class="sub">
+基线：固件 v0.9.55（板上联网版）／上位机 v0.8.2／APK v0.1.9｜核对日期 2026-12-22｜
+范围：ESP32-S3 固件、Qt 上位机、Qt/QML 手机端、tools 脚本、docs 文档与验收台账、每日巡检机制<br>
+说明：本文件只提建议，<b>未改动工程内任何代码或文档</b>。全部结论均可按附录 A 的方法复算。
+</p>
+
+<div class="note">
+<b>怎么读这份文档。</b>先看 §1 的三个数字（它们决定了优化顺序），再看 §2 的 P0 六条（交付前就该做）。
+每条建议都写了「现状（可指认位置）→ 问题 → 影响 → 建议 → 代价」，代价只写<b>改动面／回归项／风险</b>，不写工时。
+§5 专门列了<b>不建议做</b>的事，避免为了"看起来工程化"去动不该动的地方。
+</div>
+
+<h2>1 先看三个数字：这个项目的真实形态</h2>
+
+<div class="kpi">
+  <div><b>40 / 6219</b><span>手写源码文件数 / git 受控文件总数</span></div>
+  <div><b>412 MiB</b><span>.git 体积（size-pack）</span></div>
+  <div><b>3793</b><span>主固件 .ino 单文件行数</span></div>
+  <div><b>791 KB</b><span>docs/ 下 18 份文档总量</span></div>
+</div>
+
+<table>
+<thead><tr><th>维度</th><th>实测现状</th><th>这意味着什么</th></tr></thead>
+<tbody>
+<tr><td>代码规模</td><td>固件 <span class="ref">DWGC_Joystick.ino</span> 3793 行 + <span class="ref">config.h</span> 297 行 + <span class="ref">joystick_core.c</span> 214 行；上位机 <span class="ref">main.cpp</span> 1862 行；手机端 <span class="ref">Main.qml</span> 1868 行 + <span class="ref">udpclient.cpp</span> 926 行</td><td>业务代码总量约 9000 行，其中 5 个文件各占 900—3800 行，<b>没有一个文件按职责拆分</b></td></tr>
+<tr><td>版本库</td><td>6219 个受控文件里：android 1722（其中 1652 是 build 产物）、T3_app 963（<b>与本项目无关的另一个工程</b>）、_audit 1002、_fmt 368、_build 304；跟踪 27 个 .apk</td><td>仓库 95% 是产物与旁路材料，主线代码定位成本高，备份/推送/巡检都被拖慢</td></tr>
+<tr><td>文档规模</td><td><span class="ref">docs/项目状态.md</span> 138 KB（37 条待办）、<span class="ref">docs/代码变更记录.md</span> 216 KB、<span class="ref">README.md</span> 45 KB、<span class="ref">docs/测试手册.md</span> 78 KB、<span class="ref">docs/验收规格台账.md</span> 56 KB</td><td>文档密度远高于代码密度，且三套编号体系（M／T／T##）并存，靠人工保持同步</td></tr>
+<tr><td>验收状态</td><td><b>26 达标 / 4 未达（M1 M12 M14 M23）/ 1 部分（M28）</b>，无"未测"项</td><td>指标维度已经收得住；真正未闭环的是 4 个交付动作（见 P0-5），不是指标</td></tr>
+</tbody>
+</table>
+
+<div class="note">
+<b>结论先说。</b>这个工程的<b>算法与测量纪律高于平均水平</b>——<span class="ref">joystick_core.c</span> 与 Arduino 解耦、台账每行可指到证据文件、测试手册有"不可引用数据黑名单"，这些都不需要改。
+真正该优化的是三类"重复劳动"：<b>①手工同步的数字（版本号、行数、三处同源）已经漂移；②仓库与巡检机制没跟上目录膨胀；③三端协议与关键流程缺少可一键复跑的回归。</b>
+这三类的共同点是：改动成本低、一旦交付现场翻车代价高。
+</div>
+
+<h2>2 P0 · 交付前该做的六件事</h2>
+
+<div class="item p0i">
+<h4>P0-1 版本号与规模数字没有单一来源，已经漂移三处 <span class="tag p0">P0</span> <span class="tag t-doc">文档</span> <span class="tag t-fw">固件</span> <span class="tag t-host">上位机</span> <span class="tag t-app">手机端</span></h4>
+<dl>
+<dt>现状</dt><dd>
+① <span class="ref">host/DWGC_Host/main.cpp:2</span> 头注释写「上位机 v0.6」，同文件 <span class="ref">main.cpp:448</span> 窗口标题写「v0.8.2」；
+② <span class="ref">android/DWGC_Mobile/udpclient.cpp:601</span> HTTP UA 写死 <code>DWGC_Mobile/0.1.8</code>，而包已到 v0.1.9（<span class="ref">README.md:191</span>）；
+③ <span class="ref">docs/代码变更记录.md:30-34</span> 写 <span class="ref">DWGC_Joystick.ino</span>「约 990 行」、<span class="ref">config.h</span>「约 135 行」，实际 3793 / 297 行（差 3.8 倍与 2.2 倍）；
+④ 固件横幅 <span class="ref">DWGC_Joystick.ino:3077</span> 把 <code>v0.9.55</code> 写成字面量，没用 <code>FW_VERSION</code>（<span class="ref">config.h:209</span>），README 12-14 那条"横幅仍未升版"就是这么来的。
+</dd>
+<dt>问题</dt><dd>可自动统计的事实（行数、版本串）被当成手写内容维护；同一条信息存在 2—6 份副本，没有一处是权威。</dd>
+<dt>影响</dt><dd>现场判断"板子里是哪一版""电脑上跑的是哪一版"依赖这些串；评委按文档核对代码时，行数差 3.8 倍比某项指标未达更伤可信度。</dd>
+<dt>建议</dt><dd>① 三处版本串改为单源：固件横幅与 OLED 打印改用 <code>FW_VERSION</code> 宏；上位机口径统一到 v0.8.2；App UA 改用 <code>QCoreApplication::applicationVersion()</code>。② 写一个 <span class="ref">tools/doc_check.py</span>：扫源码行数与 <code>FW_VERSION</code>，与 <span class="ref">docs/代码变更记录.md</span> §1.1 表格比对；顺带校验台账/工单引用到的 <span class="ref">_t/</span>、<span class="ref">docs/</span> 路径是否存在。③ 顺手修 <span class="ref">docs/项目状态.md:331</span> 与 <span class="ref">docs/收口工单.md:24</span> 都引用了「README §7 已知限制」，而 <span class="ref">README.md</span> 最后一节实际是 §8（没有 §7）。</dd>
+<dt>代价</dt><dd>改动面：3 个源码文件各 1—2 行 + 1 个新脚本；回归项：重烧一版确认横幅与 OLED 版本串正确；风险低。<b>收益最高的一条，因为它是"其他所有文档建议"的地基</b>。</dd>
+</dl>
+</div>
+
+<div class="item p0i">
+<h4>P0-2 仓库 95% 是构建产物，且混进了一个无关工程 <span class="tag p0">P0</span> <span class="tag t-doc">工程</span></h4>
+<dl>
+<dt>现状</dt><dd>
+<code>git ls-files</code> 统计：<span class="ref">android/</span> 1722 个文件（1652 个位于 <span class="ref">build-android/</span>、<span class="ref">build-desktop/</span> 下，含 gradle 锁文件、intermediates、.so）；<span class="ref">T3_app/</span> 963 个文件，而 <span class="ref">T3_app/App使用说明.md:1</span> 写明它是「OneNET 环境监控 App」，与摇杆项目无关；另有 <span class="ref">_audit/</span> 1002、<span class="ref">_fmt/</span> 368、<span class="ref">_build/</span> 304 个文件入库；跟踪 27 个 <code>.apk</code>。</dd>
+<dt>问题</dt><dd><span class="ref">.gitignore</span> 只排除了 <span class="ref">firmware/_build*</span> 与 <span class="ref">host/.../build/</span>，没有覆盖 Android/Qt-Android 的构建目录与 apk；<span class="ref">T3_app</span> 属于旁路工程却没有独立仓库。</dd>
+<dt>影响</dt><dd>clone/备份/推送/每日巡检都要过 6000+ 文件；<code>git diff</code> 与提交历史被产物淹没；评审查仓库时找不到 40 个源文件在哪。</dd>
+<dt>建议</dt><dd>① <span class="ref">.gitignore</span> 追加 <code>**/build-*/</code>、<code>*.apk</code>、<code>*/.gradle/</code>、<code>*_autogen/</code>、<code>_audit/</code>、<code>_fmt/</code>、<code>_build/</code>；② <code>git rm -r --cached T3_app</code> 并从工作区移出（属于另一个项目，另开仓库）；③ 已入库的历史大文件<b>不要重写历史</b>——只停止新增，历史提交本身就是过程证据。</dd>
+<dt>代价</dt><dd>改动面：1 个 .gitignore + 1 次 <code>git rm --cached</code>（不动工作区文件，不会丢东西）；回归项：clone 一次确认源文件仍在；风险低，但会产出一次大 diff 提交，建议单独提交并在信息里说明。</dd>
+</dl>
+</div>
+
+<div class="item p0i">
+<h4>P0-3 每日巡检的排除表落后于目录现状，会把缓存当"进展"自触发 <span class="tag p0">P0</span> <span class="tag t-doc">流程</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">_daily/daily_update.ps1:118-122</span> 的 <code>$ExcludeDirs</code> 只列了 <code>_backup/_download/_prestudy/_toolcheck/_tools/_work_taskbook/_release/.qoder/.workbuddy/已有资源/参考文献</code> 与两个 build 目录；<span class="ref">:123-141</span> 的 <code>$ExcludePatterns</code> 只排除 <code>firmware\_build*</code> 与八份文档本身。<b>没有</b> <code>_audit</code>、<code>_ota</code>、<code>_fmt</code>、<code>_build</code>、<code>android/build-*</code>、<code>T3_app/build-*</code>、<code>_ppt_work</code>。</dd>
+<dt>问题</dt><dd>判定"有进展"的唯一依据是"上次快照之后有非排除文件被改"。当前排除表是黑名单式，靠记得补；目录一膨胀就漏。</dd>
+<dt>影响</dt><dd>只要跑一次 App 构建、或往 <span class="ref">_ota/</span> 丢一个 bin，当晚就会被判"有进展"，进而触发八份文档更新与提交——这正是 <span class="ref">_daily/README.md:36</span> 明确要避免的自触发循环的变种。巡检结果失真后，"今天没进展"这个信号就不可信了。</dd>
+<dt>建议</dt><dd>把黑名单改成白名单：只有 <code>firmware/DWGC_Joystick</code>、<code>host/DWGC_Host</code>、<code>android/DWGC_Mobile</code>、<code>tools</code>、<code>docs</code>、<code>_t</code> 下的改动才算进展，其余默认不算（排除表仍需保留，用于白名单内部的细节过滤）。</dd>
+<dt>代价</dt><dd>改动面：巡检脚本 1 处规则 + 补 6 条排除；回归项：<code>daily_update.ps1 scan</code> 跑一次，构造"只改 _ota"的场景确认判 <code>NO_PROGRESS</code>；风险低。</dd>
+</dl>
+</div>
+
+<div class="item p0i">
+<h4>P0-4 死区这一个参数有两条写入路径，校验范围不一致 <span class="tag p0">P0</span> <span class="tag t-fw">固件</span> <span class="tag t-app">手机端</span></h4>
+<dl>
+<dt>现状</dt><dd>串口 <code>+</code>/<code>-</code>（<span class="ref">DWGC_Joystick.ino:3697-3708</span>）把死区钳在正向跨度的 3%—8%（约 44—116 mV）；而 UDP <code>0xA8</code> 写 field=1（<span class="ref">DWGC_Joystick.ino:1553-1561</span>）接受 <b>10—400 mV</b>；手机端 <code>setDeadzone</code>（<span class="ref">udpclient.cpp:174</span>）与上位机调参页（<span class="ref">main.cpp:1173</span>，界面钳 10—400）都走 0xA8。</dd>
+<dt>问题</dt><dd>同一物理参数，串口路径拒绝的值 UDP 路径接受；<code>400 mV</code> 相当于正向行程的 27%，远超台账 M6「2%—10% 可调、默认 5%」的口径。</dd>
+<dt>影响</dt><dd>演示时若从 App 把死区调到 300—400 mV，M6 与手感口径同时崩，而且该值会经 <code>saveParams()</code> 落 NVS、并回写当前档案槽（<span class="ref">:1559</span>），断电也不恢复；事后要再进 App 调回来。</dd>
+<dt>建议</dt><dd>在 <span class="ref">config.h</span> 定义 <code>DEADZONE_MIN_MV</code>/<code>DEADZONE_MAX_MV</code>（44/116，对应 3%—8%），由串口 <code>+/-</code>、<code>0xA8</code> 写、两端界面共用；<code>0xA8</code> 越界返回 <code>res=2</code> 而不是接受。</dd>
+<dt>代价</dt><dd>改动面：<span class="ref">config.h</span> 2 个宏 + 固件 2 处比较 + 两端界面各 1 处范围；回归项：串口 <code>+/-</code> 到边界、App 调参卡到边界、断电重启读回；风险低。</dd>
+</dl>
+</div>
+
+<div class="item p0i">
+<h4>P0-5 交付阻塞项不是指标，是四个未闭环动作；排期应按它们排，不该再追 M14 <span class="tag p0">P0</span> <span class="tag t-doc">流程</span></h4>
+<dl>
+<dt>现状</dt><dd>台账 §0 显示 4 项未达（<span class="ref">docs/验收规格台账.md:11-15</span>）：M1（抖动 ±0.8 ms 差 6—8 µs）、M12（max≤35 仅 1/3 轮）、M14（5 m 中位 20.92%）、M23（校准重复性）。而真正卡交付的是 <span class="ref">docs/项目状态.md:369-372</span> 的 #33—#36：#33 板上跑的是<b>联网版</b>（交付/演示要切纯 AP v0.9.55，且 <code>txp=80</code> 未回读）、#34 APK v0.1.9 <b>未真机安装</b>、#35 App 待机态 1 Hz 轮询 vs 1.2 s 看门狗余量约 200 ms、#36 上位机 v0.8.2 诊断页未在实机 UDP 验证。</dd>
+<dt>问题</dt><dd>待办表按"编号"而不是"是否阻塞交付"排列；4 项未达里 M14 已明确"不再夜测"（<span class="ref">README.md:199</span>、<span class="ref">项目状态.md:350</span>），另外三项是环境/量化收紧，短期不可能翻盘。</dd>
+<dt>影响</dt><dd>若按"指标优先"安排，时间会花在不可能翻盘的 M14 上，而把 4 个"一次现场验证即可闭环"的动作留到最后一天。其中 #33 不闭环，演示时设备是 APSTA，App 连接不稳的疑因就无法排除。</dd>
+<dt>建议</dt><dd>交付前按 <b>#33 → #34 → #36 → #35</b> 顺序执行，每项都有明确动作与判据（#33 本地 OTA/USB 烧纯 AP v0.9.55 + 串口 <code>w</code> 回读 <code>txp=80</code>；#34 装包走四页签与三项功能；#36 连 DWGC-AP 点「检测—校准—复测」并留截图；#35 在纯 AP 下复测待机翻转次数）。M14 只在报告里写两段证据，不再测。</dd>
+<dt>代价</dt><dd>不改代码；产出是 <span class="ref">docs/项目状态.md</span> §5 顶部加一张"交付阻塞项（按执行顺序）"小表 + 四项证据文件。</dd>
+</dl>
+</div>
+
+<div class="item p0i">
+<h4>P0-6 收口工单停在 12-13，之后的工作没有工单，且 T19 的描述与实现不符 <span class="tag p0">P0</span> <span class="tag t-doc">流程</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">docs/收口工单.md:1</span> 标题是「T01—T22，2026-12-13 → 12-26」，最后一个工单 <span class="ref">:102</span> 是 T22（报告回填）；<span class="ref">:91</span> 的 T19 写「手机发 0xA8（2 B）→ 固件回 0xA9（32 B：版本、死区、折线、5 通道中心与端点…）」，而实际实现是 8 B 定长、只含 6 个字段（<span class="ref">DWGC_Joystick.ino:1511-1602</span> 的 <code>handleParamReq</code>）。12-18 之后的映射/宏 <code>0xAD/0xAE</code>、纯 AP 本地 HTTP OTA、App 四页签改版、体感通道、云端 OTA 与回退，都没有工单行。</dd>
+<dt>问题</dt><dd>工单的规则是「一张工单只产出一个可指认的文件，没有产出文件的工单不算完成」——这条纪律很好，但只覆盖了前 60% 的工作；后 40% 的工作只散落在 <span class="ref">docs/项目状态.md</span> §5 的 37 条待办里，粒度与判据都不同源。</dd>
+<dt>影响</dt><dd>收口状态无法用一份文件回答"哪些做完了、证据在哪"；评委若按工单追，会看到一张 12-26 截止却停在 12-19 的排期表。</dd>
+<dt>建议</dt><dd>二选一，必须选一个：① 追加「第 2 波 T23—T40」覆盖 12-14 之后的工作；② 在工单顶部加一句"<b>12-14 起由 <span class="ref">docs/项目状态.md</span> §5 的 #0—#36 接管，本文件只保留 T01—T22 历史</b>"，并把 T19 的 32 B 描述改为与实现一致的 8 B。推荐②，因为 37 条待办已经是事实上的工单表。</dd>
+<dt>代价</dt><dd>纯编辑：1 处声明 + 1 处描述修正；风险无。</dd>
+</dl>
+</div>
+
+<h2>3 P1 · 答辩前值得做的事（质量与可复现）</h2>
+
+<div class="item p1i">
+<h4>P1-1 串口指令是一段 220 行的 if/else 链，同一动作还有另外两个入口 <span class="tag p1">P1</span> <span class="tag t-fw">固件</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">DWGC_Joystick.ino:3570-3792</span> 是 25 个分支的 <code>if/else if</code> 链（含 <code>#if ONENET_ENABLE</code> 嵌套与错层缩进，如 <span class="ref">:3716-3727</span>）；同一批动作另有 UDP <code>0xA8</code> field 10 入口（<span class="ref">:1583-1597</span>）与 App 校准引导按钮。</dd>
+<dt>问题</dt><dd>没有命令表、没有 <code>?</code> 帮助、未识别字符静默丢弃；分支顺序敏感（<code>c</code> 与 <code>z</code> 都调 <code>runCalibFromLatest()</code>，只是参数不同）；<code>E</code>/<code>F</code> 被 <code>#if</code> 拆到链中间，缩进已经错位。</dd>
+<dt>影响</dt><dd>这是全工程改动最频繁的一段（v0.9.39/40/48/50/51/54 都动过）。现场排障依赖记忆 <span class="ref">docs/串口指令手册.md</span> 的 28 条命令；新人改一条命令要先读懂 220 行。</dd>
+<dt>建议</dt><dd>抽成查表：<code>static const struct {char key; void (*fn)(); const char *help;} kCmds[]</code>，<code>loop()</code> 里只做"取字符 → 查表 → 调用"；补 <code>?</code> 打印全部命令（帮助文本直接复用现有注释首行）。<b>行为不变</b>，只搬位置。</dd>
+<dt>代价</dt><dd>改动面：1 个函数、约 200 行机械搬运 + 1 个表结构；回归项：<code>c</code>/<code>z</code>/<code>m</code>/<code>i</code>/<code>v</code>/<code>x</code>/<code>1..4</code>/<code>W</code>/<code>P</code> 各敲一次；风险中低（搬错一行就少一条命令，必须逐条回归）。</dd>
+</dl>
+</div>
+
+<div class="item p1i">
+<h4>P1-2 「算法层可在 PC 上单测」是文档卖点，但仓库里没有一个能一键跑、能回归的测试 <span class="tag p1">P1</span> <span class="tag t-fw">固件</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">README.md:76</span> 与 <span class="ref">docs/代码变更记录.md:36</span> 都把 <span class="ref">joystick_core.c</span> 不依赖 Arduino 当作"算法可被复核的前提"。实际存在的测试只有 <span class="ref">_audit/filter_test_v0949/test.c</span>（一次性脚本）与 <span class="ref">_audit/calc_gd_v0949.py</span>，没有测试目标、没有断言基线、没有 <code>tools/</code> 下的入口。</dd>
+<dt>问题</dt><dd>每次改滤波/死区/曲线/扳机，只能"改完上板测"，历史结论无法自动比对。v0.9.49 把单级 EMA 换成 3 点均值 + EMA，就是一次纯上板验证。</dd>
+<dt>影响</dt><dd>台账 M5/M6/M8/M9/M10 的"理论值"（Gd=6.41 ms、内圈斜率 0.50、外圈 1.21、扳机满偏 ±1000）目前只能靠人算；答辩若被追问"你怎么保证改了参数曲线还对"，没有当场可跑的东西。</dd>
+<dt>建议</dt><dd>新增 <span class="ref">firmware/test/test_core.c</span> + <span class="ref">tools/run_core_tests.ps1</span>（用任意 gcc/cl 即可，无需 Arduino），断言覆盖：<code>js_alpha_from_tau(3.3,200)≈0.7802</code>、<code>js_group_delay_ms+js_ma_group_delay_ms≈6.41</code>、圆死区边界（<code>dz-1</code> 出 0、<code>dz+1</code> 出非零且方向不变）、两段折线在 <code>t=knee</code> 处等于 <code>low_gain</code>、<code>t=1</code> 处等于 1、扳机双侧跨度与死区扣除后满偏精确 ±1000、符号掩码 <code>0x05</code> 只翻 X。</dd>
+<dt>代价</dt><dd>改动面：2 个新文件（约 130 行断言，全部为新增，不动产品代码）；回归项：脚本跑通并与台账数字对齐；风险低。<b>这是唯一能让"可复核"变成可执行的一条</b>。</dd>
+</dl>
+</div>
+
+<div class="item p1i">
+<h4>P1-3 上位机诊断页的「输出–原始值」配对没有时序校验，动态推杆必然误报非线性 <span class="tag p1">P1</span> <span class="tag t-host">上位机</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">main.cpp:871-879</span> 诊断页停留时每 300 ms 轮询 <code>0xA8</code> field 11—15；<span class="ref">main.cpp:1192-1199</span> 把本次 raw 与 <code>lastSample</code>（最近一帧输出）直接配对压入 <code>linPairs</code>，<b>既不校验两者的时间差，也不校验期间输出是否变化</b>；判定阈值 <span class="ref">main.cpp:1416-1434</span> 为残差 RMS &gt; 3% FS（≈60 码）。</dd>
+<dt>问题</dt><dd>采样 200 Hz、上报 100 Hz，<code>lastSample</code> 与"请求时刻的 raw"天然相差 0—10 ms；推杆时这段间隔内轴值可变化数百码，远超 60 码阈值，于是"输出 vs 原始"根本不在同一点上。</dd>
+<dt>影响</dt><dd><span class="ref">docs/项目状态.md:372</span> 已注明"field 11–15 连续轮询/非线性样本未在实机 UDP 验证"（#36）。按当前实现，实机一推杆就会判"非线性"，这条自动判定在真实使用中大概率给假阳性，反而削弱诊断页的可信度。</dd>
+<dt>建议</dt><dd>配对前加两道门：① <code>lastSample</code> 的时间戳与本次应答间隔 &lt; 15 ms；② 缓冲区最近 3 帧输出无变化（静止）。不满足的点直接丢弃而不是入样；界面文案明确写"请在静止或慢速推杆时采集"。</dd>
+<dt>代价</dt><dd>改动面：<span class="ref">main.cpp</span> 1 处配对逻辑 + 1 处提示文案；回归项：实机连 DWGC-AP 做一次「检测—校准—复测」，分别验证静止与快速推杆下的判定差异；风险中（阈值需现场调）。</dd>
+</dl>
+</div>
+
+<div class="item p1i">
+<h4>P1-4 <code>loop()</code> 没有节流，每一轮都调一次 <code>WiFi.softAPgetStationNum()</code> <span class="tag p1">P1</span> <span class="tag t-fw">固件</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">DWGC_Joystick.ino:3098</span> 起 <code>loop()</code> 自由运转、末尾无任何延时；<span class="ref">:3104</span> 每轮调 <code>WiFi.softAPgetStationNum()</code>，<span class="ref">:3107</span> 每轮 <code>apOtaLoop()</code>，<span class="ref">:3111</span> 每轮 <code>vibeUpdate()</code>，另有多处 <code>millis()</code>。</dd>
+<dt>问题</dt><dd>主循环会以数 kHz 的频率空转（这是 Arduino 默认行为），把 WiFi 驱动查询与 printf 判据都放在最高频路径上；而采样在 <code>esp_timer</code> 任务里，本来与 <code>loop()</code> 争同一颗核。</dd>
+<dt>影响</dt><dd>与已知的 <code>cost=892 µs</code>、Wi-Fi 任务抢占共同构成 M1 抖动（最差一屏 −808/+806 µs）；<code>endPacket</code> 阻塞时主循环越忙，积压越难消化。</dd>
+<dt>建议</dt><dd><code>loop()</code> 末尾加 1 tick 让出（<code>vTaskDelay(1)</code>，约 1 ms），或把 <code>staNum</code> 缓存 50 ms（<code>LINK_CHK_MS</code> 本来就是这个量级）。</dd>
+<dt>代价</dt><dd>改动面：2—4 行；回归项：<b>必须重跑</b> M1 一屏、M2 帧率、M18 心跳各一轮（发送相位会变）；风险中低（相位补偿逻辑在 <span class="ref">:3157-3158</span>，已考虑迟到，但改周期上限需实测确认）。</dd>
+</dl>
+</div>
+
+<div class="item p1i">
+<h4>P1-5 已知的「射频卡死 / endPacket 阻塞」只有统计没有兜底，也没有任务看门狗 <span class="tag p1">P1</span> <span class="tag t-fw">固件</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">DWGC_Joystick.ino:3185-3208</span> 用 <code>g_txStall/g_txStallMaxUs</code> 记录 <code>endPacket</code> 超过 20 ms 的次数，只在 <code># hz</code> 行打印；<span class="ref">:3353-3377</span> 的链路判定只做"判断线 → 轴值回中"，不做任何恢复动作。工程里没有 <code>esp_task_wdt</code>。</dd>
+<dt>问题</dt><dd>项目自己记录过一种失效模式：AP 从扫描列表消失、<b>只有 EN 硬复位能救</b>（<span class="ref">README.md:199</span>、<span class="ref">docs/项目状态.md:350</span>）。当前代码对它的反应是"继续发、继续统计"。</dd>
+<dt>影响</dt><dd>演示现场若复现，只能人工拔电；而这类故障恰恰在最不适合拔电的场合出现。</dd>
+<dt>建议</dt><dd>加一层轻量自愈：在每秒统计里判 <code>stall</code> 连续 ≥3 次，或 <code>staNum&gt;0 且 tx==0 持续 2 s</code>，则执行 <code>udp.stop(); udp.begin(UDP_PORT);</code> 并打印一行 <code># net: udp reopened</code>；更重的一级（<code>WiFi.softAP()</code> 重开）沿用已有串口 <code>w</code> 的实现。是否挂 <code>esp_task_wdt</code> 建议先不做——它在 <code>loop()</code> 里喂狗容易掩盖真问题，只保留上面这条可观测的恢复路径。</dd>
+<dt>代价</dt><dd>改动面：约 20 行 + 1 个计数器；回归项：人为构造（关热点/开飞行模式/拔天线）验证只在真卡死时触发、正常丢包不误触；风险中（可能掩盖根因，必须配日志）。</dd>
+</dl>
+</div>
+
+<div class="item p1i">
+<h4>P1-6 手机端 OTA 把 1.1 MB 固件整体读进内存，再复制一份给 multipart <span class="tag p1">P1</span> <span class="tag t-app">手机端</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">udpclient.cpp:568</span> <code>const QByteArray data = f.readAll();</code>，<span class="ref">:597</span> <code>part.setBody(data)</code> 再复制一份，随后 <span class="ref">:603</span> 交给 <code>QNetworkAccessManager</code>。</dd>
+<dt>问题</dt><dd>v0.9.55 纯 AP 包 1,082,992 B，峰值同时持有 ≈2—3 份（QByteArray + multipart body + 网络缓冲）。没有分片、没有流式上传。</dd>
+<dt>影响</dt><dd>12-20 真机已通过，但换低端机、或 App 在后台被限频时存在 OOM/卡顿风险；这也是任务书三项功能里唯一"只在一台手机上验证过"的一项。</dd>
+<dt>建议</dt><dd>改成流式：<code>QFile *f = new QFile(path); part.setBodyDevice(f);</code>（Qt 支持从 QIODevice 读 body），CRC32 预扫时用同一个文件顺序读一遍算完再回卷。</dd>
+<dt>代价</dt><dd>改动面：<span class="ref">udpclient.cpp</span> 1 个函数、约 20 行；回归项：真机再走一次 OTA（升/降各一次），并对比上传进度回调是否仍单调；风险低中。</dd>
+</dl>
+</div>
+
+<div class="item p1i">
+<h4>P1-7 <code>FILTER_MA_WIN</code> 是个「假参数」：宏存在，但窗口长度硬编码在算法层 <span class="tag p1">P1</span> <span class="tag t-fw">固件</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">config.h:69</span> 定义 <code>#define FILTER_MA_WIN 3</code>，但 <span class="ref">joystick_core.c:47</span> 用 <code>% 3u</code>、<span class="ref">:50</span> 固定求 3 个元素之和，<span class="ref">joystick_core.h:67</span> 是 <code>float ma[6][3]</code>。该宏在固件里<b>只出现一次</b>——横幅打印（<span class="ref">DWGC_Joystick.ino:3078</span>）。</dd>
+<dt>问题</dt><dd>改宏不会改滤波行为，编译通过、横幅显示新窗口、实际还是 3 点。这是"配置项与实际行为不一致"，比没这个宏更危险。</dd>
+<dt>影响</dt><dd>台账 M8 的 6.41 ms 是按 3 点算的；若有人相信宏可调并改成 5，Gd 会变成 11 ms 却仍打印 6.41，指标与实现脱钩。</dd>
+<dt>建议</dt><dd>二选一：① 删掉宏，注释写"MA 窗口固定 3 点（因果均值，群延迟 5 ms）"；② 把窗口作为参数传入 <code>js_filter_update()</code> 并让结构体按最大窗口开。<b>推荐①</b>——当前没有任何场景需要改窗口，删掉最省事且不引入运行时开销。</dd>
+<dt>代价</dt><dd>改动面：<span class="ref">config.h</span> 1 行 + 横幅 <code>MA=%d</code> 改常量；回归项：无（不动算法）；风险无。</dd>
+</dl>
+</div>
+
+<div class="item p1i">
+<h4>P1-8 NVS 写盘发生在 <code>loop()</code> 上下文，一次 15—26 ms 全阻塞 <span class="tag p1">P1</span> <span class="tag t-fw">固件</span></h4>
+<dl>
+<dt>现状</dt><dd><code>saveParams()</code>（<span class="ref">DWGC_Joystick.ino:931-976</span>）在串口 <code>+/-</code>（<span class="ref">:3708</span>）、<code>m</code>（<span class="ref">:3595</span>）、<code>0xA8</code> 写死区/模式（<span class="ref">:1558</span>/<span class="ref">:1568</span>）里同步调用；台账 M21 实测写盘 <b>15.0 / 26.4 ms</b>。</dd>
+<dt>问题</dt><dd>每次按一下 <code>+</code> 就写一次 flash；写盘期间 <code>loop()</code> 被占住，UDP 发送与 ack 判定都推迟，最长可超过 <code>ACK_TIMEOUT_MS=200</code> 的 1/8。</dd>
+<dt>影响</dt><dd>现场连续调死区时，可能出现"调参数的时候链路变黄/闪一下断"，被误判成 Wi-Fi 问题（这类误判在这个项目里已经发生过多次）。</dd>
+<dt>建议</dt><dd>改成"脏标记 + 去抖落盘"：置 <code>g_cfgDirty</code>，在 <code>loop()</code> 里距最后一次改动 ≥500 ms 且链路空闲时写一次；<code>1..4</code> 切档案、<code>W</code> 存盘仍需立即写（用户明确动作）。</dd>
+<dt>代价</dt><dd>改动面：<span class="ref">saveParams()</span> 调用点 4 处改为标记 + 1 个 200 ms 定时检查；回归项：M21（写盘耗时、22 次上下电零丢失）需重跑；风险中（漏写会导致参数丢失，必须保留"退出前强制写"路径）。</dd>
+</dl>
+</div>
+
+<div class="item p1i">
+<h4>P1-9 验收台账是一张 56 KB 的表格，单元格里塞整段话，既不能打印也不能 diff <span class="tag p1">P1</span> <span class="tag t-doc">文档</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">docs/验收规格台账.md:51-93</span> 的逐项表有 6 列，其中「实测」列单格 300—800 字（例：M10 行含两轮数据、拟合式、三点注、串口速率根因）；12-13 旧口径与 12-17 新口径混在同一格，靠加粗与括注区分。</dd>
+<dt>问题</dt><dd>A4 横向会截断；git diff 里改一个数字就是整段重排；报告取数要在长句里找数字；旧口径与新口径没有结构隔离。</dd>
+<dt>影响</dt><dd>台账是"报告取数以此为准"的唯一来源（<span class="ref">README.md:63</span>），但现在它同时承担了台账、分析报告、历史存档三种角色。</dd>
+<dt>建议</dt><dd>拆列：「实测值」只放一行数字（<code>P50 2.09 / P95 5.48 / max 42.09 ms</code>），「口径与备注」移到每项下方的折叠块或本文档 §2 之外的附录；已有 §2「口径漂移/历史口径」表，把旧固件数据统一下沉到那里。</dd>
+<dt>代价</dt><dd>纯编辑，改动面：31 行 × 2 列重构；回归项：<b>改完必须逐行核对数字未变</b>（建议先复制一份到 <span class="ref">_audit/</span> 比对）；风险中（抄错一个数字会污染报告）。</dd>
+</dl>
+</div>
+
+<div class="item p1i">
+<h4>P1-10 三套编号体系并存且互不映射，「T11」在两份文件里是两件事 <span class="tag p1">P1</span> <span class="tag t-doc">流程</span></h4>
+<dl>
+<dt>现状</dt><dd>指标用 M1—M33（<span class="ref">docs/验收规格台账.md</span>）；工单用 T01—T22（<span class="ref">docs/收口工单.md</span>）；测试手册用 T0—T12（<span class="ref">docs/测试手册.md:157</span> 起）。工单 T11 是「M7 静置抖动」，测试手册 T11 是「M32 手机端」。</dd>
+<dt>问题</dt><dd>三套编号各自线性增长，没有一张映射表；新工作还继续在两个 T 系列里各起一个号。</dd>
+<dt>影响</dt><dd>交接或答辩时说"T11 做完了"没人知道指哪件；查一条指标的执行记录要在三份文件里对号。</dd>
+<dt>建议</dt><dd>M 号作为唯一主键；工单加一列「对应指标」，测试手册标题改成 <code>T1 · M14 5 m 丢包</code> 的形式；<b>不再新起编号</b>，新增工作直接挂 M 号 + 日期。</dd>
+<dt>代价</dt><dd>纯编辑：2 份文件的表头与标题；风险无（不改任何结论）。</dd>
+</dl>
+</div>
+
+<div class="item p1i">
+<h4>P1-11 上位机 UDP 监听失败不提示，目标 IP 与端口全是硬编码 <span class="tag p1">P1</span> <span class="tag t-host">上位机</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">main.cpp:519</span> <code>sock.bind(QHostAddress::AnyIPv4, 4210);</code> 返回值被丢弃；<span class="ref">:1148</span>（参数请求）、<span class="ref">:1597</span>（hello）目标地址写死 <code>192.168.4.1</code>；<span class="ref">:1509</span> 周期提示文案也写死。</dd>
+<dt>问题</dt><dd>端口被占用（上一次 exe 没退出、或 <span class="ref">tools/udp_recv.py</span> 在跑）时，界面仍然显示"等待数据…"，与"设备没连上"无法区分；AP 网段变了则彻底不可用。</dd>
+<dt>影响</dt><dd>这是最常见的"开了但没画面"，历史上 12-20 的"电脑不在 192.168.4.2 收不到数据"就是同一类问题的另一形态（靠 v0.8.1 的 hello 兜住）。</dd>
+<dt>建议</dt><dd>① <code>bind()</code> 失败时在 <code>linkLabel</code> 直接红字提示"端口 4210 被占用"；② 把目标 IP 提成一个可编辑输入框（默认 192.168.4.1），供切换网段用。</dd>
+<dt>代价</dt><dd>改动面：<span class="ref">main.cpp</span> 约 15 行 + 1 个控件；回归项：占用端口启动一次、改 IP 后握手一次；风险低。</dd>
+</dl>
+</div>
+
+<h2>4 P2 · 结项后再做（成本高于收益，或只在继续迭代时值得）</h2>
+
+<div class="item p2i">
+<h4>P2-1 <span class="ref">DWGC_Joystick.ino</span> 头部有 393 行版本变更史 <span class="tag p2">P2</span> <span class="tag t-fw">固件</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">DWGC_Joystick.ino:1-393</span> 是逐版改动说明（v0.9.55 一直写到 v0.6），正文从 <span class="ref">:395</span> 才开始。</dd>
+<dt>问题</dt><dd>同一份内容在 <span class="ref">docs/代码变更记录.md</span> §3 与 <code>git log</code> 里各有一份，三处维护。</dd>
+<dt>影响</dt><dd>打开源码第一屏是 393 行历史；任何改动都要在 4000 行里定位。</dd>
+<dt>建议</dt><dd>裁到"当前版本 + 最近 3 版"，其余写一行指向 <span class="ref">docs/代码变更记录.md</span> §3。<b>不要拆文件</b>（见 §5）。</dd>
+<dt>代价</dt><dd>纯删注释，信息不丢（md 与 git 都有）；风险无。</dd>
+</dl>
+</div>
+
+<div class="item p2i">
+<h4>P2-2 「采样→上报」跳过的帧没有计数，<code>drop=0</code> 不能证明没丢样本 <span class="tag p2">P2</span> <span class="tag t-fw">固件</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">DWGC_Joystick.ino:3144-3148</span> 发送时只取最新一帧并把 <code>g_rd</code> 直接追到 <code>g_wr</code>，中间帧被跳过；<code>g_drop</code> 只在环形缓冲写满时才加（<span class="ref">:704</span>）。</dd>
+<dt>问题</dt><dd>主循环慢一拍就静默丢若干采样帧，但 <code># hz</code> 行的 <code>drop=</code> 仍是 0。</dd>
+<dt>影响</dt><dd>台账 M2/M7 用 seq 连续性判的是<b>网络侧</b>丢包；"采样被跳过"这个维度没有指标，出现时会被当成正常。</dd>
+<dt>建议</dt><dd>增加 <code>g_skip</code>：<code>g_rd = wr</code> 时累加 <code>wr - rd - 1</code>，打进 <code># hz</code> 行（<span class="ref">:3536</span>）。</dd>
+<dt>代价</dt><dd>改动面：2 行 + 1 个 printf 字段；回归项：跑一屏确认常态为 0；风险无。</dd>
+</dl>
+</div>
+
+<div class="item p2i">
+<h4>P2-3 16 B 报文与各 magic 的字段偏移在四个地方各自定义 <span class="tag p2">P2</span> <span class="tag t-fw">固件</span> <span class="tag t-host">上位机</span> <span class="tag t-app">手机端</span></h4>
+<dl>
+<dt>现状</dt><dd>固件 <code>Packet</code>/<code>Heartbeat</code>（<span class="ref">DWGC_Joystick.ino:426-437</span>、<span class="ref">:736-749</span>）；上位机 struct + <code>static_assert(sizeof==16)</code>（<span class="ref">main.cpp:88-120</span>）；手机端按字节偏移手解析、<b>无长度断言</b>（<span class="ref">udpclient.cpp:868-875</span> 用 <code>p+4</code>…<code>p+12</code>）；<span class="ref">tools/udp_recv.py:35-39</span> 用 <code>struct</code> 格式串 + assert。</dd>
+<dt>问题</dt><dd>只有上位机与 Python 侧有断言；手机端偏移错了只会显示乱数。0xA8/0xAB/0xAD 的字段含义也各端硬编码。</dd>
+<dt>影响</dt><dd>12-01 已经因为 12 B→16 B 同时改四处（<span class="ref">docs/项目状态.md:380</span>）；再改一次协议仍有漏端风险。</dd>
+<dt>建议</dt><dd>结项前不动结构；低成本补丁是给手机端加 <code>static_assert</code>/<code>Q_ASSERT</code>（16 B 与 8 B 两处），并在 <span class="ref">docs/接线表.md</span> 旁新增一页 <span class="ref">docs/protocol.md</span> 作为唯一字段表。</dd>
+<dt>代价</dt><dd>改动面：手机端 2 处断言 + 1 份新文档；风险无。真正"共享头文件"的方案不建议现在做（会牵动三端构建）。</dd>
+</dl>
+</div>
+
+<div class="item p2i">
+<h4>P2-4 上位机把统计窗口与阈值写成字面量 <span class="tag p2">P2</span> <span class="tag t-host">上位机</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">main.cpp:1197-1198</span>（800 / 200 点上限）、<span class="ref">:871</span>（300 ms 轮询）、<span class="ref">:1474-1477</span>（诊断缓冲清空）、"最近 600 帧"（文档多次引用但代码里只有字面量）。</dd>
+<dt>问题</dt><dd>阈值无名字、无出处，文档引用"600 帧"在代码里搜不到。</dd>
+<dt>影响</dt><dd>报告写"最近 600 帧统计"时无法指认；调窗口要改散落的数字。</dd>
+<dt>建议</dt><dd>文件顶部集中一组 <code>constexpr int kDiagWindow=600; kLinMax=800; kRawPollMs=300;</code>，注释写明对应台账哪一项。</dd>
+<dt>代价</dt><dd>改动面：约 10 处替换；风险无。</dd>
+</dl>
+</div>
+
+<div class="item p2i">
+<h4>P2-5 手机端 1868 行单文件、零组件化 <span class="tag p2">P2</span> <span class="tag t-app">手机端</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">Main.qml:8-1868</span> 一个 <code>ApplicationWindow</code> 内联四页签（监控/调参/工具/日志）、顶栏胶囊、卡片、触控区；样式全部内联重复。</dd>
+<dt>问题</dt><dd>v0.1.9 刚做过一次整体改版（<span class="ref">README.md:191</span>），后续再调配色/间距要全局搜索；也无法做截图级回归。</dd>
+<dt>影响</dt><dd>改版成本随文件增长；每次改都要在模拟器里目视全部四页。</dd>
+<dt>建议</dt><dd>只抽三个组件：<code>StatusChip.qml</code>、<code>Card.qml</code>、<code>ValueRow.qml</code>（约 150 行），其余保持内联。</dd>
+<dt>代价</dt><dd>改动面：3 个新文件 + 约 40 处引用替换；回归项：模拟器四页截图逐一对比；风险中（QML 重构容易引入布局回归）。</dd>
+</dl>
+</div>
+
+<div class="item p2i">
+<h4>P2-6 上位机没有自检模式，唯一的可重复路径是 CSV 回放 <span class="tag p2">P2</span> <span class="tag t-host">上位机</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">main.cpp:574-575</span> 留了 <code>setSourceForTest</code>/<code>setTabForTest</code> 两个钩子，但仓库里没有任何代码调用它们；验证记录全是截图（<span class="ref">README.md:190</span>）。</dd>
+<dt>问题</dt><dd>改了 UI 或统计逻辑后，只能人工点三个页签确认，无法自动化。</dd>
+<dt>影响</dt><dd>回归成本高，导致"小改动不敢改"。</dd>
+<dt>建议</dt><dd>加 <code>--selftest</code>：切到演示模式跑 3 s，断言丢包 0、五轴非零、重绘率 &gt;50 Hz，输出一行 <code>SELFTEST OK</code> 后退出。</dd>
+<dt>代价</dt><dd>改动面：<span class="ref">main.cpp</span> 参数解析 + 1 个断言块（约 40 行）；风险低。</dd>
+</dl>
+</div>
+
+<div class="item p2i">
+<h4>P2-7 手机端三项功能的回归依赖人工，PC 模拟设备脚本没有沉淀 <span class="tag p2">P2</span> <span class="tag t-app">手机端</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">README.md:153</span> 记录 12-18 用「PC 模拟设备」验证四套档案备份/恢复、校准命令、HTTP OTA，日志在 <span class="ref">_audit/test_app_v017/test.log</span>；该模拟设备脚本没有进 <span class="ref">tools/</span>，没有参数化。</dd>
+<dt>问题</dt><dd>同样的联调下次要重搭；而它是唯一能在无硬件时验证 0xA8/0xAB/0xAD + <code>/api/ota</code> 的手段。</dd>
+<dt>影响</dt><dd>每次改协议或改 App 都要借真机；真机只有一台。</dd>
+<dt>建议</dt><dd>把那份模拟设备整理成 <span class="ref">android/test/mock_device.py</span>（UDP 4210 + HTTP :80，参数化 p1—p4 与固件文件），桌面版 UdpClient 连 127.0.0.1 即可跑。</dd>
+<dt>代价</dt><dd>脚本已存在，主要是参数化与写一份 10 行用法；风险无。</dd>
+</dl>
+</div>
+
+<div class="item p2i">
+<h4>P2-8 README 同时当门面、实测流水与收尾记录，§6 单条最长约 2000 字 <span class="tag p2">P2</span> <span class="tag t-doc">文档</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">README.md:123-193</span> 的 §6 实测表按版本逐行追加，12-21 那条 v0.9.54/v0.9.55 记录约 2000 字；<span class="ref">:195-229</span> 的 §6b「收尾记录」与 §6 内容重叠。</dd>
+<dt>问题</dt><dd>README 承担三种角色，与 <span class="ref">docs/项目状态.md</span> §1、<span class="ref">docs/代码变更记录.md</span> §3 三处重复维护。</dd>
+<dt>影响</dt><dd>首次阅读者看不到结构，只看到版本史；三处同步是 P0-1 漂移的根源之一。</dd>
+<dt>建议</dt><dd>§6 只留"当前口径结论表"（26/4/1 与关键数字），逐版流水交给 <span class="ref">docs/代码变更记录.md</span> §3；§6b 并入 <span class="ref">docs/项目状态.md</span> §6。</dd>
+<dt>代价</dt><dd>纯编辑，但会删掉 README 里已有的历史细节，需确认这些内容在别处都有（大部分有）；风险中（漏迁即丢证据）。</dd>
+</dl>
+</div>
+
+<div class="item p2i">
+<h4>P2-9 上位机 1862 行单文件、<code>HostWindow</code> 约 1400 行 <span class="tag p2">P2</span> <span class="tag t-host">上位机</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">main.cpp:445-1830</span> 一个类里同时有 UI 构建、UDP 协议、统计、诊断回归、CSV 回放、宏引擎、配置持久化。</dd>
+<dt>问题</dt><dd>改动要滚动上千行；M20 的重绘统计与 UI 刷新耦合在同一个类里，性能问题难分离。</dd>
+<dt>影响</dt><dd>若还要继续加功能，成本递增。</dd>
+<dt>建议</dt><dd><b>不重写</b>。若确定要继续迭代，先只拆 <code>Protocol</code>（packet/param/keymap 编解码）与 <code>Stats</code>（丢包/抖动/分位）两个 .h/.cpp，UI 保留。</dd>
+<dt>代价</dt><dd>改动面：移动约 300 行 + CMakeLists 增源文件；回归项：全功能手点一遍；风险中。</dd>
+</dl>
+</div>
+
+<div class="item p2i">
+<h4>P2-10 <code>esp_timer_create/start</code> 与 <code>udp.begin</code> 的返回值未检查 <span class="tag p2">P2</span> <span class="tag t-fw">固件</span></h4>
+<dl>
+<dt>现状</dt><dd><span class="ref">DWGC_Joystick.ino:3014-3016</span> 建定时器与启动周期都不判返回值；<span class="ref">:3053</span> <code>udp.begin(UDP_PORT)</code> 亦未判。</dd>
+<dt>问题</dt><dd>失败时静默：没有定时器就没有采样，但串口只会显示 <code>hz=0</code>，不指向病因。</dd>
+<dt>影响</dt><dd>概率低，但排障代价高。这个项目恰恰吃过两次"假阳性"（<span class="ref">:314</span> 处 softAPIP 判 AP 成败、<span class="ref">:3157</span> 的 95 fps 误判），教训是一致的。</dd>
+<dt>建议</dt><dd>检查返回值并打印 <code># timer: create=%d start=%d</code>；失败时点红灯。</dd>
+<dt>代价</dt><dd>改动面：6 行；风险无。</dd>
+</dl>
+</div>
+
+<h2>5 不建议做的事</h2>
+<table>
+<thead><tr><th>想法</th><th>为什么不建议</th></tr></thead>
+<tbody>
+<tr><td>把 <span class="ref">.ino</span> 拆成 protocol/oled/ota/mqtt 多文件工程</td><td>Flash 已到 82%（纯 AP）/90%（联网版），槽余量 135 KB；Arduino 的 <code>.ino</code> 多文件与 <code>#if ONENET_ENABLE</code> 交织，拆分等于重做构建验证；收益是"好看"，风险是交付前引入回归。<b>只裁头部注释，不拆文件。</b></td></tr>
+<tr><td>为提高 M14 再夜测，或再关 11n 做 A/B</td><td>17 轮实测已定性为同频干扰 + 偶发射频卡死（<span class="ref">docs/项目状态.md:350</span>），关 11n 的 A/B 已做完并否决。再测只会消耗交付时间。</td></tr>
+<tr><td>引入云端 CI（GitHub Actions 自动编译固件）</td><td>仓库 412 MiB、构建依赖本机 arduino-cli 缓存与 <code>cmd.exe</code>（<span class="ref">README.md:89</span>），云端 runner 装不起；本地脚本足够。</td></tr>
+<tr><td>把 8 份 md 文档再同步一遍成 docx</td><td>已经有 <span class="ref">项目数据记录与理论对照.docx</span> 等双轨文档，再加一层只会放大 P0-1 的漂移。要减不要加。</td></tr>
+<tr><td>给 <code>joystick_core</code> 上单元测试框架（Unity/CMock）</td><td>纯 C、214 行、无依赖；一个 <code>assert</code> 主函数就够（见 P1-2）。上框架会引入构建复杂度，收益为零。</td></tr>
+</tbody>
+</table>
+
+<h2>6 落地顺序（与当前进度对齐）</h2>
+<table>
+<thead><tr><th>阶段</th><th>做什么</th><th>为什么是现在</th><th>判断完成的标准</th></tr></thead>
+<tbody>
+<tr><td>交付前<br>（必须先做）</td><td>P0-5 → P0-1 → P0-4 → P0-2 → P0-3 → P0-6</td><td>P0-5 决定其它事有没有时间做；P0-1/4 直接影响现场口径；P0-2/3 影响仓库与巡检能否继续用</td><td>板上纯 AP v0.9.55 且 <code>txp=80</code>；APK v0.1.9 真机四页签通过；文档自检脚本 0 差异；仓库 &lt; 1500 个受控文件</td></tr>
+<tr><td>答辩前<br>（有余力就做）</td><td>P1-2 → P1-3 → P1-10 → P1-7 → P1-11 → P1-1 → P1-9</td><td>P1-2 让"可复核"能当场演示；P1-3 是唯一会在实机给假阳性的判定；P1-10 决定评委能否对上号</td><td><code>run_core_tests.ps1</code> 全绿；实机诊断页静止不误报；工单/手册能按 M 号检索</td></tr>
+<tr><td>交付后<br>（择机）</td><td>P1-4 / P1-5 / P1-6 / P1-8 与全部 P2</td><td>这些要么需要重跑指标（P1-4 会动发送相位），要么只在继续迭代时才有价值</td><td>按条验收，不设总目标</td></tr>
+</tbody>
+</table>
+
+<h2>附录 A 核对方法（所有数字可复算）</h2>
+<table>
+<thead><tr><th>指标</th><th>取法</th></tr></thead>
+<tbody>
+<tr><td>源码行数 3793 / 297 / 214 / 1862 / 1868 / 926</td><td><code>Get-Content -LiteralPath &lt;file&gt; | Measure-Object</code>（注意：<code>-Line</code> 参数在末行无换行时会少算，需用 <code>(Get-Content x).Count</code>）</td></tr>
+<tr><td>git 受控文件 6219、按目录分布</td><td><code>git ls-files | %{ ($_ -split '/')[0] } | Group-Object</code></td></tr>
+<tr><td>仓库 412 MiB</td><td><code>git count-objects -vH</code> → <code>size-pack</code></td></tr>
+<tr><td>docs 总量 791 KB</td><td><code>Get-ChildItem docs -File | Measure-Object Length -Sum</code></td></tr>
+<tr><td>26 达标 / 4 未达 / 1 部分</td><td><span class="ref">docs/验收规格台账.md:9-15</span></td></tr>
+<tr><td>未闭环交付项 #33—#36</td><td><span class="ref">docs/项目状态.md:369-372</span></td></tr>
+<tr><td>写盘 15.0 / 26.4 ms</td><td><span class="ref">docs/验收规格台账.md:84</span>（M21 行）</td></tr>
+</tbody>
+</table>
+
+<p class="sub" style="margin-top:28px">
+本文件是一次性评审交付物，不进入 <span class="ref">docs/</span> 的八份同步文档清单，也不需要每日巡检维护。<br>
+文档内所有行号以 2026-12-22 工作区状态为准；若后续改动源码，行号会偏移，按函数名检索更稳。
+</p>
+
+</body>
+</html>

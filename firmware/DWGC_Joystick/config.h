@@ -19,9 +19,14 @@
 #define ADC_MIN_MV 0      // ADC 实际可读下限
 #define JOY_CENTER_MV 1650      // 中位理论值，实测后按需修正（固件 c 键可重标）；左右摇杆共用
 #define JOY_CENTER_REF_MV 1650  // 标称中位，仅用于把死区 mV 换算成归一化半径
-// M6 要求死区半径 3%—8% 可调、默认 5%。按正向行程 1450 mV 算，5% ≈ 73 mV；
-// 原值 120 mV 在 3100 饱和口径下已经是 8.3%，顶到 M6 上限之外。
+// M6（任务书原文）：死区半径 2%—10% 可调、默认 5%。按正向跨度 ADC_SAT_MV−JOY_CENTER_REF_MV
+// ＝1450 mV 算：5% ≈ 73 mV、2% ≈ 29 mV、10% ≈ 145 mV。
 #define DEADZONE_MV 75    // **圆形**死区半径（两轴联合判定；75/1450 ≈ 5.2%，对齐 M6 的默认 5%）
+// v0.9.56（P0-4）：死区可调范围的唯一出处。串口 +/-、UDP 0xA8 field=1、NVS/云端档案回灌、
+// 上位机调参页与手机端滑条全部对齐这一对值。此前串口钳 3%—8%（44—116 mV，比任务书还窄），
+// 而 0xA8 却接受 10—400 mV（400 mV 已是正向行程的 27%），同一参数两条写入路径校验不一致。
+#define DEADZONE_MIN_MV 29   // = 2% × 1450 mV（DEADZONE_MV 的 5.2% 与四个出厂预设 60/73/105/75 都在区间内）
+#define DEADZONE_MAX_MV 145  // = 10% × 1450 mV
 
 // —— 分段线性映射（任务书 3(3)：经分段线性映射输出归一化坐标）——
 // 内圈斜率 = CURVE_LOW_GAIN / CURVE_KNEE_NORM = 0.15/0.30 = 0.50（细调）
@@ -65,8 +70,10 @@
 //   3 点滑动平均群延迟 = (N-1)/2 * Ts = 1 * 5 ms = 5.0 ms；
 //   后接一阶低通，tau = 3.3 ms → alpha = 1 - exp(-5/3.3) ≈ 0.780，Gd_EMA ≈ 1.41 ms；
 //   组合群延迟 ≈ 6.41 ms，仍满足 M8 量化目标 ≤7 ms（任务书底线 ≤15 ms）。
-//   阶跃 90% 到达时间约 3 拍 ≈ 15 ms；噪声在进入 EMA 前先被 3 点均值压一次。
-#define FILTER_MA_WIN 3        // 3 点滑动平均（当前拍 + 前 2 拍）
+// 阶跃 90% 到达时间约 3 拍 ≈ 15 ms；噪声在进入 EMA 前先被 3 点均值压一次。
+// v0.9.56（P1-7）：删除 FILTER_MA_WIN 宏——它只被串口横幅打印用过，改它不会改滤波行为
+//   （joystick_core.c 里窗口长度固定写死 3 点），保留会让人以为窗口可调。窗口固定 3 点，
+//   群延迟 5 ms；要改窗口必须同时改 joystick_core.c 的 ma[6][3]、%3u 与 1/3.0f，并重算 Gd。
 #define FILTER_TAU_MS 3.3f
 
 // —— M8 阶跃自测（v0.9.27）——
@@ -206,8 +213,8 @@
 #define ONENET_POLL_MS  200    // 主循环多久跑一次 mqtt.loop()
 #define ONENET_RETRY_MS 5000   // 连不上时的重试间隔
 #define ONENET_BUF_SIZE 1400    // v0.9.32：一条消息要装 fw_ver + 最多 4×184 hex（约 900 B）
-#define FW_VERSION      "v0.9.55"   // 上报到物模型 fw_ver，同时用于 OTA 比对
-#define FW_VER_NUM      955         // 手机端 0xA9 参数应答里的版本号：9*100+55
+#define FW_VERSION      "v0.9.56"   // 上报到物模型 fw_ver，同时用于 OTA 比对；横幅/OLED 也统一引用它
+#define FW_VER_NUM      956         // 手机端 0xA9 参数应答里的版本号：9*100+56
 
 // —— 报文格式（小端，定长 16 B）——
 // magic(1) id(1) seq(2) x(2) y(2) x2(2) y2(2) trig(2) buttons(1) vbat(1)

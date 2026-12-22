@@ -6,8 +6,10 @@
     供每天 22:00 的定时任务调用。只做机械活：找出「今天到底有没有新东西」，
     写成快照供 Agent 判断；判断该改哪份文档交给 Agent，不在这里做。
 
-    排除 项目文档/指令/README 之外的自身产物与缓存目录，避免 Agent 更新文档后
-    时间戳变化被误判成新进展，形成自我触发的死循环。
+    进展判定用白名单（$ProgressRoots：firmware\DWGC_Joystick、host\DWGC_Host、android\DWGC_Mobile、
+    tools、docs、_t、_daily\待归档），其余目录一律不算；白名单内部再用排除表过滤掉
+    项目文档/指令/README 等自身产物与缓存目录，避免 Agent 更新文档后时间戳变化被误判成
+    新进展，形成自我触发的死循环（2026-12-22 起，原为纯黑名单）。
 
 .PARAMETER Mode
     scan    生成当日快照，判定有无进展（默认）。退出码 2=有进展，0=无进展
@@ -140,11 +142,35 @@ $ExcludePatterns = @(
     '^~\$'
 )
 
+# 白名单（2026-12-22，P0-3）：只有这些目录下的改动才算「项目进展」。
+# 之前只靠上面的黑名单排除，目录一膨胀就漏：_audit/_ota/_fmt/_build/android/build-* 等
+# 都不在排除表里，跑一次 App 构建或往 _ota 丢一个 bin 就会被判 HAS_PROGRESS，
+# 触发八份文档更新与提交（自触发循环的变种）。
+# 现在先过白名单，再用 ExcludeDirs / ExcludePatterns 做白名单内部的细节过滤。
+# _daily\待归档 保留：它是待归档收件箱，放进来的材料本身就是要处理的进展。
+$ProgressRoots = @(
+    'firmware\DWGC_Joystick',
+    'host\DWGC_Host',
+    'android\DWGC_Mobile',
+    'tools',
+    'docs',
+    '_t',
+    '_daily\待归档'
+)
+
+function Test-InProgressRoot([string]$rel) {
+    foreach ($r in $ProgressRoots) {
+        if ($rel -eq $r -or $rel.StartsWith($r + '\')) { return $true }
+    }
+    return $false
+}
+
 function Get-RelPath([string]$full) {
     return $full.Substring($Root.Length).TrimStart('\')
 }
 
 function Test-Excluded([string]$rel) {
+    if (-not (Test-InProgressRoot $rel)) { return $true }
     foreach ($d in $ExcludeDirs) {
         if ($rel -eq $d -or $rel.StartsWith($d + '\')) { return $true }
     }

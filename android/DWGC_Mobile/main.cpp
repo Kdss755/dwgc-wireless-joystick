@@ -31,6 +31,8 @@ int main(int argc, char *argv[])
 #endif
     QGuiApplication::setApplicationName(QStringLiteral("DWGC 摇杆"));
     QGuiApplication::setOrganizationName(QStringLiteral("DWGC"));
+    // 与 CMakeLists.txt 的 QT_ANDROID_VERSION_NAME 保持一致：OTA 的 HTTP UA 从这里取版本，不再各处写死
+    QGuiApplication::setApplicationVersion(QStringLiteral("0.1.9"));
 
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 

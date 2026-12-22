@@ -1,7 +1,16 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.55
-// 文件：DWGC_Joystick.ino（当前源码）｜ 对应归档：firmware/releases/v0.9.55/DWGC_Joystick_v0955.bin（纯 AP）、DWGC_Joystick_v0955_onenet.bin（上网版）
+// 无线体感游戏摇杆系统 —— 固件 v0.9.56
+// 文件：DWGC_Joystick.ino（当前源码）｜ 对应归档：v0.9.56 尚未编译烧板（最新归档 firmware/releases/v0.9.55/：DWGC_Joystick_v0955.bin 纯 AP、DWGC_Joystick_v0955_onenet.bin 上网版）
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
+//
+// v0.9.56 的改动（2026-12-22，死区可调范围单一口径 + 删假宏 + 版本串单源）：
+//   ① 死区可调范围统一到 config.h 的 DEADZONE_MIN_MV/DEADZONE_MAX_MV（29—145 mV，即任务书 M6
+//      「2%—10% 可调、默认 5%」按 1450 mV 正向跨度折算）：串口 +/- 原钳 3%—8%（44—116 mV）、
+//      UDP 0xA8 field=1 原收 10—400 mV，同一参数两条写入路径校验范围不一致；applyBlob 读档/
+//      云端回灌时把越界旧值钳进范围并回写（calSane 仍按 10—400 mV 宽容旧档，避免整份拒读）；
+//   ② 删除假宏 FILTER_MA_WIN（只被串口横幅打印用过，改它不改滤波；窗口本就固定 3 点），
+//      横幅改打 MA=3；
+//   ③ 版本串单源：串口横幅与 OLED 两处改用 FW_VERSION 宏，不再写死字面量。
 //
 // v0.9.55 的改动（2026-12-21，修 ota_crc 32 位溢出 + OTA 元信息回传物模型）：
 //   ① 新增 onenetFindU32()（strtoll + 范围校验，支持十进制/0x/引号/{"value":n} 及补码负数），
@@ -896,7 +905,10 @@ static bool calSane(const void *raw) {
     if (c[i] < CAL_SANE_LO || c[i] > CAL_SANE_HI) return false;
   }
   if (v.tsp < 50.0f || v.tsn < 50.0f) return false;  // 扳机两侧行程不可能这么小
-  if (v.dz < 10.0f || v.dz > 400.0f) return false;   // 摇杆死区 10—400 mV
+  // v0.9.56：这里仍按宽口径 10—400 mV 做存储合理性判断（兼容 v0.9.55 前写入的旧档），
+  // 可调范围 29—145 mV（DEADZONE_MIN_MV/MAX_MV）在 applyBlob 读入时钳制；
+  // 不在 calSane 里收窄，否则旧档会被整份拒读、连标定一起作废。
+  if (v.dz < 10.0f || v.dz > 400.0f) return false;   // 摇杆死区存储合理性 10—400 mV
   return true;
 }
 
@@ -996,6 +1008,15 @@ static void applyBlob(const void *raw, bool persist) {
     if (persist) saveParams();
   }
   g_cfg.joy_deadzone_mv = v.dz;
+  // v0.9.56（P0-4）：旧档/云端档案里可能存着越界死区（v0.9.55 前 0xA8 收 10—400 mV），
+  //   读进来先钳到 DEADZONE_MIN_MV—MAX_MV，再照常回写，免得切一次档案手感就变一次。
+  if (g_cfg.joy_deadzone_mv < (float)DEADZONE_MIN_MV || g_cfg.joy_deadzone_mv > (float)DEADZONE_MAX_MV) {
+    const float dzOld = g_cfg.joy_deadzone_mv;
+    g_cfg.joy_deadzone_mv = (dzOld < (float)DEADZONE_MIN_MV) ? (float)DEADZONE_MIN_MV : (float)DEADZONE_MAX_MV;
+    Serial.printf("# nvs: deadzone %.0f mV out of %d-%d, clamped to %.0f mV\r\n",
+                  dzOld, DEADZONE_MIN_MV, DEADZONE_MAX_MV, g_cfg.joy_deadzone_mv);
+    if (persist) saveParams();
+  }
   g_cfg.trig_dead_mv = v.tdead;
   // v0.9.26：扳机死区在 NVS 里存着旧值（25 mV），直接赋值会把新编的 70 mV 覆盖掉，
   //   "改了宏却没生效"就是这么来的。这里加一道硬下限：低于 TRIGGER_DEAD_MV 一律抬到
@@ -1551,7 +1572,9 @@ static void handleParamReq(const uint8_t *d, int n, IPAddress ip, uint16_t port)
     const bool inProfile = (g_profType >= 1 && g_profType <= PROFILE_N);
     switch (field) {
       case 1:
-        if (val < 10 || val > 400) {
+        // v0.9.56（P0-4）：与串口 +/- 共用 config.h 的 DEADZONE_MIN_MV/MAX_MV（29—145 mV，即 2%—10%）。
+        // 原先这里收 10—400 mV，串口路径却钳 44—116，同一参数两条写入路径校验范围不一致。
+        if (val < DEADZONE_MIN_MV || val > DEADZONE_MAX_MV) {
           res = 2;
         } else {
           g_cfg.joy_deadzone_mv = (float)val;
@@ -2061,7 +2084,7 @@ static void oledBegin() {
   g_oled.setTextColor(SSD1306_WHITE);
   g_oled.setTextSize(1);
   g_oled.setCursor(0, 0);
-  g_oled.println("DWGC joystick v0.9.55");
+  g_oled.printf("DWGC joystick %s\n", FW_VERSION);
   g_oled.println("initialising...");
   g_oled.display();
   Serial.printf("# oled: ok (128x64 @0x%02X)\r\n", OLED_I2C_ADDR);
@@ -2106,7 +2129,7 @@ static void oledDraw() {
   const char *md = (g_outMode == OUT_HID)   ? "HID "
                    : (g_outMode == OUT_UDP) ? "UDP "
                                             : "BOTH";
-  g_oled.printf("DWGC v0.9.55 out=%s\n", md);
+  g_oled.printf("DWGC %s out=%s\n", FW_VERSION, md);
 
   int mv = (int)(g_railMv + 0.5f);
 #if VBAT_SRC
@@ -3074,8 +3097,9 @@ void setup() {
   // v0.9.49：滤波口径 = 3 点滑动平均 + 一阶低通；Gd 打组合总群延迟，GdE 为其中 EMA 分量。
   float gd_ema = js_group_delay_ms(g_alpha, (float)SAMPLE_HZ);
   float gd_tot = gd_ema + js_ma_group_delay_ms((float)SAMPLE_HZ);
-  Serial.printf("# DWGC joystick v0.9.55 | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms MA=%d Gd=%.1f ms GdE=%.2f | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
-                SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS, FILTER_MA_WIN, gd_tot, gd_ema,
+  // v0.9.56（P1-7）：MA 窗口在 joystick_core.c 里固定 3 点（因果均值），横幅直接打 3，不再引假宏 FILTER_MA_WIN
+  Serial.printf("# DWGC joystick %s | S3 | Fs=%d Hz Fp=%d Hz | alpha=%.3f tau=%.1f ms MA=3 Gd=%.1f ms GdE=%.2f | tinv=%d axinv=0x%02X | idle=%d | az=%d tdead=%.0f dz=%.0f\r\n",
+                FW_VERSION, SAMPLE_HZ, TELEMETRY_HZ, g_alpha, FILTER_TAU_MS, gd_tot, gd_ema,
                 g_cfg.trig_invert, g_cfg.axis_inv, g_idleEn, g_autoZeroEn,
                 g_cfg.trig_dead_mv, g_cfg.joy_deadzone_mv);
   // v0.9.4：AP 真假判定行。softap=1 且 ch 合理才是真的起来了；
@@ -3695,16 +3719,17 @@ void loop() {
       Serial.flush();
       doDeepSleep();
     } else if (c == '+' || c == '-') {
-      // M6 要求死区半径 3%—8% 可调、默认 5%。原来只能是编译期常量，改一次要重编烧写，
+      // M6（任务书原文）：死区半径 2%—10% 可调、默认 5%。原来只能是编译期常量，改一次要重编烧写，
       // 现场根本没法调到合适的值。这里给运行时步进：每步 15 mV ≈ 1%，
-      // 钳在 44—116 mV（对应 1450 mV 正向跨度的 3%—8%）。
+      // 钳在 DEADZONE_MIN_MV—DEADZONE_MAX_MV（29—145 mV = 1450 mV 正向跨度的 2%—10%）。
+      // v0.9.56（P0-4）：上下限改引 config.h 宏，与 UDP 0xA8 field=1 共用同一对值。
       const float ref = (float)(ADC_SAT_MV - JOY_CENTER_REF_MV);
       float dz = g_cfg.joy_deadzone_mv + (c == '+' ? 15.0f : -15.0f);
-      if (dz < 0.03f * ref) dz = 0.03f * ref;
-      if (dz > 0.08f * ref) dz = 0.08f * ref;
+      if (dz < (float)DEADZONE_MIN_MV) dz = (float)DEADZONE_MIN_MV;
+      if (dz > (float)DEADZONE_MAX_MV) dz = (float)DEADZONE_MAX_MV;
       g_cfg.joy_deadzone_mv = dz;
-      Serial.printf("# deadzone=%.0f mV (%.1f%% of %.0f mV)  [3%%-8%% 可调, +/- 步进 15 mV]\r\n",
-                    dz, dz / ref * 100.0f, ref);
+      Serial.printf("# deadzone=%.0f mV (%.1f%% of %.0f mV)  [%d-%d mV 即 2%%-10%% 可调, +/- 步进 15 mV]\r\n",
+                    dz, dz / ref * 100.0f, ref, DEADZONE_MIN_MV, DEADZONE_MAX_MV);
       saveParams();
     } else if (c == 'g') {
       // v0.9.26：静置自动零点跟踪开关。验证 M24（漂移告警）时需要关掉，

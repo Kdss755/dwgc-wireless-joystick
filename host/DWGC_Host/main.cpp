@@ -1,5 +1,5 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 上位机 v0.6
+// 无线体感游戏摇杆系统 —— 上位机 v0.8.2
 //
 // 三种数据源，同一套解析与绘图：
 //   1) UDP 4210   —— 板子实跑（16 字节定长报文）
@@ -84,6 +84,11 @@
 #include <cmath>
 #include <cstring>
 #include <cstddef>
+
+// v0.9.56（P0-4）：摇杆死区可调范围，必须与固件 config.h 的 DEADZONE_MIN_MV / DEADZONE_MAX_MV 一致
+// （任务书 M6「2%—10% 可调、默认 5%」，按 1450 mV 正向跨度折算 = 29—145 mV）。
+static constexpr int kDeadzoneMinMv = 29;
+static constexpr int kDeadzoneMaxMv = 145;
 
 #pragma pack(push, 1)
 struct Packet {
@@ -755,7 +760,7 @@ private:
         devProfileCombo->addItem("3 格斗", 3);
         devProfileCombo->addItem("4 自定义", 4);
         devDzSpin = new QSpinBox;
-        devDzSpin->setRange(10, 400);
+        devDzSpin->setRange(kDeadzoneMinMv, kDeadzoneMaxMv);   // v0.9.56：29—145 mV，与固件一致
         devDzSpin->setSuffix(" mV");
         devDzSpin->setValue(75);
         devModeCombo = new QComboBox;
@@ -1170,7 +1175,7 @@ private:
         if (res == 0) {
             if (field == 1) {
                 devDzSpin->blockSignals(true);
-                devDzSpin->setValue(qBound(10, int(val), 400));
+                devDzSpin->setValue(qBound(kDeadzoneMinMv, int(val), kDeadzoneMaxMv));   // v0.9.56：29—145 mV
                 devDzSpin->blockSignals(false);
             } else if (field == 2 && val <= 2) {
                 int idx = devModeCombo->findData(int(val));

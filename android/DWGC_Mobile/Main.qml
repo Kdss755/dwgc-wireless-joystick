@@ -802,7 +802,7 @@ ApplicationWindow {
                                 }
                             }
 
-                            // 摇杆死区（可调 10–400 mV，固件 handleParamReq 的边界）
+                            // 摇杆死区（可调 29–145 mV = 正向跨度的 2%–10%，与固件 config.h DEADZONE_MIN_MV/MAX_MV 一致）
                             // 注意：Slider 不能用 `value: link.deadzone` 绑定——用户一拖，绑定就被打断，
                             // 之后切档案/设备回读都不会再更新（v0.1.1 的「死区显示不正常」根源）。
                             // 改成由 syncFromDevice() 在设备值变化时显式同步。
@@ -820,7 +820,7 @@ ApplicationWindow {
                                             font.pixelSize: 13
                                         }
                                         Text {
-                                            text: "10–400 mV · 应用后写入 NVS"
+                                            text: "29–145 mV（2%–10%）· 应用后写入 NVS"
                                             color: win.textMute
                                             font.pixelSize: 9
                                         }
@@ -864,10 +864,10 @@ ApplicationWindow {
                                     id: dz
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 40
-                                    from: 10; to: 400; stepSize: 1
+                                    from: 29; to: 145; stepSize: 1
                                     function syncFromDevice() {
                                         var d = link.deadzone > 0 ? link.deadzone : 75
-                                        value = Math.max(10, Math.min(400, d))
+                                        value = Math.max(29, Math.min(145, d))
                                     }
                                     Component.onCompleted: syncFromDevice()
                                     onMoved: dzPending = true
