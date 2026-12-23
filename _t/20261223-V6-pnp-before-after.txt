@@ -1,0 +1,15 @@
+BEFORE present:
+  HID\VID_303A&PID_1001&MI_00\7&146C69C8&0&0000
+  USB\VID_303A&PID_1001\10BDA363009C
+  USB\VID_303A&PID_1001&MI_01\6&595CEEB&0&0001
+  USB\VID_303A&PID_1001&MI_00\6&595CEEB&0&0000
+serial disconnected at 1798006621.902643 (o+43 ms)
+o echo: # manual power off (deep sleep)
+t_o=1798006621.859747
+t_absent=1798006625.295377
+disappear_after_ms=3436
+t_popup_shown=1798006626.295816
+t_click=1798006686.517823
+t_pnp_present=1798006686.417269
+pnp_present_rel_click_ms=-101
+t_present_rel_click_ms=-101

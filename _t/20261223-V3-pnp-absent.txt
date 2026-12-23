@@ -1,0 +1,12 @@
+# Get-PnpDevice -PresentOnly | Where-Object InstanceId -match VID_303A&PID_1001
+# (empty below = absent)
+
+# CH343 present:
+
+
+FriendlyName : USB-Enhanced-SERIAL CH343 (COM14)
+Status       : OK
+InstanceId   : USB\VID_1A86&PID_55D3\5D4D092967
+
+
+

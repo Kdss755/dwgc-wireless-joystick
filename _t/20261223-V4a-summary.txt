@@ -1,0 +1,33 @@
+V-4a ack 超时断链回中（C1：电脑连 DWGC-AP、上位机先开 10 s 后杀掉、tshark 不回 ack 40+ s）  v0.9.57  2026-12-23
+证据（正式件 = run4）：
+  D:\DWGC\_t\20261223-V4a-linklost.pcapng   WLAN 2 抓 udp port 4210（tshark 提前启动，共 6196 个 0xA5 数据帧，覆盖 断链前/断链中/恢复后）
+  D:\DWGC\_t\20261223-V4a-serial.log        COM16 带时间戳
+  D:\DWGC\_t\20261223-V4a-hid.txt           Win32 HID 句柄直读（report id 3，12 B：id,x,y,z,rz,rx,ry,hat,btn[4]）
+  D:\DWGC\_t\20261223-V4a-meta.txt          t_cue / t_kill / t_hold / t_restart 等
+  run1/run2/run3（同前缀 -run1-/-run2-/-run3-）为前三次尝试：run1 推到底定住 P95=99.97ms；run2 tshark 起抓慢 9 s 且慢摆 P95=20.0ms；run3 摆动仍慢 P95=17.0ms。仅作旁证。
+条件：模式 BOTH（m 后已切回 0），idle=off，csv=off；PC 连 DWGC-AP；左摇杆全程快速大幅左右甩动，恢复前按住 −1418/+1411 不动。
+时间线（epoch s）：
+  t_kill=1798005317.952 杀 DWGC_Host.exe
+  最后非零帧 seq=34242 axes=(-138,137,-47,46,68) @1798005318.167（kill+214.4 ms）
+  下一帧 seq=34243 axes=(0,0,0,0,0) @1798005318.177（+9.8 ms，1 帧）→ 之后 seq 34243..37296 连续 3054 帧五轴全 0（零段 30.45 s）
+  串口 "# link: lost (ack timeout), axes centered" 到达 @1798005318.266（kill+313.6 ms；含 USB CDC 回传时延）
+  ack 恢复：上位机重开 t_restart=1798005347.057；首条非零帧 seq=37297 @1798005347.337（早于串口 back 行 70 ms，ack 已被固件收到 / 100 ms 链路检查周期尚未打印）
+  串口 "# link: back (ack), resumed" @1798005348.725（t_restart+1668 ms）
+  back 后首帧 seq=37298 @+5.6 ms axes=(-1417,1411,0,0,7)（与手位一致）
+  全抓包 seq 增量恒为 1（6195 个间隔）；零段到达率 100.0 fps（p50 9.90 / p95 18.84 / max 163.3 ms，主机侧 Wi-Fi 抖动仅记录）
+  lost/back 在本次断链窗口内各 1 条、成对。备注：kill 前上位机刚启动时有 2 对短抖动行（-12.5 s/-10.6 s 各一对、-3.4 s 同刻 lost+back 一对）；恢复后 +52.3 s（抓包尾段）出现一次 40.6 ms 零值短抖动（5 帧 seq 39445..39449）+ 一对 lost/back（间隔 215 ms），如实记录。
+  HID（Win32 直读，报告间隔为 PC 收报时间）：
+    断链段 3348 条，x∈[-127..115]，nonzero 3331/3348，报告与上一条不同 3345/3347 → 仍随杆、未回中。
+    间隔 p50=8.99 ms，p95=20.02 ms，max=103.02 ms，≤6.5 ms 占比 37.2%（直方图 5 ms 472 条、10 ms 1034 条）。
+    最快甩杆活动窗（cue+0.5 s ~ hold-0.5 s，35.1 s）：3159 条、90.0 条/s，p50=8.12 ms，p95=19.99 ms，≤6.5 ms 占比约 35%。
+    → 主机侧 HID 报告实际约 90—130 条/s（峰在 5/10 ms），不是 200 条/s；HID_PERIOD_US=5000 的节拍未在主机侧兑现为 200 帧/s（可能受 loop 周期/端点节奏限制，待 V-1 正式复测）。
+判据逐项（按提示词 §V-4 原文，不放宽）：
+  UDP 断链后五轴全 0、seq 继续递增          ：PASS（零段 3054 帧全 0，seq 恒 +1，100.0 fps）
+  HID 断链期间仍随杆变化、方向正确（±127） ：PASS（x −127..+115 全非零为主，3345/3347 与上条不同）
+  HID 报告间隔 P95 ≤6.5 ms                  ：FAIL（20.02 ms；最快甩杆窗 19.99 ms）
+  归零时延：last nz → 第 1 帧即 0、≤10 ms  ：PASS（seq 34242→34243，dt 9.8 ms，1 帧）
+  恢复 ≤1 帧回到非零、轴值与手位一致        ：PASS（back 后首帧 +5.6 ms；seq 37298=(-1417,1411,0,0,7)；实为 ack 到达即恢复，串口行滞后）
+  lost 与 back 成对、无反复抖动（本断链窗口）：PASS（窗口内 1 对；恢复后 20 s 尾段有 1 次 40 ms 短抖动，另记）
+=> V-4a 判定：FAIL（仅 HID 报告间隔 P95 一项不达标；其余 5 项 PASS）
+方法标注：HID 侧用 Win32 HID 句柄直读替代 USBPcap（USBPcap 仍未生效）；UDP 侧为 tshark WLAN 2 抓包。
+未做：V-4b 无客户端路径（lost (no client) + HID 直读）；joy.cpl 录屏（无录屏设备/软件环境）。

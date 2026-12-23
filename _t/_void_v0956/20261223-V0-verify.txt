@@ -1,0 +1,12 @@
+v0.9.57 V-0 verification record  time=2026-12-23 09:00-09:40 (UTC+8)
+1) flash: esptool 5.3.0 --chip esp32s3 -p COM14 -b 921600 write-flash 0x10000 _build_v0957\DWGC_Joystick.ino.bin
+   Wrote 1083488 bytes (695151 compressed) at 0x00010000 in 10.6 seconds; Hash of data verified; exit 0 (log: _audit\v0957_upload.log)
+2) serial i line (COM16, native USB CDC, 115200):
+   # IP=192.168.4.1 clients=0 heap=183344 | sta=-(254) mqtt=0      -> mqtt=0 (pure AP, ONENET_ENABLE=0) OK
+   note: 'i' handler in v0.9.57 prints only IP/clients/heap/sta/mqtt; it has NO fw_ver field.
+         fw version evidence: bin built from source with FW_VERSION "v0.9.57" / FW_VER_NUM 957 (config.h:216-217) and esptool hash verified;
+         to be cross-checked via UDP 0xA9 field 6 (expect 957) when PC joins DWGC-AP (C1).
+3) PnP (PresentOnly, VID_303A&PID_1001): USB Composite Device; HID-compliant game controller (MI_00); USB 输入设备 (MI_00);
+   USB 串行设备 (COM16, MI_01).  CH343 (VID_1A86 PID_55D3) COM14 only used for flashing (UART0 not used by firmware Serial).
+4) note on log port: actual serial logs come from COM16 (native USB CDC). COM14/UART gives no app output (Serial = USB CDC, CDCOnBoot=cdc).
+5) mode state after V-2 capture: BOTH (echo '# output mode = 0 : BOTH (HID + UDP)'), CSV off ('# csv=off'), idle/standby disabled ('# idle: off').

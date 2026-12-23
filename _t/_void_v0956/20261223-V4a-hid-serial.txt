@@ -1,0 +1,18 @@
+1798002624.518270 # hz=200 dt_us min=4506 avg=4999 max=5494 cost=907 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=11674 rtt_us min=4750 avg=12924 max=29612 n=10 stall=0 stallmax_ms=0
+1798002625.536200 # hz=201 dt_us min=4304 avg=5000 max=5700 cost=907 drop=0 tx=98 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=11684 rtt_us min=5724 avg=12607 max=29214 n=10 stall=0 stallmax_ms=0
+1798002626.580352 # hz=201 dt_us min=4587 avg=4999 max=5514 cost=907 drop=0 tx=103 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=0 link=0 ack=11694 rtt_us min=5570 avg=8408 max=11703 n=10 stall=0 stallmax_ms=0
+1798002626.995595 # link: lost (ack timeout), axes centered
+1798002627.624087 # hz=200 dt_us min=4451 avg=5000 max=5551 cost=907 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=11696 rtt_us min=8663 avg=11601 max=14540 n=2 stall=0 stallmax_ms=0
+1798002628.468414 # hz=200 dt_us min=4488 avg=4999 max=5511 cost=907 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=11696 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798002629.514891 # hz=200 dt_us min=4427 avg=4999 max=5572 cost=907 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=11696 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798002630.549336 # hz=199 dt_us min=4780 avg=5000 max=5256 cost=907 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=11696 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798002631.606635 # hz=199 dt_us min=4738 avg=5000 max=5259 cost=907 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=0 link=1 ack=11696 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798002632.626851 # hz=199 dt_us min=4664 avg=4999 max=5336 cost=907 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=11696 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798002633.471486 # hz=205 dt_us min=4710 avg=4999 max=5294 cost=907 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=11696 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798002634.510015 # hz=200 dt_us min=4605 avg=5000 max=5393 cost=907 drop=0 tx=103 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=0 link=1 ack=11696 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798002635.567780 # hz=199 dt_us min=4539 avg=4999 max=5459 cost=907 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=11696 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798002635.769171 # link: back (ack), resumed
+1798002635.769171 # drift: ALARM - still point moved, press c to recalibrate
+1798002635.769171 # hint: 零点已偏出 ACTIVITY_MIN 的余量，待机/自动关机可能不再触发，按 z 重取中位
+1798002636.597848 # hz=200 dt_us min=4298 avg=5000 max=5704 cost=907 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=11708 rtt_us min=3386 avg=10852 max=29797 n=10 stall=0 stallmax_ms=0
+1798002637.654767 # hz=200 dt_us min=4494 avg=4999 max=5508 cost=907 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=11718 rtt_us min=2825 avg=6711 max=12527 n=10 stall=0 stallmax_ms=0

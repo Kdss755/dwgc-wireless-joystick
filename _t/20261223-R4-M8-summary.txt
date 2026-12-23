@@ -1,0 +1,12 @@
+R-4 群延迟 M8 汇总（v0.9.57, 2026-12-23）
+==========================================
+方法：串口用 COM16（原生 CDC）替代提示词中的 COM14——CH343/UART0 无日志输出（固件 CDCOnBoot=cdc），且两 USB 口不能同时插。
+命令：python tools\m8_step_capture.py COM16 D:\DWGC\_t\20261223-R4-M8.csv → python tools\m8_step_analyze.py D:\DWGC\_t\20261223-R4-M8.csv
+结果：
+  STEP 行数 2001（数据样本 2000 点），span 9995.0 ms，平均间隔 5.000 ms
+  raw lo=1650 hi=2650 mV amplitude=1000 mV，阶跃上升 el=2004.78 ms
+  settled(>=100 ms)=1.0000；首 6 拍：0 ms 0.2600(1910 mV) / 5.1 ms 0.5770 / 10.0 ms 0.9070 / 15.0 ms 0.9790 / 20.0 ms 0.9950 / 25.0 ms 0.9990
+  t(63.2%)=5.89 ms，t(90%)=9.89 ms，t(95%)=12.99 ms；fit tau=4.83 ms；fall tau=4.85 ms
+  design: MA=3 + EMA alpha=0.7802 tau=3.30 Gd_MA=5.00 Gd_EMA=1.41 Gd_total=6.41 ms
+判定：2000 点、平均间隔 5.000 ms 达标；Gd 6.41 ms 处于 6.39/6.34 ms 量级（±0.2 ms）内 → PASS
+注：采样串口为 COM16（替代 COM14），不影响设备侧 STEP 输出节拍定义；采集期间 hz 行 dt avg≈5000、drop=0。

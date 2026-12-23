@@ -1,0 +1,110 @@
+# V-7 group A: HID-only (mode=1), no client, v0.9.57; columns: t_unix,line
+1798006804.776675,# hz=200 dt_us min=4572 avg=5000 max=5431 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006804.792235,# keylog=on (每次按键一行)
+1798006805.777468,# hz=200 dt_us min=4834 avg=5000 max=5169 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006806.776956,# hz=200 dt_us min=4942 avg=4999 max=5019 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006807.779647,# hz=200 dt_us min=4903 avg=4999 max=5050 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006808.779798,# hz=199 dt_us min=4955 avg=5000 max=5051 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006809.782116,# hz=200 dt_us min=4976 avg=4999 max=5025 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006810.781764,# hz=200 dt_us min=4615 avg=5000 max=5390 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006811.781060,# hz=200 dt_us min=4985 avg=5000 max=5022 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006812.782160,# hz=200 dt_us min=4896 avg=4999 max=5100 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006813.781568,# hz=200 dt_us min=4972 avg=4999 max=5036 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006814.782552,# hz=200 dt_us min=4895 avg=5000 max=5107 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006815.783020,# hz=200 dt_us min=4761 avg=5000 max=5240 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006816.784819,# hz=201 dt_us min=4961 avg=4999 max=5037 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006817.378473,# hkey=4.01 ms btn=1
+1798006817.558466,# hkey=9.01 ms btn=0
+1798006817.785873,# hz=200 dt_us min=4964 avg=5000 max=5037 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006818.019525,# hkey=5.02 ms btn=1
+1798006818.169677,# hkey=5.02 ms btn=0
+1798006818.593578,# hkey=4.02 ms btn=1
+1798006818.767399,# hkey=3.02 ms btn=0
+1798006818.784858,# hz=200 dt_us min=4695 avg=4999 max=5314 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006819.284511,# hkey=5.01 ms btn=1
+1798006819.447577,# hkey=2.95 ms btn=0
+1798006819.786642,# hz=200 dt_us min=4210 avg=5000 max=5794 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006820.124581,# hkey=10.03 ms btn=1
+1798006820.367359,# hkey=8.03 ms btn=0
+1798006820.788873,# hz=200 dt_us min=4941 avg=5000 max=5060 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006820.895533,# hkey=6.04 ms btn=1
+1798006821.178476,# hkey=9.04 ms btn=0
+1798006821.777397,# hkey=3.04 ms btn=1
+1798006821.789137,# hz=199 dt_us min=4983 avg=4999 max=5018 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006822.077393,# hkey=3.04 ms btn=0
+1798006822.641533,# hkey=7.05 ms btn=1
+1798006822.789696,# hz=199 dt_us min=4864 avg=5000 max=5136 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006822.920635,# hkey=6.03 ms btn=0
+1798006823.507515,# hkey=8.04 ms btn=1
+1798006823.791026,# hz=201 dt_us min=4857 avg=4999 max=5143 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006823.827421,# hkey=38.05 ms btn=0
+1798006824.354592,# hkey=10.06 ms btn=1
+1798006824.577432,# hkey=3.03 ms btn=0
+1798006824.790693,# hz=200 dt_us min=4918 avg=5000 max=5089 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006825.217679,# hkey=3.04 ms btn=1
+1798006825.563452,# hkey=4.06 ms btn=0
+1798006825.790780,# hz=200 dt_us min=4704 avg=5000 max=5299 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006826.176429,# hkey=7.07 ms btn=1
+1798006826.396405,# hkey=7.07 ms btn=0
+1798006826.790498,# hz=200 dt_us min=4704 avg=4999 max=5300 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006827.791445,# hz=200 dt_us min=4891 avg=4999 max=5108 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006828.792044,# hz=200 dt_us min=4668 avg=5000 max=5333 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006829.386419,# hkey=7.09 ms btn=2
+1798006829.688524,# hkey=9.09 ms btn=0
+1798006829.792166,# hz=200 dt_us min=4864 avg=4999 max=5083 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006830.171507,# hkey=7.09 ms btn=2
+1798006830.440698,# hkey=6.09 ms btn=0
+1798006830.791975,# hz=200 dt_us min=4974 avg=5000 max=5029 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006831.075639,# hkey=6.10 ms btn=2
+1798006831.347604,# hkey=3.10 ms btn=0
+1798006831.818030,# hz=205 dt_us min=4910 avg=4999 max=5092 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006831.913352,# hkey=4.06 ms btn=2
+1798006832.180577,# hkey=6.10 ms btn=0
+1798006832.759745,# hkey=5.11 ms btn=2
+1798006832.818041,# hz=200 dt_us min=4747 avg=4999 max=5255 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006832.968622,# hkey=4.10 ms btn=0
+1798006833.553401,# hkey=4.07 ms btn=2
+1798006833.703344,# hkey=4.08 ms btn=0
+1798006833.818349,# hz=200 dt_us min=4852 avg=5000 max=5134 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006834.403506,# hkey=4.11 ms btn=2
+1798006834.594511,# hkey=5.12 ms btn=0
+1798006834.818327,# hz=200 dt_us min=4384 avg=5000 max=5616 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006835.183494,# hkey=4.12 ms btn=2
+1798006835.343400,# hkey=9.11 ms btn=0
+1798006835.817683,# hz=200 dt_us min=4993 avg=4999 max=5008 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006835.947436,# hkey=3.11 ms btn=2
+1798006836.114435,# hkey=5.11 ms btn=0
+1798006836.779499,# hkey=5.14 ms btn=2
+1798006836.817815,# hz=200 dt_us min=4993 avg=4999 max=5011 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006836.932536,# hkey=3.13 ms btn=0
+1798006837.817640,# hz=200 dt_us min=4941 avg=5000 max=5067 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006838.818044,# hz=200 dt_us min=4749 avg=4999 max=5255 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.34V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006838.924542,# hkey=5.18 ms btn=4
+1798006839.090880,# hkey=6.19 ms btn=0
+1798006839.736676,# hkey=7.14 ms btn=4
+1798006839.819093,# hz=200 dt_us min=4873 avg=5000 max=5133 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.34V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006839.924512,# hkey=5.18 ms btn=0
+1798006840.386449,# hkey=7.15 ms btn=4
+1798006840.576519,# hkey=2.15 ms btn=4
+1798006840.819625,# hz=201 dt_us min=4938 avg=5000 max=5058 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.35V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006841.124430,# hkey=5.18 ms btn=4
+1798006841.301372,# hkey=7.16 ms btn=0
+1798006841.819747,# hz=200 dt_us min=4761 avg=5000 max=5241 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.35V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006841.927441,# hkey=18.15 ms btn=4
+1798006842.151335,# hkey=2.15 ms btn=4
+1798006842.635741,# hkey=6.20 ms btn=4
+1798006842.785514,# hkey=6.16 ms btn=0
+1798006842.819499,# hz=200 dt_us min=4785 avg=4999 max=5215 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.35V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006843.410774,# hkey=6.20 ms btn=4
+1798006843.603466,# hkey=4.17 ms btn=0
+1798006843.819546,# hz=200 dt_us min=4976 avg=4999 max=5025 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.35V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006844.143313,# hkey=4.17 ms btn=4
+1798006844.354451,# hkey=5.22 ms btn=0
+1798006844.819920,# hz=200 dt_us min=4990 avg=5000 max=5085 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.35V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006844.883363,# hkey=4.19 ms btn=4
+1798006845.083488,# hkey=9.18 ms btn=0
+1798006845.718603,# hkey=4.19 ms btn=4
+1798006845.820635,# hz=200 dt_us min=4693 avg=4999 max=5312 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.35V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006845.913735,# hkey=4.19 ms btn=0
+1798006846.820867,# hz=200 dt_us min=4873 avg=5000 max=5122 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.35V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798006847.832730,# hz=202 dt_us min=4822 avg=5000 max=5182 cost=905 drop=0 tx=0 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.35V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0

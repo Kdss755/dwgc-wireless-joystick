@@ -1,0 +1,25 @@
+V-4b 无客户端断链（lost (no client), axes centered）+ HID 仍随杆  v0.9.57  2026-12-23
+证据：D:\DWGC\_t\20261223-V4b-raw.log（=副本 20261223-V4b-nocli.log，COM16 带时间戳）、_t\20261223-V4b-hid.txt（Win32 HID 直读）、_t\20261223-V4b-meta.txt
+      attempt1（_t\20261223-V4b-attempt1-*）：电脑断连早于 m×3，设备先走 ack timeout，未抓到 lost(no client) 行，仅作旁证（抓到 back (station) 与 HID 随杆）。
+条件：v0.9.57，先 电脑仍连 AP + 上位机已停 → m×3（HID→UDP→BOTH，清 g_ackSeen，g_outMode=0）→ 高音三短哔提示断开 AP → 设备出 lost(no client) → 低音三短哔 → 推左摇杆一侧约 10 s → 两声长哔 → 连回 AP。
+时间线：
+  m×3 回显 # output mode = 1/2/0（BOTH），三次 nvs saved
+  # link: lost (no client), axes centered   @1798005844.302（t_ask=1798005835.969 之后，断开 >3 s 触发 LINK_LOST_MS）
+  lost 段 hz：hz=200、tx=10（无客户端保活）、link=1；恢复前一行 tx=28 link=0（断开过程）
+  # link: back (station), resumed            @1798005864.823（重连 AP 后；无上位机，故为 station 分支）
+  back 后 hz：tx=77 link=0 → 下一行 tx=100 link=0
+  lost 窗口 20.52 s，lost/back 各 1 条、成对，无抖动
+HID（Win32 直读）：
+  lost 窗口 n=1351、65.8 条/s，x∈[-127..0]，非零 849/1351
+  逐秒：s0-1 x=0（尚未推）；s2 起 x=-109→s3..s12 全为 -127（保持推住）；s13 回 0（松手）；s14..s20 全 0
+  pre(lost前) 578 条 x 全 0；post(back后) 105 条 x[-5..0]
+  → 丢链路期间 HID 轴值随推杆变到 -127、松手回 0，未用回中值，未卡死
+判定（V-4b 判据）：
+  串口出现 "# link: lost (no client), axes centered"（无客户端分支）: PASS
+  断开 ≥3 s 后触发；lost 期间 tx=10、link=1                : PASS
+  lost 期间推杆 HID 仍随杆（x -127 保持/松手回 0）          : PASS
+  重连后 "# link: back (station), resumed"，link 回 0、tx 回 100 : PASS
+  lost/back 成对、无反复抖动                                : PASS
+=> V-4b 判定：PASS
+V-4c 恢复：ack 路径已在 V-4a run4 验证（back (ack) 后首帧非零 +5.6 ms，seq 37298 (-1417,1411,0,0,7)）；station 路径见本项 back (station)（恢复后 hz link=0、tx=77→100）。均 PASS。
+方法标注：HID 用 Win32 直读替代 USBPcap；未录 joy.cpl 录屏（无录屏环境，HID 原始报告为证）。

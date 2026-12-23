@@ -1,0 +1,17 @@
+# V-1 / V-6 HID 报告间隔  v0.9.58 USBPcap 正式方法（C2: BOTH 无客户端）
+# pcap=D:\DWGC\_t\20261223-v0958-V1-usbpcap3.pcapng
+# filter=usb.transfer_type==0x01 && usb.endpoint_address.direction==1, usb.src device endpoint 0x83 (1.27.3)
+# note=USBPcap 同时记录 host/device 两条对称帧；此处只取 device 侧每笔 IN 完成帧
+# static_window=2.0-32.0s (30s)  moving_window=35.87-66.17 s (30.30 s)
+STATIC  cnt=301 fps=10.03 mean_ms=100.00 p50_ms=100.00 p95_ms=100.04 min_ms=99.00 max_ms=101.03 out_of_90_110=0 intervals_le_6ms=0
+MOVING  cnt=6061 fps=200.0 mean_ms=5.000 p50_ms=5.000 p95_ms=5.033 min_ms=4.742 max_ms=5.229
+CHECK static_count_about_10_per_s: PASS (cnt=301, expect ~300)
+CHECK static_interval_within_100pm10ms: PASS (outliers=0)
+CHECK static_no_le6ms_burst: PASS (intervals<=6ms: 0)
+CHECK moving_rate_ge_150fps: PASS (fps=200.0)
+CHECK moving_p50_le_5.5ms: PASS (p50=5.000)
+CHECK moving_p95_le_6.5ms: PASS (p95=5.033)
+CHECK moving_max_le_12ms: PASS (max=5.229)
+VERDICT_MOVING=PASS
+VERDICT_STATIC(V-6_HID)=PASS
+# hidq_serial: 静止 tick=200 due=10 busy=0 sent=10；推杆保持 tick=200 due=200 busy=0 sent=200（连续 9 个整秒，wait_avg=8-9us max=22us），写日志 20261223-v0958-hidq-idle3.log / hidq-push4.log

@@ -1,0 +1,42 @@
+# V-4b attempt2 on v0.9.57, PC connected -> m x3 (clear g_ackSeen, BOTH) -> cue disconnect -> lost(no client) -> cue push -> reconnect
+1798005835.178366 # output mode = 1 : HID only (game controller)
+1798005835.178366 # nvs: saved cfgB seq=538 crc=4AE3
+1798005835.178366 # hz=200 dt_us min=4687 avg=5000 max=5313 cost=910 drop=0 tx=41 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=0 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005835.178366 # output mode = 2 : UDP+CSV only (debug stream)
+1798005835.178366 # nvs: saved cfgA seq=539 crc=30DF
+1798005835.178366 # output mode = 0 : BOTH (HID + UDP)
+1798005835.178366 # nvs: saved cfgB seq=540 crc=5855
+1798005835.178366 # hz=200 dt_us min=4768 avg=5000 max=5233 cost=910 drop=0 tx=89 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.26V low=0 drift=0 link=0 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005835.579184 # hz=200 dt_us min=4535 avg=5000 max=5461 cost=910 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.28V low=0 drift=0 link=0 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005836.598950 # hz=200 dt_us min=4606 avg=4999 max=5389 cost=910 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.28V low=0 drift=0 link=0 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005837.631300 # hz=200 dt_us min=4604 avg=4999 max=5396 cost=910 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=0 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005838.668807 # hz=201 dt_us min=4547 avg=4998 max=5462 cost=910 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=0 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005839.499441 # hz=200 dt_us min=4634 avg=5000 max=5373 cost=910 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=0 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005840.542419 # hz=200 dt_us min=4780 avg=4999 max=5218 cost=910 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.28V low=0 drift=0 link=0 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005841.597965 # hz=200 dt_us min=4685 avg=4999 max=5321 cost=910 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=0 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005842.634055 # hz=200 dt_us min=4418 avg=5000 max=5579 cost=910 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=0 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005843.682566 # hz=200 dt_us min=4558 avg=4999 max=5438 cost=910 drop=0 tx=28 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.28V low=0 drift=0 link=0 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005844.302155 # link: lost (no client), axes centered
+1798005844.505208 # hz=200 dt_us min=4930 avg=5000 max=5069 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005845.542347 # hz=200 dt_us min=4941 avg=4999 max=5064 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005846.564699 # hz=200 dt_us min=4785 avg=5000 max=5223 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005847.573013 # hz=200 dt_us min=4554 avg=5000 max=5446 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005848.598209 # hz=200 dt_us min=4892 avg=5000 max=5111 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005849.624287 # hz=200 dt_us min=4713 avg=4999 max=5282 cost=910 drop=0 tx=11 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005850.647987 # hz=200 dt_us min=4605 avg=5000 max=5394 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005851.668720 # hz=200 dt_us min=4854 avg=4999 max=5141 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005852.476075 # hz=200 dt_us min=4811 avg=4999 max=5193 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005853.486499 # hz=200 dt_us min=4693 avg=4999 max=5309 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005854.496395 # hz=200 dt_us min=4818 avg=4999 max=5180 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005855.527938 # hz=200 dt_us min=4408 avg=4999 max=5592 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005856.543279 # hz=200 dt_us min=4681 avg=5000 max=5372 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005857.588427 # hz=201 dt_us min=4903 avg=4999 max=5096 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005858.631346 # hz=200 dt_us min=4863 avg=4999 max=5137 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005859.666858 # hz=200 dt_us min=4664 avg=5000 max=5336 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005860.487684 # hz=200 dt_us min=4941 avg=4999 max=5052 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005861.505957 # hz=200 dt_us min=4727 avg=5000 max=5259 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005862.548999 # hz=200 dt_us min=4923 avg=5000 max=5081 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005863.573803 # hz=200 dt_us min=4419 avg=5000 max=5584 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005864.608618 # hz=200 dt_us min=4409 avg=5000 max=5628 cost=910 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.28V low=0 drift=0 link=1 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+1798005864.823326 # link: back (station), resumed
+1798005865.627182 # hz=200 dt_us min=3892 avg=4999 max=6440 cost=910 drop=0 tx=77 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.27V low=0 drift=0 link=0 ack=9363 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0

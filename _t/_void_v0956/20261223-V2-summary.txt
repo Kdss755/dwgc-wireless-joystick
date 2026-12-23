@@ -1,0 +1,37 @@
+V-2 summary  time=2026-12-23  (raw: _t\20261223-V2-C2.log, _t\20261223-V2-C3.log; hz lines parsed with regex)
+[note] first C2 attempt (before 's') was during standby (g_standby=1 -> tx=0) and was discarded; re-captured after serial 's' (# idle: off), CSV off ('q').
+C2 (BOTH, no client, 62 hz lines):
+  tx        : {10,11}  -> 10±1 PASS (61 lines tx=10, 1 line tx=11 at idx #25)
+  dt_us     : overall min=4455, overall max=5545; avg per-second 4998..5001 (mean 4999.61)
+  drop=0, stall=0, stallmax_ms=0, cost=906 (min=max)
+  criteria  : tx 10±1 OK ; avg 5000±20 OK ; min>=4200 OK (4455) ; max<=5810 OK (5545) ; drop 0 OK ; cost<=950 OK ; stall=0 OK
+  verdict   : PASS (C2)
+C3 (HID only, no client, 62 hz lines):
+  tx        : {0} PASS
+  dt_us     : overall min=4186 (idx #55), overall max=5812 (idx #55); avg 4999..5000
+  drop=0, stall=0, stallmax_ms=0, cost=906
+  criteria  : tx 0 OK ; avg 5000±20 OK ; drop 0 OK ; cost 906 OK ; stall 0 OK
+              dt band: if C3 'same as C1' (min>=4500, max<=5500) -> 7/62 seconds out of band -> FAIL band;
+                       if 'same as C2' (min>=4200, max<=5810) -> 1/62 second slightly out (#55: 4186 / 5812) -> FAIL by 14us / 2us
+  verdict   : tx/avg/drop/cost/stall PASS; dt_us band marginally FAIL (single second #55: min 4186 vs >=4200, max 5812 vs <=5810). Pending owner ruling.
+
+[2026-12-23 12:1x 追加] C1（BOTH-有客户端）采集：
+  条件：PC Wi-Fi 已连 DWGC-AP（clients=1，本机 192.168.4.2/网关 192.168.4.1）；DWGC_Host.exe v0.8.2 运行中（pid 27692，自动 bind UDP 4210 回 ack）；
+        串口 q -> "# csv=off"、s -> "# idle: off"；固件回显 tx=100、ack 每秒 +10 左右、link=0(=g_linkLost 0 即链路正常)、rtt n=5..11/s。
+  原始件：_t\20261223-V2-C1.log（run1，62 行 hz）、_t\20261223-V2-C1-run2.log（run2 复测，62 行 hz）
+  run1 : tx 分布 {97:1, 98:1, 99:4, 100:46, 101:5, 102:3, 103:2} -> 超出 100±1 共 7/62 秒
+         dt_us 整体 min=3811 / max=6239；avg 4998..5001；逐秒 min>=4500 且 max<=5500 且 avg 5000±20 的越界秒 38/62
+         drop=0, cost=907, stall=0, stallmax_ms=0, link=0；ack 271->877 (+606)；rtt_us min 3645 / avg 23968 / max 96685
+         hz 分布 {199:8, 200:47, 201:5, 202:1, 205:1}
+  run2 : tx 分布 {97:1, 98:2, 99:1, 100:51, 101:3, 102:2, 103:2} -> 超出 100±1 共 7/62 秒
+         dt_us 整体 min=3999 / max=6010；avg 4998..5001（其中 1 秒原样打印 avg=10000 而 max=6010，avg 字段自相矛盾，如实记）；越界秒 36/62
+         drop=0, cost=907, stall=0, stallmax_ms=0, link=0；ack 1046->1651 (+605)
+  判定（按提示词 V-2 判据逐项）:
+         tx 100±1      : FAIL（两次各 7/62 秒越界，实测 97..103）
+         dt avg 5000±20 : PASS（4998..5001）
+         dt min>=4500   : FAIL（run1 3811、run2 3999）
+         dt max<=5500   : FAIL（run1 6239、run2 6010）
+         drop=0         : PASS
+         cost<=950      : PASS（907）
+         stall=0/stallmax<=20 : PASS（0/0）
+  => V-2 C1 判定：FAIL（抖动带与 tx 不达标；两轮复测一致，非偶发）。avg/drop/cost/stall 达标。

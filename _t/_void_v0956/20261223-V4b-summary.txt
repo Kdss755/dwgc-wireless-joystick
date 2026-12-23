@@ -1,0 +1,32 @@
+V-4b 无客户端断链（lost (no client), axes centered）+ HID 是否仍随杆 —— 2026-12-23
+方法：固件 v0.9.57；先停 DWGC_Host.exe，串口连按 3 次 m：mode 1(HID only) → 2(UDP+CSV only) → 0(BOTH)，使 g_ackSeen 清零且无上位机回 ack。
+      用户手动断开电脑与 DWGC-AP 连接，等约 5 s，左摇杆推一侧保持约 6 s 并轻晃，再连回 DWGC-AP。
+      后台记录：COM16 115200 串口 → 20261223-V4b-raw.log（=副本 20261223-V4b-nocli.log）；Win32 HID 句柄直读 → 20261223-V4b-hid.txt
+      （设备路径 \\?\hid#vid_303a&pid_1001&mi_00#...，报告 12 B：[0]=id3, [1..6]=x,y,z,rz,rx,ry int8, [7]=hat, [8..11]=btn；方法沿用 V-4a 的 Win32 直读替代 USBPcap）
+
+1) 串口关键行（t 为 PC 收行时刻，epoch s）
+   1798002954.198  # link: lost (no client), axes centered
+   1798002966.403  # link: back (station), resumed
+   → lost 与 back 各 1 条，成对；lost 窗口持续 12.205 s（≥3 s）。
+   （另：1798002931.995/1798002943.209 有 # drift 告警及清除，与链路判定无关，如实记。）
+2) 串口 hz 行 link 字段（g_linkLost）
+   1798002953.996 tx=10 link=0   （断开过程中，tx 已降至 10）
+   1798002955.014 … 1798002966.0  link=1（lost 期间）
+   1798002967.034 tx=56 link=0；1798002968.055 起 tx=100 link=0（恢复）
+   注：lost（无客户端）期间 tx=10（不是 0，也不是 100），如实记，V-4b 判据不涉及 tx。
+3) HID 原始报告（直读，逐报告时间戳）
+   pre-lost（起→lost）：        n=1130, 33.8 条/s, x[4..8] y[-9..-4]（居中带小偏置，样本静置）
+   LOST-window（lost→back）：   n=97,   7.9 条/s, x[-114..12] y[-23..-1]
+        按秒：lost 后第 0—6 s 未推杆 x_med≈+4..+9（与静置一致，未因丢链路回中而异常跳变）；
+              第 7 s 起推杆 x_med=-43 → 第 8—11 s x_med=-110..-112, y_med≈-18..-19（全 1 s 内报告均非零）
+              → 无客户端丢链路期间 HID 报告仍随杆变化、未回中。
+   post-back（back→末）：       n=6352, 47.3 条/s, span 134.34 s, x[-127..-81] y[-29..-9], 非零 6352/6352=100%（杆保持推住状态）；全记录 7579 条 / 179.99 s
+   HID 报告率随状态变化（33.8 / 7.9 / 47.3 条/s；推杆段约 80—90 条/s，静置段约 20—40 条/s），如实记，非本项判据。
+   lost 窗口内“已推杆”细分：首条推杆报告 @1798002961.598 axes(x=-84,y=-19)，其后至 back 共 45 条、4.797 s、9.2 条/s、x[-114..-84]，全非零。
+   说明：lost 窗口内 HID 直读未断流（最大间隔 0.214 s），未见“回中后卡死”。
+4) 判定：PASS
+   - 断开 ≥3 s 后出现 `# link: lost (no client), axes centered`（无客户端分支，非 ack timeout）；
+   - lost 期间推杆 HID 原始报告 x≈-110..-114 非零、随杆，不回中；
+   - 重新连回 DWGC-AP 后出现 `# link: back (station), resumed`，link 字段回 0，tx 回 100。
+   备注：本机重连 AP 时未开上位机，恢复沿为 station（无 ack 帧）；带 ack 的恢复沿已在 V-4a 第 2 轮实测（`# link: back (ack), resumed` + 下一帧 seq 回非零），V-4c 以 V-4a run2 为准。
+   方法标注：HID 侧沿用 Win32 HID 直读（USBPcap 仍未生效，待重启 Windows）。

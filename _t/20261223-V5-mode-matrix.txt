@@ -1,0 +1,24 @@
+V-5 OUT_UDP / OUT_HID 模式矩阵（v0.9.57, 2026-12-23）
+====================================================
+方法：串口 COM16 发 m 依 BOTH→HID-only→OUT_UDP 切换（回显 output mode=0/1/2）；每模式实际采集约 66—69 s（脚本等待叠加，>30 s 要求）；
+      UDP 用 tools\udp_recv.py（32 s 窗，自带 ack）；CSV/HID 同步并行；HID 计数用 Win32 HID 直读（\\?\hid#vid_303a&pid_1001&mi_00#...）——USBPcap 未安装，方法降级并如实标注。
+      csv 保持 on 以便检验各模式 CSV 输出（测后 q 关）。
+结果：
+  BOTH (mode=0)：
+    HID 报告 3507 条 / ~67 s（~52 条/s，有）→ 有
+    UDP 数据 3201 帧 / 32 s（0 丢包），心跳 317 帧 → 有 / 有
+    CSV 行 3437 行 / ~67 s（≈51 Hz）→ 有（约 50 Hz）
+    hz 窗 69，tx 分布 {100:58,101:5,99:3,102:3} → 100
+  HID-only (mode=1)：
+    HID 报告 3322 条 / ~67 s（~50 条/s，有）→ 有
+    UDP 数据 0 帧、心跳 0 帧（32 s udp_recv 0 包）→ 无 / 无
+    CSV 行 0 → 无
+    hz 窗 66，tx 全 0 → 0
+  OUT_UDP (mode=2)：
+    HID 报告 0 条 / ~66 s（ReadFile 阻塞读，窗口内 0 条；切回 BOTH 后立即收到报告，原阻塞读线程随即返回）→ 无，满足“30 s 内 0 条”
+    UDP 数据 3201 帧 / 32 s（0 丢包），心跳 317 帧 → 有 / 有
+    CSV 行 3286 行 / ~66 s（≈50 Hz）→ 有
+    hz 窗 66，tx 分布 {100:61,101:3,98:1,102:1} → 100
+  证据目录：D:\DWGC\_t\20261223-V5-BOTH-*、20261223-V5-HIDonly-*、20261223-V5-UDP-*（各含 -serial.log、-hid.txt、-udp.csv、-udp_hb.csv、-udp-console.txt）
+未做：joy.cpl 目视/录屏（V-5 附加项，未验证）；USBPcap 原始 usb 抓包（未装驱动）。
+总判：V-5 三模式逐格一致，PASS（HID 采集为 Win32 直读替代，joy.cpl 目视未做，如实标注）。

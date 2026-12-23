@@ -1,0 +1,22 @@
+v0.9.58 纯AP版 build meta  time=2026-12-23 15:55:07 +0800
+host=DESKTOP-8KOGB9C(Windows)  builder=arduino-cli 1.6.0  core=esp32:esp32 3.3.10
+FQBN=esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=cdc,FlashSize=8M,EraseFlash=none  ONENET_ENABLE=0(default)
+build_dir=D:\DWGC\firmware\_build_v0958  (fresh build, no cache copied)
+compile_log=D:\DWGC\_audit\build_v0958.log  duration=1853s  exit=0
+
+DWGC_Joystick.ino.bin  size=1083360  sha256=ee898512a2396cc55b1e9925ca2eb4e61a47155683dcb2c7b99595a96d7971c7  crc32=75619063
+DWGC_Joystick.ino.merged.bin  size=8388608  sha256=dac4adedaa1e42c98bc790306e034c149891e7d3cb4dd211dd5a7d08f8a6a0ad
+DWGC_Joystick.ino.bootloader.bin  size=19984  sha256=3a06e81d78e928687d7acd8abcd069543a4413de4398e2e2940a97b3fc739fd8
+DWGC_Joystick.ino.partitions.bin  size=3072  sha256=148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1
+DWGC_Joystick.ino.elf  size=15905760  sha256=93bd390af1d468ae653f1044120f0b594182b260e37f785cda2a5bf2d491b73d
+
+usage: Sketch uses 1083109 bytes (82%) of program storage space. Maximum is 1310720 bytes. | Global variables use 96068 bytes (29%) of dynamic memory, leaving 231612 bytes for local variables. Maximum is 327680 bytes.
+note: 版本头注释已由 _audit/version_comments.py 校验 24/24（v0.9.58 块已登记 version_notes.json）；注释改动不参与代码生成，未影响 bin。
+
+--- 最终复测版 rebuild（2026-12-23 17:08，HID active 连续流 + 轴死区）---
+build_log=D:\DWGC\_audit\build_v0958_tick4.log  exit=0  (incremental in _build_v0958)
+upload_log=D:\DWGC\_audit\v0958_upload_tick5.log  four images 0x0/0x8000/0xe000/0x10000, Hash verified, exit=0
+DWGC_Joystick.ino.bin  size=1083840  sha256=08fb90ade2ad0eccad876f4c43753d354c263528a01e6d757458737d0da0329f
+Sketch uses 1083589 bytes (82%); Global variables use 96068 bytes (29%)
+change: HID_AXIS_DEADBAND=8, HID_STREAM_TH=10, hidTask active streaming every 5ms while stick/trigger/button active; #hidq 1Hz diagnostic retained
+validation: _t\20261223-v0958-V1-usbpcap3.pcapng + _t\20261223-v0958-V1-usbpcap.summary.txt (C2: static 10.03/s P50 100.00 P95 100.04; moving 200.0fps P50 5.000 P95 5.033 max 5.229)

@@ -1,0 +1,9 @@
+# csv=off
+# hidq tick=200 due=10 busy=0 sent=10 wait_avg=11 us wait_max=20 us
+# hz=200 dt_us min=4828 avg=5000 max=5177 cost=908 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.23V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hidq tick=200 due=10 busy=0 sent=10 wait_avg=10 us wait_max=11 us
+# hz=200 dt_us min=4852 avg=5000 max=5181 cost=908 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.23V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hidq tick=200 due=10 busy=0 sent=10 wait_avg=11 us wait_max=19 us
+# hz=200 dt_us min=4841 avg=5000 max=5179 cost=908 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hidq tick=200 due=10 busy=0 sent=10 wait_avg=10 us wait_max=11 us
+# hz=200 dt_us min=4788 avg=4999 max=5235 cost=908 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.23V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0

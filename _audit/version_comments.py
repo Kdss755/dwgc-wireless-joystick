@@ -132,7 +132,7 @@ def rewrite_text(text: str, target: str, notes: dict[str, str]) -> str:
 
 def parse_targets(notes: dict[str, str]) -> list[tuple[Path, str]]:
     targets: list[tuple[Path, str]] = [
-        (REPO / "firmware" / "DWGC_Joystick" / "DWGC_Joystick.ino", "v0.9.57"),
+        (REPO / "firmware" / "DWGC_Joystick" / "DWGC_Joystick.ino", "v0.9.58"),
         (
             REPO / "firmware" / "DWGC_Joystick_legacy" / "DWGC_Joystick_legacy.ino",
             "v0.9.27",

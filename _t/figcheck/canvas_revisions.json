@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": {
+    "command_result": {
+      "document_mode": "editing",
+      "next_cursor": null,
+      "read_mode": "revisions",
+      "revisions": [],
+      "state_fingerprint": "sha256:cdbec5f06ccb428e3e15def4468a70d0dab59215e6b1446541f8dbd9c166ba2d",
+      "track_revisions": false,
+      "truncated": false
+    },
+    "document": {
+      "document_id": "uZ2eOUk4bFeFNQLvbuC0QB8cXlW",
+      "document_mode": "editing"
+    },
+    "warnings": []
+  }
+}

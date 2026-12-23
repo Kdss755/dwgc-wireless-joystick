@@ -1,0 +1,26 @@
+V-4a ack 超时断链回中（C1，电脑保持连 AP，杀 DWGC_Host.exe 制造 ack 超时）  2026-12-23
+证据：_t\20261223-V4a-linklost.pcapng（WLAN 2 抓 udp port 4210，70 s；正式件=run2）
+      _t\20261223-V4a-serial.log（COM16 带时间戳）、_t\20261223-V4a-meta.txt
+      run1（_t\20261223-V4a-linklost-run1.pcapng 等）因 tshark 起抓慢 9.4 s 未拍到断链前段，作废为旁证
+      HID 侧：_t\20261223-V4a-hid.txt（Win32 HID 句柄直读原始输入报告，report id 3，12 B：id,x,y,z,rz,rx,ry,hat,btn[4]）、_t\20261223-V4a-hid-serial.txt
+条件：C1，推左摇杆保持（原始 x≈-1984，HID x=-126）；t_kill=1798002454.768 杀上位机；t_restart=1798002484.791 重启上位机
+时间线（PC 墙钟秒）：
+  kill 2454.768 → 最后一个非零数据帧 seq=12320 @2454.9527 → 下一帧 seq=12321 @2454.9680 五轴全 0
+    （kill 到首帧归零 = +200.2 ms ≈ ACK_TIMEOUT_MS=200）
+  # link: lost (ack timeout), axes centered 串口到达时刻 2455.108（比首帧归零晚 140 ms = USB CDC 上行时延；串口时间戳只能做百毫秒级对照）
+  零段：seq 12321..15427 共 3107 帧全 0，帧间隔按 seq 连续递增 1（0 丢帧），零段 30.94 s，100.10 fps（主机侧到达间隔 p50 9.86 / p95 18.80 / max 135.46 ms，主机侧 Wi-Fi 抖动仅记录）
+  t_restart → 上位机起来后 ack 帧先到（pcap 可见 7 个 0xA7），固件下一轮链路检查清标志：首帧非零 seq=15428 @2486.0671 axes=(-1983,-258)
+    → 串口 "# link: back (ack), resumed" 到达 2486.075（晚 8 ms）
+  全抓包 6997 数据帧 seq 增量恒为 1；lost/back 各 1 条，成对，无反复
+HID（逐报告解读）：
+  429 条报告；PRE(kill→lost) 9 条全为 x=-126,y≈-18；LOST 段 284 条、8.77 s、32.4 条/s：x∈[-126,-124] 全非零，y∈[-19,-17]，按钮 0；
+  POST 61 条 x∈[-126,-125]。→ 断链期间 HID 仍随杆反映推杆位置（与断链前一致），未回中。
+判据逐项：
+  UDP 断链后五轴全 0            : PASS（3107 帧全 0）
+  UDP seq 继续递增、不停发不丢帧  : PASS（增量恒 1，零段 100.10 fps）
+  归零时延 ≤10 ms（1 帧）       : PASS（last nz seq 12320 → 次帧 12321 即 0，帧边界 1 帧；按 kill 计 +200 ms 符合 ACK_TIMEOUT）
+  HID 断链期间仍随杆变化         : PASS（HID 原始报告 284/284 非零，x=-126/-124，方向与手位一致）
+  恢复 ≤1 帧回到非零、轴值与手位一致: PASS（seq 15428 首帧即 (-1983,-258)，断链前 (-1984,-253)）
+  lost/back 成对无抖动           : PASS
+  => V-4a 判定：PASS（HID 侧用 Win32 HID 句柄直读取代 USBPcap；USBPcap 生效后可复抓补强）
+未做：V-4b 无客户端路径（需电脑断开 DWGC-AP 3 s 以上，待人工配合）、joy.cpl 录屏

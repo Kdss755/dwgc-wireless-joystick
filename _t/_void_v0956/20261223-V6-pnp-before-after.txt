@@ -1,0 +1,63 @@
+=== BEFORE (t=2026-12-23 13:27:46.042) ===
+
+Status  Class     FriendlyName                  InstanceId
+------  -----     ------------                  ----------
+OK      HIDClass  HID-compliant game controller HID\VID_303A&PID_1001&MI_00\7&146C69C8&0&0000
+Unknown USB       USB Composite Device          USB\VID_303A&PID_1001\10BDA36268BC
+Unknown USB       USB Composite Device          USB\VID_303A&PID_1001\10:BD:A3:63:00:9C
+Unknown USBDevice USB JTAG/serial debug unit    USB\VID_303A&PID_1001&MI_02\6&399B6620&0&0002
+Unknown USBDevice USB JTAG/serial debug unit    USB\VID_303A&PID_1001&MI_02\6&18752B8D&0&0002
+Unknown HIDClass  USB 输入设备                  USB\VID_303A&PID_1001&MI_00\6&1E79FFE1&0&0000
+OK      USB       USB Composite Device          USB\VID_303A&PID_1001\10BDA363009C
+Unknown USB       USB Composite Device          USB\VID_303A&PID_1001\10:BD:A3:62:68:BC
+Unknown Ports     USB 串行设备 (COM13)          USB\VID_303A&PID_1001&MI_01\6&1E79FFE1&0&0001
+Unknown HIDClass  HID-compliant game controller HID\VID_303A&PID_1001\6&595CEEB&0&0000
+Unknown Ports     USB 串行设备 (COM15)          USB\VID_303A&PID_1001&MI_00\6&399B6620&0&0000
+Unknown HIDClass  HID-compliant game controller HID\VID_303A&PID_1001&MI_00\7&7DEC936&0&0000
+OK      Ports     USB 串行设备 (COM16)          USB\VID_303A&PID_1001&MI_01\6&595CEEB&0&0001
+OK      HIDClass  USB 输入设备                  USB\VID_303A&PID_1001&MI_00\6&595CEEB&0&0000
+Unknown Ports     USB 串行设备 (COM12)          USB\VID_303A&PID_1001&MI_00\6&18752B8D&0&0000
+
+
+=== SLEEP +~1.x s (t=2026-12-23 13:27:51.459) ===
+
+Status  Class     FriendlyName                  InstanceId
+------  -----     ------------                  ----------
+Unknown HIDClass  HID-compliant game controller HID\VID_303A&PID_1001&MI_00\7&146C69C8&0&0000
+Unknown USB       USB Composite Device          USB\VID_303A&PID_1001\10BDA36268BC
+Unknown USB       USB Composite Device          USB\VID_303A&PID_1001\10:BD:A3:63:00:9C
+Unknown USBDevice USB JTAG/serial debug unit    USB\VID_303A&PID_1001&MI_02\6&399B6620&0&0002
+Unknown USBDevice USB JTAG/serial debug unit    USB\VID_303A&PID_1001&MI_02\6&18752B8D&0&0002
+Unknown HIDClass  USB 输入设备                  USB\VID_303A&PID_1001&MI_00\6&1E79FFE1&0&0000
+OK      USB       USB Composite Device          USB\VID_303A&PID_1001\10BDA363009C
+Unknown USB       USB Composite Device          USB\VID_303A&PID_1001\10:BD:A3:62:68:BC
+Unknown Ports     USB 串行设备 (COM13)          USB\VID_303A&PID_1001&MI_01\6&1E79FFE1&0&0001
+Unknown HIDClass  HID-compliant game controller HID\VID_303A&PID_1001\6&595CEEB&0&0000
+Unknown Ports     USB 串行设备 (COM15)          USB\VID_303A&PID_1001&MI_00\6&399B6620&0&0000
+Unknown HIDClass  HID-compliant game controller HID\VID_303A&PID_1001&MI_00\7&7DEC936&0&0000
+OK      Ports     USB 串行设备 (COM16)          USB\VID_303A&PID_1001&MI_01\6&595CEEB&0&0001
+OK      HIDClass  USB 输入设备                  USB\VID_303A&PID_1001&MI_00\6&595CEEB&0&0000
+Unknown Ports     USB 串行设备 (COM12)          USB\VID_303A&PID_1001&MI_00\6&18752B8D&0&0000
+
+
+=== SLEEP +~3 s (t=2026-12-23 13:27:53.861) ===
+
+Status  Class     FriendlyName                  InstanceId
+------  -----     ------------                  ----------
+OK      HIDClass  HID-compliant game controller HID\VID_303A&PID_1001&MI_00\7&146C69C8&0&0000
+Unknown USB       USB Composite Device          USB\VID_303A&PID_1001\10BDA36268BC
+Unknown USB       USB Composite Device          USB\VID_303A&PID_1001\10:BD:A3:63:00:9C
+Unknown USBDevice USB JTAG/serial debug unit    USB\VID_303A&PID_1001&MI_02\6&399B6620&0&0002
+Unknown USBDevice USB JTAG/serial debug unit    USB\VID_303A&PID_1001&MI_02\6&18752B8D&0&0002
+Unknown HIDClass  USB 输入设备                  USB\VID_303A&PID_1001&MI_00\6&1E79FFE1&0&0000
+OK      USB       USB Composite Device          USB\VID_303A&PID_1001\10BDA363009C
+Unknown USB       USB Composite Device          USB\VID_303A&PID_1001\10:BD:A3:62:68:BC
+Unknown Ports     USB 串行设备 (COM13)          USB\VID_303A&PID_1001&MI_01\6&1E79FFE1&0&0001
+Unknown HIDClass  HID-compliant game controller HID\VID_303A&PID_1001\6&595CEEB&0&0000
+Unknown Ports     USB 串行设备 (COM15)          USB\VID_303A&PID_1001&MI_00\6&399B6620&0&0000
+Unknown HIDClass  HID-compliant game controller HID\VID_303A&PID_1001&MI_00\7&7DEC936&0&0000
+OK      Ports     USB 串行设备 (COM16)          USB\VID_303A&PID_1001&MI_01\6&595CEEB&0&0001
+OK      HIDClass  USB 输入设备                  USB\VID_303A&PID_1001&MI_00\6&595CEEB&0&0000
+Unknown Ports     USB 串行设备 (COM12)          USB\VID_303A&PID_1001&MI_00\6&18752B8D&0&0000
+
+

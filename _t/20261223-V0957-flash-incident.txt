@@ -1,0 +1,14 @@
+v0.9.57 烧录事故与纠正记录 —— 2026-12-23
+1) 现象：13:27 深睡测试设备重启后，COM16 启动横幅打印 `# DWGC joystick v0.9.56 | S3 | ...`（见 _t\20261223-V6-deep.log 1798003672.239 行），CSV 默认 on。
+2) 根因：08:54 的首次烧录只写了 0x10000 的应用镜像（见 _audit\v0957_upload.log）；分区表 app0=ota_0@0x10000、app1=ota_1@0x150000，设备 otadata(0xe000) 仍指向 ota_1（旧 v0.9.56），所以 08:54 之后所有"v0.9.57"实测实际均跑在 v0.9.56 上。
+3) 纠正：13:5x COM14 消失（CH343 未识别），用户按 BOOT+RST 进 ROM 下载模式（COM15 USB-Serial/JTAG）；esptool 5.3.0（C:\Users\Admin\AppData\Local\Arduino15\packages\esp32\tools\esptool_py\5.3.0\esptool.exe）写全四处，日志 _audit\v0957_upload_full.log（exit 0）：
+   0x0    DWGC_Joystick.ino.bootloader.bin 19984 B  Hash verified
+   0x8000 DWGC_Joystick.ino.partitions.bin 3072 B   Hash verified
+   0xe000 boot_app0.bin 8192 B（seq=1 → 选 ota_0）  Hash verified
+   0x10000 DWGC_Joystick.ino.bin 1083488 B          Hash verified
+   用户点按 RST 后正常启动，见 _t\20261223-V0957-boot-banner.log：
+   1798003961.924127 # DWGC joystick v0.9.57 | S3 | Fs=200 Hz Fp=100 Hz | alpha=0.780 tau=3.3 ms MA=3 Gd=6.4 ms GdE=1.41 | tinv=0 axinv=0x05 | idle=1 | az=1 tdead=70 dz=60
+4) 作废证据（均在 v0.9.56 上测得，不得用于 v0.9.57 判定）：
+   _t\20261223-V0-*、20261223-V2-*（含 C1/C2/C3/summary）、20261223-R1-*、20261223-V4a-*、20261223-V4b-*、20261223-V6-standby*（attempt1 与含待机的记录）。
+   注：当时 z 重取零点在 v0.9.56 上未改 g_cal（回显的 center 与旧值相同）；燃对 v0.9.57 后 z 回显 `# zero: center L=1622/1624 R=1651/1617 T=1648 mV`（与 raw 一致）。
+5) 后续：固件烧对后，已 q 关 CSV（v0.9.57 源码 csvOn 默认 true），z 重取零点，接下来按顺序在新固件上重测全部项。

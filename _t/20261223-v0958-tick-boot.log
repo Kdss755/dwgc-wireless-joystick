@@ -1,0 +1,28 @@
+# hz=200 dt_us min=4856 avg=4999 max=5148 cost=909 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# csv=on
+30993900,-28,27,2,-3,0,0,32,362
+31193904,-27,25,5,-5,0,0,32,364
+# IP=192.168.4.1 clients=0 heap=183248 | sta=-(254) mqtt=0
+31393901,-28,25,4,-4,0,0,32,366
+31593904,-33,29,1,-2,0,0,32,368
+31793904,-25,22,12,-14,0,0,32,370
+# hz=200 dt_us min=4895 avg=4999 max=5106 cost=909 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+31993904,-22,21,10,-11,0,0,32,372
+32193904,-27,24,8,-8,0,0,32,374
+32393904,-22,21,4,-4,0,0,32,376
+32593909,-28,23,6,-6,0,0,32,378
+32793907,-26,24,6,-6,0,0,32,380
+# hz=200 dt_us min=4903 avg=4999 max=5097 cost=909 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+32993907,-25,24,6,-8,0,0,32,382
+33193900,-28,27,9,-10,0,0,32,384
+33393901,-19,17,12,-13,0,0,32,386
+33593902,-22,18,8,-8,0,0,32,388
+33793901,-22,21,5,-6,0,0,32,390
+# hz=200 dt_us min=4652 avg=4999 max=5363 cost=909 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+33993905,-25,24,6,-8,0,0,32,392
+34193901,-17,16,14,-14,0,0,32,394
+34393903,-25,24,8,-9,0,0,32,396
+34593915,-24,21,10,-10,0,0,32,398
+34793904,-25,22,5,-6,0,0,32,400
+# hz=200 dt_us min=4936 avg=4999 max=5064 cost=909 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+34993902,-23,19,7,-7,0,0,32,402

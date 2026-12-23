@@ -1,0 +1,15 @@
+11188760,14,-16,85,-86,-83,0,32,168
+# hidq tick=200 due=24 busy=0 sent=24 wait_avg=9 us wait_max=14 us
+11388762,13,-14,84,-85,-82,0,32,170
+# csv=off
+# IP=192.168.4.1 clients=0 heap=181088 | sta=-(254) mqtt=0
+# hz=200 dt_us min=4592 avg=5000 max=5430 cost=908 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hidq tick=200 due=59 busy=0 sent=59 wait_avg=10 us wait_max=19 us
+# hz=200 dt_us min=4639 avg=4999 max=5347 cost=908 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.23V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hidq tick=200 due=55 busy=0 sent=55 wait_avg=9 us wait_max=14 us
+# hz=200 dt_us min=4925 avg=5000 max=5078 cost=908 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.23V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hidq tick=200 due=34 busy=0 sent=34 wait_avg=9 us wait_max=11 us
+# hz=199 dt_us min=4770 avg=4999 max=5214 cost=908 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.23V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hidq tick=200 due=31 busy=0 sent=31 wait_avg=10 us wait_max=21 us
+# hz=199 dt_us min=4970 avg=5000 max=5028 cost=908 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.23V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hidq tick=200 due=36 busy=0 sent=36 wait_avg=9 us wait_max=19 us

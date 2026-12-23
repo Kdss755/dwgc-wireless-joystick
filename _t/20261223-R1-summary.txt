@@ -1,0 +1,11 @@
+R-1 上报帧率（M2）汇总（v0.9.57, 2026-12-23）
+=============================================
+命令：python tools\udp_recv.py D:\DWGC\_t\20261223-R1-M2.csv 4210 --sec 12（C1 口径：设备 BOTH，电脑连 DWGC-AP，udp_recv 回 ack；设备侧串口同步记录 20261223-R1-serial.log）
+结果：
+  数据帧 1082 / 12.2 s = 88.7 fps（判据 100 fps ±1%、缺号 0）
+  丢包 7.7%（同毫秒丢 0、真断流丢 79）；心跳 106 帧（预期 ~122，丢约 13%）；ack 间隔 avg 110.8 ms
+  设备侧 hz：tx 恒 100、drop=0、dt_us min≈3.8—4.7 ms / avg≈4999—5000 / max≈5.2—6.2 ms
+  串口同窗多次 `# link: lost (ack timeout), axes centered` / `# link: back (ack), resumed` 抖动（ack 超时 300 ms，空口丢包导致频繁丢失 ack）
+  前置异常：首次运行 udp_recv 0 包，ARP 192.168.4.1 为 Incomplete；清 ARP 后 ping 恢复但 RTT 60—192 ms（本地 AP 异常偏高）；试跑 try2/try3 亦为 84.3/84.2 fps、丢 10—13%
+判定：FAIL（帧率 88.7 fps <99，缺号多，丢包 7.7%）。设备侧 tx=100/drop=0 说明发送节拍正常，丢包发生在空口/ PC 接收侧（同期 link lost/back 抖动、ping RTT 异常）。
+建议：排查 2.4G 干扰 / 重连 Wi-Fi / 清除 ARP 后重测；若复测仍为 100±1% 再判 M2。

@@ -1,0 +1,4 @@
+serial err: SerialException("ClearCommError failed (PermissionError(13, '设备不识别此命令。', None, 22))")
+t_send_o=1798003670.070462
+--- serial lines captured after o ---
+   # manual power off (deep sleep)

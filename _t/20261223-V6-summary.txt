@@ -1,0 +1,40 @@
+V-6 待机 / 深睡验证汇总（v0.9.57, 2026-12-23）
+================================================
+设备：模式 BOTH、idle=on（深睡重启用户后来自行关了 idle，未确认是否靠串口；深睡前后串口命令未记录到 s 回显）、无上位机、PC 连 DWGC-AP（192.168.4.2）。
+原始件：
+  待机 attempt2(正式)：20261223-V6-standby.log / -standby-hid.txt / -standby-meta.txt
+  深睡正式：20261223-V6-deep.log / -deep-hid.txt / -deep-meta.txt / 20261223-V6-pnp-before-after.txt
+  （attempt1 蜂鸣未被听到，旁证：-standby-attempt1-*；第一次未计时的深睡尝试：设备被 o 深睡后用户按 A 唤醒，但当时 USB 未恢复，后重插线恢复）
+
+一、待机段（standby2: 20261223-V6-standby）
+  t_st2 = 1798006276.084（z 回零后 ~26.4 s；z 后至待机前 25.4 s 为干净 105 ms 心跳：n=242, 9.54 条/s, dt p50 104.98 / p95 110.02 / min 100.93 / max 128.10 ms, 无 ≤6 ms, x/y 全 0）
+  待机窗口 st2+1.0 .. pop2-0.5 = 60.6 s：
+    - UART hz：tx 在 st2+1.66 s 起恒为 0（至 +61.8 s），link=1 → [PASS] tx=0
+    - HID：n=1975, 32.58 条/s（判据 ≤12 帧/s）→ FAIL
+      dt p50 19.95 / p95 103.99 / min 2.91 / max 107.3 ms（100±10 ms 心跳 → FAIL；90—110 ms 占比仅 10.1%）
+      ≤6 ms 间隔 14.4%；最长连续 ≤6 ms 报告 8 个（st2+42.89..42.94 s）→ FAIL（判据：不出现 ≤6 ms 连续报告）
+      轴值：x/y/z/rz/ry 全 0、hat=0、btn=0；唯一变化轴 rx(扳机) ∈ −9..0（−1 出现 1064 次、0 出现 884 次）→ changed=true 反复触发“变化即发”
+      相邻报告完全相同仅 161/1974
+    结论：待机段 HID 三项判据均 FAIL；根因 = 扳机轴零位 0↔−1 LSB 抖动触发 changed（固件 changed 判据不看死区）。
+    附注：z 后到进待机前 25.4 s 曾是干净 105 ms 心跳；进待机后（OLED 关）才开始抖，机制未定位，仅记录现象。
+
+二、待机唤醒
+  wake1（attempt2 pop1）：# idle: resumed (x=-250 y=225 trig=9 btn=0) @1798006244.093；HID 首次 |x|>20 在 pop1+2.292 s（含用户反应）。→ 成功唤醒。
+  wake2：pop2=1798006338.197，用户推杆；HID 首次 |x|>20 @6340.620 (pop2+2.423 s)；
+        串口收到 # idle: resumed (x=-2000 y=20 trig=-4 btn=0) @6340.983 → 距首个推杆 HID 报告 +363 ms（含 USB CDC 约 140 ms 滞后，设备侧约 223 ms ≤250 ms）→ PASS（边界）
+        推杆期间 HID 间隔 4—5 ms（变化即发已恢复）；同时 # drift: ALARM @6339.761 / cleared @6342.812（推杆偏移触发漂移告警，唤醒后 3 s 清除）。
+
+三、深睡（20261223-V6-deep / -pnp-before-after）
+  t_o=1798006621.860 发 o → 串口回显 # manual power off (deep sleep)，串口于 o+43 ms 断开（USB CDC 掉线）→ 深睡生效
+  PnP 轮询（每轮 Get-PnpDevice 实测 ~0.8—2.9 s）首次查无 VID_303A&PID_1001：o+3.436 s（轮询上界；实际掉线以串口断开 o+43 ms 为准，严格“3 s 内 PnP 消失”因轮询分辨率无法精确证实）
+  t_popup=1798006626.296 弹窗提示按 A 键；t_pnp_present=1798006686.417（pop+60.12 s，早于 t_click 0.10 s）；t_click=1798006686.518
+  唤醒后：HID 打开 @click+1 ms，首帧 @click+5.5 ms（0305fb05fbf7… → x=5,y=-5,z=5,rz=-5,rx=-9,ry=0? 实际解码 x=5, y=-5, z=5, rz=-5, rx=-9）；串口打开 @click+9 ms，click+0.17 s 即见 hz=200、tx=10、link=0；click+0.44 s # link: lost (no client), axes centered；click+1.17 s link=1（重连 AP）
+  boot 横幅未捕获（串口打开时启动输出已过）→ boot# 未验证
+  v 对比：
+    BEFORE raw LX=1620 LY=1624 RX=1636 RY=1603 T=1628 VBAT=1624
+    AFTER  raw LX=1632 LY=1638 RX=1650 RY=1617 T=1643 VBAT=1624 → 五路差 +12/+14/+14/+14/+15 mV（≈0.9%，同向轻微，判基本一致）
+    zero mV：BEFORE LX=1699 LY=1703 RX=1712 RY=1676 T=1787；AFTER LX=1763 LY=1772 RX=1788 RY=1754 T=1787（= base，adj 归 0）→ 重启后自动零点偏移复位未恢复，需重新 z / 等待收敛
+    trig cal 不变：center=1787 span±1450 dead=70 invert=0
+  结论：深睡掉线、A 键唤醒、复位后恢复采集与 AP 重连 PASS；“3 s 内 PnP 消失”为轮询上界 3.44 s；boot# 未验证（如实标注）。
+
+四、总判：V-6 = FAIL（待机段 HID 心跳/帧率/≤6 ms 连续三项不达标，根因扳机轴 0↔−1 噪声；tx=0、唤醒、深睡掉线与唤醒恢复均 PASS）

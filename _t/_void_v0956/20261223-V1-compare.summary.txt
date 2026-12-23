@@ -1,0 +1,6 @@
+﻿# V-1 cross-mode compare  2026-12-23 12:02:29
+MODE C1  static_cnt= static_p95_ms=  moving_cnt= moving_p95_ms= moving_max_ms= fps=  verdict=MISSING
+MODE C2  static_cnt= static_p95_ms=  moving_cnt= moving_p95_ms= moving_max_ms= fps=  verdict=MISSING
+MODE C3  static_cnt= static_p95_ms=  moving_cnt= moving_p95_ms= moving_max_ms= fps=  verdict=MISSING
+CROSS_CHECK_P95_SPREAD=NA (need all three summaries with VERDICT=PASS parsed)
+VERDICT=FAIL

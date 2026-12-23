@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": {
+    "command_result": {
+      "current_user": {
+        "name": "用户51460052240",
+        "provider": "Lark",
+        "user_id": "7577512434215160774"
+      }
+    },
+    "document": {
+      "content": "C:\\Users\\Admin\\AppData\\Local\\Doubao\\User Data\\Default\\DoubaoStorage\\Aida\\doubao-office\\ai-edit\\uZ2eOUk4bFeFNQLvbuC0QB8cXlW-1797997233250-z0blgs0ps8.docx",
+      "document_id": "uZ2eOUk4bFeFNQLvbuC0QB8cXlW"
+    }
+  }
+}
+

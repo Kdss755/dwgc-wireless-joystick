@@ -1,0 +1,10 @@
+9388784,0,0,64,-66,-49,0,32,152
+# csv=off
+# hz=200 dt_us min=4317 avg=4999 max=5691 cost=908 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.23V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hidq tick=200 due=14 busy=0 sent=14 wait_avg=10 us wait_max=19 us
+# hz=200 dt_us min=4732 avg=4999 max=5268 cost=908 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.23V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hidq tick=200 due=54 busy=0 sent=54 wait_avg=9 us wait_max=11 us
+# hz=200 dt_us min=4860 avg=4999 max=5150 cost=908 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.23V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hidq tick=200 due=65 busy=0 sent=65 wait_avg=9 us wait_max=12 us
+# hz=200 dt_us min=4372 avg=4999 max=5631 cost=908 drop=0 tx=10 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.23V low=0 drift=0 link=1 ack=0 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# hidq tick=200 due=46 busy=0 sent=46 wait_avg=9 us wait_max=11 us
