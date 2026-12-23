@@ -93,21 +93,6 @@
 #define HID_ENABLE      1
 #define HID_AXIS_FULL   127   // 内置描述符是 int8 轴（8 位），轴值须显式降位
 #define HID_HEARTBEAT_MS 100  // 值不变时每 100 ms 补发一帧，避免主机判定无信号
-// v0.9.57：HID 报告独立节拍（µs）。改前 HID 写在 UDP 发送判据内，无客户端时被 10 Hz 保活周期
-//   拖到最长 100 ms；解耦后 HID 自带 5 ms（200 Hz）相位累加定时，与 TELEMETRY_HZ / 发送周期无关。
-#define HID_PERIOD_US    5000
-// v0.9.58：HID 扳机轴零点附近死区（单位：HID 8 位轴计数，127 ≈ 1000 mV）。
-//   V-6 待机段实测 rx(扳机) 在 −9..+11 计数之间抖动（−1/0 最多），changed 不看死区
-//   导致 100 ms 心跳被反复打成 32.6 条/s。|nt| < 该值时归 0；只作用于 HID 上报，
-//   不改采样/滤波/UDP 报文。12 计数 ≈ 94 mV，约为扳机满量程的 9%。
-#define HID_TRIG_DEADBAND 12
-// v0.9.58：HID 摇杆轴小信号归零（8 位轴计数）。待机实测 x/y 残留 ±2—3 计数抖动，
-//   会不断触发 changed，把 100 ms 心跳打成 20—60 条/s；|axis| < 8 计数（约 3% 满量程；实测第二摇杆待机 ±4 计数）归 0，
-//   只作用于 HID 上报，不改采样/滤波/UDP。
-#define HID_AXIS_DEADBAND 8
-// v0.9.58：连续流判定阈值（8 位轴计数）。任一轴 ≥ 10 计数或扳机/按键非 0 时视为"使用中"，
-//   每 5 ms 节拍都发送报告（真正 200 Hz）；松开回到阈值以下后恢复 100 ms 心跳（10 Hz）。
-#define HID_STREAM_TH    10
 
 // —— OLED（0.96" SSD1306，I2C）——
 // 实物背面有 IIC 地址选择：0x78 → 7 位地址 0x3C（默认），0x7A → 0x3D
@@ -228,8 +213,8 @@
 #define ONENET_POLL_MS  200    // 主循环多久跑一次 mqtt.loop()
 #define ONENET_RETRY_MS 5000   // 连不上时的重试间隔
 #define ONENET_BUF_SIZE 1400    // v0.9.32：一条消息要装 fw_ver + 最多 4×184 hex（约 900 B）
-#define FW_VERSION      "v0.9.58"   // 上报到物模型 fw_ver，同时用于 OTA 比对；横幅/OLED 也统一引用它
-#define FW_VER_NUM      958         // 手机端 0xA9 参数应答里的版本号：9*100+58
+#define FW_VERSION      "v0.9.56"   // 上报到物模型 fw_ver，同时用于 OTA 比对；横幅/OLED 也统一引用它
+#define FW_VER_NUM      956         // 手机端 0xA9 参数应答里的版本号：9*100+56
 
 // —— 报文格式（小端，定长 16 B）——
 // magic(1) id(1) seq(2) x(2) y(2) x2(2) y2(2) trig(2) buttons(1) vbat(1)

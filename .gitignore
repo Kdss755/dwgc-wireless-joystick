@@ -39,6 +39,7 @@ _tools/
 # 构建产物
 firmware/_build*/
 firmware/releases/_build*/
+firmware/play/_build*/
 host/DWGC_Host/build/
 *.bin
 *.elf
@@ -61,6 +62,7 @@ _tmp_report/
 
 # 本地私密凭据：OneNET 三元组、热点密码等（模板见 onenet_secrets.example.h）
 firmware/DWGC_Joystick/onenet_secrets.h
+firmware/play/**/onenet_secrets.h
 firmware/DWGC_Joystick/build/
 
 # 12-20 脱敏：本地 token 临时文件与含凭据的编译中间产物不入库
