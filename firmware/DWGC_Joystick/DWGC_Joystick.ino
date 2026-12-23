@@ -1,7 +1,23 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.56
-// 文件：DWGC_Joystick.ino（当前源码）｜ 对应归档：v0.9.56 尚未编译烧板（最新归档 firmware/releases/v0.9.55/：DWGC_Joystick_v0955.bin 纯 AP、DWGC_Joystick_v0955_onenet.bin 上网版）
+// 无线体感游戏摇杆系统 —— 固件 v0.9.57（HID 解耦收口版）
+// 文件：DWGC_Joystick.ino（当前源码）｜ 对应归档：firmware/releases/v0.9.57/（源码收口版，未附 bin）
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
+//
+// v0.9.57 的改动（2026-12-22，HID 发送与 UDP 遥测门控解耦 —— 收口版）：
+//   ① config.h 新增 HID_PERIOD_US=5000：HID 手柄报告不再写在 UDP 发送判据
+//      `if (now - tLastSend >= sendPeriod)` 内，改为 loop() 里独立 5 ms 相位累加节拍
+//      （落后超 4 拍重锚，不补发），与 UDP 的 100 Hz / 10 Hz 自适应周期互不影响；
+//   ② 取样本用 copyLatestSample()，只读最近一帧、不推进 UDP 读指针 g_rd；
+//      断线回中（g_linkLost）仍只作用于 UDP 的 rx…rt，HID 仍取原始映射值 s.x…s.trig，
+//      断链时不会被清零（手柄不能自己松手）；
+//   ③ 发送判据不变：轴值/按键有变化立即发 + 静止每 HID_HEARTBEAT_MS(100 ms) 心跳补发，
+//      不是每 5 ms 无条件发；guard 仍为 HID_ENABLE 与 g_outMode != OUT_UDP；
+//      待机（g_standby）与深睡（doDeepSleep）逻辑、HID 与 g_keyPend 的绑定关系均未改；
+//   ④ 16 B 报文格式、magic、心跳、ack 协议、HID 描述符与 pins.h 均未改；
+//      UDP 遥测仍是 100 Hz（有客户端）/ 空闲 10 Hz；
+//   ⑤ 收口口径：**不含** v0.9.58 的「使用中每 5 ms 连续发」与 HID_TRIG_DEADBAND /
+//      HID_AXIS_DEADBAND 死区改动（v0.9.58 另存隔离 patch，见
+//      firmware/releases/v0.9.57/isolated_v0.9.58/）。
 //
 // v0.9.56 的改动（2026-12-22，死区可调范围单一口径 + 删假宏 + 版本串单源）：
 //   ① 死区可调范围统一到 config.h 的 DEADZONE_MIN_MV/DEADZONE_MAX_MV（29—145 mV，即任务书 M6
