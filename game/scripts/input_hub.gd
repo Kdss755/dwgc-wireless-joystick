@@ -6,6 +6,7 @@ signal device_changed(device_id: int, label: String)
 
 const AXIS_SCAN := 8
 const BUTTON_SCAN := 16
+const DegradeGuard := preload("res://scripts/degrade_guard.gd")
 
 ## 键盘调试动作在运行时注册，避免依赖 project.godot 里手写 Input Map。
 const ACTIONS := {
@@ -19,6 +20,9 @@ const ACTIONS := {
 	"vc_map": [KEY_F2],
 	"vc_restart": [KEY_R],
 	"vc_start": [KEY_ENTER, KEY_KP_ENTER],
+	"vc_slot1": [KEY_1],
+	"vc_slot2": [KEY_2],
+	"vc_slot3": [KEY_3],
 }
 
 var device := -1
@@ -38,6 +42,10 @@ var debug_pressed := false
 var map_pressed := false
 var restart_pressed := false
 var start_pressed := false
+var slot_pressed := -1
+
+## 10 Hz 降级检测器（A/B/C 三键同时用作 3 选 1 的快选）。
+var guard: Node = null
 
 var _prev_buttons: PackedInt32Array = PackedInt32Array()
 var _trigger_held := false
@@ -57,6 +65,8 @@ func _ready() -> void:
 	for i in _axis_prev.size():
 		_axis_prev[i] = 999.0
 	_register_actions()
+	guard = DegradeGuard.new()
+	add_child(guard)
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	_resolve_device()
 	# 鼠标没真正动过之前不要抢瞄准，否则纯手柄玩家会被停在角落的光标带偏。
@@ -76,6 +86,7 @@ func _process(delta: float) -> void:
 	map_pressed = false
 	restart_pressed = false
 	start_pressed = false
+	slot_pressed = -1
 
 	# —— 键盘移动（与手柄并行，键盘有输入时优先）——
 	var kx := float(Input.is_action_pressed("vc_right")) - float(Input.is_action_pressed("vc_left"))
@@ -106,10 +117,13 @@ func _process(delta: float) -> void:
 	if _edge(int(HidMap.getv("btn_parry"))):
 		parry_pressed = true
 		start_pressed = true
+		slot_pressed = 0
 	if _edge(int(HidMap.getv("btn_dash"))):
 		dash_pressed = true
+		slot_pressed = 1
 	if _edge(int(HidMap.getv("btn_debug"))):
 		debug_pressed = true
+		slot_pressed = 2
 	if _edge(int(HidMap.getv("btn_restart"))):
 		restart_pressed = true
 		start_pressed = true
@@ -128,6 +142,12 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("vc_parry"):
 		parry_pressed = true
 		start_pressed = true
+	if Input.is_action_just_pressed("vc_slot1"):
+		slot_pressed = 0
+	if Input.is_action_just_pressed("vc_slot2"):
+		slot_pressed = 1
+	if Input.is_action_just_pressed("vc_slot3"):
+		slot_pressed = 2
 
 	var lmb := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	if lmb and not _prev_mouse_left:
@@ -136,6 +156,7 @@ func _process(delta: float) -> void:
 	_prev_mouse_left = lmb
 
 	_update_axis_rate(delta)
+	_feed_degrade()
 	for i in raw_buttons.size():
 		_prev_buttons[i] = raw_buttons[i]
 
@@ -224,6 +245,30 @@ func _update_axis_rate(delta: float) -> void:
 
 func axis_rate() -> float:
 	return _axis_rate
+
+## 把当前物理输入喂给降级检测器；键盘/鼠标不参与（它们不受 HID 报告率影响）。
+func _feed_degrade() -> void:
+	if guard == null:
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if device < 0:
+		guard.feed(now, Vector2.ZERO, 0.0, 0)
+		return
+	var mask := 0
+	for i in raw_buttons.size():
+		if raw_buttons[i] == 1:
+			mask |= 1 << i
+	guard.feed(now, pad_move, trigger_value, mask)
+
+func is_degraded() -> bool:
+	return guard != null and guard.degraded
+
+func degrade_recovered() -> bool:
+	return guard != null and guard.recovered()
+
+func reset_degrade() -> void:
+	if guard != null:
+		guard.reset()
 
 func _axis(key: String, invert_key: String) -> float:
 	var idx := int(HidMap.getv(key))

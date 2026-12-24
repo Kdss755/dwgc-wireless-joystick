@@ -4,8 +4,10 @@ extends Control
 
 const VIEW := Vector2(1280.0, 720.0)
 const ST_MENU := 0
-const ST_PLAY := 1
-const ST_RESULT := 2
+const ST_CHOICE := 1
+const ST_PLAY := 2
+const ST_PAUSED := 3
+const ST_RESULT := 4
 
 const COL_TEXT := Color(0.83, 0.91, 0.97)
 const COL_DIM := Color(0.40, 0.48, 0.57)
@@ -62,11 +64,20 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if not panel_open:
+			if main != null and int(main.state) == ST_MENU:
+				main.start_run()
+				get_viewport().set_input_as_handled()
 			return
 		var pos: Vector2 = event.position
 		for hit in _hits:
 			var r: Rect2 = hit["rect"]
 			if r.has_point(pos):
+				if String(hit["action"]) == "choose":
+					if main != null and main.has_method("choose"):
+						main.choose(int(hit["row"]))
+						get_viewport().set_input_as_handled()
+						return
+					return
 				_activate(hit)
 				get_viewport().set_input_as_handled()
 				return
@@ -104,8 +115,13 @@ func _draw() -> void:
 	match int(main.state):
 		ST_MENU:
 			_draw_menu()
+		ST_CHOICE:
+			_draw_choice()
 		ST_PLAY:
 			_draw_hud()
+		ST_PAUSED:
+			_draw_hud()
+			_draw_pause()
 		ST_RESULT:
 			_draw_hud()
 			_draw_result()
@@ -136,9 +152,12 @@ func _draw_hud() -> void:
 	var bar := Rect2(540.0, 92.0, 200.0, 4.0)
 	draw_rect(bar, Color(0.12, 0.18, 0.24))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(main.time_left) / 90.0, 0.0, 1.0), bar.size.y)), COL_ACCENT)
-	_txt_c(640.0, 112.0, "VECTOR CORE // WAVE", 9, COL_DIM)
+	_txt_c(640.0, 112.0, String(main.act_label), 10, COL_DIM)
 	if float(main.slowmo) > 0.0:
 		_txt_c(640.0, 130.0, "SLOW MOTION", 10, COL_ACCENT)
+
+	_draw_loadout_strip()
+	_draw_boss_bar()
 
 	# 连杀
 	_txt_r(1240.0, 54.0, "COMBO", 11, COL_DIM)
@@ -166,12 +185,12 @@ func _draw_hud() -> void:
 	# 过载
 	var od_rect := Rect2(400.0, 668.0, 420.0, 9.0)
 	draw_rect(od_rect, Color(0.12, 0.09, 0.18))
-	if not bool(main.overdrive_used):
+	if int(main.overdrive_uses) < 3:
 		var frac := clampf(float(main.overdrive), 0.0, 1.0)
 		draw_rect(Rect2(od_rect.position, Vector2(od_rect.size.x * frac, od_rect.size.y)), COL_VIOLET)
 		if frac >= 0.999:
 			draw_rect(od_rect, Color(1, 1, 1, 0.4 + 0.4 * pulse), false, 1.0)
-		_txt(Vector2(400.0, 656.0), "OVERDRIVE", 10, COL_DIM)
+		_txt(Vector2(400.0, 656.0), "OVERDRIVE  %d/3" % int(main.overdrive_uses), 10, COL_DIM)
 		_txt_r(820.0, 656.0, "%d%%" % int(frac * 100.0), 10, COL_VIOLET)
 	else:
 		_txt(Vector2(400.0, 656.0), "OVERDRIVE", 10, Color(0.30, 0.26, 0.40))
@@ -190,7 +209,7 @@ func _draw_menu() -> void:
 
 	draw_rect(Rect2(Vector2.ZERO, VIEW), Color(0.008, 0.012, 0.024, 0.66))
 	_txt_c(640.0, 236.0, "VECTOR CORE", 76, COL_TEXT)
-	_txt_c(640.0, 270.0, "VERTICAL SLICE  //  90 SECOND ARENA", 14, COL_ACCENT)
+	_txt_c(640.0, 270.0, "FULL RUN  //  3 ACTS  //  90 SECONDS", 14, COL_ACCENT)
 	draw_line(Vector2(500.0, 290.0), Vector2(780.0, 290.0), Color(0.35, 0.95, 0.82, 0.35), 1.0)
 
 	var lines := [
@@ -204,7 +223,10 @@ func _draw_menu() -> void:
 		_txt(Vector2(474.0, y), pair[0], 14, COL_TEXT)
 		_txt_r(806.0, y, pair[1], 11, COL_ACCENT)
 		y += 27.0
-	_txt_c(640.0, y + 12.0, "F1  HID DEBUG        F2  AXIS & BUTTON MAP", 11, COL_DIM)
+	_txt_c(640.0, y + 12.0, "RANDOM STARTING WEAPON  //  THEN PICK 1 OF 3 ARENA RULES", 11, COL_ACCENT)
+	_txt_c(640.0, y + 34.0, "F1  HID DEBUG        F2  AXIS & BUTTON MAP", 11, COL_DIM)
+	if int(main.best_score) > 0:
+		_txt_c(640.0, y + 58.0, "LOCAL BEST  %06d" % int(main.best_score), 12, COL_GOLD)
 
 	var pad_col := COL_ACCENT if InputHub.device >= 0 else COL_WARN
 	var pad_txt := "NO PAD  //  KEYBOARD + MOUSE ONLY"
@@ -225,7 +247,7 @@ func _draw_result() -> void:
 	draw_rect(Rect2(356.0, 150.0, 568.0, 496.0), Color(0.28, 0.50, 0.56, 0.45), false, 1.0)
 
 	var title := String(main.result_title)
-	var title_col := COL_ACCENT if title == "TIME UP" else COL_WARN
+	var title_col := COL_WARN if title == "CORE BREACH" else COL_ACCENT
 	_txt_c(640.0, 226.0, title, 58, title_col)
 	_txt_c(640.0, 252.0, "FINAL SCORE", 11, COL_DIM)
 	_txt_c(640.0, 318.0, "%06d" % int(main.score), 62, COL_TEXT)
@@ -237,23 +259,153 @@ func _draw_result() -> void:
 		["KILLS", "%d" % int(main.kills)],
 		["PARRIES", "%d" % int(main.parries)],
 		["MAX COMBO", "x%d" % int(main.max_combo)],
+		["CORES COLLECTED", "%d" % int(main.cores_collected)],
 		["SURVIVED", "%02d:%02d" % [um, us]],
 	]
-	var y := 372.0
+	var y := 402.0
 	for pair in rows:
-		_txt(Vector2(520.0, y), pair[0], 12, COL_DIM)
-		_txt_r(760.0, y, pair[1], 18, COL_TEXT)
-		y += 30.0
+		_txt(Vector2(500.0, y), pair[0], 11, COL_DIM)
+		_txt_r(780.0, y, pair[1], 16, COL_TEXT)
+		y += 26.0
 
-	var prompt := "R  /  PAD A  /  CLICK TO RESTART"
+	# 三星
+	for i in 3:
+		var c := Vector2(596.0 + i * 44.0, 352.0)
+		var on := i < int(main.stars)
+		_diamond(c, 12.0, COL_GOLD if on else Color(0.20, 0.24, 0.30), on)
+	_txt_c(640.0, 376.0, "%d / 3 STARS" % int(main.stars), 10, COL_DIM)
+
+	var best_line := "LOCAL BEST  %06d" % int(main.best_score)
+	var best_col := COL_DIM
+	if bool(main.new_best):
+		best_line = "NEW BEST  %06d" % int(main.best_score)
+		best_col = COL_GOLD
+	_txt_c(640.0, 548.0, best_line, 14, best_col)
+
+	var prompt := "R  /  PAD A  /  CLICK TO RUN AGAIN"
 	var prompt_col := Color(COL_TEXT.r, COL_TEXT.g, COL_TEXT.b, 0.55 + 0.45 * pulse)
-	_txt_c(640.0, 604.0, prompt, 19, prompt_col)
-	_txt_c(640.0, 632.0, "F2  REMAP AXES & BUTTONS", 10, COL_DIM)
+	_txt_c(640.0, 600.0, prompt, 19, prompt_col)
+	_txt_c(640.0, 626.0, "F2  REMAP AXES & BUTTONS", 10, COL_DIM)
+
+# —— 本轮新增：装备条 / Boss 血条 / 3 选 1 / 降级暂停 / 三星 ——
+
+func _draw_loadout_strip() -> void:
+	var wname := "-"
+	if not main.weapon.is_empty():
+		wname = "%s  LV%d" % [String(main.weapon["name"]), int(main.weapon_level)]
+	_txt(Vector2(40.0, 142.0), "WEAPON", 9, COL_DIM)
+	_txt(Vector2(40.0, 160.0), wname, 14, COL_TEXT)
+	if not main.weapon.is_empty():
+		_txt(Vector2(40.0, 174.0), String(main.weapon.get("tag", "")), 9, COL_DIM)
+
+	if not main.rule.is_empty():
+		_txt_r(1240.0, 142.0, "RULE", 9, COL_DIM)
+		_txt_r(1240.0, 160.0, String(main.rule.get("name", "")), 14, COL_TEXT)
+		_txt_r(1240.0, 174.0, String(main.rule.get("tag", "")), 9, COL_DIM)
+	if not main.affix.is_empty() and bool(main.elite_spawned):
+		_txt_r(1240.0, 190.0, "AFFIX  %s" % String(main.affix.get("name", "")), 9, COL_GOLD)
+	if int(main.cores_collected) > 0:
+		_txt(Vector2(40.0, 190.0), "CORES %d" % int(main.cores_collected), 9, COL_GOLD)
+
+func _draw_boss_bar() -> void:
+	var b = main.boss
+	if b == null or not is_instance_valid(b) or not b.alive:
+		return
+	var rect := Rect2(440.0, 152.0, 400.0, 8.0)
+	draw_rect(rect, Color(0.18, 0.10, 0.08))
+	var frac := clampf(float(b.hp) / maxf(float(b.max_hp), 1.0), 0.0, 1.0)
+	var col := Color(1.0, 0.52, 0.30) if not b.vulnerable() else Color(1.0, 0.82, 0.42)
+	draw_rect(Rect2(rect.position, Vector2(rect.size.x * frac, rect.size.y)), col)
+	draw_rect(rect, Color(1.0, 0.72, 0.45, 0.55), false, 1.0)
+	_txt_c(640.0, 146.0, "VECTOR CORE // BOSS", 10, Color(1.0, 0.72, 0.45))
+	for i in 3:
+		var c := Vector2(452.0 + i * 18.0, 174.0)
+		var on := i < int(b.shield)
+		_diamond(c, 5.0, Color(0.55, 0.85, 1.0) if on else Color(0.18, 0.22, 0.28), on)
+	if b.vulnerable():
+		# 破盾瞬间已有世界内飘字，这里不再重复一行，避免和飘字叠在一起。
+		pass
+	else:
+		_txt_c(640.0, 210.0, "PARRY ITS SLAM TO STRIP SHIELDS", 9, COL_DIM)
+
+func _draw_choice() -> void:
+	draw_rect(Rect2(Vector2.ZERO, VIEW), Color(0.004, 0.008, 0.016, 0.82))
+	var is_rule := String(main.choice_kind) == "rule"
+	var title := "CHOOSE ARENA RULE" if is_rule else "CHOOSE ELITE AFFIX"
+	var sub := ""
+	if is_rule:
+		if not main.weapon.is_empty():
+			sub = "STARTING WEAPON  %s  //  %s" % [String(main.weapon["name"]), String(main.weapon.get("tag", ""))]
+	else:
+		sub = "THE ELITE ARRIVES AT 30s  //  YOU PICK WHAT IT CARRIES"
+	_txt_c(640.0, 148.0, title, 40, COL_TEXT)
+	_txt_c(640.0, 176.0, sub, 12, COL_ACCENT)
+	if is_rule:
+		_txt_c(640.0, 196.0, "EVERY RUN ROLLS A RANDOM WEAPON — THIS IS THE ONE YOU GOT", 9, COL_DIM)
+	else:
+		_txt_c(640.0, 196.0, "THE AFFIX IS PERMANENT FOR THIS ELITE — PICK WHAT YOU CAN EXPLOIT", 9, COL_DIM)
+
+	var cards: Array = main.choice_cards
+	for i in cards.size():
+		var card: Dictionary = cards[i]
+		var x := 150.0 + float(i) * 336.0
+		var rect := Rect2(x, 222.0, 300.0, 290.0)
+		var chosen := i == int(main.choice_index)
+		draw_rect(rect, Color(0.014, 0.026, 0.042, 0.96))
+		draw_rect(rect, Color(0.38, 0.92, 0.80, 0.85) if chosen else Color(0.22, 0.38, 0.46, 0.7), false, 2.0 if chosen else 1.0)
+		_txt_c(rect.get_center().x, 262.0, "%d" % (i + 1), 30, COL_ACCENT)
+		_txt_c(rect.get_center().x, 302.0, String(card.get("name", "?")), 19, COL_TEXT)
+		_txt_c(rect.get_center().x, 326.0, String(card.get("tag", "")), 10, COL_GOLD)
+		draw_line(Vector2(rect.position.x + 30.0, 342.0), Vector2(rect.end.x - 30.0, 342.0), Color(0.20, 0.34, 0.40), 1.0)
+		_draw_wrapped(rect.get_center().x, 374.0, String(card.get("desc", "")), 12, COL_TEXT, 26)
+		_txt_c(rect.get_center().x, 490.0, "KEY %d   /   %s   /   CLICK" % [i + 1, ["A", "B", "C"][i]], 9, COL_DIM)
+		_hits.append({"rect": rect, "action": "choose", "key": "", "row": i})
+
+	_txt_c(640.0, 548.0, "PAD:  A = 1     B = 2     C = 3", 13, COL_TEXT)
+	_txt_c(640.0, 572.0, "SAME THREE PHYSICAL KEYS ARE YOUR ENTIRE 3-CHOICE INPUT", 9, COL_DIM)
+
+func _draw_pause() -> void:
+	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 220.0)
+	draw_rect(Rect2(Vector2.ZERO, VIEW), Color(0.03, 0.01, 0.0, 0.55))
+	var panel := Rect2(350.0, 236.0, 580.0, 232.0)
+	draw_rect(panel, Color(0.020, 0.028, 0.044, 0.97))
+	draw_rect(panel, Color(1.0, 0.55, 0.25, 0.65), false, 1.5)
+	_txt_c(640.0, 284.0, "INPUT RATE DEGRADED", 30, Color(1.0, 0.62, 0.30))
+	_txt_c(640.0, 312.0, "PAD REPORTING BELOW 20 Hz — GAME AUTO PAUSED", 11, COL_DIM)
+	draw_line(Vector2(400.0, 332.0), Vector2(880.0, 332.0), Color(1.0, 0.55, 0.25, 0.35), 1.0)
+
+	if bool(main.pause_waiting):
+		_txt_c(640.0, 384.0, "MOVE THE STICK OR PRESS A BUTTON TO RECOVER", 14, COL_TEXT)
+		var dots := int(Time.get_ticks_msec() / 260.0) % 4
+		_txt_c(640.0, 424.0, ".".repeat(dots), 26, Color(1.0, 0.62, 0.30, 0.6 + 0.4 * pulse))
+	else:
+		var n := maxi(int(ceil(float(main.pause_countdown))), 1)
+		_txt_c(640.0, 424.0, "%d" % n, 86, Color(0.55, 0.95, 0.88, 0.5 + 0.5 * pulse))
+		_txt_c(640.0, 452.0, "RESUME", 11, COL_DIM)
+	_txt_c(640.0, 600.0, "PROTECTION TRIGGERS ON 3 CONSECUTIVE INPUT GAPS > 50 ms", 9, COL_DIM)
+
+func _draw_wrapped(center_x: float, top_y: float, text: String, size: int, color: Color, max_chars: int) -> void:
+	var y := top_y
+	# 两个空格以上作为强制换行（卡面用 "   " 分隔两句效果）。
+	for part in text.split("  ", false):
+		var words := String(part).strip_edges().split(" ", false)
+		var line := ""
+		for w in words:
+			var candidate := String(w) if line == "" else line + " " + String(w)
+			if candidate.length() > max_chars and line != "":
+				_txt_c(center_x, y, line, size, color)
+				y += float(size) + 7.0
+				line = String(w)
+			else:
+				line = candidate
+		if line != "":
+			_txt_c(center_x, y, line, size, color)
+			y += float(size) + 7.0
 
 # —— HID 调试叠加层 ——
 
 func _draw_debug() -> void:
-	var panel := Rect2(846.0, 112.0, 410.0, 500.0)
+	var panel := Rect2(846.0, 196.0, 410.0, 500.0)
 	draw_rect(panel, Color(0.01, 0.02, 0.035, 0.95))
 	draw_rect(panel, Color(0.30, 0.55, 0.62, 0.55), false, 1.0)
 

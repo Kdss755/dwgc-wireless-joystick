@@ -18,6 +18,7 @@ boot_splash/bg_color=Color(0.015, 0.02, 0.035, 1)
 
 HidMap="*res://scripts/hid_map.gd"
 InputHub="*res://scripts/input_hub.gd"
+SaveData="*res://scripts/save_data.gd"
 
 [display]
 
