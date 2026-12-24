@@ -1,0 +1,12 @@
+# v0.9.57 纯 AP 版（ONENET_ENABLE=0）SHA256 清单 —— 占位，待 bin 回填
+#
+# 回填步骤：
+#   1) 编译（见 版本记录_v0.9.57.md §4），把 DWGC_Joystick.ino.bin 复制到本目录并改名
+#      DWGC_Joystick_v0957.bin
+#   2) 取哈希：
+#      certutil -hashfile DWGC_Joystick_v0957.bin SHA256
+#      python -c "import zlib;print(zlib.crc32(open('DWGC_Joystick_v0957.bin','rb').read()))"
+#   3) 删掉下面的“待回填”行，写入一行：<SHA256>  DWGC_Joystick_v0957.bin
+#   4) 校验：sha256sum -c SHA256SUMS.txt（Linux）或 certutil 手工比对（Windows）
+#
+# 待回填 DWGC_Joystick_v0957.bin  大小=待回填 B  CRC32=待回填  SHA256=待回填

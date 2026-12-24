@@ -1,3 +1,5 @@
+# v0.9.57 源码与存档校验（bin 另见 纯AP版/ 、联网版/ ，待回填）
+# 校验：sha256sum -c SHA256SUMS.txt
 d963b876a44465cddecdfe2a574a46ed1ed077258437458f92b54e8a78da16e3  source/DWGC_Joystick/DWGC_Joystick.ino
 cbbf0495b3e2ab8df976912956eda736c0e4961dcd431b918d196644818055cb  source/DWGC_Joystick/config.h
 077dda0c5dfcbeab54a75e24ec130bdbe1bbf91546a863baddfec7b3c88911cd  source/DWGC_Joystick/pins.h
@@ -5,3 +7,9 @@ cbbf0495b3e2ab8df976912956eda736c0e4961dcd431b918d196644818055cb  source/DWGC_Jo
 5c3eb933f980478c3702de7a93ff747d6d5c9064b5017338e12949a46f340685  source/DWGC_Joystick/joystick_core.h
 592664e1432e1aff760c1998ee5f57c9f01593ce6b345bedfc903c96ff9791da  source/DWGC_Joystick/onenet_secrets.example.h
 293c510c33f1677c3ab0980d3fc5c2834437c7d01f918163ec61fa2614db1a74  isolated_v0.9.58/v0.9.58_HID连续发与死区.patch
+c8c240d21b2bf2eeb95aff9863bf788a60c0e761a483a2d2b44d8f5c7d89b772  版本记录_v0.9.57.md
+e60a1da731877dd2f51a3a0b35cdb484914ea46fd21a24cbe69acfa7cae3fb35  isolated_v0.9.58/隔离说明_v0.9.58.md
+fa89f9958fd66beb2b40d865604751ef566430534eb02b183370148bf92af3bc  纯AP版/SHA256SUMS.txt
+0163abb88583939d456c7b190bdd37f2b858a74daa21b2b34d5e77052ca84625  联网版/SHA256SUMS.txt
+# 待回填 纯AP版/DWGC_Joystick_v0957.bin        大小=待回填 CRC32=待回填 SHA256=待回填
+# 待回填 联网版/DWGC_Joystick_v0957_onenet.bin 大小=待回填 CRC32=待回填 SHA256=待回填
