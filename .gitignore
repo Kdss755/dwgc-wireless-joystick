@@ -68,3 +68,10 @@ firmware/DWGC_Joystick/build/
 # 12-20 脱敏：本地 token 临时文件与含凭据的编译中间产物不入库
 _t/onenet_token.txt
 _build/sketch/DWGC_Joystick.ino.cpp.o
+
+# 临时 Python 依赖、解包与报告渲染缓存不入库
+_t/pylibs/
+_t/tablecheck/
+_t/figcheck/*_pages/
+_t/figcheck/report_media/
+_t/figcheck/linkcheck_media/

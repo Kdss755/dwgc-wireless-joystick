@@ -78,9 +78,11 @@ Draw-Box2 360 610 1480 160 'Wi-Fi / UDP 局域网' '采集上报 · 参数下发
 Draw-Box2 330 900 600 190 '终端采集与处理' '摇杆 · 扳机 · 按键 · 体感'
 Draw-Box2 1100 900 790 190 '输出与存储' 'USB HID · OLED · NVS'
 
-# 所有模块均接入数据流
-Draw-Arrow 690 320 690 200 $true $true 4
-Draw-TextAt '档案 / OTA' $fNote 725 240 280 50
+# 所有模块均接入数据流：云端由终端侧 MQTT 同步（沿左侧空白走廊绕行，不穿过模块框）
+Draw-Arrow 300 130 480 130 $false $true 4
+Draw-Dash 300 130 300 995 4
+Draw-Arrow 300 995 330 995 $false $false 4
+Draw-TextAt 'MQTT 档案 / OTA' $fNote 325 212 380 50
 
 Draw-Arrow 690 610 690 495 $true $false 4
 Draw-TextAt '上报 / 下发' $fNote 725 525 280 50
