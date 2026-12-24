@@ -1,0 +1,38 @@
+; Engine configuration file.
+; 矢量核心 Vector Core — 垂直切片
+; 引擎：Godot 4.5.x（Windows 桌面；4.4 起才有 SDL3 通用 HID 手柄支持，勿用 4.3 及更早）
+
+config_version=5
+
+[application]
+
+config/name="Vector Core"
+config/description="90 秒单屏竞技场垂直切片，验证 DWGC 无线摇杆的移动/瞄准/扳机弹反手感。"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+config/icon="res://icon.svg"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.015, 0.02, 0.035, 1)
+
+[autoload]
+
+HidMap="*res://scripts/hid_map.gd"
+InputHub="*res://scripts/input_hub.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/vsync/vsync_mode=1
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.015, 0.02, 0.035, 1)
+
+[physics]
+
+common/physics_ticks_per_second=60

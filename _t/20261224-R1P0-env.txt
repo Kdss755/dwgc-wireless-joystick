@@ -1,0 +1,377 @@
+== date ==
+2026-12-24 10:25:06
+== netsh wlan show interfaces ==
+
+There is 1 interface on the system: 
+
+    Name                   : WLAN 2
+    Description            : Intel(R) Wi-Fi 6 AX201 160MHz #2
+    GUID                   : 8097f39e-4abe-41ff-970a-31292767fa45
+    Physical address       : e4:5e:37:33:62:8d
+    Interface type         : Primary
+    State                  : connected
+    SSID                   : DWGC-AP
+    AP BSSID               : 12:bd:a3:63:00:9c
+    Band                   : 2.4 GHz
+    Channel                : 11
+    Connected Akm-cipher   : [ akm = 00-0f-ac:02, cipher =  00-0f-ac:04 ]
+    Network type           : Infrastructure
+    Radio type             : 802.11n
+    Authentication         : WPA2-Personal
+    Cipher                 : CCMP
+    Connection mode        : Profile
+    Receive rate (Mbps)    : 108
+    Transmit rate (Mbps)   : 150
+    Signal                 : 97% 
+    Rssi                   : -33
+    Profile                : DWGC-AP 
+    QoS MSCS Configured         : 0
+    QoS Map Configured          : 0
+    QoS Map Allowed by Policy   : 0
+
+== ping 192.168.4.1 -n 20 ==
+
+Pinging 192.168.4.1 with 32 bytes of data:
+Reply from 192.168.4.1: bytes=32 time=4ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=8ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=2ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=5ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=15ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=3ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=7ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=4ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=48ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=23ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=4ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=3ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=2ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=2ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=2ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=4ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=5ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=3ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=27ms TTL=64
+Reply from 192.168.4.1: bytes=32 time=5ms TTL=64
+
+Ping statistics for 192.168.4.1:
+    Packets: Sent = 20, Received = 20, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 2ms, Maximum = 48ms, Average = 8ms
+== adapter power management ==
+
+== neighbor before ==
+
+State                      : Reachable
+Store                      : ActiveStore
+AddressFamily              : IPv4
+ifIndex                    : 15
+Caption                    : 
+Description                : 
+ElementName                : 
+InstanceID                 : 
+CommunicationStatus        : 
+DetailedStatus             : 
+HealthState                : 
+InstallDate                : 
+Name                       : ;C<8;@B8>8;55;?55;
+OperatingStatus            : 
+OperationalStatus          : 
+PrimaryStatus              : 
+Status                     : 
+StatusDescriptions         : 
+AvailableRequestedStates   : 
+EnabledDefault             : 2
+EnabledState               : 5
+OtherEnabledState          : 
+RequestedState             : 12
+TimeOfLastStateChange      : 
+TransitioningToState       : 12
+CreationClassName          : 
+SystemCreationClassName    : 
+SystemName                 : 
+AccessContext              : 0
+AccessInfo                 : 
+InfoFormat                 : 
+OtherAccessContext         : 
+OtherInfoFormatDescription : 
+InterfaceAlias             : WLAN 2
+InterfaceIndex             : 15
+IPAddress                  : 192.168.4.1
+LinkLayerAddress           : 12-BD-A3-63-00-9C
+PSComputerName             : 
+CimClass                   : ROOT/StandardCimv2:MSFT_NetNeighbor
+CimInstanceProperties      : {Caption, Description, ElementName, InstanceID…}
+CimSystemProperties        : Microsoft.Management.Infrastructure.CimSystemProperties
+
+
+== 2.4G BSSID scan ==
+SSID 1 : Schallophy-K90
+    BSSID 1                 : da:7d:26:a4:f4:29
+         Signal             : 22%  
+         Channel            : 161 
+SSID 2 : REDMI Turbo 5 Max
+    BSSID 1                 : 6a:64:57:0a:bd:65
+         Signal             : 14%  
+         Channel            : 157 
+SSID 3 : cgt
+    BSSID 1                 : fe:ff:cf:7a:c6:e2
+         Signal             : 82%  
+         Channel            : 157 
+SSID 4 : CQUST
+    BSSID 1                 : 06:b8:e6:13:a1:23
+         Signal             : 29%  
+         Channel            : 52 
+    BSSID 2                 : c2:0d:9e:86:bc:2d
+         Signal             : 84%  
+         Channel            : 6 
+             Channel Utilization:        140 (54 %)
+SSID 5 : DIRECT-INDESKTOP-6CMLNR9msVr
+    BSSID 1                 : ea:12:65:c5:75:17
+         Signal             : 62%  
+         Channel            : 11 
+SSID 6 : YIYI8874
+    BSSID 1                 : 4e:82:a9:f5:38:cb
+         Signal             : 81%  
+         Channel            : 11 
+SSID 7 : PIDAN
+    BSSID 1                 : ca:cb:9e:4d:7e:a7
+         Signal             : 81%  
+         Channel            : 11 
+SSID 8 : vivo#iQOO Neo5 SE#SKRA
+    BSSID 1                 : 06:8c:8f:9b:ff:1a
+         Signal             : 78%  
+         Channel            : 11 
+SSID 9 : jc
+    BSSID 1                 : 4a:5c:af:8d:69:8f
+         Signal             : 70%  
+         Channel            : 6 
+SSID 10 : Olivia
+    BSSID 1                 : d2:e3:28:63:54:04
+         Signal             : 65%  
+         Channel            : 6 
+SSID 11 : xdddd
+    BSSID 1                 : 16:54:2f:10:40:9e
+         Signal             : 81%  
+         Channel            : 1 
+SSID 12 : zxone
+    BSSID 1                 : 96:49:3a:20:d0:02
+         Signal             : 80%  
+         Channel            : 2 
+SSID 13 : XYT 3911
+    BSSID 1                 : 0a:8e:90:f4:a7:f4
+         Signal             : 82%  
+         Channel            : 1 
+SSID 14 : LJR
+    BSSID 1                 : fe:6c:8a:3e:f2:b9
+         Signal             : 83%  
+         Channel            : 1 
+SSID 15 : aabbccdd
+    BSSID 1                 : d2:95:21:d6:6f:22
+         Signal             : 67%  
+         Channel            : 6 
+SSID 16 : z
+    BSSID 1                 : c2:f2:1f:56:d3:b2
+         Signal             : 80%  
+         Channel            : 6 
+SSID 17 : 171
+    BSSID 1                 : 5e:b4:7e:e1:57:0d
+         Signal             : 83%  
+         Channel            : 1 
+SSID 18 : iPhone 18 Pro Max 2TB金色
+    BSSID 1                 : 4a:be:87:b0:8a:96
+         Signal             : 85%  
+         Channel            : 13 
+SSID 19 : D
+    BSSID 1                 : 2a:a0:6b:fb:ca:d4
+         Signal             : 81%  
+         Channel            : 6 
+SSID 20 : yyyl
+    BSSID 1                 : 12:66:9a:c9:61:b3
+         Signal             : 87%  
+         Channel            : 6 
+SSID 21 : cos
+    BSSID 1                 : 1a:29:f2:1a:c3:2b
+         Signal             : 62%  
+         Channel            : 6 
+SSID 22 : HUA 9737
+    BSSID 1                 : 9a:af:65:6d:4f:c0
+         Signal             : 80%  
+         Channel            : 6 
+SSID 23 : MYZY
+    BSSID 1                 : 6e:51:8b:97:22:fd
+         Signal             : 81%  
+         Channel            : 6 
+SSID 24 : 29
+    BSSID 1                 : ca:37:c7:8b:d6:05
+         Signal             : 86%  
+         Channel            : 6 
+SSID 25 : wxl
+    BSSID 1                 : b2:92:98:b3:e8:73
+         Signal             : 87%  
+         Channel            : 6 
+SSID 26 : DWGC-AP
+    BSSID 1                 : 12:bd:a3:63:00:9c
+         Signal             : 97%  
+         Channel            : 11 
+SSID 27 : OPPO
+    BSSID 1                 : 9e:6c:73:ce:aa:21
+         Signal             : 88%  
+         Channel            : 6 
+SSID 28 : yxx
+    BSSID 1                 : 22:fa:95:24:30:4b
+         Signal             : 84%  
+         Channel            : 6 
+SSID 29 : ESP32_SELF
+    BSSID 1                 : b8:bb:11:b9:d3:a9
+         Signal             : 85%  
+         Channel            : 1 
+SSID 30 : k90
+    BSSID 1                 : 2e:35:46:57:49:e0
+         Signal             : 87%  
+         Channel            : 1 
+SSID 31 : LAPTOP-9VKBJL17 8983
+    BSSID 1                 : 36:6f:24:9a:c7:3f
+         Signal             : 86%  
+         Channel            : 36 
+SSID 32 : 11223344
+    BSSID 1                 : a6:a7:44:8c:1b:70
+         Signal             : 87%  
+         Channel            : 1 
+SSID 33 : 111
+    BSSID 1                 : da:2e:46:66:33:64
+         Signal             : 86%  
+         Channel            : 1 
+SSID 34 : ww
+    BSSID 1                 : 56:81:70:06:bf:48
+         Signal             : 84%  
+         Channel            : 149 
+SSID 35 : WM 7839
+    BSSID 1                 : 0e:f9:7e:cf:5c:5f
+         Signal             : 65%  
+         Channel            : 36 
+SSID 36 : ccrr
+    BSSID 1                 : 62:1a:45:b7:9e:d9
+         Signal             : 81%  
+         Channel            : 11 
+== adapter power management (WLAN 2) ==
+
+== Remove-NetNeighbor ==
+Remove-NetNeighbor ERROR: 拒绝访问。
+
+== co-channel 2.4G ch11 scan (excerpt) ==
+SSID 1 : Schallophy-K90
+    BSSID 1                 : da:7d:26:a4:f4:29
+         Signal             : 22%  
+SSID 2 : REDMI Turbo 5 Max
+    BSSID 1                 : 6a:64:57:0a:bd:65
+         Signal             : 14%  
+SSID 3 : cgt
+    BSSID 1                 : fe:ff:cf:7a:c6:e2
+         Signal             : 82%  
+SSID 4 : CQUST
+    BSSID 1                 : 06:b8:e6:13:a1:23
+         Signal             : 29%  
+    BSSID 2                 : c2:0d:9e:86:bc:2d
+         Signal             : 84%  
+SSID 5 : DIRECT-INDESKTOP-6CMLNR9msVr
+    BSSID 1                 : ea:12:65:c5:75:17
+         Signal             : 62%  
+         Channel            : 11 
+SSID 6 : YIYI8874
+    BSSID 1                 : 4e:82:a9:f5:38:cb
+         Signal             : 81%  
+         Channel            : 11 
+SSID 7 : PIDAN
+    BSSID 1                 : ca:cb:9e:4d:7e:a7
+         Signal             : 81%  
+         Channel            : 11 
+SSID 8 : vivo#iQOO Neo5 SE#SKRA
+    BSSID 1                 : 06:8c:8f:9b:ff:1a
+         Signal             : 78%  
+         Channel            : 11 
+SSID 9 : jc
+    BSSID 1                 : 4a:5c:af:8d:69:8f
+         Signal             : 70%  
+SSID 10 : Olivia
+    BSSID 1                 : d2:e3:28:63:54:04
+         Signal             : 65%  
+SSID 11 : xdddd
+    BSSID 1                 : 16:54:2f:10:40:9e
+         Signal             : 81%  
+SSID 12 : zxone
+    BSSID 1                 : 96:49:3a:20:d0:02
+         Signal             : 80%  
+SSID 13 : XYT 3911
+    BSSID 1                 : 0a:8e:90:f4:a7:f4
+         Signal             : 82%  
+SSID 14 : LJR
+    BSSID 1                 : fe:6c:8a:3e:f2:b9
+         Signal             : 83%  
+SSID 15 : aabbccdd
+    BSSID 1                 : d2:95:21:d6:6f:22
+         Signal             : 67%  
+SSID 16 : z
+    BSSID 1                 : c2:f2:1f:56:d3:b2
+         Signal             : 80%  
+SSID 17 : 171
+    BSSID 1                 : 5e:b4:7e:e1:57:0d
+         Signal             : 83%  
+SSID 18 : iPhone 18 Pro Max 2TB金色
+    BSSID 1                 : 4a:be:87:b0:8a:96
+         Signal             : 85%  
+SSID 19 : D
+    BSSID 1                 : 2a:a0:6b:fb:ca:d4
+         Signal             : 81%  
+SSID 20 : yyyl
+    BSSID 1                 : 12:66:9a:c9:61:b3
+         Signal             : 87%  
+SSID 21 : cos
+    BSSID 1                 : 1a:29:f2:1a:c3:2b
+         Signal             : 62%  
+SSID 22 : HUA 9737
+    BSSID 1                 : 9a:af:65:6d:4f:c0
+         Signal             : 80%  
+SSID 23 : MYZY
+    BSSID 1                 : 6e:51:8b:97:22:fd
+         Signal             : 81%  
+SSID 24 : 29
+    BSSID 1                 : ca:37:c7:8b:d6:05
+         Signal             : 86%  
+SSID 25 : wxl
+    BSSID 1                 : b2:92:98:b3:e8:73
+         Signal             : 87%  
+SSID 26 : DWGC-AP
+    BSSID 1                 : 12:bd:a3:63:00:9c
+         Signal             : 99%  
+         Channel            : 11 
+SSID 27 : OPPO
+    BSSID 1                 : 9e:6c:73:ce:aa:21
+         Signal             : 88%  
+SSID 28 : yxx
+    BSSID 1                 : 22:fa:95:24:30:4b
+         Signal             : 84%  
+SSID 29 : ESP32_SELF
+    BSSID 1                 : b8:bb:11:b9:d3:a9
+         Signal             : 85%  
+SSID 30 : k90
+    BSSID 1                 : 2e:35:46:57:49:e0
+         Signal             : 87%  
+SSID 31 : LAPTOP-9VKBJL17 8983
+    BSSID 1                 : 36:6f:24:9a:c7:3f
+         Signal             : 86%  
+SSID 32 : 11223344
+    BSSID 1                 : a6:a7:44:8c:1b:70
+         Signal             : 87%  
+SSID 33 : 111
+    BSSID 1                 : da:2e:46:66:33:64
+         Signal             : 86%  
+SSID 34 : ww
+    BSSID 1                 : 56:81:70:06:bf:48
+         Signal             : 84%  
+SSID 35 : WM 7839
+    BSSID 1                 : 0e:f9:7e:cf:5c:5f
+         Signal             : 65%  
+SSID 36 : ccrr
+    BSSID 1                 : 62:1a:45:b7:9e:d9
+         Signal             : 81%  
+         Channel            : 11 

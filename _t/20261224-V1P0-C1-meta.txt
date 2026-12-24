@@ -1,0 +1,2 @@
+start=2026-12-24 09:58:52 (150s window)
+condition=C1 BOTH+AP+host ack

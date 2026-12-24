@@ -1,0 +1,99 @@
+<slide xmlns="https://www.larkoffice.com/sml/2.0">
+  <style>
+    <fill>
+      <fillColor color="rgb(253,252,250)"/>
+    </fill>
+  </style>
+  <data>
+    <shape type="text" topLeftX="56" topLeftY="22" width="520" height="22">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" letterSpacing="1" wrap="false">
+        <p>01 · 选题背景与目标</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="42" width="790" height="46">
+      <content textType="title" fontSize="30" fontFamily="思源宋体" color="rgb(35,30,38)" bold="true" wrap="false">
+        <p>从任务书 9 类底线，到 31 项可验收的量化指标</p>
+      </content>
+    </shape>
+    <img src="GrAebBBbZoA7KyxTfnjc8aepnMc" topLeftX="878" topLeftY="22" width="26" height="26"/>
+    <shape type="rect" topLeftX="56" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(148,25,106)"/></fill></shape>
+    <shape type="rect" topLeftX="227" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="398" topLeftY="98" width="164" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="568" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="739" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <!-- citation: [2] -->
+    <shape type="text" topLeftX="56" topLeftY="106" width="848" height="22">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>任务书给出 3 类功能要求与 9 类技术指标底线，逐条拆成可测、可复现的量化指标：共 31 项（M1–M33 中保留 31 项）</p>
+      </content>
+    </shape>
+    <table topLeftX="56" topLeftY="134" width="848" height="302">
+      <colgroup>
+        <col width="150"/>
+        <col width="698"/>
+      </colgroup>
+      <tr height="32">
+        <td><fill><fillColor color="rgb(148,25,106)"/></fill><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(255,255,255)" bold="true" textAlign="left"><p>底线类别</p></content></td>
+        <td><fill><fillColor color="rgb(148,25,106)"/></fill><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(255,255,255)" bold="true" textAlign="left"><p>任务书技术指标底线（测试条件：自备 2.4 GHz 局域网、5 m 同房间无遮挡、常温）</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>采样与输出</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>采样周期 ≤10 ms（≥100 Hz）；UDP 上报 ≥50 帧/s；HID 报告周期 1 ms，Windows 免驱</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>精度与映射</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>ADC 有效量化 ≥10 bit；未校准中位偏差 ≤5% FS；校准后 ≤1%；端点映射 ≤2%、中点 ≤1.5%</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>滤波与死区</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>滑动平均加一阶低通组合滤波，群延迟 ≤15 ms；死区半径 2%–10% 可调、默认 5%；回中无明显抖动</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>端到端延迟</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>同局域网 5 m 内 P50 ≤20 ms；P95 ≤30 ms；单帧最大 ≤50 ms</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>链路质量</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>连续 5 min 应用层丢包 ≤1%；断线判定 ≤500 ms；自动重连 ≤3 s；断线期间轴值 1 帧内回中</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>校准与诊断</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>一键校准全过程 ≤60 s；静置 60 s 内中位漂移 >3% FS 时给出提示与修正建议</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>配置与存储</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>≥3 套配置可保存、导入导出与切换；断电后参数不丢失，重新上电自动加载</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>电源与续航</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>5 V 移动电源供电，整机功耗 ≤2 W；连续工作 ≥6 h；提供供电电压显示与低电压提示</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>上位机与手机</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>上位机刷新 ≥30 帧/s，显示四轴、按键、采样周期、链路质量与电量；手机端连接成功 ≤10 s</p></content></td>
+      </tr>
+    </table>
+    <shape type="text" topLeftX="56" topLeftY="448" width="848" height="44">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" lineSpacing="multiple:1.6">
+        <p>每项指标按「目标值 + 实测值 + 证据文件」记账；自加的 M25 与无实物可量的 M31 已删除，不计入 31 项。任务书另列 3 类功能要求与 3 条任务要求（样机、三端程序、设计报告），均对应到后续章节。</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="508" width="560" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>重庆科技大学 · 毕业设计答辩｜无线体感游戏摇杆系统设计与实现</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="804" topLeftY="508" width="100" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" textAlign="right" wrap="false">
+        <p><field type="slidenum"/></p>
+      </content>
+    </shape>
+  </data>
+  <note>
+    <content textType="body">
+      <p>这一页说明我们的验收口径。任务书给了 9 类技术指标底线，我把它们和量化书里的收紧目标合在一起，拆成了 31 项可以逐项测量的指标。</p>
+      <p>表格右边就是任务书的原意，比如采样周期不超过 10 毫秒、P50 不超过 20 毫秒、5 分钟丢包不超过 1% 等等。</p>
+      <p>后面第 15 页起，我会用同一套口径汇报每一项的实测结果。</p>
+    </content>
+  </note>
+</slide>

@@ -1,0 +1,898 @@
+Received 11 July 2025, accepted 11 September 2025, date of publication 19 September 2025,
+date of current version 26 September 2025.
+Digital Object Identifier 10.1109/ACCESS.2025.3611988
+Real-Time CAN Bus Joystick Interface With
+TMS320 32-bit Microcontroller for
+Defence Applications
+N. S. LAKSHMI PRIYAA1, APARNA BALASUBRAMANIAN1, G. TEJESWAR1,
+R. VIDHYASHANKAR1, S. MOHANA SUNDARI2, AND
+CHANDRAMAULESHWAR ROY
+ 1, (Member, IEEE)
+1School of Electronics Engineering, Vellore Institute of Technology, Chennai, Tamil Nadu 600127, India
+2Combat Vehicles Research and Development Establishment (CVRDE), DRDO, Chennai 600054, India
+Corresponding author: Chandramauleshwar Roy (chandramauleshwar.roy@vit.ac.in)
+ABSTRACT This paper employs the TMS320F28335 microcontroller to establish a CAN bus com-
+munication system for interfacing with a joystick. The microcontroller’s ADC converts analog joystick
+signals into digital values, which are processed using linear scaling algorithms to derive motion (azimuth) and
+angle (elevation) measurements. These measurements are averaged for noise reduction and then transmitted
+via the CAN bus in structured byte-array packets. Implementation involves initializing system control, GPIO,
+ADC, CAN, and timer peripherals. The ADC continuously samples signals and stores them in lookup tables;
+the converted values are packaged using pre-configured CAN mailboxes and sent at regular intervals using
+a timer-based ISR. Additionally, the system integrates a secondary CAN node (Arduino) to demonstrate
+multi-node communication. Visualization and validation are achieved through an Integrated Guidance and
+Control Display Unit (IGCDU) and a CAN Bus Analyzer. The authors have developed and implemented
+the complete embedded system architecture, including real-time signal acquisition routines, ADC-to-angle
+conversion algorithms, multi-node CAN communication logic, and visualization through the IGCDU. This
+integration enables synchronized, real-time data capture, monitoring, and fault-tolerant transmission, making
+it ideal for embedded defense system applications.
+INDEX TERMS CAN bus, ADC, azimuthal angle, elevation angle, joystick, DSP microcontroller.
+I. INTRODUCTION
+Combat Tracked Vehicles (CTV) consist of two primary
+sections: the hull and the turret. The hull houses critical
+components such as crew members, the engine, fuel tanks,
+suspension, and running gears. The turret, a rotating structure
+positioned atop the hull, accommodates the gun barrel and the
+fire control system. Real-time turret control systems demand
+low-latency communication architectures, similar to what
+has been addressed in NFV environments using optimized
+service function chaining [1]. The key defense application
+is turret control in Armoured Fighting Vehicles (AFVs),
+where real-time Azimuth and Elevation angle data are used
+The associate editor coordinating the review of this manuscript and
+approving it for publication was Maurizio Casoni
+ .
+for precise aiming, target tracking, and fire control. The
+Combat Vehicles Research and Development Establishment
+(CVRDE), a unit of the Defence Research and Development
+Organisation (DRDO), has designed and developed the Arjun
+Main Battle Tank (MBT), which represents a significant
+achievement in indigenous armored vehicle technology.
+To enhance the operational efficiency of Armored Fighting
+Vehicles (AFVs), this study employs a novel methodology
+utilizing the Controller Area Network (CAN) module. The
+introduction of the CAN bus protocol in the automobile
+industry by Robert Bosch in the early 1980s is a notable
+development, and it is a key component of EVs, ensuring
+safety [2]. The CAN bus data samples exhibit sequential
+fluctuation patterns, and the features in them are time-
+series based. CAN is a serial, half-duplex, asynchronous,
+VOLUME 13, 2025
+
+ 2025 The Authors. This work is licensed under a Creative Commons Attribution 4.0 License.
+For more information, see https://creativecommons.org/licenses/by/4.0/ 166729
+N. S. Lakshmi Priyaa et al.: Real-Time CAN Bus Joystick Interface With TMS320 32-bit Microcontroller
+broadcast-type data bus protocol designed for robust and
+scalable communication. It employs a two-wire system—
+CAN High and CAN Low—and features functional address-
+ing, automatic message retransmission, and arbitration
+mechanisms that ensure the highest priority device retains
+transmission control. Its error detection capabilities, high-
+speed data transmission, and scalability make it indispensable
+in automotive, aviation, and medical industries, where node
+identification is not required.
+This research leverages the TMS320F28335 micro-
+controller, which is a DSP microcontroller from Texas
+Instruments to collect azimuth and elevation angle data
+from the turret of AFVs via a joystick. The azimuth
+(horizontal angle) and elevation (vertical angle) are crit-
+ical for turret rotation (0◦ to 360◦) and precise firing,
+respectively. A fire control system has also been integrated
+to enhance the combat effectiveness of the main battle
+tank. The software development was carried out using
+Code Composer Studio (version 12.7.1.00001), which offers
+advanced tools for editing, compiling, debugging, and build
+automation.
+A message array is configured to store averaged azimuth
+and elevation values, an activity counter, and fire state data.
+The CAN module, with its 32 configurable mailboxes for
+transmit and receive operations, facilitates the transmission
+of data packets, with each packet capable of carrying a
+maximum of 8 bytes. These data packets are transmitted via
+the CAN module and visualized using a CAN Bus Analyzer
+and Oscilloscope. The analysis of transmitted data is essential
+for ensuring accurate data interpretation, validation, error
+detection and troubleshooting. Additionally, the integration
+of UI/UX (User Interface/User Experience) design or an
+Integrated Guidance and Control Display Unit (IGCDU) can
+further enhance usability by providing a dashboard for crew
+members.
+High latency from legacy protocols, limited scalability,
+reliability issues due to EMI and harsh environments,
+high power consumption, and no real-time monitoring are
+some of the difficulties that CTV communication faces.
+Our method employs a DSP microcontroller to improve
+real-time processing and power efficiency while utilizing
+the CAN protocol for low-latency, high-speed data transfer.
+The system supports broadcast architecture for dependable
+communication, robust error detection (CRC, bit moni-
+toring), and multi-node expansion. In combat situations,
+real-time monitoring enabled by the TMS320F28335’s CAN-
+based communication, with output visualization through the
+IGCDU and CAN Bus Analyzer, enhances usability and
+system diagnostics. The salient features of our work are as
+follows:
+1) CAN-Based Communication – High-speed, low-
+latency turret control using the microcontroller.
+2) Real-Time Joystick Control – ADC converts joystick
+inputs into azimuth and elevation angles for CAN
+transmission.
+3) Reliable and Fault-Tolerant – Error detection (CRC,
+bit monitoring) ensures robust operation in harsh
+conditions.
+4) Optimized Data Handling – 32 mailboxes, message
+arrays for seamless data transmission.
+5) Power Efficiency – TMS320F28335 DSP minimizes
+power consumption, enhancing system endurance.
+6) Scalability – Supports multi-node expansion for addi-
+tional sensors and fire control units.
+7) Real-Time Monitoring – CAN Bus Analyzer &
+IGCDU enable visualization, troubleshooting, and UI
+integration.
+8) Combat-Ready Performance – Eliminates legacy
+protocol issues, ensuring precise turret control in battle.
+This paper is further organized as follows. Section II
+describes the methodology and implementation requisites.
+Section III comprises the literature review. Section IV
+details the working, including initialization, data acquisition,
+processing, and CAN-based transmission of azimuth and
+elevation angles for real-time turret control. Section V
+presents the results and discussion on CAN-based data
+transmission, byte-order interpretation, real-time monitoring,
+and activity tracking for turret control. Section VI con-
+cludes with the implementation results of a CAN-based
+joystick control system for precise turret operation, highlight-
+ing scalability, real-time performance, and future research
+directions.
+II. METHODOLOGY
+A. RESEARCH OBJECTIVE
+The objective of this work is to design and implement a
+joystick-based control system using the CAN protocol on
+the microcontroller, with an Arduino serving as an additional
+transmitting node. The system converts analog joystick
+signals into digital values, processes them to derive angle
+measurements, and transmits the data over a CAN bus for
+real-time control and monitoring. The CAN bus protocol
+offers several desirable properties for embedded and real-
+time systems. It prioritizes messages to prevent collisions
+by using priorities for bus arbitration [3]. An IGCDU
+displays real-time data, enhancing user feedback and system
+interactivity.
+B. SYSTEM DESIGN FLOW
+This work employs an experimental approach integrating
+real-time data acquisition, signal processing, and multi-node
+communication via the CAN bus. The system is designed to
+demonstrate:
+1) Joystick-Based Control: Capturing motion (azimuth)
+and angle (elevation) data.
+2) Multi-Node Communication: Simultaneous trans-
+mission of data from the microcontroller and the
+Arduino Uno board.
+3) User Interface: Real-time display of data on the
+IGCDU providing user feedback.
+166730 VOLUME 13, 2025
+N. S. Lakshmi Priyaa et al.: Real-Time CAN Bus Joystick Interface With TMS320 32-bit Microcontroller
+C. HARDWARE SETUP
+The key hardware components include the TMS320F28335
+microcontroller for real-time processing, the IGCDU for data
+visualization, the joystick interface for input acquisition, and
+the Arduino Uno board as an independent CAN node for data
+transmission.
+This microcontroller was selected for its high-speed
+ADC and integrated CAN module. The TMS320F28335
+DSP has up to 18 PWM outputs, adequate for controlling
+multiple three-phase power converters. Future integration of
+advanced motor controllers may draw on enhanced converter
+technologies developed for modular multilevel systems [4].
+Twelve of these outputs are ePWM modules [5]. It handles
+real-time signal acquisition and processing from the joystick.
+The Arduino Uno board serves as an additional CAN
+transmitting node. Using a CAN shield, the Arduino is
+configured to transmit its own data packets over the CAN bus,
+demonstrating the system’s ability to handle multiple CAN
+nodes. The IGCDU provides a visual interface for displaying
+real-time data from both the TMS320F28335 and Arduino
+Uno nodes. Users can observe joystick input, motion, and
+angle values in real-time.
+The joystick is connected to the ADC channels of the DSP
+microcontroller to measure azimuth and elevation angles. The
+Arduino Uno board collects its own data (e.g., temperature
+readings, sensor data, or dummy values for testing) and
+formats it for transmission over the CAN bus.
+D. DATA ACQUISITION AND PROCESSING
+Two types of nodes are used for data acquisition:
+• TMS320F28335 Node: The joystick’s analog signals
+are sampled using the ADC, converting them into 12-bit
+digital values. Data for the X-axis (azimuth) and Y-axis
+(elevation) is processed and averaged to reduce noise
+and improve accuracy.
+• Arduino Uno Node: Generates and transmits dummy
+or sensor-based data as independent CAN packets,
+simulating extra nodes.
+In the DSP microcontroller, motion and angle data from
+the joystick are stored in tables and processed to calculate
+average values. This helps smooth out fluctuations and noise
+in the input. The Arduino Uno board processes its data
+(e.g., sensor readings) and formats it for transmission over the
+CAN bus. Each packet includes an identifier to differentiate
+it from the joystick data.
+E. PARAMETERS OF ADC PERIPHERAL
+The TMS320F28335 DSP microcontroller’s Analog-to-
+Digital Converter (ADC) is responsible for converting the
+analog signals from the turret control joystick into digital
+format. The most important parameters set for the ADC in
+the current work are as follows:
+1) SAMPLE RATE
+The sampling of joystick inputs is done on a periodic basis,
+controlled by a timer-driven interrupt service routine (ISR).
+This approach ensures that data is captured at a consistent
+rate by the ADC, as required for real-time control and
+motion monitoring. Although the precise sampling frequency
+is a function of the timer setup, for human-controlled
+joystick applications, the effective sampling rate is normally
+between 100 Hz and 1000 Hz, which is adequate for
+observing changes to user motion without hesitation.
+2) ADC RESOLUTION
+The TMS320F28335 microcontroller has a 12-bit ADC,
+which translates analog joystick voltages into digital values
+between 0 and 4095. This resolution provides sufficient
+accuracy for the capture of subtle differences in joystick
+motion, which is necessary for precise measurement of
+azimuth and elevation angles.
+3) MEASUREMENT METHOD
+The ADC operates in interrupt-driven mode, where sampling
+and data acquisition are triggered by a hardware timer-based
+interrupt service routine (ISR). This configuration ensures
+consistent and periodic sampling, eliminating the need for
+continuous CPU polling. By offloading control to hardware-
+timed interrupts, the system achieves improved efficiency and
+responsiveness. This method is particularly well-suited for
+real-time embedded applications that demand precise timing,
+low-latency response, and reliable synchronization with other
+system tasks.
+4) ACTIVE ADC CHANNELS
+Two analog channels are actively employed in this work:
+• Channel A0 is fed by the VRx pin of the joystick,
+corresponding to the azimuthal angle.
+• Channel B0 is fed by the VRy pin, corresponding to the
+elevation angle.
+Analog signals from the joystick are hooked up to these
+ADC channels and processed by applying a scaling factor to
+transform raw ADC values into angle measurements:
+• Elevation (−8◦ to +65◦) is determined by the formula:
+Elevation = −8 + (ADC_value × 0.0178)
+• Azimuth (0◦ to 360◦) is determined by the formula:
+Azimuth = 0 + (ADC_value × 0.0879)
+These scaling operations transform the 12-bit output of the
+ADC into angular values of high accuracy, providing precise
+control over turret orientation.
+5) ADC CONVERTER SPEED AND EFFECTIVE
+SAMPLING FREQUENCY
+The TMS320F28335 microcontroller features a 12-bit ADC
+with a typical conversion time of about 380 nanoseconds
+per sample and thus a theoretical maximum throughput
+of 2.63 MSPS. In this application, the ADC operates
+in interrupt-driven mode, where sampling is initiated by
+a hardware timer-based ISR, providing for periodic and
+VOLUME 13, 2025 166731
+N. S. Lakshmi Priyaa et al.: Real-Time CAN Bus Joystick Interface With TMS320 32-bit Microcontroller
+deterministic data acquisition. The sampling rate is set
+between 100 Hz and 1000 Hz, which is suitable for closely
+following joystick motion in real-time without excess data
+overhead. For better measurement stability, the system
+averages over 10 continuous samples for both Azimuth
+and Elevation channels. As a consequence, the effective
+frequency of processed data output—after averaging—is
+around 10 Hz to 100 Hz, depending on the timer settings and
+data acquisition timing.
+F. CAN COMMUNICATION AND DATA TRANSMISSION
+Both the TMS320F28335 microcontroller and the Arduino
+format their data into CAN messages with unique identifiers
+to ensure proper routing and reception.
+FIGURE 1. Flowchart for entering data in CAN data frame array.
+The flowchart illustrates the continuous data processing cycle
+in an embedded system. It begins with the formation of a raw
+data buffer, followed by packaging the buffer contents into
+an array. Subsequently, the array is appended with an activity
+counter and fire state information before being transmitted
+via the CAN protocol. This loop runs indefinitely, ensuring
+real-time data monitoring and communication.
+The DSP microcontroller transmits joystick data at regular
+intervals using a timer-based interrupt service routine (ISR).
+The Arduino Uno node simultaneously transmits its data on
+the CAN bus, showcasing multi-node communication capa-
+bilities. The orchestration of multiple CAN-based modules
+resembles service function chaining across network domains,
+emphasizing the importance of optimized data paths [6], [7].
+The IGCDU receives data from both the TMS320F28335
+and the Arduino Uno nodes, displaying real-time information
+for monitoring purposes. The data is decoded and shown
+in a user-friendly format, allowing users to view joystick
+movement, motion, and other sensor data. The CAN bus
+operates at a baud rate of 500 kbps to facilitate inter-nodal
+communication. Its reliability has led to extensive adoption
+across various industries [5]. The system ensures proper
+synchronization between the TMS320F28335 and Arduino
+Uno nodes.
+G. TESTING AND VALIDATION
+Bench testing was performed to evaluate the system by
+transmitting and receiving data from both the DSP micro-
+controller and Arduino Uno nodes. A CAN bus analyser is
+used to ensure that the transmitted data from both nodes
+was correctly formatted and received. Real-time Testing is
+equipped to evaluate the system’s performance by observing
+the IGCDU display as joystick movements were controlled
+and data from both nodes were verified. Both nodes
+operated without communication interference, demonstrating
+the reliability of multi-node CAN communication. The CAN
+bus standard is widely used for internal communication in
+automobiles as it facilitates easy error detection [8]. The
+CAN bus functions as a primary control network in vehicles,
+connecting multiple Electronic Control Units (ECUs) for
+efficient communication [9].
+H. JOYSTICK INTERFACE: PRINCIPLE, WIRING, AND
+OPERATION
+1) PRINCIPLE OF OPERATION
+The joystick employed in this project is a dual-axis analog
+joystick with potentiometric sensing. It works with two inde-
+pendent variable resistors (potentiometers) oriented along the
+X and Y axes. When the joystick is manipulated, the wiper
+of each potentiometer moves and changes the resistance
+and thus creates a varying voltage output. These voltages
+are subsequently sampled by the microcontroller’s ADC
+channels in order to decide the azimuth (horizontal) and
+elevation (vertical) angles. A push-button switch (SW) is also
+incorporated and toggled by pressing the joystick vertically.
+2) RANGES OF MOVEMENT
+• Horizontal (X-axis / Azimuthal motion): Approxi-
+mately −45◦ to +45◦ from the center, mapped to a
+logical range of 0◦ to 360◦ in the system.
+166732 VOLUME 13, 2025
+N. S. Lakshmi Priyaa et al.: Real-Time CAN Bus Joystick Interface With TMS320 32-bit Microcontroller
+FIGURE 2. Potentiometer-based joystick module using voltage divider
+principle for X and Y axis position sensing.
+• Vertical (Y-axis / Elevation motion): Approximately
+−45◦ to +45◦ from the center, mapped to a logical range
+of −8◦ to +65◦ in the system.
+• Z-axis (Switch Press): A momentary tactile switch,
+used to trigger a fire state.
+These mechanical movements are smoothly translated into
+variable voltages using the internal potentiometers.
+3) RANGE OF MEASURED RESISTANCES
+• Each axis uses a 10 k potentiometer.
+• The resistance varies linearly from 0  to 10 k as the
+joystick moves from one extreme to the other.
+• This variation results in an analog voltage range
+typically between 0 V and Vcc (5V), which is sampled
+by the ADC.
+4) MECHANICAL DESIGN OF JOYSTICK
+The joystick employed in this project is a dual-axis analog
+joystick module, which is potentiometrically based. It con-
+tains two perpendicularly mounted rotary potentiometers
+that enable independent detection of movement along the
+horizontal (X-axis) and vertical (Y-axis) axes. Mechanical
+design provides full-range movement of about ±45 degrees
+around the center position on each axis. A spring return
+system makes the joystick snap back into its neutral (center)
+position when released. A momentary push-button switch is
+also installed underneath the joystick, which is operated by
+a vertical push and utilized to indicate fire control status in
+the system.
+5) ELECTRICAL WIRING OF JOYSTICK
+The joystick module has five connection terminals, namely
+VCC, GND, VRx, VRy and SW. VCC pin is attached to a
+regulated +5V power supply and GND is connected to the
+system ground. X-axis analog output (VRx) is connected to
+the ADC Channel A0 of the TMS320F28335 microcontroller
+and the Y-axis analog output (VRy) is connected to ADC
+Channel B0. The digital switch output (SW) is wired to
+GPIO Pin 34 which senses the button press events that
+matches the fire state. This design allows real-time reading
+of the motion in both axes and detecting user inputs through
+digital logic.
+I. INTERFACING JOYSTICK WITH TMS320F28335
+The joystick is connected to the DSP microcontroller,
+facilitating real-time tracking of elevation and azimuthal
+angles. This study demonstrates the efficiency of the
+TMS320F28335 TI controller board [10]. The joystick wiring
+includes VCC linked to 5V, GND to ground, VRx connected
+to ADC Channel A0, VRy to ADC Channel B0, and
+the switch (SW) interfaced with GPIO pin 34. Various
+applications have been developed utilizing the TMS320
+series of digital signal processors [11]. The ADC operates
+with two active channels: one dedicated to measuring
+elevation angles between −8◦ and +65◦, while the other
+records azimuthal angles ranging from 0◦ to 360◦. The analog
+inputs are converted into 16-bit integer values, appropriately
+scaled, and stored in the ADCRESULT register.
+1) SCALE FACTOR IS CALCULATED USING THE FORMULA
+Scale Factor = ANG_MAX − ANG_MIN ADC_MAX (1)
+where:
+• ANG_MAX is maximum angle in degrees
+• ANG_MIN is minimum angle in degrees
+• ADC_MAX is 4095.0
+2) ConvertAdcToAngle
+To convert the ADC value into an elevation angle
+(−8 to 65 degrees), a linear relationship is established
+between them:
+Elevation = ANG_MIN + ((float)adcValue × 0.0178) (2)
+In this formula, ANG_MIN is the minimum elevation angle,
+i.e. −8◦ and 0.0178 is the Scale Factor.
+3) ConvertAdcToMotion
+To convert the ADC value into an azimuthal angle (0 to
+360 degrees), a linear relationship is established between
+them:
+Azimuth = MOT_MIN + ((float)adcValue × 0.0879) (3)
+In the above formula, MOT_MIN is the minimum azimuthal
+Angle, i.e. 0◦ and 0.0879 is the Scale Factor.
+VOLUME 13, 2025 166733
+N. S. Lakshmi Priyaa et al.: Real-Time CAN Bus Joystick Interface With TMS320 32-bit Microcontroller
+FIGURE 3. Interfacing Diagram of Joystick with TMS320F28335 Microcontroller and CAN Network.
+J. PERIPHERAL SPECIFICATIONS
+1) SYSTEM CONTROL
+The TMS320F28335 integrates a versatile system control
+unit that initializes and configures all of its clocks, PLLs,
+watchdog timers, and peripheral enables. The entire system
+is set up to enable use of the ADC and CAN modules and
+appropriately configure the timer interrupts to allow ISR-
+based execution.
+2) GPIO
+The joystick’s push-button switch (SW) is mapped to GPIO
+pin 34. This GPIO is configured as an input to allow for
+interrupt detection, which is required to determine the firing
+event. Initialization of the GPIO registers was performed
+by calling the GpioCtrlRegs and GpioDataRegs
+structures in TI’s DSP BIOS library.
+3) TIMER PERIPHERALS
+The system uses the CPU Timer0 peripheral to periodically
+fire an ISR to trigger ADC sampling. Timer0 is configured
+in up-counting mode, with appropriate prescaler and period
+register values to achieve interrupts rates between 100 Hz
+and 1000 Hz.
+4) ADC (ANALOG-TO-DIGITAL CONVERTER)
+The 12-bit ADC on the TMS320F28335 is used in interrupt
+mode. ADC Channels A0 and B0 are programmed to capture
+the VRx and VRy values from the joystick. Since it takes
+approximately 380 ns to convert an input signal, it will
+be otherwise capable of capturing signals in a fast real-
+time signal.
+5) CAN MODULE
+The 32 mailbox CAN controller supports both standard
+(11-bit) and extended (29-bit) identifiers. Mailboxes are
+configured for transmitting and receiving 8-byte packets. Bit
+timing registers (CANBTC) are configured for a 500 kbps
+baud rate. Error detection mechanisms such as bit monitoring,
+CRC, and ACK error reporting are enabled.
+III. LITERATURE REVIEW
+The Controller Area Network (CAN) protocol is widely used
+in automotive, defense, and industrial domains because of its
+durability, fault tolerance, and low latency characteristics in
+real-time embedded systems. Its debut by Bosch in the 1980s
+paved the way for broad use within safety-critical systems [2].
+Several studies have investigated the practical use of CAN for
+internal communication in electric vehicles (EVs) and combat
+systems. Salunkhe et al. demonstrated CAN integration with
+deep learning for energy optimization in EVs [2], whereas
+Broster and Burns investigated deterministic scheduling in
+hard real-time systems [3].
+Texas Instruments’ DSP-based TMS320 series has been
+praised for its real-time performance in control systems.
+Liu et al. presented a CAN-integrated communication system
+based on the TMS320F2407 [12]. Corrigan offered a
+fundamental grasp of CAN architecture [13], and TI’s official
+programming reference provides practical implementation
+examples for the eCAN module used in this study [14].
+Elrajoubi et al. [5] and Zulkifli et al. [10] demonstrated the
+effectiveness of TMS320F28335 for high-speed control in
+motor drives and inverter circuits.
+166734 VOLUME 13, 2025
+N. S. Lakshmi Priyaa et al.: Real-Time CAN Bus Joystick Interface With TMS320 32-bit Microcontroller
+Vengatesh et al. [15] describe a vehicle monitoring
+system employing TMS320F28335 and CAN, which delves
+deeper into real-world applications. Zhanglongqi’s GitHub
+repository also includes live CAN bus testing on the
+same DSP controller [16]. Merritt describes the use of
+CAN-enabled joysticks in tough situations, highlighting the
+real-time control benefits of our proposed system [17].
+Security issues in CAN networks have been widely
+addressed. Wang et al. presented an entropy-based intrusion
+detection approach for in-vehicle networks [18]. Avatefipour
+and Malik conducted a survey of CAN vulnerabilities
+and their ramifications [19], and Aliwa et al. investigated
+attack mitigation measures [20]. Sharma et al. investi-
+gated issues in older ECU communication, highlighting
+the importance of robust message handling in modern
+networks [21].
+The literature also supports important architectural deci-
+sions in this project, including real-time ADC sampling [8],
+GPIO-based firing control [9], ISR-driven scheduling [11],
+and sensor-integrated embedded systems for defense appli-
+cation [22]. Embedded systems enabling mobile control
+units align with the concept of network-in-a-box strategies
+deployed in industrial environments [12]. Overall, these stud-
+ies demonstrate the relevance and feasibility of implementing
+a joystick-controlled turret system over a real-time CAN bus
+with the TMS320F28335 DSP.
+IV. WORKING/ALGORITHM
+Initializing the critical system components, including the
+Sample Table, SampleTable1, the Motion Table, the Angle
+Table, Counter System Control, GPIOs, Interrupts, Timers,
+ADC, and the CAN Angle Table, ensures that all necessary
+peripherals, control mechanisms, and lookup tables are prop-
+erly configured. If no input is detected, the process remains in
+a loop, continuously monitoring for incoming signals. There
+is no source and destination addresses as CAN is a broadcast
+network. So, every node has access to all the messages [22].
+Once the input is received, the system proceeds to acquire the
+azimuth and elevation angles at different instances of time.
+The system implements constraint-aware signal processing
+to ensure real-time and safe actuation of turret motion
+and firing states. To ensure accurate actuation under signal
+variation, the system relies on real-time angle averaging
+and threshold-based decisions. This control methodology
+can be further enhanced using prescribed performance and
+fuzzy adaptive logic for improved robustness in uncertain
+environments [23], [24].
+Analog-to-digital conversion is performed on the input
+signals, and two summation variables—Motion Sum and
+Angle Sum—are initialized to accumulate the values during
+processing. If the mean of aggregated data is below 10,
+the system continues to read ADC values from Sam-
+pleTable[0] and SampleTable[1]. The SampleTable[0] value
+is translated from raw ADC value into equivalent motion
+(azimuth) value, which is then added to the Motion Sum.
+Likewise, the SampleTable[1] value is translated into equiv-
+alent angle (elevation) value and added to the Angle Sum.
+Once sufficient samples are collected (i.e., the average
+count reaches 10), the system computes the average motion
+and angle by dividing Motion Sum and Angle Sum by the
+number of samples collected. These averaged values are
+then formatted into a CAN data message array. During this
+stage, the system also increments an activity counter and
+determines the fire state before preparing the CAN message
+for transmission.
+If the average is greater than or equal to 10 before reading
+the next sample, the system loops back to the initialization
+phase, where the summation variables (Motion Sum and
+Angle Sum) are reset. This ensures that a fresh dataset is
+collected for accurate computation in the next iteration.
+In the final step, a CAN message array is formulated, the
+counter is incremented, and the fire state is selected. The
+CAN bus can also be employed for research applications in
+hybrid electric vehicles [25].
+This streamlined process integrates input acquisition, data
+conversion, computation, and communication, making it
+ideal for systems that demand real-time motion analysis,
+signal tracking, and efficient decision-making.
+The flowchart below represents a structured process
+for acquiring, processing, and transmitting sensor data in
+an embedded system. It begins with system initialization,
+followed by input acquisition and ADC conversion of
+azimuth and elevation angles. If the average value meets the
+threshold, ADC results are converted to motion and angle
+data, which are then used to compute average motion and
+angle. The processed data is formatted for CAN transmission,
+including fire state determination and counter increments,
+before displaying the results in an array.
+V. RESULTS AND DISCUSSION
+Data packet transmission over the CAN bus adhered to
+a predefined byte array format: {Azimuth lower nibble,
+Azimuth higher nibble, Elevation lower nibble, Elevation
+higher nibble, Activity counter, Mode select, 0, 0}. With
+its robust real-time data communication capabilities between
+network nodes and a short development cycle, CAN commu-
+nication is considered one of the most promising and widely
+adopted fieldbus technologies [12]. During testing, the CAN
+bus analyzer displayed the output in a restructured format:
+{Elevation higher nibble, Elevation lower nibble, Azimuth
+higher nibble, Azimuth lower nibble, Activity counter, Mode
+select, 0, 0}.
+The following observations were recorded via the IGCDU
+display at different azimuth and elevation angles with varying
+fire states.
+The format of the 8-byte data packet transmitted over the
+CAN bus in this system is defined in Table 1.
+Each Data Word (each byte) contains certain information
+about turret orientation and control status. Bytes 0 through 3
+(Data Word 0 to 3) contain the Azimuth and Elevation
+angle data, divided into lower and upper 8-bit bytes to allow
+VOLUME 13, 2025 166735
+N. S. Lakshmi Priyaa et al.: Real-Time CAN Bus Joystick Interface With TMS320 32-bit Microcontroller
+FIGURE 4. Flowchart for real-time application of joystick control system
+in CAN network.
+TABLE 1. Structure of Transmitted Data Packet.
+16-bit values. These values are multiplied by predefined
+constants (0.0879 and 0.0178, respectively) to obtain the
+Azimuth and Elevation angles in the real world, given raw
+ADC values.
+Data Word 4 contains the Activity Counter that is
+incremented each time a packet is sent to monitor
+TABLE 2. Mode Select Byte Mapping.
+FIGURE 5. Azimuthal angle: 120◦, Elevation angle: -65◦, Fire State: Burst
+Mode.
+system responsiveness. The Fire State is in Data Word 5, and
+it shows the operational mode (OFF, SINGLE, BURST). The
+last two bytes (Data Words 6 and 7) are left unassigned and
+are currently padded with 1. All the values are coded using
+8-bit hexadecimal to enable use with CAN analyzers and to
+guarantee effective transmission over the network.
+This observation underlines the importance of accounting
+for byte-order variations during data interpretation. Simple
+worst-case timing analysis relies on process scheduling,
+but unpredictable network errors prevent definitive timing
+guarantees [3].
+The activity counter incremented consistently with each
+data transmission, adhering to the required delay interval.
+This feature ensures active monitoring of transmission status
+and continuity.
+The testing process involved various combinations of
+azimuth and elevation values, as summarized below:
+TABLE 3. Azimuth & Elevation Test Data.
+Sample test cases for encoding azimuth and elevation
+angles into the CAN data packet are presented in Table 3.
+166736 VOLUME 13, 2025
+N. S. Lakshmi Priyaa et al.: Real-Time CAN Bus Joystick Interface With TMS320 32-bit Microcontroller
+Each row corresponds to a specific combination of joystick
+input angles and the resulting 8-byte data array that is
+transmitted. The first four bytes of the array represent the
+azimuth and elevation values, formatted in lower byte (LSB)
+and upper byte (MSB) order. The raw ADC values are
+scaled using the corresponding scale factors, and the resulting
+integer values are split into two 8-bit segments to obtain these
+bytes. Byte 5 represents the activity counter (AC), which
+increments with each transmission cycle, while byte 6 holds
+the mode select (MS) field, used to indicate the current fire
+control mode (OFF, SINGLE, or BURST). The last two
+bytes in the data packet structure are designated as reserved
+fields and, at present, hold a default value of zero, serving as
+placeholders for any potential future extensions or additional
+control parameters. These test cases validate correct angle
+conversion, CAN packet formatting, and mode representation
+within the transmitted data frames.
+Observations via CAN Bus Analyzer:
+FIGURE 6. Elevation angle: 65◦, azimuth angle: 120◦, fire state: Burst
+mode.
+A. EXAMPLE ENCODING CASE FOR CAN TRANSMISSION
+In order to make the data transmission structure clearer
+and technically complete, an example of an encoding case
+is given with the real joystick input values. The example
+shows the scaling, formatting, and mapping of azimuth and
+elevation angles into the CAN data packet structure as defined
+in Table 1.
+Take a test case when the joystick gives an azimuth angle
+of 184 and an elevation angle of 29. Rearranging the linear
+scaling equations gives the ADC raw values representing
+these angles:
+Azimuthraw = Azimuthdeg 0.0879
+= 184 0.0879 ≈ 2093 ⇒ 0 × 082D (4)
+Elevationraw = Elevationdeg + 8 0.0178
+= 29 + 8 0.0178 ≈ 1629 ⇒ 0 × 065D (5)
+where:
+• azimuth_deg is the azimuth angle in degrees
+• elevation_deg is the elevation angle in degrees
+• constant 0.0879 is the resolution for azimuth conversion
+• constant 0.0178 is the resolution for elevation
+conversion
+The resulting 16-bit values are split into two 8-bit segments
+to match the CAN packet structure:
+• Azimuth LSB = 0 × 2D, Azimuth MSB = 0 × 08
+• Elevation LSB = 0 × 5D, Elevation MSB = 0 × 06
+Assuming the activity counter (AC) is set to 0 × 01 and
+the mode select (MS) is 0 × 00 (OFF), and the last two
+reserved bytes are padded with zeros, the final 8-byte CAN
+data packet is:
+{0x2D, 0x08, 0x5D, 0x06, 0x01, 0x00,
+0x00, 0x00}
+This example confirms the correct application of the
+scaling formulas, byte-splitting logic, and CAN frame
+construction. It demonstrates how real-world joystick angles
+are translated into a compact and structured message suitable
+for transmission across the CAN bus, ensuring efficient and
+reliable communication for turret control.
+VI. CONCLUSION
+This work successfully implemented a CAN bus-based
+joystick control system using the DSP microcontroller,
+demonstrating robust real-time data acquisition, processing,
+and transmission. By integrating the CAN protocol, the
+system efficiently captures azimuthal and elevation angles,
+enabling precise turret control in Combat Tracked Vehi-
+cles (CTV). The inclusion of an Arduino as a secondary CAN
+node highlights the system’s scalability and adaptability for
+multi-node embedded applications.
+Experimental validation confirmed the reliability of data
+transmission across the system, with seamless integra-
+tion into both the IGCDU display unit and the CAN
+bus analyzer interfaces. The use of optimized message
+formatting, along with efficient utilization of CAN mail-
+boxes, contributed to improved system responsiveness
+and enhanced user interaction. Furthermore, proper han-
+dling of byte-order variations was essential to ensure
+accurate interpretation of transmitted data, highlighting
+the importance of endianness awareness in multi-node
+communication systems.
+This research presents a scalable and efficient solution for
+advanced turret control in armored fighting vehicles (AFVs).
+Future work could explore enhanced error detection,
+autonomous control integration, and machine learning-driven
+optimization to further refine real-time decision-making and
+operational efficiency.
+VII. FUTURE SCOPE AND LIMITATIONS
+While the suggested algorithm uses the TMS320F28335
+DSP microcontroller to acquire and transmit joystick input
+in real time via CAN bus, there are some restrictions to
+consider. To begin, the system is evaluated under controlled
+conditions and may require ruggedization before being
+deployed in real-world battlefield environments. Secondly,
+although the averaging strategy used for computing motion
+and angle values effectively smoothes out signal fluctuations
+VOLUME 13, 2025 166737
+N. S. Lakshmi Priyaa et al.: Real-Time CAN Bus Joystick Interface With TMS320 32-bit Microcontroller
+and noise, it inherently introduces a slight delay. This added
+latency, while generally negligible, could become a limiting
+factor in ultra-high-speed control systems where immediate
+responsiveness and minimal computational delay are critical
+for accurate performance.
+In future versions, using more complex digital filters
+(such as Kalman filters) can improve precision. Furthermore,
+incorporating autonomous feedback control or AI-based
+learning algorithms may enhance real-time responsiveness.
+The addition of wireless CAN (CAN FD) and real-time
+OS scheduling may also increase the system’s utility in
+multi-sensor defense platforms. Furthermore, the technology
+can be applied to UAVs.
+ACKNOWLEDGMENT
+The authors sincerely thank Shri J. Rajesh Kumar, Outstand-
+ing Scientist, Director, for granting them the opportunity
+to intern at CVRDE, DRDO. His support and leadership
+have provided them with invaluable learning experiences,
+enriching both their research and professional growth.
+REFERENCES
+[1] G. Sun, G. Zhu, D. Liao, H. Yu, X. Du, and M. Guizani, ‘‘Cost-efficient
+service function chain orchestration for low-latency applications in NFV
+networks,’’ IEEE Syst. J., vol. 13, no. 4, pp. 3877–3888, Dec. 2019.
+[2] S. S. Salunkhe, S. Pal, A. Agrawal, R. Rai, S. S. S. Mole, and B. M. Jos,
+‘‘Energy optimization for CAN bus and media controls in electric
+vehicles using deep learning algorithms,’’ J. Supercomput., vol. 78, no. 6,
+pp. 8493–8508, Apr. 2022.
+[3] I. Broster and A. Burns, ‘‘Timely use of the CAN protocol in
+critical hard real-time systems with faults,’’ in Proc. 13th Euromicro
+Conf. Real-Time Syst., Delft, The Netherlands, 2001, pp. 95–102, doi:
+10.1109/EMRTS.2001.934009.
+[4] J. Chen, J. Zhang, J. Zhou, G. Shi, Y. Jia, H. Wang, and X. Cai,
+‘‘An enhanced modular multilevel converter with multiple MVAC ports
+based on active fundamental-frequency circulating current injection to
+realize full-range operation,’’ IEEE Trans. Power Electron., vol. 40, no. 4,
+pp. 5423–5439, Apr. 2025.
+[5] A. M. Elrajoubi, S. S. Ang, and A. A. Abushaiba, ‘‘TMS320F28335
+DSP programming using MATLAB simulink embedded coder: Tech-
+niques and advancements,’’ Nat. Acad. Sci. Lett., vol. 46, pp. 563–569,
+Jan. 2017.
+[6] G. Sun, Y. Li, D. Liao, and V. Chang, ‘‘Service function chain
+orchestration across multiple domains: A full mesh aggregation approach,’’
+IEEE Trans. Netw. Service Manage., vol. 15, no. 3, pp. 1175–1191,
+Sep. 2018.
+[7] Programming Examples for the TMS320×28xx ECAN (rev. B), Texas
+Instruments, Dallas, TX, USA, 2018.
+[8] A. Taylor, N. Japkowicz, and S. Leblanc, ‘‘Frequency-based anomaly
+detection for the automotive CAN bus,’’ in Proc. World Congr. Ind. Control
+Syst. Secur. (WCICSS), Dec. 2015, pp. 45–49.
+[9] S. Vijayalakshmi, ‘‘Vehicle control system implementation using CAN
+protocol,’’ Int. J. Adv. Res. Electr., Electron. Instrum. Eng., vol. 2, no. 6,
+pp. 2532–2538, 2013.
+[10] S. A. Zulkifli, M. A. M. Ariff, T. C. Sean, and N. H. M. Sobri, ‘‘Control
+model development using TMS320F28335 microcontroller for high rated
+inverter and DC motor drive application,’’ in Proc. 5th IET Int. Conf. Clean
+Energy Technol. (CEAT). IET, 2018, pp. 1–5.
+[11] P. Papamichalis, J. Reimer, and J. Rowlands, ‘‘System and algorithm
+implementation techniques on the TMS320 family,’’ in Proc.
+Int. Conf. Acoust., Speech, Signal Process., vol. 5, May 1995,
+pp. 2845–2848.
+[12] F. Sun and J. Luo, ‘‘Design and research of the ethernet communication
+circuit based on permanent magnet synchronous motor servo controller,’’
+in Proc. IEEE Int. Conf. Power, Intell. Comput. Syst. (ICPICS), Jul. 2021,
+pp. 678–681.
+[13] G. Liu, A.-P. Xiao, and H. Qian, ‘‘Communication system design based
+on TMS320F2407 with CAN bus,’’ AASRI Proc., vol. 3, pp. 463–467,
+Mar. 2012.
+[14] S. Corrigan, ‘‘Introduction to the controller area network (CAN),’’
+Texas Instruments, Dallas, TX, USA, Tech. Rep. SLOA101,
+2002.
+[15] K. Vengatesh, T. Gopalakrishnan, and N. Rajkumar, ‘‘Design of CAN
+based vehicle monitoring system using TMS320F28335,’’ Int. J. Sci. Eng.
+Res., vol. 8, no. 6, pp. 158–163, 2017.
+[16] GitHub Repository. (2016). CAN Bus Test on DSP TMS320F28335.
+[Online]. Available: https://github.com/
+[17] J. R. Merritt Controls, Inc., ‘‘The benefits of CAN bus joysticks for
+mobile equipment and industrial applications,’’ J.R. Merritt Controls Blog,
+Nov. 2023. [Online]. Available: https://jrmerritt.com/blog/the-benefits-of-
+canbus-joysticks-for-mobile-equipment-and-industrial-applications
+[18] Q. Wang, Z. Lu, and G. Qu, ‘‘An entropy analysis based intrusion detection
+system for controller area network in vehicles,’’ 2018, arXiv:1808.01763.
+[19] O. Avatefipour and H. Malik, ‘‘State-of-the-art survey on in-vehicle
+network communication (CAN-bus) security and vulnerabilities,’’ 2018,
+arXiv:1802.01735.
+[20] E. Aliwa, O. Rana, C. Perera, and P. Burnap, ‘‘Cyberattacks and
+countermeasures for in-vehicle networks,’’ 2020, arXiv:2004.0177.
+[21] C. Sharma, S. Moylan, G. Amariucai, and E. Y. Vasserman, ‘‘Review of the
+security of backward-compatible automotive inter-ECU communication,’’
+2019, arXiv:1910.04555.
+[22] M. Bozdal, M. Samie, and I. Jennions, ‘‘A survey on CAN bus
+protocol: Attacks, challenges, and potential solutions,’’ in Proc. IEEE
+Int. Conf. Comput., Electron. Commun. Eng. (iCCECE), May 2018,
+pp. 201–205.
+[23] F. Wang, K. Chen, S. Zhen, X. Chen, H. Zheng, and Z. Wang, ‘‘Prescribed
+performance adaptive robust control for robotic manipulators with fuzzy
+uncertainty,’’ IEEE Trans. Fuzzy Syst., vol. 32, no. 3, pp. 1318–1330,
+Mar. 2024.
+[24] H. Liu, S. Zhen, X. Liu, H. Zheng, L. Gao, and Y.-H. Chen,
+‘‘Robust approximate constraint following control design for collaborative
+robots system and experimental validation,’’ Robotica, vol. 42, no. 11,
+pp. 3957–3975, Nov. 2024.
+[25] K. Ismail, A. Muharam, and M. Pratama, ‘‘Design of CAN bus for research
+applications purpose hybrid electric vehicle using ARM microcontroller,’’
+Energy Proc., vol. 68, pp. 288–296, Apr. 2015.
+N. S. LAKSHMI PRIYAA is currently pursuing
+the B.Tech. degree in electronics and communi-
+cation engineering. She is passionate about solv-
+ing real-world problems using microcontrollers,
+sensors, and hardware-software integration, with
+a growing focus on automation and intelligent
+systems. Her research interests include embedded
+systems, digital communications, signal process-
+ing, and system-level design.
+APARNA BALASUBRAMANIAN is currently
+pursuing the B.Tech. degree in electronics and
+communication engineering, with strong interests
+in embedded systems, the IoT, digital electron-
+ics, and machine learning. She is particularly
+passionate about solving real-world problems
+through microcontrollers, sensors, and AI-driven
+technologies.
+166738 VOLUME 13, 2025
+N. S. Lakshmi Priyaa et al.: Real-Time CAN Bus Joystick Interface With TMS320 32-bit Microcontroller
+G. TEJESWAR is currently pursuing the B.Tech.
+degree in electronics and communication engi-
+neering with Vellore Institute of Technology,
+Chennai, India. His research interests include
+embedded systems, wireless communications,
+machine learning, and sensors technology.
+R. VIDHYASHANKAR is currently pursuing
+the B.Tech. degree in electronics and commu-
+nication engineering with Vellore Institute of
+Technology, Chennai, India. His research interests
+include VLSI system design, communications, and
+embedded systems.
+S. MOHANA SUNDARI received the bachelor’s
+degree in electronics and communication engi-
+neering from the University of Madras and the
+master’s degree from IISC Bengaluru. She was
+appointed as a Scientist with ADE, Bengaluru, and
+DRDO, and since 2013 has been working with
+CVRDE, DRDO. She has more than 24 years of
+experience in complex embedded system design
+for unmanned aerial vehicles (UAVs) and display
+systems for land-based armoured fighting vehicles
+(AFVs). She is a Life Member of IETE. She was a recipient of the prestigious
+IETE Techno Media Award for Young Women in Engineering, in 2021, for
+her design and development of state-of-the-art avionics and flight-critical
+line replaceable units (LRUs) of UAVs.
+CHANDRAMAULESHWAR ROY (Member,
+IEEE) received the B.E. degree in electronics
+and communication engineering from the Bansal
+Institution of Science and Technology (BIST),
+Bhopal, India, in 2008, the M.Tech. degree
+in electronics and communication engineering
+from the Maulana Azad National Institute of
+Technology (MANIT), Bhopal, in 2012, and the
+Ph.D. degree in electronics and communication
+engineering from the Birla Institute of Technology
+(BIT), Mesra, Ranchi, India. He is currently an Associate Professor with the
+School of Electronics Engineering (SENSE), Vellore Institute of Technology,
+Chennai, India. He has previously served as an Associate Professor with
+Madanapalle Institute of Technology and Science (MITS), Madanapalle,
+India, and as an Assistant Professor with BIST and TIT, Bhopal. He has
+authored/co-authored more than 25 publications in refereed journals and
+conferences. His research interests include VLSI/CAD design for classical
+CMOS, non-classical CMOS, and non-CMOS technologies (FinFET and
+CNFET), memory technologies (SRAM, RRAM, and MRAM), and power-
+variability-aware semiconductor design.
+VOLUME 13, 2025 166739

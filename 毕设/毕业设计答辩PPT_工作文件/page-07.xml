@@ -1,0 +1,91 @@
+<slide xmlns="https://www.larkoffice.com/sml/2.0">
+  <style>
+    <fill>
+      <fillColor color="rgb(253,252,250)"/>
+    </fill>
+  </style>
+  <data>
+    <shape type="text" topLeftX="56" topLeftY="22" width="520" height="22">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" letterSpacing="1" wrap="false">
+        <p>02 · 系统总体方案</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="42" width="790" height="46">
+      <content textType="title" fontSize="30" fontFamily="思源宋体" color="rgb(35,30,38)" bold="true" wrap="false">
+        <p>样机与接线：免焊装配，双 Type-C 分工供电与 HID</p>
+      </content>
+    </shape>
+    <img src="GrAebBBbZoA7KyxTfnjc8aepnMc" topLeftX="878" topLeftY="22" width="26" height="26"/>
+    <shape type="rect" topLeftX="56" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="227" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(148,25,106)"/></fill></shape>
+    <shape type="rect" topLeftX="398" topLeftY="98" width="164" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="568" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="739" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <!-- citation: [5] -->
+    <img src="XVqXb3HqmoXYEgxiKtkcW5n7n1c" topLeftX="56" topLeftY="112" width="600" height="270"/>
+    <shape type="text" topLeftX="56" topLeftY="388" width="600" height="18">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>图 3　面包板接线示意：主控、摇杆、按键、OLED 与电压采样均经杜邦线插接</p>
+      </content>
+    </shape>
+    <!-- citation: [6] -->
+    <shape type="text" topLeftX="676" topLeftY="112" width="228" height="64">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" lineSpacing="multiple:1.35">
+        <p><span bold="true" color="rgb(148,25,106)" fontSize="15">供电</span></p>
+        <p>5 V 充电宝 → Type-C → 板载 3V3，OLED 显示电压电量</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="676" topLeftY="180" width="228" height="64">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" lineSpacing="multiple:1.35">
+        <p><span bold="true" color="rgb(148,25,106)" fontSize="15">双 Type-C 分工</span></p>
+        <p>COM 口供电+烧写，原生 USB 口走 HID，两口不同时插</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="676" topLeftY="248" width="228" height="64">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" lineSpacing="multiple:1.35">
+        <p><span bold="true" color="rgb(148,25,106)" fontSize="15">按键</span></p>
+        <p>三颗微动 A/B/C 接 GPIO18/21/47，低电平有效，可作组合宏</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="676" topLeftY="316" width="228" height="64">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" lineSpacing="multiple:1.35">
+        <p><span bold="true" color="rgb(148,25,106)" fontSize="15">电压检测</span></p>
+        <p>GPIO5 经 1 k+1 k 分压，读数为 Vbus 一半，作低电提示</p>
+      </content>
+    </shape>
+    <shape type="rect" topLeftX="56" topLeftY="412" width="848" height="1"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <!-- citation: [6] -->
+    <shape type="text" topLeftX="56" topLeftY="420" width="92" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" wrap="false">
+        <p>引脚分配</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="152" topLeftY="420" width="752" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" wrap="false">
+        <p>左摇杆 GPIO1/2 (ADC1_CH0/1)　·　右摇杆 GPIO4/6 (CH3/5)　·　扳机 GPIO7 (CH6)</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="152" topLeftY="446" width="752" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" wrap="false">
+        <p>电压分压 GPIO5 (CH4, 1k+1k)　·　三键 GPIO18/21/47　·　OLED GPIO16/17 (0x3C)　·　原生 USB GPIO19/20 (HID)</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="508" width="560" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>重庆科技大学 · 毕业设计答辩｜无线体感游戏摇杆系统设计与实现</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="804" topLeftY="508" width="100" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" textAlign="right" wrap="false">
+        <p><field type="slidenum"/></p>
+      </content>
+    </shape>
+  </data>
+  <note>
+    <content textType="body">
+      <p>样机全部用现成模块在面包板上插接，没有焊接，也没有做外壳。左边这张接线示意图，就是把主控、三只摇杆、按键、OLED 和分压电阻插到同一块面包板上的接法。</p>
+      <p>接线上有两个关键点：一是两个 Type-C 口分工不同，CH343 那个口只负责供电与烧写串口，原生 USB 口负责 HID 和直连串口，两个口不要同时插；二是 GPIO5 通过两个 1 k 电阻分压读 Vbus 的一半，用来做低电量提示。</p>
+      <p>下面一行是引脚分配，答辩老师可以对照。</p>
+    </content>
+  </note>
+</slide>

@@ -1,0 +1,5 @@
+# Godot 本地导入缓存与导出产物，不入库
+.godot/
+build/
+*.exe
+*.pck

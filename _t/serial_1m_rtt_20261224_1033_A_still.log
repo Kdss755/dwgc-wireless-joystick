@@ -1,0 +1,3023 @@
+# rtt=43.192 ms
+# rtt=35.358 ms
+# rtt=29.602 ms
+# hz=200 dt_us min=4672 avg=5000 max=5327 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12724 rtt_us min=9698 avg=38780 max=76616 n=8 stall=0 stallmax_ms=0
+# rtt=3.109 ms
+# rtt=7.991 ms
+# rtt=16.759 ms
+# link: lost (ack timeout), axes centered
+# rtt=69.441 ms
+# rtt=0.430 ms
+# link: back (ack), resumed
+# rtt=10.752 ms
+# hz=200 dt_us min=4445 avg=5000 max=5601 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=12733 rtt_us min=430 avg=18080 max=69441 n=6 stall=0 stallmax_ms=0
+# rtt=64.775 ms
+# rtt=14.793 ms
+# rtt=9.757 ms
+# rtt=55.782 ms
+# rtt=67.795 ms
+# rtt=33.815 ms
+# rtt=29.903 ms
+# rtt=43.534 ms
+# rtt=9.719 ms
+# hz=200 dt_us min=4813 avg=5000 max=5207 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=12745 rtt_us min=9719 avg=36652 max=67795 n=9 stall=0 stallmax_ms=0
+# rtt=9.412 ms
+# rtt=98.472 ms
+# rtt=48.152 ms
+# rtt=32.090 ms
+# rtt=28.815 ms
+# rtt=21.632 ms
+# rtt=8.631 ms
+# rtt=8.089 ms
+# rtt=28.190 ms
+# hz=200 dt_us min=4512 avg=4999 max=5486 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12754 rtt_us min=8089 avg=31498 max=98472 n=9 stall=0 stallmax_ms=0
+# rtt=76.380 ms
+# rtt=19.730 ms
+# rtt=20.597 ms
+# rtt=18.259 ms
+# rtt=62.890 ms
+# rtt=2.715 ms
+# rtt=26.624 ms
+# rtt=7.178 ms
+# rtt=26.936 ms
+# rtt=30.795 ms
+# rtt=8.589 ms
+# hz=200 dt_us min=4728 avg=5000 max=5257 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12765 rtt_us min=2715 avg=27335 max=76380 n=11 stall=0 stallmax_ms=0
+# rtt=5.907 ms
+# rtt=27.678 ms
+# rtt=13.810 ms
+# rtt=8.642 ms
+# rtt=66.135 ms
+# rtt=13.857 ms
+# rtt=28.915 ms
+# rtt=18.903 ms
+# rtt=13.595 ms
+# rtt=9.119 ms
+# hz=203 dt_us min=4811 avg=5000 max=5244 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12775 rtt_us min=5907 avg=20656 max=66135 n=10 stall=0 stallmax_ms=0
+# rtt=19.208 ms
+# rtt=12.530 ms
+# rtt=43.675 ms
+# rtt=9.667 ms
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4497 avg=4999 max=5498 cost=911 drop=0 tx=102 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=1 ack=12779 rtt_us min=9667 avg=21270 max=43675 n=4 stall=0 stallmax_ms=0
+# rtt=93.717 ms
+# rtt=33.067 ms
+# link: back (ack), resumed
+# rtt=38.664 ms
+# rtt=29.729 ms
+# rtt=22.588 ms
+# rtt=69.241 ms
+# rtt=65.735 ms
+# rtt=19.640 ms
+# rtt=23.674 ms
+# rtt=20.335 ms
+# hz=200 dt_us min=4668 avg=4999 max=5334 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12790 rtt_us min=19640 avg=41639 max=93717 n=10 stall=0 stallmax_ms=0
+# rtt=19.701 ms
+# rtt=38.858 ms
+# rtt=22.850 ms
+# rtt=29.979 ms
+# rtt=35.784 ms
+# rtt=46.256 ms
+# rtt=8.664 ms
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4748 avg=5000 max=5251 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=12798 rtt_us min=8664 avg=28870 max=46256 n=7 stall=0 stallmax_ms=0
+# rtt=45.927 ms
+# link: back (ack), resumed
+# rtt=33.811 ms
+# rtt=39.543 ms
+# rtt=29.834 ms
+# rtt=65.062 ms
+# rtt=6.722 ms
+# rtt=8.086 ms
+# rtt=27.906 ms
+# rtt=25.286 ms
+# rtt=4.439 ms
+# hz=200 dt_us min=4845 avg=5000 max=5155 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12809 rtt_us min=4439 avg=28661 max=65062 n=10 stall=0 stallmax_ms=0
+# rtt=14.721 ms
+# rtt=0.503 ms
+# link: lost (ack timeout), axes centered
+# rtt=64.293 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4734 avg=4999 max=5280 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12815 rtt_us min=503 avg=26505 max=64293 n=3 stall=0 stallmax_ms=0
+# rtt=50.405 ms
+# rtt=14.241 ms
+# rtt=14.714 ms
+# rtt=5.249 ms
+# rtt=89.757 ms
+# rtt=48.177 ms
+# rtt=7.622 ms
+# rtt=44.699 ms
+# hz=200 dt_us min=4574 avg=5000 max=5427 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12827 rtt_us min=5249 avg=34358 max=89757 n=8 stall=0 stallmax_ms=0
+# rtt=54.604 ms
+# rtt=17.710 ms
+# rtt=18.754 ms
+# rtt=19.702 ms
+# link: lost (ack timeout), axes centered
+# rtt=41.551 ms
+# link: back (ack), resumed
+# rtt=14.764 ms
+# rtt=9.684 ms
+# hz=200 dt_us min=4743 avg=5000 max=5267 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12836 rtt_us min=9684 avg=25252 max=54604 n=7 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=3.953 ms
+# link: back (ack), resumed
+# rtt=25.112 ms
+# link: lost (ack timeout), axes centered
+# rtt=6.614 ms
+# link: back (ack), resumed
+# rtt=11.736 ms
+# rtt=47.495 ms
+# rtt=13.233 ms
+# rtt=10.981 ms
+# hz=204 dt_us min=4403 avg=5000 max=5590 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12847 rtt_us min=3953 avg=17017 max=47495 n=7 stall=0 stallmax_ms=0
+# rtt=22.316 ms
+# rtt=32.510 ms
+# rtt=38.572 ms
+# rtt=12.709 ms
+# rtt=12.149 ms
+# rtt=11.399 ms
+# rtt=49.500 ms
+# rtt=60.424 ms
+# rtt=9.640 ms
+# rtt=13.741 ms
+# hz=201 dt_us min=4660 avg=4999 max=5345 cost=911 drop=0 tx=103 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12857 rtt_us min=9640 avg=26296 max=60424 n=10 stall=0 stallmax_ms=0
+# rtt=23.378 ms
+# rtt=47.828 ms
+# rtt=97.622 ms
+# rtt=28.676 ms
+# rtt=26.251 ms
+# hz=200 dt_us min=4610 avg=5000 max=5393 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12864 rtt_us min=23378 avg=44751 max=97622 n=5 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=22.783 ms
+# link: back (ack), resumed
+# rtt=89.116 ms
+# rtt=48.782 ms
+# rtt=60.815 ms
+# rtt=11.951 ms
+# link: lost (ack timeout), axes centered
+# rtt=34.126 ms
+# link: back (ack), resumed
+# rtt=20.567 ms
+# hz=200 dt_us min=4547 avg=4999 max=5451 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12874 rtt_us min=11951 avg=41162 max=89116 n=7 stall=0 stallmax_ms=0
+# rtt=18.445 ms
+# rtt=43.701 ms
+# rtt=58.267 ms
+# rtt=53.652 ms
+# link: lost (ack timeout), axes centered
+# rtt=94.994 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4657 avg=4999 max=5338 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12881 rtt_us min=18445 avg=53811 max=94994 n=5 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=17.973 ms
+# link: back (ack), resumed
+# rtt=40.390 ms
+# rtt=34.076 ms
+# rtt=24.154 ms
+# rtt=10.665 ms
+# rtt=22.021 ms
+# rtt=52.281 ms
+# hz=200 dt_us min=4427 avg=5000 max=5572 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=12889 rtt_us min=10665 avg=28794 max=52281 n=7 stall=0 stallmax_ms=0
+# rtt=69.865 ms
+# rtt=88.560 ms
+# rtt=93.812 ms
+# rtt=7.645 ms
+# rtt=44.387 ms
+# rtt=26.440 ms
+# rtt=35.583 ms
+# hz=200 dt_us min=4615 avg=4999 max=5405 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12897 rtt_us min=7645 avg=52327 max=93812 n=7 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=65.822 ms
+# link: back (ack), resumed
+# rtt=29.016 ms
+# rtt=41.026 ms
+# link: lost (ack timeout), axes centered
+# rtt=70.083 ms
+# link: back (ack), resumed
+# rtt=28.996 ms
+# rtt=4.794 ms
+# rtt=16.047 ms
+# hz=200 dt_us min=4626 avg=5000 max=5374 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12907 rtt_us min=4794 avg=36540 max=70083 n=7 stall=0 stallmax_ms=0
+# rtt=9.867 ms
+# rtt=33.695 ms
+# rtt=6.705 ms
+# rtt=51.483 ms
+# rtt=51.129 ms
+# rtt=44.689 ms
+# rtt=20.174 ms
+# rtt=68.962 ms
+# rtt=66.803 ms
+# rtt=29.195 ms
+# hz=200 dt_us min=4690 avg=5000 max=5588 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12917 rtt_us min=6705 avg=38270 max=68962 n=10 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=74.573 ms
+# rtt=13.517 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4847 avg=4999 max=5199 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=12921 rtt_us min=13517 avg=44045 max=74573 n=2 stall=0 stallmax_ms=0
+# rtt=3.333 ms
+# link: back (ack), resumed
+# rtt=17.038 ms
+# rtt=30.094 ms
+# rtt=49.137 ms
+# rtt=51.024 ms
+# rtt=27.852 ms
+# rtt=33.659 ms
+# rtt=41.744 ms
+# rtt=50.491 ms
+# rtt=11.180 ms
+# hz=200 dt_us min=4604 avg=4999 max=5642 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12934 rtt_us min=3333 avg=31555 max=51024 n=10 stall=0 stallmax_ms=0
+# rtt=9.879 ms
+# rtt=99.235 ms
+# rtt=13.750 ms
+# rtt=12.619 ms
+# link: lost (ack timeout), axes centered
+# rtt=11.798 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4607 avg=4999 max=5392 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12940 rtt_us min=9879 avg=29456 max=99235 n=5 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=58.970 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=14.767 ms
+# link: back (ack), resumed
+# rtt=10.591 ms
+# link: lost (ack timeout), axes centered
+# rtt=13.700 ms
+# link: back (ack), resumed
+# rtt=24.203 ms
+# rtt=0.539 ms
+# hz=200 dt_us min=4613 avg=5000 max=5389 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12950 rtt_us min=539 avg=20461 max=58970 n=6 stall=0 stallmax_ms=0
+# rtt=19.673 ms
+# rtt=50.653 ms
+# rtt=18.376 ms
+# rtt=16.756 ms
+# rtt=12.789 ms
+# rtt=5.359 ms
+# rtt=28.337 ms
+# link: lost (ack timeout), axes centered
+# rtt=74.689 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4772 avg=4999 max=5225 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=12960 rtt_us min=5359 avg=28329 max=74689 n=8 stall=0 stallmax_ms=0
+# rtt=13.518 ms
+# rtt=9.614 ms
+# rtt=34.843 ms
+# rtt=77.660 ms
+# rtt=71.741 ms
+# rtt=41.667 ms
+# rtt=10.878 ms
+# rtt=43.052 ms
+# hz=199 dt_us min=4653 avg=5000 max=5346 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12969 rtt_us min=9614 avg=37871 max=77660 n=8 stall=0 stallmax_ms=0
+# rtt=22.762 ms
+# rtt=19.294 ms
+# rtt=73.714 ms
+# rtt=48.607 ms
+# rtt=72.724 ms
+# rtt=12.670 ms
+# rtt=28.366 ms
+# link: lost (ack timeout), axes centered
+# hz=199 dt_us min=4660 avg=5000 max=5350 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=12978 rtt_us min=12670 avg=39733 max=73714 n=7 stall=0 stallmax_ms=0
+# rtt=43.498 ms
+# link: back (ack), resumed
+# rtt=23.143 ms
+# rtt=16.789 ms
+# link: lost (ack timeout), axes centered
+# rtt=37.281 ms
+# link: back (ack), resumed
+# rtt=71.573 ms
+# rtt=18.403 ms
+# hz=199 dt_us min=4648 avg=5000 max=5320 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12988 rtt_us min=16789 avg=35114 max=71573 n=6 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=18.642 ms
+# link: back (ack), resumed
+# rtt=3.799 ms
+# rtt=5.411 ms
+# rtt=9.814 ms
+# rtt=10.131 ms
+# rtt=75.740 ms
+# rtt=54.376 ms
+# rtt=8.659 ms
+# rtt=9.751 ms
+# hz=201 dt_us min=4493 avg=4999 max=5507 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=12998 rtt_us min=3799 avg=21813 max=75740 n=9 stall=0 stallmax_ms=0
+# rtt=55.375 ms
+# rtt=29.780 ms
+# rtt=24.449 ms
+# rtt=36.769 ms
+# link: lost (ack timeout), axes centered
+# rtt=70.795 ms
+# link: back (ack), resumed
+# rtt=14.835 ms
+# rtt=10.824 ms
+# hz=200 dt_us min=4480 avg=4999 max=5524 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13007 rtt_us min=10824 avg=34689 max=70795 n=7 stall=0 stallmax_ms=0
+# rtt=33.126 ms
+# rtt=7.608 ms
+# rtt=22.448 ms
+# rtt=8.532 ms
+# link: lost (ack timeout), axes centered
+# rtt=58.706 ms
+# link: back (ack), resumed
+# rtt=28.259 ms
+# rtt=9.737 ms
+# hz=200 dt_us min=4444 avg=5000 max=5314 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13015 rtt_us min=7608 avg=24059 max=58706 n=7 stall=0 stallmax_ms=0
+# rtt=48.728 ms
+# rtt=39.061 ms
+# rtt=39.393 ms
+# rtt=9.684 ms
+# rtt=10.611 ms
+# rtt=9.617 ms
+# rtt=4.281 ms
+# rtt=5.817 ms
+# rtt=5.827 ms
+# hz=200 dt_us min=4786 avg=4999 max=5250 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13025 rtt_us min=4281 avg=19224 max=48728 n=9 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=32.620 ms
+# link: back (ack), resumed
+# rtt=4.796 ms
+# rtt=13.633 ms
+# rtt=24.703 ms
+# rtt=34.593 ms
+# rtt=8.905 ms
+# rtt=53.741 ms
+# rtt=4.476 ms
+# rtt=23.726 ms
+# rtt=11.034 ms
+# hz=200 dt_us min=4514 avg=4999 max=5494 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13036 rtt_us min=4476 avg=21222 max=53741 n=10 stall=0 stallmax_ms=0
+# rtt=8.559 ms
+# rtt=14.680 ms
+# rtt=16.953 ms
+# rtt=26.724 ms
+# rtt=20.436 ms
+# rtt=28.866 ms
+# rtt=43.150 ms
+# rtt=52.657 ms
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4814 avg=5000 max=5236 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=13044 rtt_us min=8559 avg=26503 max=52657 n=8 stall=0 stallmax_ms=0
+# rtt=37.675 ms
+# link: back (ack), resumed
+# rtt=48.106 ms
+# rtt=7.715 ms
+# rtt=42.720 ms
+# rtt=30.256 ms
+# rtt=32.106 ms
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4412 avg=5000 max=5594 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=13052 rtt_us min=7715 avg=33096 max=48106 n=6 stall=0 stallmax_ms=0
+# rtt=7.238 ms
+# link: back (ack), resumed
+# rtt=17.802 ms
+# rtt=30.884 ms
+# rtt=64.134 ms
+# link: lost (ack timeout), axes centered
+# rtt=0.472 ms
+# link: back (ack), resumed
+# rtt=30.477 ms
+# rtt=64.961 ms
+# hz=200 dt_us min=4648 avg=4999 max=5350 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13064 rtt_us min=472 avg=30852 max=64961 n=7 stall=0 stallmax_ms=0
+# rtt=32.769 ms
+# rtt=29.213 ms
+# rtt=10.760 ms
+# rtt=31.713 ms
+# rtt=7.693 ms
+# rtt=8.914 ms
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4768 avg=5000 max=5243 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=13070 rtt_us min=7693 avg=20177 max=32769 n=6 stall=0 stallmax_ms=0
+# rtt=70.869 ms
+# link: back (ack), resumed
+# rtt=24.818 ms
+# rtt=50.712 ms
+# link: lost (ack timeout), axes centered
+# rtt=82.117 ms
+# link: back (ack), resumed
+# rtt=2.710 ms
+# rtt=21.061 ms
+# hz=200 dt_us min=4484 avg=5000 max=5520 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13078 rtt_us min=2710 avg=42047 max=82117 n=6 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=27.001 ms
+# link: back (ack), resumed
+# rtt=59.012 ms
+# rtt=78.755 ms
+# rtt=9.559 ms
+# rtt=10.544 ms
+# rtt=17.330 ms
+# rtt=12.598 ms
+# hz=200 dt_us min=4674 avg=5000 max=5320 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13088 rtt_us min=9559 avg=30685 max=78755 n=7 stall=0 stallmax_ms=0
+# rtt=10.904 ms
+# rtt=11.836 ms
+# rtt=7.892 ms
+# rtt=30.695 ms
+# rtt=16.874 ms
+# rtt=23.508 ms
+# rtt=12.455 ms
+# rtt=22.153 ms
+# rtt=15.765 ms
+# rtt=14.891 ms
+# hz=200 dt_us min=4496 avg=4999 max=5419 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13098 rtt_us min=7892 avg=16697 max=30695 n=10 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=60.728 ms
+# link: back (ack), resumed
+# rtt=30.945 ms
+# rtt=40.455 ms
+# rtt=51.761 ms
+# rtt=93.297 ms
+# rtt=13.854 ms
+# hz=200 dt_us min=4718 avg=5000 max=5280 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13107 rtt_us min=13854 avg=48506 max=93297 n=6 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=74.592 ms
+# link: back (ack), resumed
+# rtt=11.253 ms
+# rtt=10.958 ms
+# rtt=8.855 ms
+# rtt=40.626 ms
+# hz=200 dt_us min=4682 avg=5000 max=5558 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13114 rtt_us min=8855 avg=29256 max=74592 n=5 stall=0 stallmax_ms=0
+# rtt=47.974 ms
+# rtt=3.355 ms
+# rtt=72.365 ms
+# rtt=12.841 ms
+# rtt=18.829 ms
+# rtt=47.128 ms
+# rtt=11.528 ms
+# rtt=46.865 ms
+# rtt=41.199 ms
+# rtt=41.584 ms
+# hz=200 dt_us min=4691 avg=5002 max=5404 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13126 rtt_us min=3355 avg=34366 max=72365 n=10 stall=0 stallmax_ms=0
+# rtt=11.795 ms
+# rtt=9.999 ms
+# rtt=21.045 ms
+# rtt=16.584 ms
+# rtt=40.384 ms
+# rtt=11.821 ms
+# link: lost (ack timeout), axes centered
+# hz=201 dt_us min=4652 avg=4999 max=5358 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=13133 rtt_us min=9999 avg=18604 max=40384 n=6 stall=0 stallmax_ms=0
+# rtt=19.015 ms
+# link: back (ack), resumed
+# rtt=0.499 ms
+# rtt=74.756 ms
+# rtt=14.734 ms
+# rtt=5.324 ms
+# link: lost (ack timeout), axes centered
+# rtt=39.649 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4629 avg=4999 max=5376 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13145 rtt_us min=499 avg=25662 max=74756 n=6 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=17.541 ms
+# link: back (ack), resumed
+# rtt=51.384 ms
+# rtt=68.704 ms
+# link: lost (ack timeout), axes centered
+# rtt=94.368 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4539 avg=4999 max=5452 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13152 rtt_us min=17541 avg=57999 max=94368 n=4 stall=0 stallmax_ms=0
+# rtt=26.856 ms
+# link: lost (ack timeout), axes centered
+# rtt=53.523 ms
+# link: back (ack), resumed
+# rtt=69.847 ms
+# rtt=12.990 ms
+# rtt=38.716 ms
+# rtt=4.695 ms
+# rtt=96.591 ms
+# rtt=34.028 ms
+# hz=200 dt_us min=4850 avg=5000 max=5160 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13165 rtt_us min=4695 avg=42155 max=96591 n=8 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=24.148 ms
+# link: back (ack), resumed
+# rtt=39.055 ms
+# link: lost (ack timeout), axes centered
+# rtt=69.073 ms
+# link: back (ack), resumed
+# rtt=51.165 ms
+# rtt=17.830 ms
+# rtt=86.280 ms
+# rtt=10.669 ms
+# hz=200 dt_us min=4569 avg=5000 max=5431 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13175 rtt_us min=10669 avg=42602 max=86280 n=7 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=93.771 ms
+# link: back (ack), resumed
+# rtt=41.669 ms
+# rtt=39.175 ms
+# rtt=42.496 ms
+# rtt=8.475 ms
+# rtt=13.738 ms
+# rtt=4.818 ms
+# rtt=35.850 ms
+# rtt=30.729 ms
+# hz=200 dt_us min=4762 avg=5000 max=5240 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13185 rtt_us min=4818 avg=34524 max=93771 n=9 stall=0 stallmax_ms=0
+# rtt=11.010 ms
+# rtt=74.184 ms
+# rtt=0.540 ms
+# link: lost (ack timeout), axes centered
+# rtt=67.484 ms
+# link: back (ack), resumed
+# rtt=27.400 ms
+# hz=200 dt_us min=4361 avg=4999 max=5636 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13194 rtt_us min=540 avg=36123 max=74184 n=5 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=7.497 ms
+# link: back (ack), resumed
+# rtt=64.171 ms
+# rtt=70.869 ms
+# rtt=50.786 ms
+# rtt=80.033 ms
+# rtt=65.925 ms
+# rtt=71.824 ms
+# rtt=48.725 ms
+# rtt=22.779 ms
+# hz=204 dt_us min=4674 avg=4999 max=5336 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13205 rtt_us min=7497 avg=53623 max=80033 n=9 stall=0 stallmax_ms=0
+# rtt=8.189 ms
+# rtt=94.680 ms
+# rtt=63.548 ms
+# rtt=30.718 ms
+# rtt=18.215 ms
+# rtt=5.528 ms
+# rtt=25.746 ms
+# rtt=10.391 ms
+# link: lost (ack timeout), axes centered
+# rtt=57.697 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4743 avg=5000 max=5268 cost=911 drop=0 tx=102 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13215 rtt_us min=5528 avg=34968 max=94680 n=9 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=70.925 ms
+# link: back (ack), resumed
+# rtt=70.574 ms
+# rtt=10.693 ms
+# rtt=34.665 ms
+# rtt=14.500 ms
+# link: lost (ack timeout), axes centered
+# rtt=70.758 ms
+# hz=200 dt_us min=4706 avg=5000 max=5209 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=1 ack=13224 rtt_us min=10693 avg=45352 max=70925 n=6 stall=0 stallmax_ms=0
+# link: back (ack), resumed
+# rtt=15.076 ms
+# rtt=58.386 ms
+# rtt=9.919 ms
+# rtt=14.491 ms
+# rtt=79.623 ms
+# rtt=14.324 ms
+# rtt=8.276 ms
+# rtt=27.975 ms
+# hz=200 dt_us min=4718 avg=5000 max=5325 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13233 rtt_us min=8276 avg=28508 max=79623 n=8 stall=0 stallmax_ms=0
+# rtt=73.345 ms
+# rtt=52.789 ms
+# rtt=11.699 ms
+# rtt=18.164 ms
+# rtt=12.652 ms
+# rtt=17.789 ms
+# rtt=52.587 ms
+# rtt=33.733 ms
+# hz=200 dt_us min=4518 avg=4999 max=5483 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13243 rtt_us min=11699 avg=34094 max=73345 n=8 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=29.896 ms
+# link: back (ack), resumed
+# rtt=29.280 ms
+# rtt=24.769 ms
+# link: lost (ack timeout), axes centered
+# rtt=43.778 ms
+# link: back (ack), resumed
+# rtt=69.528 ms
+# rtt=42.673 ms
+# hz=199 dt_us min=4532 avg=4999 max=5474 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13254 rtt_us min=24769 avg=39987 max=69528 n=6 stall=0 stallmax_ms=0
+# rtt=10.719 ms
+# link: lost (ack timeout), axes centered
+# rtt=67.136 ms
+# link: back (ack), resumed
+# rtt=76.050 ms
+# rtt=41.039 ms
+# rtt=15.857 ms
+# hz=199 dt_us min=4635 avg=5000 max=5371 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13261 rtt_us min=10719 avg=42160 max=76050 n=5 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=57.888 ms
+# link: back (ack), resumed
+# rtt=61.828 ms
+# rtt=27.079 ms
+# rtt=17.663 ms
+# rtt=59.423 ms
+# rtt=4.633 ms
+# rtt=11.617 ms
+# rtt=29.744 ms
+# rtt=43.514 ms
+# rtt=8.463 ms
+# hz=200 dt_us min=4901 avg=5000 max=5097 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13273 rtt_us min=4633 avg=32185 max=61828 n=10 stall=0 stallmax_ms=0
+# rtt=37.408 ms
+# rtt=16.992 ms
+# rtt=18.460 ms
+# rtt=9.386 ms
+# rtt=7.771 ms
+# rtt=93.760 ms
+# rtt=8.496 ms
+# rtt=27.771 ms
+# rtt=23.507 ms
+# hz=204 dt_us min=4352 avg=4999 max=5659 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13283 rtt_us min=7771 avg=27061 max=93760 n=9 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=73.641 ms
+# link: back (ack), resumed
+# rtt=52.285 ms
+# rtt=83.694 ms
+# rtt=26.567 ms
+# rtt=43.682 ms
+# rtt=98.529 ms
+# hz=200 dt_us min=4775 avg=5000 max=5222 cost=911 drop=0 tx=103 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13292 rtt_us min=26567 avg=63066 max=98529 n=6 stall=0 stallmax_ms=0
+# rtt=99.291 ms
+# rtt=28.627 ms
+# rtt=28.884 ms
+# link: lost (ack timeout), axes centered
+# rtt=6.722 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4493 avg=4999 max=5521 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13299 rtt_us min=6722 avg=40881 max=99291 n=4 stall=0 stallmax_ms=0
+# rtt=65.694 ms
+# rtt=8.740 ms
+# rtt=31.453 ms
+# rtt=39.803 ms
+# rtt=19.775 ms
+# rtt=20.917 ms
+# rtt=42.625 ms
+# rtt=11.841 ms
+# rtt=38.910 ms
+# hz=200 dt_us min=4759 avg=5000 max=5241 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13309 rtt_us min=8740 avg=31084 max=65694 n=9 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=80.974 ms
+# link: back (ack), resumed
+# rtt=56.706 ms
+# rtt=48.044 ms
+# link: lost (ack timeout), axes centered
+# rtt=18.756 ms
+# link: back (ack), resumed
+# rtt=17.708 ms
+# hz=200 dt_us min=4024 avg=5000 max=5977 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13318 rtt_us min=17708 avg=44437 max=80974 n=5 stall=0 stallmax_ms=0
+# rtt=88.475 ms
+# rtt=9.693 ms
+# link: lost (ack timeout), axes centered
+# rtt=19.361 ms
+# link: back (ack), resumed
+# rtt=15.723 ms
+# rtt=35.148 ms
+# rtt=18.184 ms
+# rtt=16.610 ms
+# rtt=8.668 ms
+# hz=200 dt_us min=4632 avg=5000 max=5363 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13328 rtt_us min=8668 avg=26482 max=88475 n=8 stall=0 stallmax_ms=0
+# rtt=3.748 ms
+# rtt=14.700 ms
+# rtt=19.710 ms
+# rtt=11.122 ms
+# rtt=91.730 ms
+# rtt=5.803 ms
+# rtt=41.829 ms
+# rtt=19.849 ms
+# hz=200 dt_us min=4670 avg=4999 max=5246 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13336 rtt_us min=3748 avg=26061 max=91730 n=8 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=28.812 ms
+# link: back (ack), resumed
+# rtt=30.848 ms
+# link: lost (ack timeout), axes centered
+# rtt=20.055 ms
+# link: back (ack), resumed
+# rtt=25.517 ms
+# hz=200 dt_us min=4725 avg=5000 max=5275 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13344 rtt_us min=20055 avg=26308 max=30848 n=4 stall=0 stallmax_ms=0
+# rtt=5.804 ms
+# rtt=98.770 ms
+# rtt=26.559 ms
+# rtt=46.600 ms
+# rtt=10.617 ms
+# rtt=5.641 ms
+# rtt=9.696 ms
+# rtt=9.596 ms
+# rtt=33.646 ms
+# hz=203 dt_us min=4786 avg=5000 max=5216 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13354 rtt_us min=5641 avg=27436 max=98770 n=9 stall=0 stallmax_ms=0
+# rtt=95.738 ms
+# rtt=23.451 ms
+# rtt=94.753 ms
+# rtt=7.528 ms
+# link: lost (ack timeout), axes centered
+# rtt=5.762 ms
+# link: back (ack), resumed
+# rtt=16.837 ms
+# hz=201 dt_us min=4816 avg=5000 max=5193 cost=911 drop=0 tx=103 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13363 rtt_us min=5762 avg=40678 max=95738 n=6 stall=0 stallmax_ms=0
+# rtt=18.635 ms
+# rtt=27.950 ms
+# rtt=60.827 ms
+# rtt=74.786 ms
+# rtt=29.640 ms
+# rtt=6.079 ms
+# rtt=4.741 ms
+# rtt=38.657 ms
+# rtt=8.816 ms
+# rtt=13.768 ms
+# hz=200 dt_us min=4791 avg=4999 max=5217 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13374 rtt_us min=4741 avg=28389 max=74786 n=10 stall=0 stallmax_ms=0
+# rtt=4.840 ms
+# rtt=97.603 ms
+# rtt=77.830 ms
+# rtt=76.666 ms
+# link: lost (ack timeout), axes centered
+# rtt=51.995 ms
+# link: back (ack), resumed
+# rtt=30.721 ms
+# hz=200 dt_us min=4773 avg=5000 max=5228 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13382 rtt_us min=4840 avg=56609 max=97603 n=6 stall=0 stallmax_ms=0
+# rtt=38.972 ms
+# rtt=11.501 ms
+# rtt=11.984 ms
+# rtt=80.782 ms
+# link: lost (ack timeout), axes centered
+# rtt=85.111 ms
+# link: back (ack), resumed
+# rtt=38.075 ms
+# rtt=76.668 ms
+# rtt=13.541 ms
+# hz=200 dt_us min=4587 avg=4999 max=5414 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13392 rtt_us min=11501 avg=44579 max=85111 n=8 stall=0 stallmax_ms=0
+# rtt=27.758 ms
+# rtt=73.566 ms
+# rtt=72.477 ms
+# rtt=52.639 ms
+# rtt=38.673 ms
+# link: lost (ack timeout), axes centered
+# rtt=0.417 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4602 avg=5000 max=5397 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13401 rtt_us min=417 avg=44255 max=73566 n=6 stall=0 stallmax_ms=0
+# rtt=26.497 ms
+# rtt=78.785 ms
+# rtt=15.838 ms
+# link: lost (ack timeout), axes centered
+# rtt=9.517 ms
+# link: back (ack), resumed
+# rtt=24.330 ms
+# rtt=7.580 ms
+# hz=200 dt_us min=4408 avg=5000 max=5599 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13411 rtt_us min=7580 avg=27091 max=78785 n=6 stall=0 stallmax_ms=0
+# rtt=14.634 ms
+# rtt=12.572 ms
+# rtt=45.590 ms
+# rtt=34.613 ms
+# rtt=37.793 ms
+# rtt=41.346 ms
+# rtt=40.747 ms
+# rtt=44.723 ms
+# rtt=33.799 ms
+# rtt=25.744 ms
+# hz=200 dt_us min=4650 avg=4999 max=5361 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13421 rtt_us min=12572 avg=33156 max=45590 n=10 stall=0 stallmax_ms=0
+# rtt=39.661 ms
+# rtt=19.697 ms
+# link: lost (ack timeout), axes centered
+# rtt=3.881 ms
+# link: back (ack), resumed
+# rtt=10.782 ms
+# rtt=23.758 ms
+# hz=200 dt_us min=4473 avg=5000 max=5530 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13429 rtt_us min=3881 avg=19555 max=39661 n=5 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=85.757 ms
+# link: back (ack), resumed
+# rtt=34.650 ms
+# rtt=39.693 ms
+# rtt=25.783 ms
+# rtt=25.846 ms
+# link: lost (ack timeout), axes centered
+# rtt=82.671 ms
+# link: back (ack), resumed
+# rtt=16.785 ms
+# rtt=9.713 ms
+# hz=200 dt_us min=4365 avg=5000 max=5642 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13440 rtt_us min=9713 avg=40112 max=85757 n=8 stall=0 stallmax_ms=0
+# rtt=21.820 ms
+# rtt=10.536 ms
+# rtt=29.621 ms
+# rtt=58.763 ms
+# link: lost (ack timeout), axes centered
+# rtt=48.968 ms
+# link: back (ack), resumed
+# rtt=22.752 ms
+# hz=200 dt_us min=4701 avg=5000 max=5241 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13449 rtt_us min=10536 avg=32076 max=58763 n=6 stall=0 stallmax_ms=0
+# rtt=42.761 ms
+# link: lost (ack timeout), axes centered
+# rtt=29.575 ms
+# link: back (ack), resumed
+# rtt=48.613 ms
+# rtt=22.477 ms
+# rtt=18.719 ms
+# rtt=82.587 ms
+# rtt=78.730 ms
+# hz=200 dt_us min=4661 avg=4999 max=5343 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13459 rtt_us min=18719 avg=46208 max=82587 n=7 stall=0 stallmax_ms=0
+# rtt=10.635 ms
+# rtt=42.534 ms
+# rtt=7.375 ms
+# rtt=7.378 ms
+# rtt=55.628 ms
+# rtt=61.626 ms
+# rtt=9.784 ms
+# rtt=34.920 ms
+# rtt=7.877 ms
+# rtt=5.882 ms
+# hz=200 dt_us min=4490 avg=4999 max=5515 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13469 rtt_us min=5882 avg=24363 max=61626 n=10 stall=0 stallmax_ms=0
+# rtt=18.606 ms
+# rtt=91.694 ms
+# rtt=6.765 ms
+# link: lost (ack timeout), axes centered
+# rtt=27.413 ms
+# link: back (ack), resumed
+# rtt=61.116 ms
+# rtt=31.743 ms
+# hz=199 dt_us min=4658 avg=5000 max=5345 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13476 rtt_us min=6765 avg=39556 max=91694 n=6 stall=0 stallmax_ms=0
+# rtt=17.223 ms
+# rtt=16.589 ms
+# rtt=22.180 ms
+# rtt=14.874 ms
+# rtt=45.658 ms
+# rtt=22.512 ms
+# link: lost (ack timeout), axes centered
+# rtt=62.686 ms
+# link: back (ack), resumed
+# rtt=47.326 ms
+# rtt=19.864 ms
+# hz=199 dt_us min=4702 avg=4999 max=5248 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13486 rtt_us min=14874 avg=29879 max=62686 n=9 stall=0 stallmax_ms=0
+# rtt=69.621 ms
+# rtt=12.862 ms
+# link: lost (ack timeout), axes centered
+# rtt=51.604 ms
+# link: back (ack), resumed
+# rtt=16.092 ms
+# rtt=21.615 ms
+# hz=200 dt_us min=4706 avg=4999 max=5294 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13493 rtt_us min=12862 avg=34358 max=69621 n=5 stall=0 stallmax_ms=0
+# rtt=67.398 ms
+# rtt=34.959 ms
+# link: lost (ack timeout), axes centered
+# rtt=75.192 ms
+# link: back (ack), resumed
+# rtt=31.112 ms
+# rtt=27.988 ms
+# rtt=12.712 ms
+# rtt=15.822 ms
+# hz=201 dt_us min=4614 avg=4999 max=5395 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13502 rtt_us min=12712 avg=37883 max=75192 n=7 stall=0 stallmax_ms=0
+# rtt=57.760 ms
+# rtt=21.866 ms
+# rtt=65.047 ms
+# rtt=62.976 ms
+# rtt=65.128 ms
+# rtt=15.042 ms
+# rtt=8.414 ms
+# link: lost (ack timeout), axes centered
+# rtt=78.949 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4685 avg=4999 max=5328 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13511 rtt_us min=8414 avg=46897 max=78949 n=8 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=65.611 ms
+# link: back (ack), resumed
+# rtt=25.694 ms
+# link: lost (ack timeout), axes centered
+# rtt=35.621 ms
+# link: back (ack), resumed
+# rtt=30.733 ms
+# rtt=16.220 ms
+# rtt=52.685 ms
+# hz=200 dt_us min=4584 avg=4999 max=5428 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13522 rtt_us min=16220 avg=37760 max=65611 n=6 stall=0 stallmax_ms=0
+# rtt=42.692 ms
+# rtt=66.807 ms
+# rtt=48.766 ms
+# rtt=57.790 ms
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4818 avg=5000 max=5171 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=13527 rtt_us min=42692 avg=54013 max=66807 n=4 stall=0 stallmax_ms=0
+# rtt=15.781 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=69.762 ms
+# link: back (ack), resumed
+# rtt=47.854 ms
+# rtt=10.756 ms
+# rtt=15.364 ms
+# rtt=41.099 ms
+# rtt=6.759 ms
+# rtt=16.281 ms
+# hz=200 dt_us min=4424 avg=5000 max=5574 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13540 rtt_us min=6759 avg=27957 max=69762 n=8 stall=0 stallmax_ms=0
+# rtt=21.712 ms
+# rtt=19.786 ms
+# rtt=16.739 ms
+# rtt=18.772 ms
+# rtt=14.741 ms
+# rtt=14.911 ms
+# rtt=0.478 ms
+# hz=200 dt_us min=4638 avg=4999 max=5381 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13548 rtt_us min=478 avg=15305 max=21712 n=7 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=20.896 ms
+# link: back (ack), resumed
+# rtt=51.814 ms
+# rtt=86.726 ms
+# rtt=11.807 ms
+# link: lost (ack timeout), axes centered
+# rtt=77.965 ms
+# link: back (ack), resumed
+# rtt=72.246 ms
+# hz=200 dt_us min=4631 avg=5000 max=5368 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13560 rtt_us min=11807 avg=53575 max=86726 n=6 stall=0 stallmax_ms=0
+# rtt=15.262 ms
+# link: lost (ack timeout), axes centered
+# rtt=53.609 ms
+# link: back (ack), resumed
+# rtt=32.690 ms
+# rtt=56.395 ms
+# rtt=7.548 ms
+# rtt=1.801 ms
+# rtt=17.071 ms
+# rtt=16.274 ms
+# hz=200 dt_us min=4709 avg=4999 max=5274 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13570 rtt_us min=1801 avg=25081 max=56395 n=8 stall=0 stallmax_ms=0
+# rtt=15.430 ms
+# rtt=19.481 ms
+# link: lost (ack timeout), axes centered
+# rtt=76.985 ms
+# link: back (ack), resumed
+# rtt=40.767 ms
+# hz=200 dt_us min=4788 avg=4999 max=5233 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13577 rtt_us min=15430 avg=38165 max=76985 n=4 stall=0 stallmax_ms=0
+# rtt=15.978 ms
+# rtt=17.667 ms
+# rtt=21.844 ms
+# rtt=14.783 ms
+# rtt=18.603 ms
+# rtt=27.293 ms
+# rtt=39.693 ms
+# rtt=11.866 ms
+# rtt=17.516 ms
+# rtt=4.693 ms
+# hz=200 dt_us min=4784 avg=5000 max=5217 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13587 rtt_us min=4693 avg=18993 max=39693 n=10 stall=0 stallmax_ms=0
+# rtt=38.813 ms
+# rtt=77.824 ms
+# rtt=8.747 ms
+# link: lost (ack timeout), axes centered
+# rtt=77.821 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4554 avg=4999 max=5450 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13595 rtt_us min=8747 avg=50801 max=77824 n=4 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=3.776 ms
+# link: back (ack), resumed
+# rtt=47.108 ms
+# rtt=50.703 ms
+# rtt=9.711 ms
+# rtt=85.640 ms
+# rtt=27.796 ms
+# rtt=54.777 ms
+# rtt=5.678 ms
+# rtt=8.703 ms
+# hz=200 dt_us min=4743 avg=5000 max=5243 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13606 rtt_us min=3776 avg=32654 max=85640 n=9 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=7.483 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=63.032 ms
+# link: back (ack), resumed
+# rtt=37.931 ms
+# rtt=89.186 ms
+# rtt=12.265 ms
+# rtt=7.956 ms
+# rtt=31.190 ms
+# hz=200 dt_us min=4688 avg=4999 max=5311 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13617 rtt_us min=7483 avg=35577 max=89186 n=7 stall=0 stallmax_ms=0
+# rtt=7.987 ms
+# rtt=9.685 ms
+# rtt=15.045 ms
+# link: lost (ack timeout), axes centered
+# rtt=11.056 ms
+# link: back (ack), resumed
+# rtt=71.087 ms
+# rtt=24.748 ms
+# hz=200 dt_us min=4569 avg=5000 max=5434 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13624 rtt_us min=7987 avg=23268 max=71087 n=6 stall=0 stallmax_ms=0
+# rtt=50.694 ms
+# rtt=69.700 ms
+# rtt=9.726 ms
+# rtt=64.003 ms
+# rtt=19.626 ms
+# rtt=4.885 ms
+# rtt=8.550 ms
+# rtt=15.671 ms
+# rtt=11.510 ms
+# hz=200 dt_us min=4647 avg=4999 max=5356 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13633 rtt_us min=4885 avg=28262 max=69700 n=9 stall=0 stallmax_ms=0
+# rtt=24.596 ms
+# rtt=55.805 ms
+# rtt=15.804 ms
+# rtt=54.692 ms
+# rtt=13.608 ms
+# rtt=63.205 ms
+# rtt=9.753 ms
+# rtt=76.648 ms
+# rtt=8.445 ms
+# hz=200 dt_us min=4784 avg=5001 max=5223 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.23V low=0 drift=1 link=0 ack=13643 rtt_us min=8445 avg=35839 max=76648 n=9 stall=0 stallmax_ms=0
+# rtt=20.692 ms
+# rtt=35.796 ms
+# rtt=20.879 ms
+# rtt=30.340 ms
+# rtt=87.897 ms
+# rtt=18.151 ms
+# rtt=78.790 ms
+# rtt=20.703 ms
+# rtt=59.587 ms
+# rtt=72.781 ms
+# hz=200 dt_us min=4722 avg=4999 max=5275 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13653 rtt_us min=18151 avg=44561 max=87897 n=10 stall=0 stallmax_ms=0
+# rtt=16.700 ms
+# rtt=5.794 ms
+# rtt=5.804 ms
+# rtt=23.636 ms
+# rtt=82.379 ms
+# rtt=87.385 ms
+# link: lost (ack timeout), axes centered
+# rtt=92.350 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4200 avg=5000 max=5644 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13660 rtt_us min=5794 avg=44864 max=92350 n=7 stall=0 stallmax_ms=0
+# rtt=16.869 ms
+# link: lost (ack timeout), axes centered
+# rtt=37.003 ms
+# link: back (ack), resumed
+# rtt=15.780 ms
+# rtt=10.417 ms
+# link: lost (ack timeout), axes centered
+# rtt=45.798 ms
+# link: back (ack), resumed
+# rtt=27.035 ms
+# rtt=10.686 ms
+# hz=200 dt_us min=4681 avg=5000 max=5332 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13671 rtt_us min=10417 avg=23369 max=45798 n=7 stall=0 stallmax_ms=0
+# rtt=82.662 ms
+# rtt=18.532 ms
+# link: lost (ack timeout), axes centered
+# rtt=71.237 ms
+# link: back (ack), resumed
+# rtt=26.206 ms
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4585 avg=4999 max=5422 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=13678 rtt_us min=18532 avg=49659 max=82662 n=4 stall=0 stallmax_ms=0
+# rtt=93.341 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=30.545 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4770 avg=5000 max=5232 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=13681 rtt_us min=30545 avg=61943 max=93341 n=2 stall=0 stallmax_ms=0
+# rtt=18.774 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4691 avg=4999 max=5204 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=1 ack=13684 rtt_us min=18774 avg=18774 max=18774 n=1 stall=0 stallmax_ms=0
+# rtt=11.773 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=33.649 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4756 avg=4999 max=5253 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13689 rtt_us min=11773 avg=22711 max=33649 n=2 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=14.570 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=0.346 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=78.813 ms
+# link: back (ack), resumed
+# rtt=5.502 ms
+# hz=201 dt_us min=4533 avg=4999 max=5461 cost=911 drop=0 tx=98 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13696 rtt_us min=346 avg=24807 max=78813 n=4 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=79.704 ms
+# link: back (ack), resumed
+# rtt=28.397 ms
+# rtt=10.678 ms
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4203 avg=4999 max=5793 cost=911 drop=0 tx=102 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=13701 rtt_us min=10678 avg=39593 max=79704 n=3 stall=0 stallmax_ms=0
+# rtt=4.585 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=53.647 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4541 avg=4999 max=5459 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=13706 rtt_us min=4585 avg=29116 max=53647 n=2 stall=0 stallmax_ms=0
+# rtt=12.934 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=60.545 ms
+# hz=200 dt_us min=4917 avg=4999 max=5084 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=13711 rtt_us min=12934 avg=36739 max=60545 n=2 stall=0 stallmax_ms=0
+# link: back (ack), resumed
+# rtt=70.949 ms
+# rtt=64.097 ms
+# rtt=32.558 ms
+# rtt=69.847 ms
+# rtt=83.766 ms
+# rtt=72.783 ms
+# rtt=78.181 ms
+# hz=200 dt_us min=4727 avg=4999 max=5276 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13724 rtt_us min=32558 avg=67454 max=83766 n=7 stall=0 stallmax_ms=0
+# rtt=19.315 ms
+# rtt=39.526 ms
+# rtt=11.604 ms
+# rtt=51.765 ms
+# link: lost (ack timeout), axes centered
+# rtt=38.332 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=3836 avg=4999 max=6167 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13732 rtt_us min=11604 avg=32108 max=51765 n=5 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=44.797 ms
+# link: back (ack), resumed
+# rtt=78.631 ms
+# link: lost (ack timeout), axes centered
+# rtt=98.680 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=2.828 ms
+# link: back (ack), resumed
+# rtt=26.678 ms
+# hz=200 dt_us min=4692 avg=4999 max=5307 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13743 rtt_us min=2828 avg=50322 max=98680 n=5 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=72.684 ms
+# rtt=17.558 ms
+# link: back (ack), resumed
+# rtt=11.862 ms
+# hz=199 dt_us min=4493 avg=5000 max=5514 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13752 rtt_us min=11862 avg=34034 max=72684 n=3 stall=0 stallmax_ms=0
+# rtt=26.454 ms
+# link: lost (ack timeout), axes centered
+# rtt=68.208 ms
+# link: back (ack), resumed
+# rtt=58.991 ms
+# rtt=28.805 ms
+# link: lost (ack timeout), axes centered
+# rtt=62.867 ms
+# link: back (ack), resumed
+# rtt=6.804 ms
+# hz=200 dt_us min=4210 avg=4999 max=5793 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13762 rtt_us min=6804 avg=42021 max=68208 n=6 stall=0 stallmax_ms=0
+# rtt=64.882 ms
+# rtt=2.632 ms
+# rtt=19.782 ms
+# rtt=78.483 ms
+# rtt=53.671 ms
+# rtt=83.800 ms
+# rtt=14.736 ms
+# hz=200 dt_us min=4695 avg=5000 max=5301 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13772 rtt_us min=2632 avg=45426 max=83800 n=7 stall=0 stallmax_ms=0
+# rtt=23.583 ms
+# rtt=24.853 ms
+# rtt=38.115 ms
+# rtt=70.742 ms
+# rtt=90.861 ms
+# rtt=6.767 ms
+# rtt=6.776 ms
+# hz=200 dt_us min=4760 avg=5000 max=5241 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13780 rtt_us min=6767 avg=37385 max=90861 n=7 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=42.304 ms
+# link: back (ack), resumed
+# rtt=38.184 ms
+# rtt=98.180 ms
+# rtt=44.501 ms
+# rtt=7.609 ms
+# rtt=33.216 ms
+# rtt=18.746 ms
+# hz=200 dt_us min=4744 avg=4999 max=5264 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13791 rtt_us min=7609 avg=40391 max=98180 n=7 stall=0 stallmax_ms=0
+# rtt=36.959 ms
+# link: lost (ack timeout), axes centered
+# rtt=79.280 ms
+# rtt=14.601 ms
+# link: back (ack), resumed
+# rtt=14.690 ms
+# link: lost (ack timeout), axes centered
+# rtt=88.707 ms
+# link: back (ack), resumed
+# rtt=48.268 ms
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4624 avg=5000 max=5388 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=13799 rtt_us min=14601 avg=47084 max=88707 n=6 stall=0 stallmax_ms=0
+# rtt=55.252 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=19.856 ms
+# link: back (ack), resumed
+# rtt=25.742 ms
+# rtt=27.198 ms
+# hz=200 dt_us min=4449 avg=4999 max=5546 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13806 rtt_us min=19856 avg=32012 max=55252 n=4 stall=0 stallmax_ms=0
+# rtt=5.697 ms
+# rtt=53.864 ms
+# rtt=14.748 ms
+# link: lost (ack timeout), axes centered
+# rtt=92.725 ms
+# link: back (ack), resumed
+# rtt=33.680 ms
+# rtt=43.821 ms
+# rtt=70.149 ms
+# hz=201 dt_us min=4815 avg=4999 max=5204 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13817 rtt_us min=5697 avg=44954 max=92725 n=7 stall=0 stallmax_ms=0
+# rtt=22.020 ms
+# rtt=20.984 ms
+# link: lost (ack timeout), axes centered
+# rtt=51.969 ms
+# link: back (ack), resumed
+# rtt=50.717 ms
+# hz=200 dt_us min=4830 avg=4999 max=5313 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13823 rtt_us min=20984 avg=36422 max=51969 n=4 stall=0 stallmax_ms=0
+# rtt=25.066 ms
+# rtt=40.510 ms
+# rtt=58.123 ms
+# rtt=44.370 ms
+# rtt=80.417 ms
+# rtt=6.154 ms
+# rtt=17.956 ms
+# rtt=42.016 ms
+# hz=200 dt_us min=4425 avg=4999 max=5571 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13833 rtt_us min=6154 avg=39326 max=80417 n=8 stall=0 stallmax_ms=0
+# rtt=49.730 ms
+# rtt=77.962 ms
+# rtt=7.634 ms
+# rtt=79.829 ms
+# link: lost (ack timeout), axes centered
+# rtt=8.550 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4598 avg=5000 max=5411 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13841 rtt_us min=7634 avg=44741 max=79829 n=5 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=48.471 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=50.557 ms
+# link: back (ack), resumed
+# rtt=29.899 ms
+# rtt=46.190 ms
+# rtt=50.955 ms
+# hz=200 dt_us min=4461 avg=4999 max=5538 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13850 rtt_us min=29899 avg=45214 max=50955 n=5 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=16.563 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=34.553 ms
+# link: back (ack), resumed
+# rtt=32.762 ms
+# link: lost (ack timeout), axes centered
+# rtt=83.018 ms
+# link: back (ack), resumed
+# rtt=12.661 ms
+# hz=200 dt_us min=4945 avg=4999 max=5057 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13860 rtt_us min=12661 avg=35911 max=83018 n=5 stall=0 stallmax_ms=0
+# rtt=13.680 ms
+# rtt=0.449 ms
+# rtt=45.796 ms
+# rtt=41.754 ms
+# link: lost (ack timeout), axes centered
+# rtt=50.465 ms
+# link: back (ack), resumed
+# rtt=47.500 ms
+# hz=200 dt_us min=4815 avg=5000 max=5179 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13869 rtt_us min=449 avg=33274 max=50465 n=6 stall=0 stallmax_ms=0
+# rtt=23.719 ms
+# rtt=5.869 ms
+# rtt=9.744 ms
+# rtt=85.794 ms
+# link: lost (ack timeout), axes centered
+# rtt=98.975 ms
+# link: back (ack), resumed
+# rtt=27.265 ms
+# hz=199 dt_us min=4774 avg=5000 max=5224 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13879 rtt_us min=5869 avg=41894 max=98975 n=6 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=18.467 ms
+# link: back (ack), resumed
+# rtt=61.121 ms
+# rtt=31.515 ms
+# rtt=22.601 ms
+# rtt=17.475 ms
+# rtt=9.800 ms
+# rtt=14.675 ms
+# rtt=5.725 ms
+# rtt=24.937 ms
+# hz=199 dt_us min=4675 avg=5000 max=5331 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13890 rtt_us min=5725 avg=22924 max=61121 n=9 stall=0 stallmax_ms=0
+# rtt=13.967 ms
+# rtt=13.691 ms
+# rtt=7.387 ms
+# rtt=8.626 ms
+# rtt=35.568 ms
+# rtt=20.650 ms
+# rtt=10.760 ms
+# rtt=8.421 ms
+# rtt=8.212 ms
+# hz=204 dt_us min=4604 avg=4999 max=5384 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13899 rtt_us min=7387 avg=14142 max=35568 n=9 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=63.761 ms
+# link: back (ack), resumed
+# rtt=13.446 ms
+# rtt=13.413 ms
+# rtt=8.049 ms
+# rtt=21.358 ms
+# rtt=23.689 ms
+# rtt=94.874 ms
+# rtt=28.863 ms
+# rtt=39.920 ms
+# hz=200 dt_us min=4616 avg=4999 max=5385 cost=911 drop=0 tx=103 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13909 rtt_us min=8049 avg=34152 max=94874 n=9 stall=0 stallmax_ms=0
+# rtt=48.762 ms
+# rtt=41.756 ms
+# rtt=85.993 ms
+# rtt=8.978 ms
+# rtt=6.314 ms
+# rtt=31.905 ms
+# rtt=13.635 ms
+# link: lost (ack timeout), axes centered
+# rtt=68.690 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4229 avg=4999 max=5774 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=13919 rtt_us min=6314 avg=38254 max=85993 n=8 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=10.939 ms
+# link: back (ack), resumed
+# rtt=7.094 ms
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4589 avg=4999 max=5411 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=13925 rtt_us min=7094 avg=9016 max=10939 n=2 stall=0 stallmax_ms=0
+# rtt=57.735 ms
+# link: back (ack), resumed
+# rtt=41.568 ms
+# rtt=49.200 ms
+# rtt=64.848 ms
+# rtt=39.023 ms
+# rtt=33.687 ms
+# rtt=71.501 ms
+# rtt=76.745 ms
+# rtt=80.242 ms
+# rtt=11.275 ms
+# hz=200 dt_us min=4434 avg=4999 max=5494 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13937 rtt_us min=11275 avg=52582 max=80242 n=10 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=13.475 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=37.833 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4512 avg=4999 max=5503 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=13940 rtt_us min=13475 avg=25654 max=37833 n=2 stall=0 stallmax_ms=0
+# rtt=57.193 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=9.727 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4693 avg=4999 max=5313 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=13947 rtt_us min=9727 avg=33460 max=57193 n=2 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4928 avg=4999 max=5078 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=13947 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# rtt=0.440 ms
+# link: back (ack), resumed
+# rtt=42.013 ms
+# link: lost (ack timeout), axes centered
+# rtt=40.444 ms
+# link: back (ack), resumed
+# rtt=39.992 ms
+# rtt=15.319 ms
+# rtt=11.827 ms
+# hz=205 dt_us min=4422 avg=4999 max=5578 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13958 rtt_us min=440 avg=25005 max=42013 n=6 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=91.065 ms
+# link: back (ack), resumed
+# rtt=67.350 ms
+# link: lost (ack timeout), axes centered
+# rtt=36.747 ms
+# link: back (ack), resumed
+# rtt=50.562 ms
+# rtt=36.693 ms
+# hz=200 dt_us min=4725 avg=5000 max=5272 cost=911 drop=0 tx=103 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13968 rtt_us min=36693 avg=56483 max=91065 n=5 stall=0 stallmax_ms=0
+# rtt=50.712 ms
+# rtt=11.916 ms
+# link: lost (ack timeout), axes centered
+# rtt=67.763 ms
+# link: back (ack), resumed
+# rtt=89.635 ms
+# rtt=33.630 ms
+# rtt=98.498 ms
+# hz=200 dt_us min=4494 avg=4999 max=5505 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13978 rtt_us min=11916 avg=58692 max=98498 n=6 stall=0 stallmax_ms=0
+# rtt=63.309 ms
+# link: lost (ack timeout), axes centered
+# rtt=62.022 ms
+# link: back (ack), resumed
+# rtt=46.841 ms
+# rtt=22.877 ms
+# rtt=35.244 ms
+# rtt=52.353 ms
+# rtt=40.067 ms
+# hz=200 dt_us min=4678 avg=4999 max=5319 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=13988 rtt_us min=22877 avg=46101 max=63309 n=7 stall=0 stallmax_ms=0
+# rtt=55.825 ms
+# rtt=0.407 ms
+# link: lost (ack timeout), axes centered
+# rtt=19.677 ms
+# link: back (ack), resumed
+# rtt=69.697 ms
+# rtt=95.002 ms
+# rtt=38.163 ms
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4538 avg=4997 max=5337 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=13997 rtt_us min=407 avg=46461 max=95002 n=6 stall=0 stallmax_ms=0
+# rtt=80.088 ms
+# link: back (ack), resumed
+# rtt=6.273 ms
+# rtt=36.958 ms
+# rtt=35.026 ms
+# rtt=47.695 ms
+# rtt=59.748 ms
+# rtt=75.246 ms
+# link: lost (ack timeout), axes centered
+# rtt=68.692 ms
+# hz=200 dt_us min=4599 avg=5000 max=5407 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=1 ack=14009 rtt_us min=6273 avg=51215 max=80088 n=8 stall=0 stallmax_ms=0
+# link: back (ack), resumed
+# rtt=56.743 ms
+# rtt=77.565 ms
+# rtt=95.657 ms
+# rtt=7.023 ms
+# rtt=69.804 ms
+# rtt=90.724 ms
+# rtt=39.768 ms
+# rtt=24.310 ms
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4356 avg=4999 max=5649 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=14017 rtt_us min=7023 avg=57699 max=95657 n=8 stall=0 stallmax_ms=0
+# rtt=9.523 ms
+# link: back (ack), resumed
+# rtt=41.585 ms
+# rtt=31.619 ms
+# rtt=24.765 ms
+# rtt=30.119 ms
+# rtt=58.369 ms
+# rtt=12.851 ms
+# rtt=11.268 ms
+# rtt=40.057 ms
+# hz=200 dt_us min=4315 avg=4999 max=5691 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14028 rtt_us min=9523 avg=28906 max=58369 n=9 stall=0 stallmax_ms=0
+# rtt=49.447 ms
+# rtt=28.774 ms
+# rtt=33.610 ms
+# rtt=13.207 ms
+# rtt=31.504 ms
+# rtt=50.953 ms
+# rtt=40.665 ms
+# rtt=43.400 ms
+# hz=200 dt_us min=4454 avg=4999 max=5552 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14038 rtt_us min=13207 avg=36445 max=50953 n=8 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=84.905 ms
+# rtt=14.810 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=23.829 ms
+# link: back (ack), resumed
+# rtt=31.482 ms
+# hz=200 dt_us min=4586 avg=5000 max=5417 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14047 rtt_us min=14810 avg=38756 max=84905 n=4 stall=0 stallmax_ms=0
+# rtt=36.179 ms
+# rtt=12.668 ms
+# rtt=15.709 ms
+# rtt=11.535 ms
+# rtt=51.790 ms
+# rtt=11.946 ms
+# rtt=65.183 ms
+# rtt=5.287 ms
+# rtt=95.200 ms
+# rtt=25.222 ms
+# hz=200 dt_us min=4576 avg=5000 max=5425 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14057 rtt_us min=5287 avg=33071 max=95200 n=10 stall=0 stallmax_ms=0
+# rtt=5.995 ms
+# rtt=15.135 ms
+# rtt=53.523 ms
+# rtt=45.926 ms
+# link: lost (ack timeout), axes centered
+# rtt=95.252 ms
+# link: back (ack), resumed
+# rtt=65.810 ms
+# hz=200 dt_us min=4604 avg=4999 max=5394 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14065 rtt_us min=5995 avg=46940 max=95252 n=6 stall=0 stallmax_ms=0
+# rtt=10.774 ms
+# rtt=39.665 ms
+# rtt=33.324 ms
+# rtt=11.605 ms
+# rtt=18.948 ms
+# rtt=18.727 ms
+# rtt=11.942 ms
+# rtt=19.677 ms
+# rtt=33.615 ms
+# rtt=12.593 ms
+# hz=200 dt_us min=4386 avg=4999 max=5627 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14075 rtt_us min=10774 avg=21087 max=39665 n=10 stall=0 stallmax_ms=0
+# rtt=29.493 ms
+# rtt=9.731 ms
+# rtt=42.572 ms
+# rtt=5.671 ms
+# rtt=7.858 ms
+# rtt=7.871 ms
+# rtt=18.162 ms
+# rtt=56.861 ms
+# rtt=14.726 ms
+# hz=200 dt_us min=4538 avg=4999 max=5504 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14085 rtt_us min=5671 avg=21438 max=56861 n=9 stall=0 stallmax_ms=0
+# rtt=11.321 ms
+# rtt=4.691 ms
+# rtt=25.831 ms
+# rtt=9.672 ms
+# rtt=7.639 ms
+# rtt=41.926 ms
+# rtt=7.516 ms
+# rtt=44.628 ms
+# rtt=95.437 ms
+# rtt=9.234 ms
+# hz=200 dt_us min=4424 avg=4999 max=5575 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14095 rtt_us min=4691 avg=25789 max=95437 n=10 stall=0 stallmax_ms=0
+# rtt=11.755 ms
+# rtt=61.760 ms
+# rtt=12.678 ms
+# link: lost (ack timeout), axes centered
+# rtt=13.618 ms
+# link: back (ack), resumed
+# rtt=56.866 ms
+# rtt=30.912 ms
+# rtt=14.647 ms
+# rtt=59.730 ms
+# hz=200 dt_us min=4523 avg=4999 max=5309 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14105 rtt_us min=11755 avg=32745 max=61760 n=8 stall=0 stallmax_ms=0
+# rtt=10.017 ms
+# rtt=37.743 ms
+# rtt=12.910 ms
+# rtt=50.394 ms
+# rtt=3.938 ms
+# rtt=15.444 ms
+# rtt=28.638 ms
+# rtt=9.634 ms
+# hz=200 dt_us min=4481 avg=4999 max=5535 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14115 rtt_us min=3938 avg=21089 max=50394 n=8 stall=0 stallmax_ms=0
+# rtt=4.842 ms
+# rtt=14.069 ms
+# rtt=26.766 ms
+# rtt=5.697 ms
+# rtt=10.370 ms
+# rtt=10.652 ms
+# link: lost (ack timeout), axes centered
+# rtt=3.488 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=3851 avg=4999 max=6144 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14125 rtt_us min=3488 avg=10840 max=26766 n=7 stall=0 stallmax_ms=0
+# rtt=72.943 ms
+# rtt=37.352 ms
+# rtt=11.835 ms
+# rtt=11.589 ms
+# rtt=8.925 ms
+# link: lost (ack timeout), axes centered
+# rtt=26.600 ms
+# link: back (ack), resumed
+# rtt=32.631 ms
+# rtt=4.487 ms
+# rtt=15.876 ms
+# hz=200 dt_us min=4649 avg=4999 max=5352 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14135 rtt_us min=4487 avg=24693 max=72943 n=9 stall=0 stallmax_ms=0
+# rtt=5.865 ms
+# rtt=10.712 ms
+# rtt=5.788 ms
+# rtt=65.102 ms
+# rtt=38.780 ms
+# rtt=35.167 ms
+# rtt=15.110 ms
+# rtt=16.990 ms
+# rtt=29.754 ms
+# hz=200 dt_us min=4751 avg=4999 max=5246 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14145 rtt_us min=5788 avg=24807 max=65102 n=9 stall=0 stallmax_ms=0
+# rtt=5.382 ms
+# rtt=10.708 ms
+# rtt=4.702 ms
+# rtt=7.390 ms
+# rtt=8.725 ms
+# rtt=8.711 ms
+# rtt=47.283 ms
+# rtt=52.696 ms
+# rtt=2.478 ms
+# hz=200 dt_us min=4670 avg=4998 max=5337 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14155 rtt_us min=2478 avg=16452 max=52696 n=9 stall=0 stallmax_ms=0
+# rtt=2.165 ms
+# rtt=31.649 ms
+# rtt=10.700 ms
+# rtt=19.957 ms
+# rtt=25.209 ms
+# rtt=42.034 ms
+# rtt=11.451 ms
+# rtt=74.522 ms
+# hz=200 dt_us min=4699 avg=4999 max=5298 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14164 rtt_us min=2165 avg=27210 max=74522 n=8 stall=0 stallmax_ms=0
+# rtt=45.105 ms
+# rtt=25.128 ms
+# rtt=9.723 ms
+# rtt=56.723 ms
+# rtt=10.578 ms
+# rtt=4.380 ms
+# rtt=35.235 ms
+# rtt=44.461 ms
+# rtt=44.479 ms
+# rtt=9.757 ms
+# rtt=6.595 ms
+# hz=200 dt_us min=4380 avg=5000 max=5620 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14175 rtt_us min=4380 avg=26560 max=56723 n=11 stall=0 stallmax_ms=0
+# rtt=4.065 ms
+# rtt=5.117 ms
+# rtt=20.655 ms
+# rtt=9.705 ms
+# rtt=8.174 ms
+# rtt=16.816 ms
+# rtt=13.240 ms
+# rtt=10.739 ms
+# rtt=31.740 ms
+# rtt=17.827 ms
+# hz=201 dt_us min=4693 avg=4999 max=5457 cost=911 drop=0 tx=98 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14185 rtt_us min=4065 avg=13807 max=31740 n=10 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=49.772 ms
+# link: back (ack), resumed
+# rtt=42.893 ms
+# rtt=9.693 ms
+# rtt=52.512 ms
+# rtt=7.434 ms
+# rtt=7.419 ms
+# link: lost (ack timeout), axes centered
+# rtt=48.422 ms
+# link: back (ack), resumed
+# rtt=12.445 ms
+# hz=200 dt_us min=4617 avg=4999 max=5373 cost=911 drop=0 tx=102 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14195 rtt_us min=7419 avg=28823 max=52512 n=8 stall=0 stallmax_ms=0
+# rtt=17.235 ms
+# rtt=56.113 ms
+# rtt=6.693 ms
+# rtt=13.417 ms
+# rtt=40.770 ms
+# rtt=50.307 ms
+# rtt=36.114 ms
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4700 avg=4998 max=5222 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=1 ack=14202 rtt_us min=6693 avg=31521 max=56113 n=7 stall=0 stallmax_ms=0
+# rtt=75.215 ms
+# link: back (ack), resumed
+# rtt=24.409 ms
+# rtt=5.732 ms
+# rtt=4.702 ms
+# link: lost (ack timeout), axes centered
+# rtt=3.156 ms
+# link: back (ack), resumed
+# rtt=5.182 ms
+# rtt=6.879 ms
+# rtt=10.724 ms
+# hz=200 dt_us min=4610 avg=5000 max=5393 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14215 rtt_us min=3156 avg=16999 max=75215 n=8 stall=0 stallmax_ms=0
+# rtt=4.855 ms
+# rtt=23.987 ms
+# rtt=24.940 ms
+# rtt=40.990 ms
+# rtt=36.771 ms
+# rtt=39.501 ms
+# rtt=34.452 ms
+# rtt=3.631 ms
+# hz=200 dt_us min=4315 avg=4999 max=5679 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14224 rtt_us min=3631 avg=26140 max=40990 n=8 stall=0 stallmax_ms=0
+# rtt=24.287 ms
+# rtt=24.611 ms
+# link: lost (ack timeout), axes centered
+# rtt=28.014 ms
+# link: back (ack), resumed
+# rtt=7.196 ms
+# rtt=14.554 ms
+# hz=200 dt_us min=4179 avg=4999 max=5944 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14231 rtt_us min=7196 avg=19732 max=28014 n=5 stall=0 stallmax_ms=0
+# rtt=11.618 ms
+# link: lost (ack timeout), axes centered
+# rtt=67.683 ms
+# link: back (ack), resumed
+# rtt=23.941 ms
+# rtt=18.023 ms
+# rtt=30.330 ms
+# rtt=15.044 ms
+# rtt=53.828 ms
+# rtt=5.947 ms
+# hz=200 dt_us min=4562 avg=5000 max=5438 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14241 rtt_us min=5947 avg=28301 max=67683 n=8 stall=0 stallmax_ms=0
+# rtt=41.825 ms
+# rtt=5.801 ms
+# rtt=6.845 ms
+# rtt=75.979 ms
+# rtt=9.221 ms
+# rtt=16.809 ms
+# rtt=9.768 ms
+# rtt=16.161 ms
+# rtt=16.775 ms
+# rtt=32.767 ms
+# hz=199 dt_us min=4766 avg=5000 max=5245 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14251 rtt_us min=5801 avg=23195 max=75979 n=10 stall=0 stallmax_ms=0
+# rtt=27.698 ms
+# link: lost (ack timeout), axes centered
+# rtt=74.779 ms
+# link: back (ack), resumed
+# rtt=9.507 ms
+# rtt=65.094 ms
+# rtt=29.848 ms
+# rtt=15.768 ms
+# rtt=5.806 ms
+# rtt=6.716 ms
+# rtt=23.510 ms
+# hz=202 dt_us min=4653 avg=4999 max=5346 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14261 rtt_us min=5806 avg=28747 max=74779 n=9 stall=0 stallmax_ms=0
+# rtt=39.225 ms
+# rtt=6.023 ms
+# rtt=10.538 ms
+# rtt=6.281 ms
+# rtt=79.593 ms
+# rtt=45.074 ms
+# rtt=29.053 ms
+# rtt=5.392 ms
+# rtt=22.230 ms
+# hz=199 dt_us min=4701 avg=5000 max=5302 cost=911 drop=0 tx=102 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14271 rtt_us min=5392 avg=27045 max=79593 n=9 stall=0 stallmax_ms=0
+# rtt=40.733 ms
+# link: lost (ack timeout), axes centered
+# rtt=69.860 ms
+# link: back (ack), resumed
+# rtt=60.807 ms
+# rtt=24.677 ms
+# rtt=8.659 ms
+# rtt=9.485 ms
+# rtt=5.467 ms
+# rtt=9.687 ms
+# hz=200 dt_us min=4712 avg=5000 max=5308 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14280 rtt_us min=5467 avg=28671 max=69860 n=8 stall=0 stallmax_ms=0
+# rtt=23.049 ms
+# rtt=22.228 ms
+# rtt=80.581 ms
+# rtt=9.497 ms
+# rtt=54.816 ms
+# rtt=10.349 ms
+# rtt=5.399 ms
+# rtt=94.026 ms
+# rtt=45.862 ms
+# rtt=24.186 ms
+# hz=201 dt_us min=4708 avg=4999 max=5281 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14290 rtt_us min=5399 avg=36999 max=94026 n=10 stall=0 stallmax_ms=0
+# rtt=6.710 ms
+# rtt=18.734 ms
+# rtt=55.714 ms
+# link: lost (ack timeout), axes centered
+# rtt=31.852 ms
+# link: back (ack), resumed
+# rtt=6.245 ms
+# rtt=20.047 ms
+# rtt=5.677 ms
+# hz=200 dt_us min=4678 avg=5000 max=5329 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14299 rtt_us min=5677 avg=20711 max=55714 n=7 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=83.677 ms
+# link: back (ack), resumed
+# rtt=28.041 ms
+# rtt=29.905 ms
+# rtt=49.111 ms
+# rtt=4.710 ms
+# rtt=3.704 ms
+# hz=200 dt_us min=4387 avg=4999 max=5603 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14309 rtt_us min=3704 avg=33191 max=83677 n=6 stall=0 stallmax_ms=0
+# rtt=37.860 ms
+# rtt=37.325 ms
+# rtt=56.189 ms
+# rtt=6.924 ms
+# link: lost (ack timeout), axes centered
+# rtt=64.763 ms
+# link: back (ack), resumed
+# rtt=8.706 ms
+# rtt=10.734 ms
+# rtt=4.478 ms
+# rtt=16.654 ms
+# rtt=7.922 ms
+# hz=200 dt_us min=4538 avg=5000 max=5462 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14320 rtt_us min=4478 avg=25155 max=64763 n=10 stall=0 stallmax_ms=0
+# rtt=10.742 ms
+# rtt=13.882 ms
+# rtt=17.688 ms
+# rtt=38.073 ms
+# rtt=32.086 ms
+# rtt=11.298 ms
+# rtt=19.042 ms
+# rtt=7.196 ms
+# rtt=43.207 ms
+# hz=200 dt_us min=4714 avg=5000 max=5282 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14329 rtt_us min=7196 avg=21468 max=43207 n=9 stall=0 stallmax_ms=0
+# rtt=48.697 ms
+# rtt=79.789 ms
+# rtt=54.731 ms
+# rtt=50.759 ms
+# rtt=24.648 ms
+# rtt=80.039 ms
+# rtt=14.594 ms
+# rtt=2.551 ms
+# rtt=26.776 ms
+# hz=203 dt_us min=4700 avg=4999 max=5284 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14339 rtt_us min=2551 avg=42509 max=80039 n=9 stall=0 stallmax_ms=0
+# rtt=6.949 ms
+# rtt=10.028 ms
+# rtt=8.320 ms
+# rtt=17.596 ms
+# rtt=17.189 ms
+# rtt=3.825 ms
+# rtt=26.428 ms
+# rtt=9.673 ms
+# rtt=16.776 ms
+# rtt=9.161 ms
+# hz=200 dt_us min=4733 avg=4998 max=5257 cost=911 drop=0 tx=103 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14349 rtt_us min=3825 avg=12594 max=26428 n=10 stall=0 stallmax_ms=0
+# rtt=2.255 ms
+# rtt=26.813 ms
+# link: lost (ack timeout), axes centered
+# rtt=36.911 ms
+# link: back (ack), resumed
+# rtt=18.103 ms
+# rtt=82.409 ms
+# rtt=34.096 ms
+# rtt=14.709 ms
+# rtt=5.330 ms
+# hz=200 dt_us min=4739 avg=4999 max=5269 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14359 rtt_us min=2255 avg=27578 max=82409 n=8 stall=0 stallmax_ms=0
+# rtt=13.588 ms
+# rtt=14.202 ms
+# rtt=12.226 ms
+# rtt=33.711 ms
+# rtt=38.635 ms
+# rtt=21.465 ms
+# rtt=26.656 ms
+# rtt=20.435 ms
+# rtt=57.220 ms
+# rtt=36.923 ms
+# hz=200 dt_us min=4424 avg=5000 max=5576 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14369 rtt_us min=12226 avg=27506 max=57220 n=10 stall=0 stallmax_ms=0
+# rtt=31.155 ms
+# rtt=30.852 ms
+# rtt=33.098 ms
+# rtt=48.671 ms
+# rtt=22.613 ms
+# rtt=19.593 ms
+# rtt=67.639 ms
+# rtt=13.108 ms
+# rtt=30.178 ms
+# hz=199 dt_us min=4227 avg=4999 max=5778 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14379 rtt_us min=13108 avg=32989 max=67639 n=9 stall=0 stallmax_ms=0
+# rtt=31.433 ms
+# rtt=6.792 ms
+# rtt=25.401 ms
+# rtt=67.859 ms
+# rtt=37.907 ms
+# rtt=14.915 ms
+# link: lost (ack timeout), axes centered
+# rtt=80.583 ms
+# link: back (ack), resumed
+# rtt=26.727 ms
+# rtt=21.533 ms
+# hz=199 dt_us min=4453 avg=5000 max=5552 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14389 rtt_us min=6792 avg=34794 max=80583 n=9 stall=0 stallmax_ms=0
+# rtt=31.565 ms
+# rtt=6.106 ms
+# rtt=11.569 ms
+# rtt=13.706 ms
+# rtt=31.790 ms
+# rtt=5.804 ms
+# rtt=36.223 ms
+# rtt=5.847 ms
+# rtt=22.083 ms
+# rtt=11.781 ms
+# hz=200 dt_us min=4632 avg=4999 max=5257 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14399 rtt_us min=5804 avg=17647 max=36223 n=10 stall=0 stallmax_ms=0
+# rtt=14.770 ms
+# rtt=4.840 ms
+# rtt=4.764 ms
+# rtt=48.925 ms
+# rtt=31.796 ms
+# rtt=18.680 ms
+# rtt=30.171 ms
+# rtt=39.203 ms
+# rtt=5.668 ms
+# rtt=5.654 ms
+# hz=200 dt_us min=4669 avg=5000 max=5338 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14409 rtt_us min=4764 avg=20447 max=48925 n=10 stall=0 stallmax_ms=0
+# rtt=7.550 ms
+# rtt=4.311 ms
+# rtt=10.682 ms
+# rtt=24.674 ms
+# rtt=8.097 ms
+# rtt=8.150 ms
+# rtt=69.521 ms
+# rtt=13.552 ms
+# rtt=9.685 ms
+# hz=204 dt_us min=4692 avg=4999 max=5307 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14418 rtt_us min=4311 avg=17358 max=69521 n=9 stall=0 stallmax_ms=0
+# rtt=66.128 ms
+# rtt=25.891 ms
+# rtt=26.280 ms
+# rtt=8.228 ms
+# rtt=19.787 ms
+# rtt=13.520 ms
+# rtt=13.894 ms
+# rtt=54.639 ms
+# rtt=15.775 ms
+# rtt=10.654 ms
+# hz=200 dt_us min=4517 avg=5000 max=5581 cost=911 drop=0 tx=103 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14428 rtt_us min=8228 avg=25479 max=66128 n=10 stall=0 stallmax_ms=0
+# rtt=56.360 ms
+# rtt=20.195 ms
+# rtt=28.036 ms
+# rtt=6.689 ms
+# rtt=10.242 ms
+# rtt=23.643 ms
+# rtt=36.891 ms
+# link: lost (ack timeout), axes centered
+# rtt=56.250 ms
+# link: back (ack), resumed
+# rtt=7.671 ms
+# hz=199 dt_us min=4521 avg=5000 max=5486 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14438 rtt_us min=6689 avg=27330 max=56360 n=9 stall=0 stallmax_ms=0
+# rtt=8.182 ms
+# rtt=10.232 ms
+# rtt=32.644 ms
+# rtt=33.159 ms
+# rtt=3.448 ms
+# rtt=5.749 ms
+# rtt=53.281 ms
+# rtt=59.630 ms
+# rtt=8.440 ms
+# rtt=9.784 ms
+# hz=201 dt_us min=4009 avg=5000 max=5985 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14448 rtt_us min=3448 avg=22454 max=59630 n=10 stall=0 stallmax_ms=0
+# rtt=13.651 ms
+# rtt=17.576 ms
+# rtt=45.973 ms
+# rtt=4.747 ms
+# rtt=29.799 ms
+# rtt=98.001 ms
+# rtt=20.749 ms
+# link: lost (ack timeout), axes centered
+# rtt=58.004 ms
+# rtt=5.626 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4466 avg=5000 max=5529 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14458 rtt_us min=4747 avg=32680 max=98001 n=9 stall=0 stallmax_ms=0
+# rtt=9.691 ms
+# rtt=4.739 ms
+# rtt=11.469 ms
+# rtt=4.069 ms
+# rtt=6.098 ms
+# rtt=13.094 ms
+# rtt=26.764 ms
+# rtt=22.697 ms
+# rtt=11.101 ms
+# hz=200 dt_us min=4489 avg=4999 max=5512 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14467 rtt_us min=4069 avg=12191 max=26764 n=9 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=81.881 ms
+# rtt=8.449 ms
+# link: back (ack), resumed
+# rtt=15.763 ms
+# rtt=5.214 ms
+# rtt=6.600 ms
+# rtt=16.087 ms
+# rtt=15.509 ms
+# rtt=16.213 ms
+# rtt=20.308 ms
+# hz=200 dt_us min=4606 avg=5000 max=5400 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14478 rtt_us min=5214 avg=20669 max=81881 n=9 stall=0 stallmax_ms=0
+# rtt=24.686 ms
+# rtt=68.495 ms
+# rtt=9.275 ms
+# rtt=15.806 ms
+# rtt=23.761 ms
+# rtt=19.614 ms
+# rtt=19.177 ms
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4576 avg=5000 max=5417 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=14485 rtt_us min=9275 avg=25830 max=68495 n=7 stall=0 stallmax_ms=0
+# rtt=66.555 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=45.124 ms
+# link: back (ack), resumed
+# rtt=3.670 ms
+# rtt=29.045 ms
+# rtt=8.676 ms
+# hz=200 dt_us min=4646 avg=5000 max=5340 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14498 rtt_us min=3670 avg=30614 max=66555 n=5 stall=0 stallmax_ms=0
+# rtt=61.158 ms
+# rtt=9.718 ms
+# rtt=29.409 ms
+# rtt=14.809 ms
+# rtt=9.604 ms
+# rtt=18.080 ms
+# rtt=21.998 ms
+# rtt=5.789 ms
+# rtt=7.876 ms
+# rtt=12.882 ms
+# hz=200 dt_us min=4694 avg=5000 max=5301 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14508 rtt_us min=5789 avg=19132 max=61158 n=10 stall=0 stallmax_ms=0
+# rtt=4.615 ms
+# rtt=10.499 ms
+# rtt=60.245 ms
+# rtt=73.227 ms
+# rtt=37.975 ms
+# rtt=49.050 ms
+# rtt=58.680 ms
+# rtt=17.912 ms
+# rtt=11.495 ms
+# hz=200 dt_us min=4658 avg=4999 max=5324 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14518 rtt_us min=4615 avg=35966 max=73227 n=9 stall=0 stallmax_ms=0
+# rtt=8.847 ms
+# rtt=48.767 ms
+# rtt=16.869 ms
+# rtt=26.900 ms
+# rtt=57.788 ms
+# rtt=21.778 ms
+# rtt=14.147 ms
+# rtt=45.304 ms
+# rtt=4.743 ms
+# rtt=23.531 ms
+# hz=200 dt_us min=4678 avg=5000 max=5314 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14528 rtt_us min=4743 avg=26867 max=57788 n=10 stall=0 stallmax_ms=0
+# rtt=16.663 ms
+# rtt=46.194 ms
+# link: lost (ack timeout), axes centered
+# rtt=15.851 ms
+# link: back (ack), resumed
+# rtt=27.042 ms
+# rtt=14.719 ms
+# rtt=0.383 ms
+# hz=200 dt_us min=4730 avg=4999 max=5271 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14537 rtt_us min=383 avg=20142 max=46194 n=6 stall=0 stallmax_ms=0
+# rtt=45.788 ms
+# rtt=11.777 ms
+# rtt=57.518 ms
+# rtt=6.708 ms
+# rtt=10.611 ms
+# link: lost (ack timeout), axes centered
+# rtt=66.803 ms
+# link: back (ack), resumed
+# rtt=14.639 ms
+# rtt=18.794 ms
+# hz=200 dt_us min=4827 avg=5000 max=5148 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14547 rtt_us min=6708 avg=29079 max=66803 n=8 stall=0 stallmax_ms=0
+# rtt=88.660 ms
+# rtt=59.354 ms
+# rtt=40.717 ms
+# rtt=29.976 ms
+# rtt=7.610 ms
+# rtt=51.047 ms
+# rtt=53.868 ms
+# rtt=37.095 ms
+# rtt=51.788 ms
+# rtt=26.638 ms
+# rtt=12.585 ms
+# hz=200 dt_us min=4532 avg=5000 max=5465 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14558 rtt_us min=7610 avg=41758 max=88660 n=11 stall=0 stallmax_ms=0
+# rtt=89.851 ms
+# rtt=25.840 ms
+# rtt=90.624 ms
+# rtt=29.978 ms
+# rtt=7.638 ms
+# link: lost (ack timeout), axes centered
+# rtt=4.941 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4577 avg=4999 max=5429 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14567 rtt_us min=4941 avg=41478 max=90624 n=6 stall=0 stallmax_ms=0
+# rtt=17.343 ms
+# rtt=8.188 ms
+# rtt=53.440 ms
+# rtt=79.852 ms
+# rtt=66.587 ms
+# rtt=64.858 ms
+# rtt=42.653 ms
+# rtt=79.788 ms
+# rtt=39.632 ms
+# rtt=45.563 ms
+# hz=200 dt_us min=4626 avg=4999 max=5372 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14577 rtt_us min=8188 avg=49790 max=79852 n=10 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=64.757 ms
+# link: back (ack), resumed
+# rtt=11.358 ms
+# rtt=19.606 ms
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4312 avg=5000 max=5695 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=1 ack=14581 rtt_us min=11358 avg=31907 max=64757 n=3 stall=0 stallmax_ms=0
+# rtt=98.763 ms
+# rtt=4.585 ms
+# link: back (ack), resumed
+# rtt=29.683 ms
+# rtt=6.304 ms
+# rtt=69.711 ms
+# rtt=64.942 ms
+# rtt=35.053 ms
+# rtt=28.109 ms
+# rtt=34.102 ms
+# hz=200 dt_us min=4501 avg=5000 max=5500 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14594 rtt_us min=4585 avg=41250 max=98763 n=9 stall=0 stallmax_ms=0
+# rtt=32.174 ms
+# rtt=45.175 ms
+# rtt=16.789 ms
+# link: lost (ack timeout), axes centered
+# rtt=6.448 ms
+# link: back (ack), resumed
+# rtt=16.755 ms
+# rtt=13.106 ms
+# hz=200 dt_us min=4412 avg=4999 max=5587 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14603 rtt_us min=6448 avg=21741 max=45175 n=6 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=90.910 ms
+# link: back (ack), resumed
+# rtt=12.653 ms
+# rtt=30.833 ms
+# rtt=7.984 ms
+# link: lost (ack timeout), axes centered
+# rtt=87.394 ms
+# link: back (ack), resumed
+# rtt=19.105 ms
+# rtt=46.610 ms
+# hz=200 dt_us min=4704 avg=5000 max=5306 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14614 rtt_us min=7984 avg=42212 max=90910 n=7 stall=0 stallmax_ms=0
+# rtt=29.583 ms
+# rtt=6.663 ms
+# rtt=22.387 ms
+# rtt=15.862 ms
+# rtt=18.873 ms
+# rtt=6.705 ms
+# rtt=2.435 ms
+# rtt=3.700 ms
+# rtt=11.330 ms
+# rtt=14.082 ms
+# hz=200 dt_us min=4453 avg=5000 max=5555 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14625 rtt_us min=2435 avg=13162 max=29583 n=10 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=79.851 ms
+# link: back (ack), resumed
+# rtt=21.750 ms
+# rtt=31.869 ms
+# rtt=87.984 ms
+# rtt=17.873 ms
+# rtt=25.874 ms
+# rtt=33.027 ms
+# rtt=21.468 ms
+# hz=200 dt_us min=4671 avg=4999 max=5339 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14634 rtt_us min=17873 avg=39962 max=87984 n=8 stall=0 stallmax_ms=0
+# rtt=14.687 ms
+# rtt=36.823 ms
+# rtt=37.409 ms
+# rtt=13.094 ms
+# rtt=35.783 ms
+# rtt=10.851 ms
+# rtt=14.703 ms
+# rtt=6.824 ms
+# rtt=30.823 ms
+# rtt=40.283 ms
+# hz=200 dt_us min=4558 avg=4999 max=5401 cost=911 drop=0 tx=97 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14644 rtt_us min=6824 avg=24128 max=40283 n=10 stall=0 stallmax_ms=0
+# rtt=15.588 ms
+# rtt=9.111 ms
+# rtt=67.678 ms
+# rtt=28.283 ms
+# rtt=66.563 ms
+# rtt=34.299 ms
+# rtt=46.790 ms
+# rtt=26.365 ms
+# rtt=14.883 ms
+# rtt=9.688 ms
+# hz=200 dt_us min=4627 avg=5000 max=5379 cost=911 drop=0 tx=103 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14654 rtt_us min=9111 avg=31924 max=67678 n=10 stall=0 stallmax_ms=0
+# rtt=44.472 ms
+# rtt=11.560 ms
+# rtt=6.799 ms
+# rtt=30.010 ms
+# rtt=14.687 ms
+# rtt=6.366 ms
+# rtt=11.254 ms
+# rtt=39.770 ms
+# rtt=6.830 ms
+# hz=199 dt_us min=4495 avg=5000 max=5511 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14663 rtt_us min=6366 avg=19083 max=44472 n=9 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=33.387 ms
+# link: back (ack), resumed
+# rtt=40.346 ms
+# rtt=11.900 ms
+# rtt=18.254 ms
+# rtt=12.381 ms
+# rtt=38.372 ms
+# rtt=39.534 ms
+# rtt=37.520 ms
+# rtt=11.569 ms
+# rtt=11.711 ms
+# hz=199 dt_us min=4446 avg=4999 max=5555 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14674 rtt_us min=11569 avg=25497 max=40346 n=10 stall=0 stallmax_ms=0
+# rtt=36.641 ms
+# rtt=14.786 ms
+# rtt=9.033 ms
+# link: lost (ack timeout), axes centered
+# rtt=25.815 ms
+# link: back (ack), resumed
+# rtt=30.758 ms
+# rtt=9.791 ms
+# rtt=93.077 ms
+# rtt=47.119 ms
+# hz=200 dt_us min=4745 avg=5000 max=5265 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14684 rtt_us min=9033 avg=33377 max=93077 n=8 stall=0 stallmax_ms=0
+# rtt=19.691 ms
+# rtt=56.301 ms
+# rtt=78.608 ms
+# rtt=24.772 ms
+# rtt=65.471 ms
+# rtt=19.721 ms
+# rtt=19.615 ms
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4723 avg=4999 max=5339 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=14691 rtt_us min=19615 avg=40597 max=78608 n=7 stall=0 stallmax_ms=0
+# rtt=14.673 ms
+# link: back (ack), resumed
+# rtt=58.695 ms
+# rtt=43.720 ms
+# rtt=5.738 ms
+# rtt=9.139 ms
+# rtt=15.930 ms
+# rtt=15.369 ms
+# rtt=18.810 ms
+# hz=200 dt_us min=4761 avg=5000 max=5229 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14702 rtt_us min=5738 avg=22759 max=58695 n=8 stall=0 stallmax_ms=0
+# rtt=45.627 ms
+# rtt=46.864 ms
+# rtt=35.264 ms
+# rtt=37.485 ms
+# rtt=20.867 ms
+# rtt=25.310 ms
+# rtt=34.124 ms
+# rtt=83.781 ms
+# rtt=7.675 ms
+# hz=200 dt_us min=4659 avg=4999 max=5346 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14711 rtt_us min=7675 avg=37444 max=83781 n=9 stall=0 stallmax_ms=0
+# rtt=43.559 ms
+# rtt=11.920 ms
+# rtt=82.684 ms
+# rtt=22.908 ms
+# rtt=15.787 ms
+# rtt=38.790 ms
+# rtt=18.728 ms
+# rtt=31.068 ms
+# rtt=14.105 ms
+# rtt=15.901 ms
+# hz=205 dt_us min=4433 avg=4999 max=5566 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14722 rtt_us min=11920 avg=29545 max=82684 n=10 stall=0 stallmax_ms=0
+# rtt=19.142 ms
+# rtt=21.025 ms
+# rtt=53.808 ms
+# rtt=9.675 ms
+# rtt=29.844 ms
+# rtt=39.712 ms
+# rtt=52.190 ms
+# rtt=10.982 ms
+# rtt=10.962 ms
+# rtt=18.449 ms
+# hz=200 dt_us min=4764 avg=5000 max=5247 cost=911 drop=0 tx=103 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14732 rtt_us min=9675 avg=26578 max=53808 n=10 stall=0 stallmax_ms=0
+# rtt=39.284 ms
+# rtt=9.679 ms
+# rtt=6.600 ms
+# rtt=18.732 ms
+# rtt=12.700 ms
+# rtt=16.390 ms
+# rtt=39.928 ms
+# rtt=14.222 ms
+# rtt=29.927 ms
+# hz=200 dt_us min=4793 avg=5000 max=5205 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14742 rtt_us min=6600 avg=20829 max=39928 n=9 stall=0 stallmax_ms=0
+# rtt=7.981 ms
+# rtt=12.591 ms
+# rtt=40.847 ms
+# rtt=7.423 ms
+# rtt=19.586 ms
+# rtt=64.461 ms
+# rtt=56.185 ms
+# rtt=21.640 ms
+# rtt=36.909 ms
+# hz=200 dt_us min=4835 avg=5000 max=5203 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14751 rtt_us min=7423 avg=29735 max=64461 n=9 stall=0 stallmax_ms=0
+# rtt=30.293 ms
+# rtt=9.477 ms
+# rtt=31.574 ms
+# rtt=77.712 ms
+# rtt=47.979 ms
+# rtt=14.056 ms
+# rtt=19.894 ms
+# rtt=70.403 ms
+# rtt=4.838 ms
+# rtt=15.734 ms
+# hz=200 dt_us min=4638 avg=4999 max=5351 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14761 rtt_us min=4838 avg=32196 max=77712 n=10 stall=0 stallmax_ms=0
+# rtt=39.780 ms
+# rtt=9.869 ms
+# rtt=18.723 ms
+# rtt=35.730 ms
+# rtt=5.827 ms
+# rtt=4.774 ms
+# rtt=68.767 ms
+# rtt=42.147 ms
+# rtt=20.923 ms
+# hz=200 dt_us min=4567 avg=4997 max=5288 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14771 rtt_us min=4774 avg=27393 max=68767 n=9 stall=0 stallmax_ms=0
+# rtt=49.827 ms
+# rtt=9.834 ms
+# rtt=9.687 ms
+# rtt=14.904 ms
+# rtt=6.685 ms
+# rtt=5.498 ms
+# rtt=9.856 ms
+# rtt=20.699 ms
+# link: lost (ack timeout), axes centered
+# rtt=4.930 ms
+# hz=201 dt_us min=4669 avg=4999 max=5326 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=14781 rtt_us min=4930 avg=14657 max=49827 n=9 stall=0 stallmax_ms=0
+# link: back (ack), resumed
+# rtt=10.829 ms
+# rtt=47.796 ms
+# rtt=59.696 ms
+# rtt=8.380 ms
+# rtt=9.718 ms
+# rtt=15.603 ms
+# rtt=38.441 ms
+# hz=200 dt_us min=4112 avg=4999 max=5888 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14790 rtt_us min=8380 avg=27209 max=59696 n=7 stall=0 stallmax_ms=0
+# rtt=80.367 ms
+# rtt=84.760 ms
+# rtt=52.623 ms
+# rtt=78.192 ms
+# rtt=17.583 ms
+# rtt=36.605 ms
+# rtt=7.308 ms
+# rtt=23.647 ms
+# rtt=18.538 ms
+# hz=200 dt_us min=4707 avg=4999 max=5258 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14801 rtt_us min=7308 avg=44402 max=84760 n=9 stall=0 stallmax_ms=0
+# rtt=19.285 ms
+# rtt=9.402 ms
+# rtt=76.468 ms
+# rtt=14.736 ms
+# rtt=50.768 ms
+# rtt=79.449 ms
+# rtt=13.726 ms
+# rtt=11.449 ms
+# rtt=39.658 ms
+# hz=200 dt_us min=4413 avg=5000 max=5591 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14811 rtt_us min=9402 avg=34993 max=79449 n=9 stall=0 stallmax_ms=0
+# rtt=22.625 ms
+# rtt=20.770 ms
+# rtt=6.788 ms
+# rtt=25.674 ms
+# rtt=39.805 ms
+# rtt=86.565 ms
+# rtt=19.745 ms
+# rtt=18.623 ms
+# rtt=16.730 ms
+# rtt=18.692 ms
+# hz=200 dt_us min=4766 avg=4999 max=5245 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=14821 rtt_us min=6788 avg=27601 max=86565 n=10 stall=0 stallmax_ms=0
+# rtt=54.600 ms
+# rtt=38.579 ms
+# link: lost (ack timeout), axes centered
+# rtt=52.218 ms
+# link: back (ack), resumed
+# rtt=69.068 ms
+# rtt=7.867 ms
+# rtt=6.775 ms
+# rtt=16.955 ms
+# rtt=10.966 ms
+# hz=199 dt_us min=4657 avg=5000 max=5348 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14831 rtt_us min=6775 avg=32128 max=69068 n=8 stall=0 stallmax_ms=0
+# rtt=19.882 ms
+# rtt=27.873 ms
+# rtt=38.205 ms
+# rtt=29.798 ms
+# rtt=80.739 ms
+# rtt=5.861 ms
+# rtt=9.736 ms
+# rtt=17.572 ms
+# rtt=39.876 ms
+# rtt=20.356 ms
+# hz=200 dt_us min=4702 avg=4999 max=5325 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14841 rtt_us min=5861 avg=28989 max=80739 n=10 stall=0 stallmax_ms=0
+# rtt=20.288 ms
+# rtt=13.041 ms
+# rtt=20.179 ms
+# rtt=5.677 ms
+# rtt=70.807 ms
+# rtt=61.946 ms
+# rtt=21.737 ms
+# rtt=12.496 ms
+# rtt=11.175 ms
+# rtt=11.405 ms
+# hz=200 dt_us min=4764 avg=5000 max=5229 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14851 rtt_us min=5677 avg=24875 max=70807 n=10 stall=0 stallmax_ms=0
+# rtt=5.802 ms
+# rtt=35.598 ms
+# rtt=9.723 ms
+# rtt=19.409 ms
+# rtt=4.931 ms
+# rtt=22.700 ms
+# rtt=6.805 ms
+# rtt=10.717 ms
+# rtt=11.799 ms
+# rtt=17.535 ms
+# hz=200 dt_us min=4835 avg=5000 max=5161 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14861 rtt_us min=4931 avg=14501 max=35598 n=10 stall=0 stallmax_ms=0
+# rtt=17.491 ms
+# rtt=15.903 ms
+# rtt=5.621 ms
+# rtt=12.868 ms
+# link: lost (ack timeout), axes centered
+# rtt=13.473 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# hz=202 dt_us min=4668 avg=4999 max=5342 cost=911 drop=0 tx=98 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=14868 rtt_us min=5621 avg=13071 max=17491 n=5 stall=0 stallmax_ms=0
+# rtt=67.454 ms
+# link: back (ack), resumed
+# rtt=80.063 ms
+# rtt=26.724 ms
+# rtt=17.491 ms
+# rtt=36.956 ms
+# rtt=31.190 ms
+# rtt=9.672 ms
+# rtt=13.301 ms
+# rtt=36.967 ms
+# hz=200 dt_us min=4592 avg=4999 max=5409 cost=911 drop=0 tx=103 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14880 rtt_us min=9672 avg=35535 max=80063 n=9 stall=0 stallmax_ms=0
+# rtt=48.613 ms
+# rtt=34.485 ms
+# rtt=89.739 ms
+# rtt=13.628 ms
+# rtt=67.611 ms
+# rtt=13.872 ms
+# rtt=29.694 ms
+# rtt=3.379 ms
+# rtt=12.451 ms
+# hz=200 dt_us min=4641 avg=5000 max=5382 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14890 rtt_us min=3379 avg=34830 max=89739 n=9 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=63.125 ms
+# link: back (ack), resumed
+# rtt=42.244 ms
+# rtt=14.988 ms
+# rtt=66.266 ms
+# rtt=2.208 ms
+# rtt=9.643 ms
+# rtt=50.495 ms
+# rtt=8.710 ms
+# hz=201 dt_us min=4501 avg=4997 max=5426 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14901 rtt_us min=2208 avg=32209 max=66266 n=8 stall=0 stallmax_ms=0
+# rtt=5.882 ms
+# rtt=10.640 ms
+# rtt=8.372 ms
+# rtt=12.954 ms
+# rtt=16.561 ms
+# rtt=18.236 ms
+# rtt=32.419 ms
+# rtt=9.068 ms
+# rtt=9.271 ms
+# hz=199 dt_us min=4598 avg=5002 max=5540 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14910 rtt_us min=5882 avg=13711 max=32419 n=9 stall=0 stallmax_ms=0
+# rtt=15.898 ms
+# rtt=35.560 ms
+# rtt=10.122 ms
+# rtt=37.457 ms
+# rtt=7.602 ms
+# rtt=19.809 ms
+# rtt=9.744 ms
+# rtt=16.779 ms
+# rtt=18.554 ms
+# rtt=5.743 ms
+# hz=200 dt_us min=4467 avg=4997 max=5351 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14920 rtt_us min=5743 avg=17726 max=37457 n=10 stall=0 stallmax_ms=0
+# rtt=22.691 ms
+# rtt=72.745 ms
+# rtt=39.684 ms
+# rtt=38.495 ms
+# rtt=8.710 ms
+# rtt=42.095 ms
+# rtt=12.766 ms
+# rtt=9.733 ms
+# rtt=12.557 ms
+# hz=200 dt_us min=4784 avg=5000 max=5220 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14929 rtt_us min=8710 avg=28830 max=72745 n=9 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=13.374 ms
+# link: back (ack), resumed
+# rtt=8.760 ms
+# rtt=3.686 ms
+# rtt=18.576 ms
+# rtt=44.683 ms
+# rtt=13.862 ms
+# rtt=19.563 ms
+# rtt=25.553 ms
+# rtt=5.371 ms
+# hz=200 dt_us min=4369 avg=5000 max=5643 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14940 rtt_us min=3686 avg=17047 max=44683 n=9 stall=0 stallmax_ms=0
+# rtt=17.478 ms
+# rtt=11.676 ms
+# rtt=10.766 ms
+# rtt=12.730 ms
+# rtt=7.581 ms
+# rtt=13.966 ms
+# rtt=5.824 ms
+# rtt=29.928 ms
+# rtt=79.655 ms
+# rtt=9.666 ms
+# hz=203 dt_us min=4766 avg=4999 max=5225 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14950 rtt_us min=5824 avg=19927 max=79655 n=10 stall=0 stallmax_ms=0
+# rtt=11.084 ms
+# rtt=39.787 ms
+# rtt=30.676 ms
+# rtt=0.561 ms
+# rtt=15.771 ms
+# link: lost (ack timeout), axes centered
+# rtt=38.186 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4052 avg=5000 max=5741 cost=911 drop=0 tx=103 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=1 ack=14958 rtt_us min=561 avg=22677 max=39787 n=6 stall=0 stallmax_ms=0
+# rtt=84.788 ms
+# link: back (ack), resumed
+# rtt=38.351 ms
+# rtt=3.062 ms
+# rtt=10.744 ms
+# rtt=49.072 ms
+# rtt=21.966 ms
+# rtt=11.506 ms
+# rtt=20.872 ms
+# rtt=30.678 ms
+# rtt=11.026 ms
+# rtt=19.822 ms
+# hz=200 dt_us min=4570 avg=5000 max=5427 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14970 rtt_us min=3062 avg=27444 max=84788 n=11 stall=0 stallmax_ms=0
+# rtt=5.722 ms
+# rtt=5.691 ms
+# rtt=60.400 ms
+# rtt=75.677 ms
+# rtt=10.413 ms
+# rtt=19.352 ms
+# rtt=8.698 ms
+# rtt=14.806 ms
+# rtt=15.712 ms
+# hz=200 dt_us min=4695 avg=4999 max=5268 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14980 rtt_us min=5691 avg=24052 max=75677 n=9 stall=0 stallmax_ms=0
+# rtt=75.138 ms
+# rtt=9.587 ms
+# rtt=10.819 ms
+# rtt=69.571 ms
+# rtt=58.102 ms
+# rtt=69.979 ms
+# rtt=42.589 ms
+# rtt=11.117 ms
+# rtt=26.980 ms
+# hz=200 dt_us min=4598 avg=5000 max=5413 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=14989 rtt_us min=9587 avg=41542 max=75138 n=9 stall=0 stallmax_ms=0
+# rtt=62.044 ms
+# rtt=11.717 ms
+# rtt=9.714 ms
+# rtt=30.613 ms
+# rtt=7.632 ms
+# rtt=22.052 ms
+# rtt=44.873 ms
+# rtt=20.451 ms
+# rtt=55.552 ms
+# rtt=32.589 ms
+# rtt=21.834 ms
+# hz=200 dt_us min=4534 avg=5000 max=5462 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15000 rtt_us min=7632 avg=29006 max=62044 n=11 stall=0 stallmax_ms=0
+# rtt=39.420 ms
+# rtt=18.491 ms
+# rtt=16.552 ms
+# rtt=55.694 ms
+# rtt=18.082 ms
+# rtt=10.861 ms
+# rtt=11.832 ms
+# rtt=20.763 ms
+# rtt=47.457 ms
+# hz=200 dt_us min=4424 avg=4999 max=5581 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15009 rtt_us min=10861 avg=26572 max=55694 n=9 stall=0 stallmax_ms=0
+# rtt=19.519 ms
+# rtt=9.835 ms
+# rtt=15.603 ms
+# rtt=7.528 ms
+# rtt=16.759 ms
+# rtt=22.677 ms
+# rtt=17.513 ms
+# rtt=18.274 ms
+# rtt=12.578 ms
+# rtt=9.613 ms
+# hz=201 dt_us min=4370 avg=4999 max=5646 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15020 rtt_us min=7528 avg=14989 max=22677 n=10 stall=0 stallmax_ms=0
+# rtt=19.816 ms
+# rtt=9.815 ms
+# rtt=5.241 ms
+# rtt=10.921 ms
+# link: lost (ack timeout), axes centered
+# rtt=30.791 ms
+# link: back (ack), resumed
+# rtt=44.776 ms
+# rtt=20.595 ms
+# rtt=13.700 ms
+# hz=200 dt_us min=4612 avg=5000 max=5389 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15029 rtt_us min=5241 avg=19456 max=44776 n=8 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=36.776 ms
+# link: back (ack), resumed
+# rtt=13.729 ms
+# rtt=3.712 ms
+# rtt=4.796 ms
+# rtt=40.228 ms
+# rtt=20.774 ms
+# rtt=76.692 ms
+# rtt=10.865 ms
+# rtt=9.821 ms
+# hz=199 dt_us min=4733 avg=5001 max=5269 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=15040 rtt_us min=3712 avg=24154 max=76692 n=9 stall=0 stallmax_ms=0
+# rtt=35.633 ms
+# link: lost (ack timeout), axes centered
+# rtt=97.593 ms
+# link: back (ack), resumed
+# rtt=80.623 ms
+# rtt=11.901 ms
+# rtt=8.243 ms
+# rtt=11.879 ms
+# rtt=32.709 ms
+# rtt=49.687 ms
+# hz=201 dt_us min=4739 avg=4998 max=5214 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15049 rtt_us min=8243 avg=41033 max=97593 n=8 stall=0 stallmax_ms=0
+# rtt=21.571 ms
+# rtt=18.742 ms
+# rtt=8.952 ms
+# rtt=26.694 ms
+# rtt=19.777 ms
+# rtt=19.572 ms
+# rtt=51.584 ms
+# rtt=96.672 ms
+# rtt=11.819 ms
+# rtt=41.688 ms
+# hz=200 dt_us min=4798 avg=4999 max=5206 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15059 rtt_us min=8952 avg=31707 max=96672 n=10 stall=0 stallmax_ms=0
+# rtt=23.005 ms
+# rtt=34.430 ms
+# rtt=29.474 ms
+# rtt=21.172 ms
+# rtt=64.241 ms
+# rtt=83.429 ms
+# rtt=13.735 ms
+# rtt=11.810 ms
+# rtt=9.774 ms
+# hz=200 dt_us min=4752 avg=4999 max=5338 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15069 rtt_us min=9774 avg=32341 max=83429 n=9 stall=0 stallmax_ms=0
+# rtt=21.807 ms
+# rtt=3.200 ms
+# rtt=19.896 ms
+# rtt=62.823 ms
+# rtt=5.705 ms
+# rtt=9.369 ms
+# rtt=8.663 ms
+# link: lost (ack timeout), axes centered
+# rtt=39.862 ms
+# link: back (ack), resumed
+# hz=200 dt_us min=4439 avg=5000 max=5569 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15078 rtt_us min=3200 avg=21415 max=62823 n=8 stall=0 stallmax_ms=0
+# rtt=22.703 ms
+# rtt=7.399 ms
+# link: lost (ack timeout), axes centered
+# rtt=90.519 ms
+# rtt=0.424 ms
+# link: back (ack), resumed
+# rtt=14.107 ms
+# rtt=8.930 ms
+# rtt=11.139 ms
+# rtt=15.338 ms
+# hz=199 dt_us min=4590 avg=5000 max=5404 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15089 rtt_us min=424 avg=21319 max=90519 n=8 stall=0 stallmax_ms=0
+# rtt=32.948 ms
+# rtt=20.999 ms
+# rtt=11.983 ms
+# rtt=10.800 ms
+# link: lost (ack timeout), axes centered
+# rtt=63.752 ms
+# link: back (ack), resumed
+# rtt=0.437 ms
+# rtt=21.159 ms
+# rtt=21.633 ms
+# hz=199 dt_us min=4683 avg=4999 max=5280 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15099 rtt_us min=437 avg=22963 max=63752 n=8 stall=0 stallmax_ms=0
+# rtt=5.688 ms
+# rtt=9.707 ms
+# rtt=9.692 ms
+# rtt=14.263 ms
+# rtt=15.744 ms
+# rtt=5.522 ms
+# rtt=29.018 ms
+# hz=199 dt_us min=4791 avg=4999 max=5207 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15107 rtt_us min=5522 avg=12804 max=29018 n=7 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=19.003 ms
+# link: back (ack), resumed
+# rtt=43.546 ms
+# rtt=13.746 ms
+# rtt=19.665 ms
+# rtt=68.509 ms
+# rtt=34.870 ms
+# link: lost (ack timeout), axes centered
+# rtt=19.715 ms
+# link: back (ack), resumed
+# rtt=15.728 ms
+# hz=199 dt_us min=4743 avg=5000 max=5300 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=15119 rtt_us min=13746 avg=29347 max=68509 n=8 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=23.675 ms
+# link: back (ack), resumed
+# rtt=12.743 ms
+# rtt=71.565 ms
+# rtt=22.599 ms
+# rtt=17.899 ms
+# rtt=5.677 ms
+# rtt=57.503 ms
+# rtt=9.843 ms
+# hz=199 dt_us min=4084 avg=4999 max=5916 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15129 rtt_us min=5677 avg=27688 max=71565 n=8 stall=0 stallmax_ms=0
+# rtt=17.971 ms
+# rtt=95.835 ms
+# rtt=9.763 ms
+# rtt=18.709 ms
+# rtt=20.814 ms
+# rtt=16.809 ms
+# rtt=94.735 ms
+# rtt=11.478 ms
+# rtt=11.441 ms
+# hz=200 dt_us min=4685 avg=4999 max=5312 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15138 rtt_us min=9763 avg=33061 max=95835 n=9 stall=0 stallmax_ms=0
+# rtt=63.481 ms
+# rtt=66.836 ms
+# rtt=9.737 ms
+# rtt=2.906 ms
+# rtt=16.828 ms
+# rtt=3.562 ms
+# rtt=11.830 ms
+# rtt=15.752 ms
+# rtt=79.611 ms
+# rtt=13.376 ms
+# hz=201 dt_us min=4775 avg=5000 max=5226 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15148 rtt_us min=2906 avg=28391 max=79611 n=10 stall=0 stallmax_ms=0
+# rtt=10.828 ms
+# rtt=9.728 ms
+# rtt=4.818 ms
+# rtt=18.418 ms
+# rtt=11.448 ms
+# rtt=19.172 ms
+# rtt=42.424 ms
+# rtt=56.270 ms
+# rtt=3.470 ms
+# hz=200 dt_us min=4686 avg=4999 max=5316 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15158 rtt_us min=3470 avg=19619 max=56270 n=9 stall=0 stallmax_ms=0
+# rtt=24.805 ms
+# link: lost (ack timeout), axes centered
+# rtt=0.496 ms
+# link: back (ack), resumed
+# rtt=7.311 ms
+# rtt=0.495 ms
+# rtt=4.875 ms
+# rtt=25.805 ms
+# rtt=45.192 ms
+# hz=200 dt_us min=4700 avg=4999 max=5298 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=15168 rtt_us min=495 avg=15568 max=45192 n=7 stall=0 stallmax_ms=0
+# rtt=10.894 ms
+# rtt=9.636 ms
+# rtt=18.892 ms
+# rtt=15.026 ms
+# rtt=20.684 ms
+# rtt=38.883 ms
+# rtt=93.823 ms
+# rtt=22.837 ms
+# rtt=9.652 ms
+# rtt=18.680 ms
+# hz=201 dt_us min=4721 avg=4999 max=5288 cost=911 drop=0 tx=98 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15178 rtt_us min=9636 avg=25900 max=93823 n=10 stall=0 stallmax_ms=0
+# rtt=85.599 ms
+# rtt=17.630 ms
+# rtt=61.024 ms
+# rtt=10.727 ms
+# rtt=10.859 ms
+# rtt=79.452 ms
+# rtt=14.668 ms
+# rtt=18.382 ms
+# rtt=7.365 ms
+# rtt=37.769 ms
+# hz=200 dt_us min=4469 avg=5000 max=5538 cost=911 drop=0 tx=103 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15188 rtt_us min=7365 avg=34347 max=85599 n=10 stall=0 stallmax_ms=0
+# rtt=93.707 ms
+# rtt=59.676 ms
+# rtt=56.744 ms
+# rtt=13.696 ms
+# rtt=16.642 ms
+# rtt=31.663 ms
+# rtt=7.908 ms
+# rtt=37.882 ms
+# rtt=17.684 ms
+# hz=200 dt_us min=4553 avg=4999 max=5450 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15198 rtt_us min=7908 avg=37289 max=93707 n=9 stall=0 stallmax_ms=0
+# rtt=38.101 ms
+# rtt=1.776 ms
+# rtt=11.727 ms
+# rtt=40.836 ms
+# rtt=18.633 ms
+# rtt=41.903 ms
+# rtt=45.754 ms
+# rtt=50.570 ms
+# rtt=21.781 ms
+# hz=200 dt_us min=4626 avg=5000 max=5372 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15208 rtt_us min=1776 avg=30120 max=50570 n=9 stall=0 stallmax_ms=0
+# rtt=16.862 ms
+# rtt=19.833 ms
+# rtt=20.867 ms
+# rtt=10.837 ms
+# rtt=9.743 ms
+# rtt=88.740 ms
+# rtt=18.664 ms
+# rtt=12.450 ms
+# rtt=6.631 ms
+# rtt=37.657 ms
+# hz=200 dt_us min=4223 avg=4999 max=5778 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15218 rtt_us min=6631 avg=24228 max=88740 n=10 stall=0 stallmax_ms=0
+# rtt=48.554 ms
+# rtt=14.720 ms
+# rtt=17.345 ms
+# rtt=28.047 ms
+# rtt=48.792 ms
+# rtt=16.795 ms
+# rtt=0.394 ms
+# rtt=10.566 ms
+# hz=200 dt_us min=4383 avg=4999 max=5617 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15227 rtt_us min=394 avg=23151 max=48792 n=8 stall=0 stallmax_ms=0
+# rtt=65.862 ms
+# rtt=90.795 ms
+# rtt=9.649 ms
+# rtt=29.524 ms
+# rtt=8.304 ms
+# rtt=34.656 ms
+# rtt=41.825 ms
+# rtt=67.710 ms
+# rtt=18.716 ms
+# rtt=25.169 ms
+# rtt=5.824 ms
+# hz=200 dt_us min=4612 avg=4999 max=5391 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15238 rtt_us min=5824 avg=36184 max=90795 n=11 stall=0 stallmax_ms=0
+# rtt=10.809 ms
+# rtt=10.830 ms
+# rtt=6.086 ms
+# rtt=9.593 ms
+# rtt=24.764 ms
+# rtt=18.780 ms
+# rtt=45.522 ms
+# rtt=16.633 ms
+# rtt=19.625 ms
+# rtt=18.879 ms
+# hz=200 dt_us min=4655 avg=4999 max=5453 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=15248 rtt_us min=6086 avg=18152 max=45522 n=10 stall=0 stallmax_ms=0
+# rtt=8.708 ms
+# rtt=7.955 ms
+# rtt=9.626 ms
+# rtt=8.340 ms
+# rtt=15.084 ms
+# rtt=87.485 ms
+# rtt=53.901 ms
+# rtt=33.683 ms
+# rtt=4.818 ms
+# hz=202 dt_us min=4672 avg=4999 max=5349 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=15257 rtt_us min=4818 avg=25511 max=87485 n=9 stall=0 stallmax_ms=0
+# rtt=42.463 ms
+# rtt=12.739 ms
+# rtt=6.642 ms
+# rtt=18.415 ms
+# rtt=82.794 ms
+# rtt=63.171 ms
+# rtt=9.682 ms
+# rtt=16.654 ms
+# rtt=26.673 ms
+# rtt=16.577 ms
+# rtt=9.683 ms
+# hz=200 dt_us min=4711 avg=5000 max=5293 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15268 rtt_us min=6642 avg=27772 max=82794 n=11 stall=0 stallmax_ms=0
+# rtt=38.439 ms
+# rtt=90.839 ms
+# rtt=96.735 ms
+# rtt=56.875 ms
+# rtt=36.706 ms
+# rtt=13.583 ms
+# rtt=27.372 ms
+# rtt=27.028 ms
+# rtt=35.086 ms
+# hz=200 dt_us min=4759 avg=4999 max=5235 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15277 rtt_us min=13583 avg=46962 max=96735 n=9 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=58.837 ms
+# link: back (ack), resumed
+# rtt=10.485 ms
+# rtt=93.407 ms
+# rtt=11.513 ms
+# rtt=14.917 ms
+# rtt=52.069 ms
+# hz=200 dt_us min=4525 avg=4999 max=5465 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15285 rtt_us min=10485 avg=40204 max=93407 n=6 stall=0 stallmax_ms=0
+# rtt=6.895 ms
+# rtt=18.961 ms
+# rtt=15.030 ms
+# rtt=6.815 ms
+# rtt=24.075 ms
+# rtt=15.135 ms
+# rtt=20.285 ms
+# rtt=11.268 ms
+# rtt=20.747 ms
+# rtt=63.171 ms
+# hz=200 dt_us min=4588 avg=5000 max=5406 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15295 rtt_us min=6815 avg=20238 max=63171 n=10 stall=0 stallmax_ms=0
+# rtt=9.809 ms
+# rtt=5.016 ms
+# rtt=19.614 ms
+# rtt=11.351 ms
+# rtt=17.840 ms
+# rtt=10.842 ms
+# rtt=9.558 ms
+# rtt=15.576 ms
+# rtt=13.888 ms
+# hz=200 dt_us min=4635 avg=5000 max=5380 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15305 rtt_us min=5016 avg=12610 max=19614 n=9 stall=0 stallmax_ms=0
+# rtt=4.773 ms
+# rtt=24.762 ms
+# rtt=18.805 ms
+# rtt=13.772 ms
+# rtt=39.610 ms
+# rtt=9.222 ms
+# rtt=9.823 ms
+# rtt=20.523 ms
+# rtt=7.498 ms
+# hz=200 dt_us min=4629 avg=4999 max=5367 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15315 rtt_us min=4773 avg=16532 max=39610 n=9 stall=0 stallmax_ms=0
+# rtt=23.569 ms
+# rtt=32.770 ms
+# rtt=26.821 ms
+# link: lost (ack timeout), axes centered
+# rtt=30.542 ms
+# link: back (ack), resumed
+# rtt=38.553 ms
+# rtt=30.805 ms
+# rtt=29.928 ms
+# hz=200 dt_us min=4626 avg=4999 max=5360 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=15325 rtt_us min=23569 avg=30426 max=38553 n=7 stall=0 stallmax_ms=0
+# rtt=16.562 ms
+# rtt=19.680 ms
+# rtt=38.994 ms
+# rtt=14.647 ms
+# rtt=4.634 ms
+# rtt=15.889 ms
+# rtt=43.722 ms
+# rtt=26.724 ms
+# hz=199 dt_us min=4450 avg=4999 max=5535 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15334 rtt_us min=4634 avg=22606 max=43722 n=8 stall=0 stallmax_ms=0
+# rtt=75.733 ms
+# rtt=35.111 ms
+# rtt=29.792 ms
+# rtt=28.535 ms
+# rtt=17.784 ms
+# link: lost (ack timeout), axes centered
+# rtt=23.920 ms
+# link: back (ack), resumed
+# rtt=12.771 ms
+# rtt=78.652 ms
+# rtt=20.608 ms
+# hz=200 dt_us min=4627 avg=5000 max=5377 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15345 rtt_us min=12771 avg=35878 max=78652 n=9 stall=0 stallmax_ms=0
+# rtt=31.774 ms
+# rtt=8.720 ms
+# rtt=5.683 ms
+# rtt=43.832 ms
+# rtt=13.642 ms
+# rtt=29.437 ms
+# rtt=14.259 ms
+# rtt=8.554 ms
+# rtt=4.682 ms
+# rtt=3.676 ms
+# hz=200 dt_us min=4409 avg=4999 max=5601 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15355 rtt_us min=3676 avg=16425 max=43832 n=10 stall=0 stallmax_ms=0
+# rtt=63.714 ms
+# rtt=32.092 ms
+# rtt=5.823 ms
+# rtt=12.861 ms
+# link: lost (ack timeout), axes centered
+# rtt=92.057 ms
+# link: back (ack), resumed
+# rtt=69.777 ms
+# rtt=72.672 ms
+# rtt=7.387 ms
+# hz=200 dt_us min=4672 avg=5000 max=5325 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15365 rtt_us min=5823 avg=44547 max=92057 n=8 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=25.631 ms
+# link: back (ack), resumed
+# rtt=14.717 ms
+# rtt=25.853 ms
+# rtt=86.513 ms
+# rtt=7.805 ms
+# rtt=15.792 ms
+# hz=200 dt_us min=4805 avg=4999 max=5287 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15373 rtt_us min=7805 avg=29385 max=86513 n=6 stall=0 stallmax_ms=0
+# rtt=40.785 ms
+# rtt=44.649 ms
+# rtt=26.234 ms
+# rtt=13.648 ms
+# rtt=82.735 ms
+# rtt=19.676 ms
+# rtt=39.045 ms
+# hz=200 dt_us min=4706 avg=4999 max=5347 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=15381 rtt_us min=13648 avg=38110 max=82735 n=7 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=19.566 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=0.422 ms
+# link: back (ack), resumed
+# rtt=55.106 ms
+# rtt=52.271 ms
+# rtt=13.408 ms
+# hz=199 dt_us min=4607 avg=5000 max=5393 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15391 rtt_us min=422 avg=28154 max=55106 n=5 stall=0 stallmax_ms=0
+# rtt=16.682 ms
+# rtt=21.658 ms
+# rtt=27.559 ms
+# rtt=57.374 ms
+# link: lost (ack timeout), axes centered
+# rtt=69.896 ms
+# link: back (ack), resumed
+# rtt=29.848 ms
+# rtt=11.931 ms
+# rtt=69.348 ms
+# hz=203 dt_us min=4767 avg=4999 max=5235 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=1 link=0 ack=15401 rtt_us min=11931 avg=38037 max=69896 n=8 stall=0 stallmax_ms=0
+# rtt=21.701 ms
+# rtt=55.433 ms
+# rtt=6.699 ms
+# rtt=18.823 ms
+# rtt=14.059 ms
+# link: lost (ack timeout), axes centered
+# rtt=79.716 ms
+# link: back (ack), resumed
+# rtt=9.615 ms
+# rtt=12.805 ms
+# hz=200 dt_us min=4322 avg=5000 max=5686 cost=911 drop=0 tx=102 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15411 rtt_us min=6699 avg=27356 max=79716 n=8 stall=0 stallmax_ms=0
+# rtt=22.753 ms
+# link: lost (ack timeout), axes centered
+# rtt=18.027 ms
+# link: back (ack), resumed
+# rtt=5.777 ms
+# rtt=31.824 ms
+# rtt=5.218 ms
+# rtt=75.697 ms
+# rtt=36.106 ms
+# rtt=12.406 ms
+# hz=200 dt_us min=4728 avg=5000 max=5273 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15421 rtt_us min=5218 avg=25976 max=75697 n=8 stall=0 stallmax_ms=0
+# rtt=42.348 ms
+# rtt=32.837 ms
+# rtt=9.758 ms
+# link: lost (ack timeout), axes centered
+# rtt=74.750 ms
+# link: back (ack), resumed
+# rtt=15.000 ms
+# rtt=9.835 ms
+# rtt=20.561 ms
+# rtt=56.635 ms
+# rtt=10.833 ms
+# hz=200 dt_us min=4672 avg=4999 max=5230 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15431 rtt_us min=9758 avg=30284 max=74750 n=9 stall=0 stallmax_ms=0
+# rtt=73.700 ms
+# rtt=29.507 ms
+# rtt=13.166 ms
+# rtt=9.304 ms
+# rtt=91.694 ms
+# rtt=43.606 ms
+# rtt=12.541 ms
+# rtt=18.199 ms
+# rtt=15.680 ms
+# hz=200 dt_us min=4593 avg=4999 max=5412 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15440 rtt_us min=9304 avg=34155 max=91694 n=9 stall=0 stallmax_ms=0
+# rtt=42.767 ms
+# rtt=39.661 ms
+# rtt=14.904 ms
+# rtt=43.538 ms
+# rtt=46.751 ms
+# rtt=86.830 ms
+# rtt=19.555 ms
+# rtt=15.003 ms
+# rtt=13.383 ms
+# rtt=9.624 ms
+# hz=200 dt_us min=4654 avg=4999 max=5371 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15451 rtt_us min=9624 avg=33201 max=86830 n=10 stall=0 stallmax_ms=0
+# rtt=31.943 ms
+# rtt=11.695 ms
+# rtt=27.261 ms
+# rtt=16.644 ms
+# rtt=16.460 ms
+# rtt=10.895 ms
+# rtt=9.499 ms
+# hz=200 dt_us min=4778 avg=5000 max=5263 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15460 rtt_us min=9499 avg=17771 max=31943 n=7 stall=0 stallmax_ms=0
+# rtt=79.707 ms
+# rtt=15.742 ms
+# rtt=9.740 ms
+# link: lost (ack timeout), axes centered
+# rtt=36.734 ms
+# link: back (ack), resumed
+# rtt=47.983 ms
+# rtt=10.837 ms
+# rtt=16.787 ms
+# rtt=10.808 ms
+# rtt=24.898 ms
+# hz=200 dt_us min=4756 avg=5000 max=5247 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15471 rtt_us min=9740 avg=28137 max=79707 n=9 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=30.666 ms
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# rtt=31.676 ms
+# link: back (ack), resumed
+# rtt=6.650 ms
+# rtt=18.850 ms
+# rtt=40.489 ms
+# hz=200 dt_us min=4732 avg=4999 max=5268 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15480 rtt_us min=6650 avg=25666 max=40489 n=5 stall=0 stallmax_ms=0
+# rtt=59.831 ms
+# rtt=34.557 ms
+# rtt=35.756 ms
+# rtt=86.746 ms
+# rtt=38.721 ms
+# rtt=38.185 ms
+# rtt=21.991 ms
+# rtt=44.167 ms
+# rtt=13.800 ms
+# hz=200 dt_us min=4748 avg=5000 max=5267 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15491 rtt_us min=13800 avg=41528 max=86746 n=9 stall=0 stallmax_ms=0
+# rtt=20.543 ms
+# rtt=1.906 ms
+# rtt=55.933 ms
+# link: lost (ack timeout), axes centered
+# rtt=47.295 ms
+# link: back (ack), resumed
+# rtt=16.692 ms
+# rtt=7.635 ms
+# hz=200 dt_us min=4628 avg=5000 max=5386 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15500 rtt_us min=1906 avg=25000 max=55933 n=6 stall=0 stallmax_ms=0
+# rtt=6.607 ms
+# rtt=10.775 ms
+# rtt=6.696 ms
+# rtt=13.541 ms
+# rtt=7.966 ms
+# rtt=6.404 ms
+# rtt=9.223 ms
+# rtt=30.756 ms
+# rtt=60.783 ms
+# hz=200 dt_us min=4408 avg=5000 max=5593 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15509 rtt_us min=6404 avg=16972 max=60783 n=9 stall=0 stallmax_ms=0
+# rtt=8.850 ms
+# rtt=11.753 ms
+# rtt=35.002 ms
+# rtt=18.654 ms
+# link: lost (ack timeout), axes centered
+# rtt=25.821 ms
+# link: back (ack), resumed
+# rtt=34.912 ms
+# rtt=33.670 ms
+# hz=200 dt_us min=4545 avg=4999 max=5348 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15519 rtt_us min=8850 avg=24094 max=35002 n=7 stall=0 stallmax_ms=0
+# rtt=25.200 ms
+# rtt=23.674 ms
+# rtt=4.804 ms
+# rtt=11.008 ms
+# rtt=9.470 ms
+# rtt=16.655 ms
+# rtt=9.911 ms
+# rtt=33.889 ms
+# rtt=14.741 ms
+# hz=201 dt_us min=4821 avg=5000 max=5205 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15529 rtt_us min=4804 avg=16594 max=33889 n=9 stall=0 stallmax_ms=0
+# rtt=13.771 ms
+# rtt=15.847 ms
+# rtt=21.989 ms
+# rtt=13.814 ms
+# rtt=27.143 ms
+# rtt=4.583 ms
+# rtt=9.748 ms
+# rtt=19.560 ms
+# rtt=18.761 ms
+# hz=200 dt_us min=4727 avg=5000 max=5274 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=1 link=0 ack=15539 rtt_us min=4583 avg=16135 max=27143 n=9 stall=0 stallmax_ms=0
+# rtt=88.398 ms
+# rtt=62.522 ms
+# rtt=13.647 ms

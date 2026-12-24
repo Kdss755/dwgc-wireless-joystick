@@ -95,7 +95,7 @@
 #define HID_HEARTBEAT_MS 100  // 值不变时每 100 ms 补发一帧，避免主机判定无信号
 // v0.9.57：HID 报告独立节拍（µs）。改前 HID 写在 UDP 发送判据内，无客户端时被 10 Hz 保活周期
 //   拖到最长 100 ms；解耦后 HID 自带 5 ms（200 Hz）相位累加定时，与 TELEMETRY_HZ / 发送周期无关。
-#define HID_PERIOD_US    5000
+#define HID_PERIOD_US   5000
 
 // —— OLED（0.96" SSD1306，I2C）——
 // 实物背面有 IIC 地址选择：0x78 → 7 位地址 0x3C（默认），0x7A → 0x3D

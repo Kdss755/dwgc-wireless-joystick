@@ -1,0 +1,2011 @@
+2026 年 10 月
+第 55 卷　 第 19 期
+机　 电　 工　 程　 技　 术
+MECHANICAL
+ 
+&
+ 
+ELECTRICAL
+ 
+ENGINEERING
+ 
+TECHNOLOGY
+Oct.2026
+Vol.55　 No.19
+　 收稿日期: 2026-06-26
+DOI:
+ 
+10. 3969 / j. issn. 1009-9492. 2026. 19. 008
+于丽平, 张建雷.
+ 
+基于 ESP32 与物联网的多传感器环境数据采集系统设计[J].
+ 
+机电工程技术, 2026, 55(19): 45-49.
+基于 ESP32 与物联网的多传感器环境数据采集系统设计
+于丽平, 张建雷
+(山东电子职业技术学院
+ 
+智能制造工程系, 济南　 250200)
+摘要: 针对小型环境监测系统存在数据采集单一、 远程传输能力不足和设备部署复杂等问题, 设计了一种基于 ESP32 与物联网技
+术的多传感器环境数据采集系统。 该系统以 ESP32 微控制器为核心, 构建集环境感知、 数据处理、 无线通信和远程监测于一体的
+数据采集平台。 系统采用 DHT22 温湿度传感器、 PMS5003 颗粒物传感器和 MQ135 空气质量传感器实现环境参数采集, 通过 ESP32
+完成传感器数据处理、 本地 OLED 显示及 Wi-Fi 网络通信, 并利用 MQTT 协议实现环境数据向服务器端的实时传输。 系统软件采
+用模块化设计方法, 实现传感器数据读取、 数据封装、 网络连接、 远程上传和异常重连等功能。 通过搭建测试环境, 对系统的数
+据采集精度、 通信稳定性和连续运行能力进行测试。 测试结果表明, 系统温度测量误差控制在 0. 3
+ 
+℃ 以内, 湿度测量误差控制在
+2%(相对湿度)以内, PM2. 5 测量相对误差低于 5%, MQTT 数据上传成功率保持在 98%以上, 连续运行 48
+ 
+h 未出现异常中断。 研
+究结果表明, 该系统能够实现温湿度、 颗粒物浓度和空气质量等多参数环境信息的实时采集与远程传输, 可满足小型化环境监测
+应用对数据采集准确性和系统运行稳定性的需求。
+关键词: ESP32; 物联网; 多传感器; 环境监测; MQTT
+中图分类号:
+ 
+TP277 文献标志码: A 文章编号: 1009-9492(2026)19-0045-05
+Design
+ 
+of
+ 
+Multi-sensor
+ 
+Environmental
+ 
+Data
+ 
+Acquisition
+ 
+System
+ 
+Based
+ 
+on
+ 
+ESP32
+ 
+and
+ 
+Internet
+ 
+of
+ 
+Things
+Yu
+ 
+Liping, Zhang
+ 
+Jianlei
+( Department
+ 
+of
+ 
+Intelligent
+ 
+Manufacturing
+ 
+Engineering,
+ 
+Shandong
+ 
+College
+ 
+of
+ 
+Electronic
+ 
+Technology,
+ 
+Jinan
+ 
+250200,
+ 
+China)
+Abstract:
+  
+Aiming
+ 
+at
+ 
+the
+ 
+problems
+ 
+of
+ 
+limited
+ 
+data
+ 
+acquisition,
+ 
+insufficient
+ 
+remote
+ 
+transmission
+ 
+capability,
+ 
+and
+ 
+complex
+ 
+deployment
+ 
+in
+ 
+small-
+scale
+ 
+environmental
+ 
+monitoring
+ 
+systems,
+ 
+a
+ 
+multi-sensor
+ 
+environmental
+ 
+data
+ 
+acquisition
+ 
+system
+ 
+based
+ 
+on
+ 
+ESP32
+ 
+and
+ 
+Internet
+ 
+of
+ 
+Things
+ 
+technolo-
+gy
+ 
+is
+ 
+designed.
+ 
+The
+ 
+system
+ 
+takes
+ 
+the
+ 
+ESP32
+ 
+microcontroller
+ 
+as
+ 
+the
+ 
+core
+ 
+and
+ 
+constructs
+ 
+a
+ 
+data
+ 
+acquisition
+ 
+platform
+ 
+integrating
+ 
+environmental
+ 
+sensing,
+ 
+data
+ 
+processing,
+ 
+wireless
+ 
+communication,
+ 
+and
+ 
+remote
+ 
+monitoring.
+ 
+The
+ 
+system
+ 
+adopts
+ 
+a
+ 
+DHT22
+ 
+temperature
+ 
+and
+ 
+humidity
+ 
+sensor,
+ 
+PMS5003
+ 
+particulate
+ 
+matter
+ 
+sensor,
+ 
+and
+ 
+MQ135
+ 
+air
+ 
+quality
+ 
+sensor
+ 
+to
+ 
+collect
+ 
+environmental
+ 
+parameters.
+ 
+The
+ 
+ESP32
+ 
+is
+ 
+used
+ 
+for
+ 
+sensor
+ 
+data
+ 
+pro-
+cessing,
+ 
+local
+ 
+OLED
+ 
+display
+ 
+control,
+ 
+and
+ 
+Wi-Fi
+ 
+communication,
+ 
+while
+ 
+the
+ 
+MQTT
+ 
+protocol
+ 
+is
+ 
+employed
+ 
+to
+ 
+achieve
+ 
+real-time
+ 
+transmission
+ 
+of
+ 
+en-
+vironmental
+ 
+data
+ 
+to
+ 
+the
+ 
+server.
+ 
+The
+ 
+system
+ 
+software
+ 
+adopts
+ 
+a
+ 
+modular
+ 
+design
+ 
+approach
+ 
+to
+ 
+realize
+ 
+functions
+ 
+including
+ 
+sensor
+ 
+data
+ 
+acquisition,
+ 
+da-
+ta
+ 
+encapsulation,
+ 
+network
+ 
+connection,
+ 
+remote
+ 
+uploading,
+ 
+and
+ 
+automatic
+ 
+reconnection
+ 
+under
+ 
+abnormal
+ 
+conditions.
+ 
+A
+ 
+test
+ 
+environment
+ 
+is
+ 
+estab-
+lished
+ 
+to
+ 
+evaluate
+ 
+the
+ 
+data
+ 
+acquisition
+ 
+accuracy,
+ 
+communication
+ 
+stability,
+ 
+and
+ 
+continuous
+ 
+operation
+ 
+capability
+ 
+of
+ 
+the
+ 
+system.
+ 
+The
+ 
+test
+ 
+results
+ 
+show
+ 
+that
+ 
+the
+ 
+temperature
+ 
+measurement
+ 
+error
+ 
+is
+ 
+controlled
+ 
+within
+ 
+0. 3
+ 
+℃ ,
+ 
+the
+ 
+humidity
+ 
+measurement
+ 
+error
+ 
+is
+ 
+within
+ 
+2% ( relative
+ 
+humidity) ,
+ 
+the
+ 
+relative
+ 
+error
+ 
+of
+ 
+PM2. 5
+ 
+measurement
+ 
+is
+ 
+less
+ 
+than
+ 
+5%,
+ 
+the
+ 
+MQTT
+ 
+data
+ 
+transmission
+ 
+success
+ 
+rate
+ 
+remains
+ 
+above
+ 
+98%,
+ 
+and
+ 
+the
+ 
+system
+ 
+operates
+ 
+continuously
+ 
+for
+ 
+48
+ 
+h
+ 
+without
+ 
+abnormal
+ 
+interruption.
+ 
+The
+ 
+results
+ 
+demonstrate
+ 
+that
+ 
+the
+ 
+proposed
+ 
+system
+ 
+can
+ 
+achieve
+ 
+real-time
+ 
+acquisition
+ 
+and
+ 
+re-
+mote
+ 
+transmission
+ 
+of
+ 
+multi-parameter
+ 
+environmental
+ 
+information,
+ 
+including
+ 
+temperature,
+ 
+humidity,
+ 
+particulate
+ 
+matter
+ 
+concentration,
+ 
+and
+ 
+air
+ 
+quality,
+ 
+and
+ 
+can
+ 
+meet
+ 
+the
+ 
+requirements
+ 
+of
+ 
+small-scale
+ 
+environmental
+ 
+monitoring
+ 
+applications
+ 
+for
+ 
+data
+ 
+acquisition
+ 
+accuracy
+ 
+and
+ 
+system
+ 
+operation
+ 
+stability.
+Key
+ 
+words:
+ 
+ESP32; Internet
+ 
+of
+ 
+Things; multi-sensor; environmental
+ 
+monitoring; MQTT
+0　 引言
+针对小型环境监测场景中存在监测参数单一、 数据
+传输距离受限以及设备部署灵活性不足等问题, 开展基
+于物联网技术的多参数环境数据采集系统研究, 对于提
+高环境信息获取效率和实现远程智能管理具有重要意义。
+随着嵌入式控制、 无线通信和传感器技术的发展, 环境
+监测系统逐渐由传统人工检测方式向网络化、 智能化和
+多源数据融合方向发展。 然而, 现有部分环境监测设备
+仍存在成本较高、 系统结构复杂以及扩展能力不足等问
+题, 难以满足实验室、 小型场所及教学实践等应用环境
+·54·
+对低成本、 易部署监测设备的需求。 因此, 设计一种基
+于低功耗控制器和物联网通信技术的多传感器环境数据
+采集系统, 实现环境参数的实时采集、 处理和远程传输,
+具有一定的研究价值和应用意义。
+近年来, 国内外学者围绕基于物联网的环境监测系
+统开展了大量研究。 文献[1]利用 ESP32 与 Node-RED 平
+台构建实验室化学试剂柜监测系统, 实现了环境状态监
+测和数据管理功能, 验证了 ESP32 在物联网终端应用中
+的可行性。 文献[ 2] 采用 ESP32、 MicroPython 及移动端
+平台设计家庭环境监控系统, 实现了温湿度、 可燃气体
+和空气质量等参数的远程查看; 文献[ 4] 基于 ESP32 和
+MQ-7 传感器设计室内一氧化碳报警系统, 实现了气体
+浓度检测、 报警提示和远程提醒功能。 上述研究表明,
+ESP32 具有集成无线通信、 硬件资源丰富和开发成本较
+低等特点, 适用于构建小型化物联网监测终端。
+在多传感器融合与无线监测方面, 相关研究进一步
+推动了环境监测系统的发展。 文献[5]设计了基于 ESP32
+的气象站与空气质量监测系统, 实现了温湿度、 气压、
+雨量、 紫外线及空气质量参数的综合采集; 文献[6] 结
+合 ESP32、 LoRa 和移动应用平台构建无线传感网络, 实
+现了植物生长环境监测与自动灌溉控制; 文献[ 7] 提出
+基于无线传感网络的火山活动监测系统, 通过多传感器
+协同采集和远程通信实现异常状态监测。 这些研究为物
+联网环境监测系统设计提供了技术基础, 但部分系统主
+要面向特定应用场景, 在系统结构复杂度、 成本控制、
+多参数综合采集以及小型化部署方面仍存在进一步优化
+空间。
+针对上述问题, 本文设计了一种基于 ESP32 与物联
+网的多传感器环境数据采集系统。 该系统以 ESP32 作为
+核心控制单元, 融合温湿度、 PM2. 5 和空气质量检测模
+块, 实现多类型环境参数同步采集; 采用 Wi-Fi 无线通
+信方式和 MQTT 轻量级通信协议, 实现采集数据的远程
+传输与管理; 通过 OLED 显示模块完成本地信息显示,
+并结合平台端实现环境数据查看和历史记录管理。 与传
+统单参数监测系统相比, 本文系统通过多传感器融合方
+式提高了环境状态感知能力, 通过 ESP32 集成无线通信
+功能减少外围通信电路, 提高了系统集成度, 通过模块
+化软硬件设计增强了系统扩展能力。 本文通过系统设计、
+软件开发和实验测试, 对系统采集精度、 通信稳定性和
+连续运行能力进行验证, 为小型物联网环境监测设备设
+计提供了一种可行方案。
+1　 系统总体方案设计
+1. 1　 设计目标
+系统设计目标包括以下几个方面: (1) 实现温湿度、
+PM2. 5
+ 
+和空气 质 量 等 环 境 参 数 的 实 时 采 集; ( 2) 实 现
+ESP32 终 端 与 云 平 台 之 间 的 数 据 通 信; ( 3) 实 现 本 地
+ 
+OLED
+ 
+显示和远程平台显示; (4)保证系统连续运行稳定
+性和数据上传可靠性; (5) 采用模块化设计, 便于后续
+扩展其他传感器或报警功能。
+1. 2　 系统总体架构
+系统采用 “ 感知层—控制与通信层—平台层—应用
+层” 的结构。 感知层由 DHT22、 PMS5003 和 MQ135 等传
+感器组成; 控制与通信层由 ESP32 完成数据读取、 处理和
+Wi-Fi 通信; 平台层通过 MQTT 服务器接收终端数据; 应
+用层实现实时数据查看、 历史数据分析和异常状态提示。
+图 1　 系统总体架构
+Fig. 1　 Overall
+ 
+system
+ 
+architecture
+ 
+1. 3　 系统工作原理
+系统上 电 后, ESP32 首 先 完 成 传 感 器、 OLED
+ 
+和
+ 
+Wi-Fi 初始化。 网络连接成功后, 系统按照设定采样周期
+读取环境数据, 并将数据整理为 JSON 格式, 通过 MQTT
+主题发布至 服 务 器; 同 时, OLED 显 示 当 前 环 境 参 数,
+当网络连接异常时, 程序进入重连流程, 以提高系统连
+续运行能力。
+图 2　 系统软件工作流程
+Fig. 2　 Workflow
+ 
+diagram
+ 
+of
+ 
+the
+ 
+system
+ 
+software
+2　 系统硬件设计
+2. 1　 ESP32 主控模块
+ESP32 作为系统核心控制单元, 负责传感器数据采
+集、 数据处 理、 OLED 显 示 控 制 以 及 MQTT 数 据 上 传。
+相比传统单片机外接 Wi-Fi 模块的方式, ESP32
+ 
+集成无
+线通信能力, 可减少外部通信电路, 降低硬件复杂度。
+文献[3]指出, ESP32 具有高性能、 低功耗和外设丰富等
+特点, 适合用于网络终端和嵌入式物联网设备设计。
+在本系统中, ESP32 的主要任务包括: 读取 DHT22
+的温湿 度 数 据, 通 过 UART 接 收 PMS5003 的 颗 粒 物 数
+据, 通过 ADC 读取 MQ135 的模拟输出, 通过 I
+2
+C 控制
+OLED 显示, 通过 Wi-Fi 接入 MQTT 服务器并上传数据。
+·64·
+2026 年 10 月 机 电 工 程 技 术 第 55 卷　 第 19 期
+2. 2　 传感器模块
+温湿度检测采用 DHT22 模块。 该模块输出 数 字 信
+号, 接口简单, 适合低成本环境监测场景。 PM2. 5 检测
+采用 PMS5003 激光颗粒物传感器, 传感器通过串口输出
+数据帧, 可获得 PM1. 0、 PM2. 5、 PM10 等颗粒物数据。
+空气质量检测采用 MQ135 模块, 其输出模拟电压随空气
+中气体浓度变化而变化, ESP32 通过 ADC 读取该 电 压
+值, 并根据阈值判断空气质量状态。
+多传感器的组合能够避免单一传感器只能反映局部
+环境特征的问题, 使系统能够从温湿度、 颗粒物和空气
+污染状态 3 个维度综合反映环境情况。 类似的多传感器
+融合设计在空气质量监测、 气体预警和无线传感网络研
+究中已有较多应用
+[7-10]
+。
+2. 3　 显示与供电模块
+系统采用 OLED 显示屏进行本地数据显示, 主要显
+示温度、 湿度、 PM2. 5 和空气质量等级。 OLED 具有功
+耗低、 体积小、 显示清晰等特点, 适合嵌入式终端设备。
+系统采用 5
+ 
+V 直流供电方式, ESP32 开发板通过板
+载稳压电路提供 3. 3
+ 
+V 工作电压。 考虑到 PMS5003 和部
+分传感器模块工作电流较大
+[11-13]
+, 系统设计中应保证电
+源电流裕量, 并在电源输入端增加滤波处理, 以减少电
+压波动对采集稳定性的影响。
+2. 4　 硬件接口
+系统硬件接口连接如表 1 所示。
+表 1　 系统硬件接口分配
+Tab. 1　 System
+ 
+hardware
+ 
+interface
+ 
+allocation
+模块名称 通信方式 ESP32
+ 
+接口
+DHT22
+ 
+温湿度传感器 单总线 GPIO4
+PMS5003
+ 
+PM2. 5
+ 
+传感器 UART GPIO16 / GPIO17
+MQ135
+ 
+空气质量传感器 ADC GPIO34
+OLED
+ 
+显示屏 I2C GPIO21 / GPIO22
+MQTT
+ 
+通信 Wi-Fi 2. 4
+ 
+GHz
+ 
+无线网络
+3　 系统软件设计
+系统软件采用 Arduino
+ 
+IDE 开发, 程序语言为 C / C++。
+软件主要由传感器采集、 数据处理、 OLED 显示、 Wi-Fi
+连接和 MQTT 通信等模块组成。 采用模块化程序设计方
+式有利于提高程序可读性和后续维护便利性。
+3. 1　 数据采集程序
+系统按照固定周期读取各传感器数据。 DHT22 通过
+库函数读取温湿度值, PMS5003 通过串口数据帧解析获
+取 PM2. 5 数值, MQ135 通过 ADC 获取空气质量相关模
+拟量。 为减少瞬时波动影响, 系统可对连续多次采样值
+进行均值滤波处理。
+float
+  
+temperature　 =
+  
+dht. readTemperature();
+float
+ 
+humidity　 =
+  
+dht. readHumidity();
+int
+ 
+airValue　 =
+  
+analogRead(MQ135_ PIN);
+3. 2　 MQTT
+ 
+通信
+MQTT 协议采用发布 / 订阅机制, 具有轻量级、 低带
+宽占用和易于平台集成等特点
+[14-17]
+。 ESP32 作为 MQTT
+客户端, 将传感器数据封装为 JSON 格式, 并发布到指
+定主题。 平台端订阅该主题后即可实时接收数据。
+本文设置的数据主题如下:
+env / esp32 / telemetry
+数据格式如下:
+{
+" deviceId" :" esp32_ env_ 01" ,
+" temp" : 25. 4,
+" humi" : 59. 3,
+" pm25" : 22,
+" air" : 1120
+}
+MQTT
+ 
+通信结构如图 3 所示。
+图 3　 MQTT
+ 
+通信结构
+Fig. 3　 MQTT
+ 
+communication
+ 
+architecture
+ 
+3. 3　 核心程序流程
+系统核心程序如下:
+void
+ 
+setup()
+ 
+{
+Serial. begin(115200);
+dht. begin();
+initOLED();
+connectWiFi();
+　 　 client. setServer(mqtt_ server,
+ 
+1883);
+ 
+}
+void
+ 
+loop()
+ 
+{
+if
+ 
+(! client. connected())
+ 
+{
+reconnectMQTT();
+}
+client. loop();
+readSensorData();
+displayOLED();
+publishMQTT();
+　 　 delay(5000);
+ 
+}
+该程序结构能够实现网络异常后的自动重连, 并保
+证采集、 显示和上传流程循环执行。
+4　 系统测试与结果分析
+为验证系统功能与性能, 对系统进行了多组实验测
+试, 测试环境如表 2 所示。
+表 2　 系统测试环境
+Tab. 2　 System
+ 
+hardware
+ 
+interface
+ 
+allocation
+测试项目 参数说明
+主控芯片 ESP32
+通信方式 Wi-Fi
+ 
++
+ 
+MQTT
+供电方式 / V DC
+ 
+5
+ 
+测试场景 室内实验环境、 室外道路附近、 烟雾模拟环境
+采样周期 / s 5
+ 
+连续运行时间 / h 48
+ 
+·74·
+于丽平, 张建雷: 基于 ESP32 与物联网的多传感器环境数据采集系统设计
+4. 1　 温湿度采集测试
+采用标准温湿度计作为参考, 对系统测量结果进行
+对比, 测试结果如表 3 所示。 由表可知, 系统温度误差
+控制在 0. 3
+ 
+℃ 以内, 湿度误差控制在 2%RH 以内, 能够
+满足一般环境监测需求。
+表 3　 温湿度测试结果
+Tab. 3　 Temperature
+ 
+and
+ 
+humidity
+ 
+test
+ 
+results
+序号 标准温度 / ℃ 系统温度 / ℃ 温度误差 / ℃ 标准湿度 / %RH 系统湿度 / %RH
+1 25. 1 25. 4 0. 3 58 59
+2 26. 3 26. 1 0. 2 60 61
+3 27. 5 27. 7 0. 2 63 64
+4 28. 2 28. 0 0. 2 65 64
+5 29. 1 29. 3 0. 2 67 68
+4. 2　 PM2. 5 与空气质量测试
+PM2. 5 测试结果如表 4 所示。 空气质量检测结果如
+表 5 所示。
+表 4　 PM2. 5
+ 
+测试结果
+Tab. 4　 PM2. 5
+ 
+test
+ 
+results
+测试环境
+参考值 /
+(μg·m-3)
+系统值 /
+(μg·m-3) 相对误差 / %
+室内正常环境 21 22 4. 76
+实验室环境 35 36 2. 86
+室外道路附近 78 81 3. 85
+烟雾模拟环境 136 141 3. 68
+表 5　 空气质量检测结果
+Tab. 5　 Air
+ 
+quality
+ 
+monitoring
+ 
+results
+测试环境 MQ135
+ 
+ADC
+ 
+输出值 系统判断状态
+正常室内环境 1
+ 
+120 优
+人员密集环境 1
+ 
+580 良
+轻度烟雾环境 2
+ 
+235 预警
+明显烟雾环境 3
+ 
+150 报警
+　 　 实验结果表明, 系统对颗粒物浓度和空气污染状态
+变化具有较明显响应, 能够反映不同环境条件下的空气
+质量变化趋势。
+4. 3　 通信稳定性测试
+设置系统每 5
+ 
+s 上传一次数据, 对不同运行时长下
+MQTT 上传成功率进行统计, 结果如表 6 所示。
+表 6　 MQTT
+ 
+数据上传测试结果
+Tab. 6　 Test
+ 
+results
+ 
+of
+ 
+MQTT
+ 
+data
+ 
+upload
+测试时长 / h 理论上传次数 / 次 成功上传次数 / 次 成功率 / %
+1
+ 
+720 714 99. 17
+6
+ 
+4
+ 
+320 4
+ 
+281 99. 10
+12
+ 
+8
+ 
+640 8
+ 
+558 99. 05
+24
+ 
+17
+ 
+280 17
+ 
+096 98. 94
+　 　 结果表明, 在 Wi-Fi 网络稳定条件下, 系统数据上
+传成功率保持在 98%以上。 少量上传失败主要与局部无
+线网络波动和服务器响应延迟有关
+[18-21]
+, 程序重连机制
+能够保障后续数据传输恢复。
+5　 结束语
+本文针对传统环境监测系统存在监测参数单一、 远
+程数据传输能力不足以及设备部署灵活性较低等问题,
+设计了一种基于 ESP32 与物联网的多传感器环境数据采
+集系统。 系统以 ESP32 为核心控制单元, 集成 DHT22 温
+湿度传感器、 PMS5003 颗粒物传感器和 MQ135 空气质量
+传感器, 实现温湿度、 PM2. 5 及空气质量等多源环境信
+息的采集; 通过 Wi-Fi 无线通信和 MQTT 协议实现数据
+远程传输, 并结合 OLED 显示模块完成本地数据展示。
+通过系统测试验证了该设计方案的有效性和稳定性。
+实验结果表明, 系统温度测量误差控制在 0. 3
+ 
+℃ 以内,
+湿度测量误差控制在 2%RH 以内, PM2. 5 测量相对误差
+低于 5%; 在 5
+ 
+s 采样周期下进行通信测试, MQTT 数据
+上传成功率保持在 98%以上, 系统连续运行 48
+ 
+h 未出现
+异常中断。 测试结果说明, 该系统能够实现环境参数的
+稳定采集和可靠传输, 满足小型环境监测场景对实时性
+和准确性的应用需求。
+本文研究的主要贡献在于构建了一种基于多传感器
+融合的轻量化物联网环境监测方案, 通过将 ESP32 控制
+技术、 无线通信技术和多参数感知技术相结合, 提高了
+环境信息获取的完整性和系统集成度; 采用模块化软硬
+件设计方法, 增强了系统的可维护性和功能扩展能力。
+该研究解决了传统环境监测设备成本较高、 数据获取方
+式单一以及远程管理能力不足等问题, 为实验室环境监
+测、 小型物联网应用系统开发及相关教学实践提供了技
+术方案。
+参考文献:
+[1]胡智,李晓玉,刘海旭. 基于
+ 
+ESP32
+ 
+与
+ 
+Node-RED
+ 
+的实验室化
+学试剂柜监测与台账管理系统设计与实现[J]. 湖北工业职业
+技术学院学报,2026,39(1):72-76.
+Hu
+ 
+Zhi,Li
+ 
+Xiaoyu,Liu
+ 
+Haixu. Design
+ 
+and
+ 
+implementation
+ 
+of
+ 
+la-
+boratory
+ 
+chemical
+ 
+reagent
+ 
+cabinet
+ 
+monitoring
+ 
+and
+ 
+ledger
+ 
+manage-
+ment
+ 
+system
+ 
+based
+ 
+on
+ 
+ESP32
+ 
+and
+ 
+Node-RED[J]. Journal
+ 
+of
+ 
+Hu-
+bei
+ 
+University
+ 
+of
+ 
+Technology
+ 
+Vocational
+ 
+College,2026,39 ( 1):
+72-76.
+[2]李东明. 基于
+ 
+MicroPython
+ 
+和
+ 
+ESP32
+ 
+的家庭环境监控系统设
+计[J]. 科技创新与应用,2021(34):32-35.
+Li
+ 
+Dongming. Design
+ 
+of
+ 
+household
+ 
+environment
+ 
+monitoring
+ 
+system
+ 
+based
+ 
+on
+ 
+MicroPython
+ 
+and
+ 
+ESP32[J]. Technology
+ 
+Innovation
+ 
+and
+ 
+Application,2021(34):32-35.
+[3]黄伊凡,廖顺鑫,邓大路,等. 姿态控制多功能智能网络终端
+设备[J]. 科技创新与应用,2023(22):31-34.
+Huang
+ 
+Yifan, Liao
+ 
+Shunxin, Deng
+ 
+Dalu, et
+ 
+al. Attitude
+ 
+control
+ 
+·84·
+2026 年 10 月 机 电 工 程 技 术 第 55 卷　 第 19 期
+multifunctional
+ 
+intelligent
+ 
+network
+ 
+terminal
+ 
+equipment[J]. Tech-
+nology
+ 
+Innovation
+ 
+and
+ 
+Application,2023(22):31-34.
+[4]李嘉明,冯建,徐操喜. 基于 ESP32 的室内 CO 报警系统[J].
+广东交通职业技术学院学报,2021,20(2):47-50.
+Li
+ 
+Jiaming,Feng
+ 
+Jian,Xu
+ 
+Caoxi. Indoor
+ 
+CO
+ 
+alarm
+ 
+system
+ 
+based
+ 
+on
+ 
+ESP32[J]. Journal
+ 
+of
+ 
+Guangdong
+ 
+Communication
+ 
+Polytechnic,
+2021,20(2):47-50.
+[5]Megantoro
+ 
+P, Aldhama
+ 
+S
+ 
+A, Prihandana
+ 
+G
+ 
+S, et
+ 
+al. IoT-based
+ 
+weather
+ 
+station
+ 
+with
+ 
+air
+ 
+quality
+ 
+measurement
+ 
+using
+ 
+ESP32
+ 
+for
+ 
+en-
+vironmental
+ 
+aerial
+ 
+condition
+ 
+study [J]. TELKOMNIKA
+ 
+Telecom-
+munication,Computing, Electronics
+ 
+and
+ 
+Control, 2021, 19 ( 4):
+1316-1325.
+[6]Azhar,Al
+ 
+Sasongko
+ 
+S
+ 
+M,Budiman
+ 
+D
+ 
+F. Implementasi
+ 
+purwarupa
+ 
+wireless
+ 
+sensor
+ 
+network
+ 
+untuk
+ 
+monitoring
+ 
+dan
+ 
+penyiraman
+ 
+otoma-
+tis
+ 
+pada
+ 
+tanaman
+ 
+mint
+ 
+menggunakan
+ 
+ESP32
+ 
+berbasis
+ 
+IoT-LoRa
+[J]. Jurnal
+ 
+Informatika
+ 
+dan
+ 
+Teknik
+ 
+Elektro
+ 
+Terapan, 2024, 12
+(3):2113-2121.
+[7]Qodri
+ 
+R,Febrina
+ 
+M,Satria
+ 
+E. WSN-Based
+ 
+Integrated
+ 
+Sensor
+ 
+Sys-
+tem
+ 
+for
+ 
+Volcanic
+ 
+Activity
+ 
+Monitoring
+ 
+and
+ 
+Early
+ 
+Warning[J]. Jur-
+nal
+ 
+Fisika
+ 
+Unand,2026,15(2):174-187.
+[8]Bakti
+ 
+V
+ 
+K,Basit
+ 
+A,Rais,et
+ 
+al. Sistem
+ 
+Monitoring
+ 
+Kapasitas
+ 
+dan
+ 
+Kualitas
+ 
+Air
+ 
+dengan
+ 
+Metode
+ 
+SWAT
+ 
+menggunakan
+ 
+Protokol
+ 
+LoRa
+ 
+berbasis
+ 
+IoT [J]. Komputika: Jurnal
+ 
+Sistem
+ 
+Komputer, 2025, 14
+(1):1-9.
+[9]Krishnaraj
+ 
+N. Implementation
+ 
+of
+ 
+a
+ 
+Human
+ 
+Activity
+ 
+Monitoring
+ 
+System
+ 
+through
+ 
+IoT
+ 
+Sensor
+ 
+and
+ 
+Blynk
+ 
+Cloud
+ 
+Platform[J]. Journal
+ 
+of
+ 
+Information
+ 
+Technology
+ 
+and
+ 
+Digital
+ 
+World, 2022, 4 ( 2 ):
+105-113.
+[10]Usrah
+ 
+I,Nursuwars
+ 
+F
+ 
+M
+ 
+S,Sanjaya
+ 
+S
+ 
+E,et
+ 
+al. Sistem
+ 
+Monitoring
+ 
+Karbon
+ 
+Monoksida
+ 
+dengan
+ 
+Metode
+ 
+Wireless
+ 
+Sensor
+ 
+Network
+ 
+Berbasis
+ 
+Internet
+ 
+of
+ 
+Things[J]. E-JOINT:Electronica
+ 
+and
+ 
+Elec-
+trical
+ 
+Journal
+ 
+of
+ 
+Innovation
+ 
+Technology,2023,4(1):21-27.
+[11]Hamuda
+ 
+H. Rancang
+ 
+Bangun
+ 
+Sistem
+ 
+Monitoring
+ 
+Stok
+ 
+Miniatur
+ 
+Berbasis
+ 
+IoT
+ 
+Menggunakan
+ 
+Sensor
+ 
+Ultrasonik
+ 
+dan
+ 
+Load
+ 
+Cell[J].
+Komputika:Jurnal
+ 
+Sistem
+ 
+Komputer,2025,14(1):11-19.
+[12]刘建生,杨忠江,杨承坤,等. 基于物联网的家庭景观智能互
+联系统[J]. 计算机科学与应用,2020,10
+ 
+(9):1559-1570.
+Liu
+ 
+Jiansheng,Yang
+ 
+Zhongjiang,Yang
+ 
+Chengkun,et
+ 
+al. Intelli-
+gent
+ 
+interconnection
+ 
+system
+ 
+for
+ 
+home
+ 
+landscape
+ 
+based
+ 
+on
+ 
+the
+ 
+In-
+ternet
+ 
+of
+ 
+Things[J]. Computer
+ 
+Science
+ 
+and
+ 
+Application,2020,10
+ 
+(9):1559-1570.
+[13]黄娟兰,彭达莉,韦思惠. 多传感器融合的室内环境监测系
+统设计[J]. 科学技术创新,2025
+ 
+(17):1-4.
+Huang
+ 
+Juanlan,Peng
+ 
+Dali,Wei
+ 
+Sihui. Design
+ 
+of
+ 
+indoor
+ 
+environ-
+ment
+ 
+monitoring
+ 
+system
+ 
+based
+ 
+on
+ 
+multi-sensor
+ 
+fusion[J]. Scien-
+tific
+ 
+and
+ 
+Technological
+ 
+Innovation,2025(17):1-4.
+[14]彭先华. 多节点传感器数据融合技术在智能家居系统中的
+应用[J]. 信息记录材料,2026,27(4):71-76.
+Peng
+ 
+Xianhua. Application
+ 
+of
+ 
+multi-node
+ 
+sensor
+ 
+data
+ 
+fusion
+ 
+technology
+ 
+in
+ 
+smart
+ 
+home
+ 
+systems [J]. Information
+ 
+Recording
+ 
+Materials,2026,27(4):71-76.
+[15]丁明月,钟宇航,付脉,等. 基于
+ 
+ESP32
+ 
+的仓储管理智能信息
+牌设计与实现[J]. 产业前沿,2025,10(077):133.
+Ding
+ 
+Mingyue,Zhong
+ 
+Yuhang,Fu
+ 
+Mai,et
+ 
+al. Design
+ 
+and
+ 
+imple-
+mentation
+ 
+of
+ 
+intelligent
+ 
+information
+ 
+board
+ 
+for
+ 
+warehouse
+ 
+manage-
+ment
+ 
+based
+ 
+on
+ 
+ESP32[J]. Industrial
+ 
+Frontier,2025,10( 077):
+133.
+[16]黄子俊,庄环海,王正阳,等. 基于
+ 
+ESP32
+ 
+的低成本精准灌溉
+系统的设计与研发[J]. 农业机械,2020(3):136-138.
+Huang
+ 
+Zijun,Zhuang
+ 
+Huanghai,Wang
+ 
+Zhengyang,et
+ 
+al. Design
+ 
+and
+ 
+development
+ 
+of
+ 
+a
+ 
+low-cost
+ 
+precision
+ 
+irrigation
+ 
+system
+ 
+based
+ 
+on
+ 
+ESP32[J]. Agricultural
+ 
+Machinery,2020(3):136-138.
+[17]高财宝,顾旭璐,曾建华,等. 基于
+ 
+ESP32
+ 
+的电动公交平顺度
+监测系统[J]. 新能源汽车,2026,11(7):38-45.
+Gao
+ 
+Caibao,Gu
+ 
+Xulu,Zeng
+ 
+Jianhua,et
+ 
+al. Ride
+ 
+comfort
+ 
+monito-
+ring
+ 
+system
+ 
+for
+ 
+electric
+ 
+buses
+ 
+based
+ 
+on
+ 
+ESP32[J]. New
+ 
+Energy
+ 
+Vehicles,2026,11(7):38-45.
+[18]门红生,赵信一,朱爱军,等. 基于
+ 
+ESP32
+ 
+与
+ 
+LoRa
+ 
+的地面站
+机房运维监测系统[J]. 物联网技术,2026
+ 
+(12):22-26.
+Men
+ 
+Hongsheng, Zhao
+ 
+Xinyi, Zhu
+ 
+Aijun, et
+ 
+al. Operation
+ 
+and
+ 
+maintenance
+ 
+monitoring
+ 
+system
+ 
+for
+ 
+ground
+ 
+station
+ 
+equipment
+ 
+room
+ 
+based
+ 
+on
+ 
+ESP32
+ 
+and
+ 
+LoRa[J]. Internet
+ 
+of
+ 
+Things
+ 
+Technol-
+ogies,2026(12):22-26.
+[19]钟豪,吴文福,尹慧敏,等. 基于
+ 
+STM32
+ 
+与物联网的粮仓智
+能巡检机器人系统设计[J]. 吉林大学学报,2026
+ 
+( 63):1-
+13.
+Zhong
+ 
+Hao,Wu
+ 
+Wenfu,Yin
+ 
+Huimin,et
+ 
+al. Design
+ 
+of
+ 
+intelligent
+ 
+inspection
+ 
+robot
+ 
+system
+ 
+for
+ 
+grain
+ 
+warehouse
+ 
+based
+ 
+on
+ 
+STM32
+ 
+and
+ 
+the
+ 
+Internet
+ 
+of
+ 
+Things[J]. Journal
+ 
+of
+ 
+Jilin
+ 
+University,2026
+ 
+(63):1-13.
+[20]王金焱,张祺苒,钟淇,等. 基于多技术融合的智能家居安全
+随行系统设计与研究[J]. 信息与电脑,2026
+ 
+(11):196-198.
+Wang
+ 
+Jinyan,Zhang
+ 
+Qiran,Zhong
+ 
+Qi,et
+ 
+al. Design
+ 
+and
+ 
+research
+ 
+of
+ 
+intelligent
+ 
+home
+ 
+security
+ 
+companion
+ 
+system
+ 
+based
+ 
+on
+ 
+multi-
+technology
+ 
+fusion[J]. Information
+ 
+&
+ 
+Computer,2026
+ 
+(11):196
+-198.
+[21]胡彩刚. 基于物联网的智能灯光与环境自适应室内装饰系
+统设计[J]. 家居家具,2020(30):18-20.
+Hu
+ 
+Caigang. Design
+ 
+of
+ 
+intelligent
+ 
+lighting
+ 
+and
+ 
+environment-a-
+daptive
+ 
+interior
+ 
+decoration
+ 
+system
+ 
+based
+ 
+on
+ 
+the
+ 
+Internet
+ 
+of
+ 
+Things[J]. Home
+ 
+Furnishing
+ 
+and
+ 
+Furniture,2020(30):18-20.
+作者简介:于丽平 (1988—), 女, 硕士, 高级工程师, 研究领
+域为控制工程、 电气自动化、 职业教育, 已发表论文 3 篇。
+张建雷 (1982—), 男, 学士, 讲师, 研究领域为机械控制与
+自动化。
+·94·
+于丽平, 张建雷: 基于 ESP32 与物联网的多传感器环境数据采集系统设计

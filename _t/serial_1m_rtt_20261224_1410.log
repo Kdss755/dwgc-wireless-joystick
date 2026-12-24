@@ -1,0 +1,576 @@
+﻿# rtt=37.417 ms
+# rtt=9.749 ms
+# rtt=58.726 ms
+# rtt=8.454 ms
+# rtt=47.677 ms
+# hz=200 dt_us min=4752 avg=4999 max=5239 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=850 rtt_us min=6056 avg=30287 max=59747 n=10 stall=0 stallmax_ms=0
+# rtt=33.438 ms
+# rtt=33.671 ms
+# rtt=69.259 ms
+# rtt=43.484 ms
+# rtt=20.752 ms
+# rtt=16.643 ms
+# rtt=29.398 ms
+# rtt=17.309 ms
+# rtt=46.127 ms
+# rtt=26.151 ms
+# hz=200 dt_us min=4332 avg=4999 max=5663 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=869 rtt_us min=16643 avg=33623 max=69259 n=10 stall=0 stallmax_ms=0
+# rtt=19.600 ms
+# rtt=5.337 ms
+# rtt=14.341 ms
+# rtt=81.641 ms
+# rtt=5.488 ms
+# rtt=79.549 ms
+# rtt=20.470 ms
+# rtt=16.726 ms
+# rtt=6.637 ms
+# rtt=6.536 ms
+# hz=200 dt_us min=4144 avg=5000 max=5859 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=889 rtt_us min=5337 avg=25632 max=81641 n=10 stall=0 stallmax_ms=0
+# rtt=36.599 ms
+# rtt=17.501 ms
+# rtt=19.023 ms
+# rtt=13.538 ms
+# rtt=73.432 ms
+# rtt=30.634 ms
+# rtt=10.492 ms
+# rtt=18.074 ms
+# rtt=9.086 ms
+# rtt=10.587 ms
+# hz=200 dt_us min=4469 avg=4974 max=5537 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=908 rtt_us min=9086 avg=23896 max=73432 n=10 stall=0 stallmax_ms=0
+# rtt=11.580 ms
+# rtt=26.591 ms
+# rtt=5.598 ms
+# rtt=28.622 ms
+# rtt=18.621 ms
+# rtt=34.613 ms
+# rtt=8.513 ms
+# rtt=34.725 ms
+# rtt=11.262 ms
+# rtt=4.360 ms
+# hz=200 dt_us min=4691 avg=4999 max=5312 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.28V low=0 drift=1 link=0 ack=928 rtt_us min=4360 avg=18448 max=34725 n=10 stall=0 stallmax_ms=0
+# rtt=79.494 ms
+# rtt=12.453 ms
+# rtt=8.296 ms
+# rtt=37.892 ms
+# rtt=18.645 ms
+# rtt=29.533 ms
+# rtt=45.812 ms
+# rtt=26.654 ms
+# rtt=24.793 ms
+# rtt=22.351 ms
+# hz=200 dt_us min=4167 avg=4999 max=5838 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=946 rtt_us min=8296 avg=30592 max=79494 n=10 stall=0 stallmax_ms=0
+# rtt=30.622 ms
+# rtt=40.537 ms
+# rtt=81.646 ms
+# rtt=62.469 ms
+# rtt=7.257 ms
+# rtt=41.567 ms
+# rtt=42.603 ms
+# rtt=27.285 ms
+# rtt=28.413 ms
+# hz=200 dt_us min=4544 avg=4999 max=5456 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=956 rtt_us min=7257 avg=40266 max=81646 n=9 stall=0 stallmax_ms=0
+# rtt=19.677 ms
+# rtt=9.750 ms
+# rtt=19.913 ms
+# rtt=20.740 ms
+# rtt=45.497 ms
+# rtt=18.302 ms
+# rtt=38.520 ms
+# rtt=17.249 ms
+# rtt=11.651 ms
+# hz=200 dt_us min=4474 avg=5000 max=5490 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=969 rtt_us min=9750 avg=22366 max=45497 n=9 stall=0 stallmax_ms=0
+# rtt=33.652 ms
+# rtt=7.368 ms
+# rtt=16.559 ms
+# rtt=45.677 ms
+# rtt=4.552 ms
+# rtt=9.500 ms
+# rtt=2.891 ms
+# rtt=10.756 ms
+# rtt=19.320 ms
+# rtt=6.427 ms
+# hz=200 dt_us min=4511 avg=4999 max=5495 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=989 rtt_us min=2891 avg=15670 max=45677 n=10 stall=0 stallmax_ms=0
+# rtt=22.244 ms
+# rtt=16.783 ms
+# rtt=58.548 ms
+# rtt=48.478 ms
+# rtt=8.592 ms
+# rtt=86.973 ms
+# rtt=25.548 ms
+# rtt=18.462 ms
+# rtt=40.586 ms
+# rtt=17.717 ms
+# hz=200 dt_us min=4041 avg=5000 max=5957 cost=906 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1008 rtt_us min=8592 avg=34393 max=86973 n=10 stall=0 stallmax_ms=0
+# rtt=53.435 ms
+# rtt=15.721 ms
+# rtt=49.769 ms
+# rtt=47.704 ms
+# rtt=12.759 ms
+# rtt=57.476 ms
+# rtt=7.718 ms
+# rtt=14.745 ms
+# rtt=6.660 ms
+# hz=200 dt_us min=4485 avg=4999 max=5514 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1018 rtt_us min=6660 avg=29554 max=57476 n=9 stall=0 stallmax_ms=0
+# rtt=3.755 ms
+# rtt=12.573 ms
+# rtt=8.730 ms
+# rtt=20.256 ms
+# rtt=86.593 ms
+# rtt=16.445 ms
+# rtt=49.268 ms
+# rtt=7.756 ms
+# rtt=14.257 ms
+# rtt=19.701 ms
+# hz=200 dt_us min=4382 avg=4999 max=5618 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1029 rtt_us min=3755 avg=23933 max=86593 n=10 stall=0 stallmax_ms=0
+# rtt=14.286 ms
+# rtt=5.729 ms
+# rtt=29.738 ms
+# rtt=13.761 ms
+# rtt=6.852 ms
+# rtt=13.621 ms
+# rtt=10.909 ms
+# rtt=10.788 ms
+# rtt=6.949 ms
+# rtt=8.564 ms
+# hz=200 dt_us min=4690 avg=4999 max=5322 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1039 rtt_us min=5729 avg=12119 max=29738 n=10 stall=0 stallmax_ms=0
+# rtt=9.599 ms
+# rtt=9.628 ms
+# rtt=10.506 ms
+# rtt=10.628 ms
+# rtt=32.042 ms
+# rtt=5.461 ms
+# rtt=9.648 ms
+# rtt=11.743 ms
+# rtt=38.598 ms
+# hz=202 dt_us min=4730 avg=5000 max=5264 cost=906 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1049 rtt_us min=5461 avg=15317 max=38598 n=9 stall=0 stallmax_ms=0
+# rtt=66.533 ms
+# rtt=9.667 ms
+# rtt=9.594 ms
+# rtt=13.344 ms
+# rtt=14.810 ms
+# rtt=13.793 ms
+# rtt=15.610 ms
+# rtt=18.670 ms
+# rtt=18.677 ms
+# rtt=17.682 ms
+# rtt=22.573 ms
+# hz=200 dt_us min=4548 avg=4999 max=5453 cost=906 drop=0 tx=102 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1060 rtt_us min=9594 avg=20086 max=66533 n=11 stall=0 stallmax_ms=0
+# rtt=3.629 ms
+# rtt=14.766 ms
+# rtt=4.781 ms
+# rtt=24.819 ms
+# rtt=24.793 ms
+# rtt=29.925 ms
+# rtt=10.486 ms
+# rtt=5.511 ms
+# rtt=35.625 ms
+# hz=200 dt_us min=4200 avg=5000 max=5800 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.28V low=0 drift=1 link=0 ack=1069 rtt_us min=3629 avg=17148 max=35625 n=9 stall=0 stallmax_ms=0
+# rtt=86.812 ms
+# rtt=9.344 ms
+# rtt=20.595 ms
+# rtt=10.602 ms
+# rtt=8.620 ms
+# rtt=8.626 ms
+# rtt=64.609 ms
+# rtt=36.071 ms
+# rtt=34.601 ms
+# rtt=6.603 ms
+# rtt=12.476 ms
+# hz=200 dt_us min=4396 avg=4999 max=5599 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1090 rtt_us min=6603 avg=27178 max=86812 n=11 stall=0 stallmax_ms=0
+# rtt=3.638 ms
+# rtt=44.660 ms
+# rtt=10.414 ms
+# rtt=41.315 ms
+# rtt=11.408 ms
+# rtt=31.490 ms
+# rtt=40.343 ms
+# rtt=29.994 ms
+# rtt=8.799 ms
+# rtt=6.770 ms
+# hz=200 dt_us min=4311 avg=4999 max=5603 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1107 rtt_us min=3638 avg=22883 max=44660 n=10 stall=0 stallmax_ms=0
+# rtt=4.648 ms
+# rtt=17.463 ms
+# rtt=9.388 ms
+# rtt=58.593 ms
+# rtt=49.624 ms
+# rtt=56.712 ms
+# rtt=16.196 ms
+# rtt=12.519 ms
+# rtt=4.601 ms
+# hz=200 dt_us min=3935 avg=5000 max=6069 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1125 rtt_us min=4601 avg=25527 max=58593 n=9 stall=0 stallmax_ms=0
+# rtt=29.732 ms
+# rtt=9.330 ms
+# rtt=8.346 ms
+# rtt=9.415 ms
+# rtt=4.917 ms
+# rtt=6.329 ms
+# rtt=15.382 ms
+# rtt=9.672 ms
+# rtt=9.570 ms
+# rtt=5.514 ms
+# hz=200 dt_us min=4424 avg=4999 max=5576 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1145 rtt_us min=4917 avg=10820 max=29732 n=10 stall=0 stallmax_ms=0
+# rtt=8.684 ms
+# rtt=63.626 ms
+# rtt=8.608 ms
+# rtt=33.318 ms
+# rtt=83.936 ms
+# rtt=5.449 ms
+# rtt=8.469 ms
+# rtt=5.189 ms
+# rtt=5.500 ms
+# rtt=5.163 ms
+# hz=201 dt_us min=3987 avg=4999 max=6021 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1165 rtt_us min=5163 avg=22794 max=83936 n=10 stall=0 stallmax_ms=0
+# rtt=4.620 ms
+# rtt=25.477 ms
+# rtt=5.632 ms
+# rtt=20.668 ms
+# rtt=19.652 ms
+# rtt=8.169 ms
+# rtt=24.254 ms
+# rtt=9.944 ms
+# rtt=20.533 ms
+# rtt=61.722 ms
+# hz=200 dt_us min=4527 avg=4999 max=5471 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1185 rtt_us min=4620 avg=20067 max=61722 n=10 stall=0 stallmax_ms=0
+# rtt=26.597 ms
+# rtt=10.715 ms
+# rtt=13.205 ms
+# rtt=6.717 ms
+# rtt=6.738 ms
+# rtt=20.631 ms
+# rtt=31.566 ms
+# rtt=46.454 ms
+# rtt=43.418 ms
+# rtt=51.498 ms
+# hz=200 dt_us min=4684 avg=4999 max=5364 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1205 rtt_us min=6717 avg=25753 max=51498 n=10 stall=0 stallmax_ms=0
+# rtt=26.721 ms
+# rtt=18.230 ms
+# rtt=8.552 ms
+# rtt=46.516 ms
+# rtt=12.355 ms
+# rtt=16.644 ms
+# rtt=32.673 ms
+# rtt=30.626 ms
+# rtt=14.830 ms
+# rtt=28.893 ms
+# hz=200 dt_us min=4698 avg=5000 max=5384 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1225 rtt_us min=8552 avg=23604 max=46516 n=10 stall=0 stallmax_ms=0
+# rtt=38.742 ms
+# rtt=45.343 ms
+# rtt=67.523 ms
+# rtt=9.395 ms
+# rtt=14.605 ms
+# rtt=12.431 ms
+# rtt=10.629 ms
+# rtt=45.663 ms
+# rtt=9.777 ms
+# rtt=26.800 ms
+# hz=200 dt_us min=4653 avg=4999 max=5343 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1243 rtt_us min=9395 avg=28090 max=67523 n=10 stall=0 stallmax_ms=0
+# rtt=14.588 ms
+# rtt=4.728 ms
+# rtt=20.730 ms
+# rtt=50.650 ms
+# rtt=32.806 ms
+# rtt=65.760 ms
+# rtt=14.746 ms
+# rtt=61.866 ms
+# rtt=17.305 ms
+# rtt=10.508 ms
+# hz=200 dt_us min=4311 avg=5000 max=5688 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1253 rtt_us min=4728 avg=29368 max=65760 n=10 stall=0 stallmax_ms=0
+# rtt=20.839 ms
+# rtt=49.712 ms
+# rtt=29.039 ms
+# rtt=4.454 ms
+# rtt=9.595 ms
+# rtt=9.606 ms
+# rtt=17.465 ms
+# rtt=12.435 ms
+# rtt=8.514 ms
+# hz=200 dt_us min=4231 avg=5000 max=5783 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1270 rtt_us min=4454 avg=17962 max=49712 n=9 stall=0 stallmax_ms=0
+# rtt=4.513 ms
+# rtt=5.469 ms
+# rtt=23.323 ms
+# rtt=11.128 ms
+# rtt=11.794 ms
+# rtt=34.532 ms
+# rtt=38.210 ms
+# rtt=26.745 ms
+# rtt=9.280 ms
+# rtt=21.832 ms
+# hz=200 dt_us min=4504 avg=4999 max=5503 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1285 rtt_us min=4513 avg=18682 max=38210 n=10 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# rtt=66.468 ms
+# link: back (ack), resumed
+# rtt=14.663 ms
+# rtt=19.319 ms
+# rtt=18.958 ms
+# rtt=8.727 ms
+# rtt=27.739 ms
+# rtt=40.778 ms
+# rtt=28.728 ms
+# hz=200 dt_us min=4765 avg=5000 max=5224 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1296 rtt_us min=8727 avg=28172 max=66468 n=8 stall=0 stallmax_ms=0
+# rtt=32.577 ms
+# rtt=17.684 ms
+# rtt=27.682 ms
+# rtt=16.749 ms
+# rtt=46.686 ms
+# rtt=49.640 ms
+# rtt=19.591 ms
+# rtt=27.474 ms
+# rtt=22.393 ms
+# rtt=38.793 ms
+# rtt=12.530 ms
+# hz=200 dt_us min=4424 avg=4999 max=5570 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=1 link=0 ack=1307 rtt_us min=12530 avg=28345 max=49640 n=11 stall=0 stallmax_ms=0
+# rtt=40.099 ms
+# rtt=17.447 ms
+# rtt=29.315 ms
+# rtt=71.392 ms
+# rtt=50.474 ms
+# rtt=32.869 ms
+# rtt=34.453 ms
+# rtt=84.531 ms
+# rtt=33.489 ms
+# hz=200 dt_us min=4540 avg=5000 max=5463 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.28V low=0 drift=1 link=0 ack=1323 rtt_us min=17447 avg=43785 max=84531 n=9 stall=0 stallmax_ms=0
+# rtt=73.428 ms
+# drift: cleared
+# rtt=96.500 ms
+# rtt=52.301 ms
+# rtt=32.228 ms
+# rtt=52.487 ms
+# rtt=23.624 ms
+# rtt=57.821 ms
+# rtt=45.493 ms
+# rtt=19.374 ms
+# rtt=36.850 ms
+# hz=200 dt_us min=4245 avg=4999 max=5752 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1338 rtt_us min=19374 avg=49010 max=96500 n=10 stall=0 stallmax_ms=0
+# rtt=35.873 ms
+# rtt=77.812 ms
+# rtt=27.911 ms
+# rtt=3.849 ms
+# rtt=8.703 ms
+# rtt=23.824 ms
+# rtt=59.738 ms
+# rtt=34.599 ms
+# rtt=3.742 ms
+# rtt=45.816 ms
+# hz=200 dt_us min=4653 avg=5000 max=5344 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.28V low=0 drift=0 link=0 ack=1348 rtt_us min=3742 avg=32186 max=77812 n=10 stall=0 stallmax_ms=0
+# rtt=9.774 ms
+# rtt=14.667 ms
+# rtt=58.296 ms
+# rtt=5.416 ms
+# rtt=5.801 ms
+# rtt=90.821 ms
+# rtt=9.657 ms
+# rtt=40.766 ms
+# rtt=0.505 ms
+# hz=201 dt_us min=4301 avg=4999 max=5760 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1358 rtt_us min=505 avg=26189 max=90821 n=9 stall=0 stallmax_ms=0
+# rtt=36.564 ms
+# rtt=5.553 ms
+# rtt=4.576 ms
+# rtt=5.297 ms
+# rtt=5.587 ms
+# rtt=9.889 ms
+# rtt=29.830 ms
+# rtt=89.704 ms
+# rtt=10.743 ms
+# rtt=55.093 ms
+# hz=200 dt_us min=4336 avg=5000 max=5645 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1368 rtt_us min=4576 avg=25283 max=89704 n=10 stall=0 stallmax_ms=0
+# rtt=21.766 ms
+# rtt=46.522 ms
+# rtt=12.449 ms
+# rtt=11.744 ms
+# rtt=25.873 ms
+# rtt=19.561 ms
+# rtt=36.478 ms
+# rtt=26.477 ms
+# rtt=4.903 ms
+# rtt=7.751 ms
+# hz=202 dt_us min=4269 avg=4999 max=5738 cost=906 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1378 rtt_us min=4903 avg=21352 max=46522 n=10 stall=0 stallmax_ms=0
+# rtt=39.859 ms
+# rtt=33.761 ms
+# rtt=7.696 ms
+# rtt=57.833 ms
+# rtt=14.709 ms
+# rtt=50.889 ms
+# rtt=4.868 ms
+# rtt=31.849 ms
+# rtt=61.847 ms
+# rtt=45.436 ms
+# hz=200 dt_us min=4410 avg=5000 max=5593 cost=906 drop=0 tx=103 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1388 rtt_us min=4868 avg=34874 max=61847 n=10 stall=0 stallmax_ms=0
+# rtt=10.785 ms
+# rtt=23.808 ms
+# rtt=25.816 ms
+# rtt=29.653 ms
+# link: lost (ack timeout), axes centered
+# rtt=64.897 ms
+# link: back (ack), resumed
+# rtt=81.814 ms
+# rtt=64.820 ms
+# hz=200 dt_us min=4439 avg=5000 max=5569 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1398 rtt_us min=10785 avg=43084 max=81814 n=7 stall=0 stallmax_ms=0
+# rtt=9.351 ms
+# rtt=30.230 ms
+# rtt=3.735 ms
+# rtt=35.784 ms
+# rtt=9.561 ms
+# rtt=14.772 ms
+# rtt=8.879 ms
+# rtt=36.685 ms
+# rtt=42.733 ms
+# rtt=20.350 ms
+# hz=200 dt_us min=4461 avg=5000 max=5542 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1410 rtt_us min=3735 avg=21208 max=42733 n=10 stall=0 stallmax_ms=0
+# rtt=13.193 ms
+# rtt=12.496 ms
+# rtt=72.374 ms
+# rtt=21.466 ms
+# rtt=19.575 ms
+# rtt=42.121 ms
+# rtt=46.526 ms
+# rtt=25.830 ms
+# rtt=13.411 ms
+# rtt=31.484 ms
+# hz=200 dt_us min=4633 avg=5000 max=5361 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.28V low=0 drift=0 link=0 ack=1430 rtt_us min=12496 avg=29847 max=72374 n=10 stall=0 stallmax_ms=0
+# rtt=29.447 ms
+# rtt=74.542 ms
+# rtt=12.455 ms
+# rtt=30.460 ms
+# rtt=45.506 ms
+# rtt=19.592 ms
+# rtt=38.598 ms
+# rtt=16.063 ms
+# rtt=62.349 ms
+# rtt=38.473 ms
+# hz=200 dt_us min=4818 avg=4999 max=5183 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1450 rtt_us min=12455 avg=36748 max=74542 n=10 stall=0 stallmax_ms=0
+# rtt=9.525 ms
+# rtt=22.556 ms
+# rtt=54.495 ms
+# rtt=29.207 ms
+# rtt=20.436 ms
+# rtt=35.416 ms
+# rtt=32.351 ms
+# rtt=19.700 ms
+# rtt=38.073 ms
+# hz=200 dt_us min=4452 avg=5000 max=5543 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1468 rtt_us min=9525 avg=29084 max=54495 n=9 stall=0 stallmax_ms=0
+# rtt=66.599 ms
+# rtt=33.520 ms
+# rtt=35.679 ms
+# rtt=34.794 ms
+# rtt=85.678 ms
+# rtt=3.831 ms
+# rtt=60.766 ms
+# rtt=70.767 ms
+# rtt=27.766 ms
+# rtt=58.714 ms
+# hz=200 dt_us min=3853 avg=4999 max=6147 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.28V low=0 drift=0 link=0 ack=1480 rtt_us min=3831 avg=47811 max=85678 n=10 stall=0 stallmax_ms=0
+# rtt=46.534 ms
+# rtt=8.582 ms
+# rtt=56.629 ms
+# rtt=29.601 ms
+# rtt=20.822 ms
+# rtt=13.541 ms
+# rtt=20.543 ms
+# rtt=16.553 ms
+# rtt=20.758 ms
+# rtt=4.585 ms
+# hz=200 dt_us min=4601 avg=4999 max=5397 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1493 rtt_us min=4585 avg=23814 max=56629 n=10 stall=0 stallmax_ms=0
+# rtt=39.411 ms
+# rtt=38.714 ms
+# rtt=29.346 ms
+# rtt=16.878 ms
+# rtt=78.702 ms
+# rtt=9.702 ms
+# rtt=68.798 ms
+# rtt=18.530 ms
+# rtt=7.768 ms
+# rtt=76.961 ms
+# hz=200 dt_us min=4549 avg=5000 max=5374 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1503 rtt_us min=7768 avg=38481 max=78702 n=10 stall=0 stallmax_ms=0
+# rtt=82.610 ms
+# rtt=8.758 ms
+# rtt=29.576 ms
+# rtt=27.708 ms
+# rtt=9.766 ms
+# rtt=7.828 ms
+# rtt=12.755 ms
+# rtt=24.802 ms
+# rtt=51.872 ms
+# rtt=12.858 ms
+# hz=199 dt_us min=4707 avg=5000 max=5300 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1515 rtt_us min=7828 avg=26853 max=82610 n=10 stall=0 stallmax_ms=0
+# rtt=4.709 ms
+# rtt=20.586 ms
+# rtt=5.416 ms
+# rtt=20.980 ms
+# rtt=15.658 ms
+# rtt=19.713 ms
+# rtt=12.095 ms
+# rtt=19.720 ms
+# rtt=35.803 ms
+# hz=199 dt_us min=4640 avg=4999 max=5355 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1524 rtt_us min=4709 avg=17186 max=35803 n=9 stall=0 stallmax_ms=0
+# rtt=18.752 ms
+# rtt=11.090 ms
+# rtt=37.599 ms
+# rtt=18.530 ms
+# rtt=13.792 ms
+# rtt=25.915 ms
+# rtt=27.958 ms
+# rtt=65.395 ms
+# hz=201 dt_us min=4609 avg=5000 max=5390 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1538 rtt_us min=11090 avg=27378 max=65395 n=8 stall=0 stallmax_ms=0
+# rtt=32.355 ms
+# rtt=29.503 ms
+# rtt=43.690 ms
+# rtt=17.867 ms
+# rtt=25.297 ms
+# rtt=38.614 ms
+# rtt=13.492 ms
+# rtt=40.457 ms
+# rtt=8.559 ms
+# rtt=66.330 ms
+# hz=200 dt_us min=4317 avg=4999 max=5744 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1558 rtt_us min=8559 avg=31616 max=66330 n=10 stall=0 stallmax_ms=0
+# rtt=11.522 ms
+# rtt=55.576 ms
+# rtt=36.666 ms
+# rtt=94.687 ms
+# rtt=85.544 ms
+# rtt=31.691 ms
+# rtt=3.527 ms
+# rtt=69.572 ms
+# rtt=49.556 ms
+# rtt=59.438 ms
+# hz=200 dt_us min=4514 avg=5000 max=5486 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1578 rtt_us min=3527 avg=49777 max=94687 n=10 stall=0 stallmax_ms=0
+# rtt=12.545 ms
+# rtt=30.408 ms
+# rtt=21.605 ms
+# rtt=92.569 ms
+# rtt=16.176 ms
+# rtt=13.825 ms
+# rtt=18.737 ms
+# rtt=9.512 ms
+# rtt=14.701 ms
+# rtt=66.689 ms
+# hz=200 dt_us min=4532 avg=4999 max=5327 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1593 rtt_us min=9512 avg=29676 max=92569 n=10 stall=0 stallmax_ms=0
+# rtt=89.831 ms
+# rtt=20.751 ms
+# rtt=11.802 ms
+# rtt=9.737 ms
+# rtt=8.816 ms
+# rtt=16.458 ms
+# rtt=17.959 ms
+# rtt=20.754 ms
+# rtt=27.812 ms
+# rtt=44.641 ms
+# hz=200 dt_us min=4530 avg=4999 max=5465 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1605 rtt_us min=8816 avg=26856 max=89831 n=10 stall=0 stallmax_ms=0
+# rtt=18.785 ms
+# rtt=98.710 ms
+# rtt=34.769 ms
+# rtt=73.821 ms
+# rtt=23.747 ms
+# rtt=39.821 ms
+# rtt=9.957 ms
+# rtt=46.730 ms
+# rtt=29.775 ms
+# hz=200 dt_us min=4208 avg=4999 max=5783 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1615 rtt_us min=9957 avg=41790 max=98710 n=9 stall=0 stallmax_ms=0
+# rtt=19.270 ms
+# rtt=25.700 ms
+# rtt=34.772 ms
+# rtt=20.650 ms
+# rtt=41.788 ms
+# rtt=36.753 ms
+# rtt=16.538 ms
+# rtt=33.089 ms
+# hz=200 dt_us min=4736 avg=4999 max=5265 cost=906 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.29V low=0 drift=0 link=0 ack=1627 rtt_us mi

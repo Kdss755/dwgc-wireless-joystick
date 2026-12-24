@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "identity": "user",
+  "error": {
+    "type": "network",
+    "subtype": "timeout",
+    "code": 504,
+    "message": "API call failed: server time out error",
+    "log_id": "202612241609361DBC55A98B48898BD99F"
+  }
+}
+

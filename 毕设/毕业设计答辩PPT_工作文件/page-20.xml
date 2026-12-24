@@ -1,0 +1,104 @@
+<slide xmlns="https://www.larkoffice.com/sml/2.0">
+  <style>
+    <fill>
+      <fillColor color="rgb(253,252,250)"/>
+    </fill>
+  </style>
+  <data>
+    <shape type="text" topLeftX="56" topLeftY="22" width="520" height="22">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" letterSpacing="1" wrap="false">
+        <p>05 · 总结与展望</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="42" width="790" height="46">
+      <content textType="title" fontSize="30" fontFamily="思源宋体" color="rgb(35,30,38)" bold="true" wrap="false">
+        <p>结论与后续工作：样机可交付，短板已定位</p>
+      </content>
+    </shape>
+    <img src="GrAebBBbZoA7KyxTfnjc8aepnMc" topLeftX="878" topLeftY="22" width="26" height="26"/>
+    <shape type="rect" topLeftX="56" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="227" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="398" topLeftY="98" width="164" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="568" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="739" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(148,25,106)"/></fill></shape>
+    <shape type="text" topLeftX="56" topLeftY="112" width="200" height="28">
+      <content textType="body" fontSize="18" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" wrap="false"><p>结论</p></content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="150" width="404" height="64">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" lineSpacing="multiple:1.6">
+        <p><span bold="true" color="rgb(35,30,38)" fontSize="15">样机达成任务书主线</span></p>
+        <p>单 ESP32-S3 + 三摇杆 + 扳机 + 三键 + OLED；BOM 105 元，压在 120 元预算内。</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="222" width="404" height="64">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" lineSpacing="multiple:1.6">
+        <p><span bold="true" color="rgb(35,30,38)" fontSize="15">指标有账可查</span></p>
+        <p>31 项量化指标 25 达标 / 5 未达 / 1 部分；任务书 9 类底线 8 类达标，仅 M14 未达。</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="294" width="404" height="64">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" lineSpacing="multiple:1.6">
+        <p><span bold="true" color="rgb(35,30,38)" fontSize="15">工程底子扎实</span></p>
+        <p>采样 200 Hz · UDP 100 fps 缺号 0 · 群延迟 6.39 ms · 校准后 0.00% FS · 续航 8.00 h · 0.771 W · HID 免驱。</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="366" width="404" height="64">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" lineSpacing="multiple:1.6">
+        <p><span bold="true" color="rgb(35,30,38)" fontSize="15">能力链条完整</span></p>
+        <p>一键校准 · 4 套档案掉电不丢 · Qt 上位机与 Android 端齐备 · 云端档案托管与 OTA 可回退。</p>
+      </content>
+    </shape>
+    <shape type="rect" topLeftX="480" topLeftY="112" width="1" height="320"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="text" topLeftX="504" topLeftY="112" width="200" height="28">
+      <content textType="body" fontSize="18" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" wrap="false"><p>后续工作</p></content>
+    </shape>
+    <shape type="text" topLeftX="504" topLeftY="150" width="400" height="64">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" lineSpacing="multiple:1.6">
+        <p><span bold="true" color="rgb(35,30,38)" fontSize="15">治延迟尾部</span></p>
+        <p>定位端到端偶发尖刺的来源，把 max 压回 ≤45 ms、峰峰压回 ≤30 ms，使 M12 / M13 达标。</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="504" topLeftY="222" width="400" height="64">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" lineSpacing="multiple:1.6">
+        <p><span bold="true" color="rgb(35,30,38)" fontSize="15">补远距链路</span></p>
+        <p>5 m 丢包从 20.92% 降到 ≤1%：评估天线形式、信道选择与 5 GHz 方案。</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="504" topLeftY="294" width="400" height="64">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" lineSpacing="multiple:1.6">
+        <p><span bold="true" color="rgb(35,30,38)" fontSize="15">稳零点</span></p>
+        <p>针对分钟级慢漂（M23），从供电接触与采样链路入手，目标每路 σ ≤31 mV。</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="504" topLeftY="366" width="400" height="64">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" lineSpacing="multiple:1.6">
+        <p><span bold="true" color="rgb(35,30,38)" fontSize="15">走向工程化</span></p>
+        <p>OLED 刷新与发送任务解耦、底座与外壳加工、补充 10 min 级长时复测。</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="460" width="848" height="26">
+      <content textType="body" fontSize="15" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" wrap="false">
+        <p>一句话：主线固件 v0.9.56 做出了一台能玩、能测、能复查的无线摇杆样机，短板集中在无线尾部，改进路径已经明确。</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="508" width="560" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>重庆科技大学 · 毕业设计答辩｜无线体感游戏摇杆系统设计与实现</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="804" topLeftY="508" width="100" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" textAlign="right" wrap="false">
+        <p><field type="slidenum"/></p>
+      </content>
+    </shape>
+  </data>
+  <note>
+    <content textType="body">
+      <p>最后总结四点。第一，样机按任务书主线做出来了：一颗 ESP32-S3，三只摇杆、一个扳机、三个按键加一块 OLED，硬件 105 元，没超预算。</p>
+      <p>第二，指标有账可查：31 项量化指标 25 项达标、5 项未达、1 项部分；按任务书 9 类底线是 8 类达标，只有 5 米丢包未达。</p>
+      <p>第三，工程底子是够的：200 Hz 采样、UDP 100 帧零缺号、群延迟 6.39 毫秒、校准后零偏差、续航 8 小时、功耗 0.77 瓦，HID 免驱。</p>
+      <p>第四，功能链完整：校准、档案、三端软件、云端和 OTA 都能用。</p>
+      <p>后续四件事：治延迟尾部、补远距链路、稳零点、做工程化。我的汇报到这里。</p>
+    </content>
+  </note>
+</slide>

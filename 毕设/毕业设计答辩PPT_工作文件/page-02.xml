@@ -1,0 +1,144 @@
+<slide xmlns="https://www.larkoffice.com/sml/2.0">
+  <style>
+    <fill>
+      <fillColor color="rgb(253,252,250)"/>
+    </fill>
+  </style>
+  <data>
+    <shape type="text" topLeftX="56" topLeftY="22" width="520" height="22">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" letterSpacing="1" wrap="false">
+        <p>答辩提纲</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="42" width="300" height="48">
+      <content textType="title" fontSize="34" fontFamily="思源宋体" color="rgb(35,30,38)" bold="true" wrap="false">
+        <p>目录</p>
+      </content>
+    </shape>
+    <img src="GrAebBBbZoA7KyxTfnjc8aepnMc" topLeftX="878" topLeftY="22" width="26" height="26"/>
+    <shape type="rect" topLeftX="56" topLeftY="96" width="848" height="2">
+      <fill>
+        <fillColor color="rgb(228,220,224)"/>
+      </fill>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="124" width="70" height="40">
+      <content textType="body" fontSize="30" fontFamily="思源宋体" color="rgb(148,25,106)" bold="true" wrap="false">
+        <p>01</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="130" topLeftY="128" width="290" height="34">
+      <content textType="body" fontSize="22" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" wrap="false">
+        <p>选题背景与目标</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="430" topLeftY="135" width="474" height="26">
+      <content textType="body" fontSize="15" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>市售手柄的三处封闭，与 31 项可验收的量化指标</p>
+      </content>
+    </shape>
+    <shape type="rect" topLeftX="56" topLeftY="186" width="848" height="1">
+      <fill>
+        <fillColor color="rgb(228,220,224)"/>
+      </fill>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="192" width="70" height="40">
+      <content textType="body" fontSize="30" fontFamily="思源宋体" color="rgb(148,25,106)" bold="true" wrap="false">
+        <p>02</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="130" topLeftY="196" width="290" height="34">
+      <content textType="body" fontSize="22" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" wrap="false">
+        <p>系统总体方案</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="430" topLeftY="203" width="474" height="26">
+      <content textType="body" fontSize="15" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>四层架构、功能结构、105 元硬件选型与样机接线</p>
+      </content>
+    </shape>
+    <shape type="rect" topLeftX="56" topLeftY="254" width="848" height="1">
+      <fill>
+        <fillColor color="rgb(228,220,224)"/>
+      </fill>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="260" width="70" height="40">
+      <content textType="body" fontSize="30" fontFamily="思源宋体" color="rgb(148,25,106)" bold="true" wrap="false">
+        <p>03</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="130" topLeftY="264" width="290" height="34">
+      <content textType="body" fontSize="22" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" wrap="false">
+        <p>关键设计与实现</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="430" topLeftY="271" width="474" height="26">
+      <content textType="body" fontSize="15" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>固件主链路、滤波与映射、协议链路、三端软件与云端</p>
+      </content>
+    </shape>
+    <shape type="rect" topLeftX="56" topLeftY="322" width="848" height="1">
+      <fill>
+        <fillColor color="rgb(228,220,224)"/>
+      </fill>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="328" width="70" height="40">
+      <content textType="body" fontSize="30" fontFamily="思源宋体" color="rgb(148,25,106)" bold="true" wrap="false">
+        <p>04</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="130" topLeftY="332" width="290" height="34">
+      <content textType="body" fontSize="22" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" wrap="false">
+        <p>实测与验证</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="430" topLeftY="339" width="474" height="26">
+      <content textType="body" fontSize="15" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>指标总账、关键实测、延迟链路与 v0.9.56 基线复测</p>
+      </content>
+    </shape>
+    <shape type="rect" topLeftX="56" topLeftY="390" width="848" height="1">
+      <fill>
+        <fillColor color="rgb(228,220,224)"/>
+      </fill>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="396" width="70" height="40">
+      <content textType="body" fontSize="30" fontFamily="思源宋体" color="rgb(148,25,106)" bold="true" wrap="false">
+        <p>05</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="130" topLeftY="400" width="290" height="34">
+      <content textType="body" fontSize="22" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" wrap="false">
+        <p>总结与展望</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="430" topLeftY="407" width="474" height="26">
+      <content textType="body" fontSize="15" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>结论、未达项处置与后续工作</p>
+      </content>
+    </shape>
+    <shape type="rect" topLeftX="56" topLeftY="458" width="848" height="1">
+      <fill>
+        <fillColor color="rgb(228,220,224)"/>
+      </fill>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="508" width="560" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>重庆科技大学 · 毕业设计答辩｜无线体感游戏摇杆系统设计与实现</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="804" topLeftY="508" width="100" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" textAlign="right" wrap="false">
+        <p><field type="slidenum"/></p>
+      </content>
+    </shape>
+  </data>
+  <note>
+    <content textType="body">
+      <p>汇报分五个部分：第一部分是选题背景与目标，说明为什么做这套系统、要达成哪些可验收的指标；</p>
+      <p>第二部分是总体方案，包括四层架构、功能结构与 105 元的硬件选型；</p>
+      <p>第三部分讲关键设计与实现，覆盖固件主链路、滤波与映射、通信协议和三端软件；</p>
+      <p>第四部分是实测与验证，先看 31 项指标的总账，再看关键实测和 v0.9.56 答辩基线的复测；</p>
+      <p>最后是结论、未达项处置与后续工作。</p>
+    </content>
+  </note>
+</slide>

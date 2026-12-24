@@ -1,0 +1,554 @@
+2026 年第 9 期 计算机与数字工程
+收稿日期：2026年 3月 12日，修回日期：2026年 4月 22日
+基金项目：国家重点研发计划课题（编号：2021YFF0600203）；之江实验室科研攻关项目（编号：K2022PG1BB01，
+2022MG0AC04）资助。
+作者简介：邹成洋，男，硕士研究生，研究方向：计算机图形学与计算机辅助设计。梁宏博，男，博士，研究员，研究方
+向：脑机接口。毛扬，男，硕士，研究方向：智能检测与控制。阮刘霞，女，博士，研究员，研究方向：材料学，电磁器件。
+李文书，男，博士，教授，研究方向：图像处理，虚拟实现。杨文珍，男，博士，教授，研究方向：人机交互。
+∗
+1 引言
+盲文是专为盲人设计、靠触觉感知的文字，是
+盲人学习文化的主要媒介。盲文阅读是视障群体
+获取信息、提升自我的重要方式。根据 2019年全
+球疾病、伤害和风险因素研究（GBD），全球约 4 191
+万人失明，25 308万人中度视力受损，3 378万人重
+度视力受损。世界卫生组织的数据显示，全世界至
+基于嵌入式盲文点显装置上位机的设计与实现
+∗
+邹成洋
+1
+梁宏博
+2
+毛 扬
+3
+阮刘霞
+2
+李文书
+1
+杨文珍
+2
+（1. 浙江理工大学计算机科学与技术学院 杭州 310018）（2. 之江实验室类人感知研究中心 杭州 311121）
+（3. 浙江理工大学信息科学与工程学院 杭州 310018）
+摘 要 视障群体通过触摸下位机盲文点阵来实现信息获取，为了实现盲文点显装置下位机盲文点阵的数字化，论文
+设计了一个基于 QT嵌入式盲文点显装置的上位机控制系统。该系统具备良好的人机交互界面和操作逻辑，以按键作为人
+机交互接口给予用户触觉刺激，明眼人通过 LCD屏幕辅助视障群体学习使用。同时，该系统还能正确读取多种编码类型和
+格式的文件，并智能翻译为盲文并通过 ReadSpeaker音合成播报出对应的文本。通过自定义的通信协议，该系统可以将生成
+的盲文点序通过 UART串口发送到下位机，从而实现对盲文点阵的控制。通过实际运行测试表明该上位机控制系统可以正
+确地控制下位机并实现盲文数字化。
+关键词 嵌入式；人机交互；盲文数字化；QT；上位机
+中图分类号 TP391.4 DOI：10. 3969/j. issn. 1672-9722. 2026. 09. 028
+Design and Implementation of Host Computer of Embedded Braille
+Dot Display Device
+ZOU Chengyang
+1
+LIANG Hongbo
+2
+MAO Yang
+3
+RUAN Liuxia
+2
+LI Wenshu
+1
+YANG Wenzhen
+2
+（1. School of Computer Science and Technology，Zhejiang Sci-Tech University，Hangzhou 310018）
+（2. Humanoid Perception Research Center of Zhejiang Lab，Hangzhou 311121）
+（3. School of Information Science and Engineering，Zhejiang Sci-Tech University，Hangzhou 310018）
+Abstract The visually impaired people can obtain information by touching the Braille dot matrix of the lower machine. In or⁃
+der to realize the digitization of the Braille dot matrix of the lower machine of the Braille dot display device，a control system of the
+upper machine based on QT embedded Braille dot display device is designed. The system has a good human-computer interaction in⁃
+terface and operation logic. The key is used as the human-computer interaction interface to give users tactile stimulation，and the
+sighted people can learn to use it through the LCD screen. At the same time，the system can correctly read various encoding types
+and formats of files，and intelligently translate them into Braille and broadcast the corresponding text through ReadSpeaker speech
+synthesis. Through the custom communication protocol，the system can send the generated Braille dot sequence to the lower comput⁃
+er through the UART serial port，so as to realize the control of the Braille dot matrix. The actual running test shows that the upper
+computer control system can correctly control the lower computer and realize Braille digitization.
+Key Words embedded，human-computer interaction system，Braille digitization，QT，upper computer
+Class Number TP391.4
+总第 443期
+2026 年第 9 期
+计算机与数字工程
+Computer & Digital Engineering
+Vol. 54 No. 9
+2627
+第 54 卷
+少有 22亿人受到失明和视力损害的影响，其中 10
+亿人患有可预防的视力损害或尚未解决的视力损
+害。视障群体已经是人口构成中无法忽视的一部
+分
+［1］
+。然而，传统盲文书籍存在着价格高、不便于
+携带、内容更新慢以及数量少等弊端。在科技飞速
+发展、信息爆炸的时代，使用盲文书籍获取知识信
+息，加剧了视障群体与普通人的信息鸿沟。Lund
+等
+［2~3］
+的研究显示，从小以盲文作为阅读媒介的视
+障人群，对社会和生活的满意度远高于未习得盲文
+的视障群体。尽管视障群体能依靠听觉获取信息，
+但是盲文带来的触觉刺激远高于听觉刺激。相对
+于听觉阅读相比，触觉阅读有着不可比拟的优势。
+同时，视障群体触觉阅读的自主权更大。因此对于
+视障群体来说，学习盲文具有重大意义。
+为了帮助视障群体更好地获得知识和信息，国
+内外有很多机构设计了多款用于视障群体阅读的
+设备并开发了丰富的软件功能。2001年，清华茅
+于杭教授等使用压电复合陶瓷设计的清华盲文点
+显装置。与电脑的读屏程序相互配合，不仅能够读
+取盲文还能够播报当前的文本情况
+［4］
+。2015年，大
+连理工大学秦瑞强等使用和众达 DVS6446为硬件
+平台，利用光学字符识别技术，实现书籍文集的视
+频采集，并使用 OpenCV进行图像识别提取文本，
+再通过调用科大讯飞等 SDK的 API对提取的文本
+进行语音合成，只具有听读功能
+［5］
+。2018年 Holan⁃
+da等设计一种光学字符识别（OCR）的盲文阅读方
+法，利用嵌入式安卓平台运行该系统，通过相机或
+者文档扫描的方式得到文本照片，利用 OCR技术
+将图中文本提取并转换为盲文
+［6］
+。2019年 Moham⁃
+mad 等设计了一种基于震动反馈的盲文感知装
+置。用户通过上位机软件将阿拉伯语或者英语转
+换为盲文传输到下位机来帮助视障群体学习和阅
+读盲文
+［7］
+。尽管这些努力改善视障群体的阅读条
+件，但由于阅读素材受限、设备难以携带、价格高
+昂、盲文转换方式复杂以及人机交互体验较差等问
+题。最终使得盲文数字化未能成功，视障群体在阅
+读方面依然存在困难。
+本文以 RK3399作为主控芯片，基于 Linux系
+统，利用 QT作为开发框架，设计了一个盲文点显装
+置上位机系统。本系统从设计人机交互程序开始，
+以满足视障群体操作逻辑，到扩展可阅读多种类型
+的文件比如 txt、pdf、docx格式文件，再到设计人机
+交互界面，使得明眼人可以辅助视障群体进行盲文
+学习，最后设计串口通信协议，将翻译文本的盲文
+点序发送到下位机从而驱动盲文点阵，实现盲文数
+字化，让视障群体可摸读盲文。
+2 系统总体设计
+盲文点显装置上位机系统主要包括人机交互
+程序、数据处理模块以及数据显示模块。其中数据
+处理模块主要由汉盲翻译、文本读取以及通信模块
+组成。如图 1所示。
+通信模块
+盲文点显装置上位机系统
+人机交互 数据处理模块 数据显示模块
+汉盲转化 文本读取
+图 1 程序总体设计
+上位机软件是盲文点显装置的重要组成部分，
+其作用主要是进行数据的处理以及下位机的主从
+控制。明眼人可以通过可视化界面辅助视障群体
+进行学习。主要开发以下几个方面。
+1）人机交互程序：人机交互单元采用显示屏与
+按键实现人机交互功能。视障群体通过操作上、下
+选择键完成文件的选取以及实现阅读文本时的上、
+下翻页功能。通过确认按键以及返回按键，实现目
+录端文件夹的进入与返回，文本端的打开与退出。
+2）数据处理模块：（1）汉盲转化：将阅读文本通
+过 Liblouis全球盲文转换开源库并设计转换函数将
+其翻译成盲文点序；（2）文本读取：本系统可处理
+pdf、docx、txt格式文档。对于 pdf和 docx格式文件
+利用 Python脚本将其文本提取并重新以 UTF-8编
+码写入到 txt文件；对于未知编码的 txt文件，通过调
+用 Python脚本先以其原编码格式将文本提取，并以
+UTF-8 编码格式重新写入 txt 文件；然后统一将
+UTF-8编码的 txt文件进行 Jieba分词，辅助视障人
+群更好理解语义；（3）通信模块：通过 QT串口类
+QSerialPort实现与下位机进行已翻译盲文点序的
+通信，从而进行下位机控制。
+3）数据显示模块：为了让明眼人辅助视障群体
+学习盲文，利用可视化界面将目录端以及文本端内
+容展现出来。
+3 系统的模块设计
+3.1 人机交互程序设计
+视障群体对于外界的感知主要来源于触觉和
+邹成洋等：基于嵌入式盲文点显装置上位机的设计与实现2628
+2026 年第 9 期 计算机与数字工程
+听觉，由此，本文设计了基于按键操作以及基于
+ReadSpeaker
+［8］
+语音合成程序的听觉刺激下的人机
+交互程序。
+由于按键具有强触觉反馈特性同时也是一种
+典型的人机交互方式，所以本系统使用按键作为人
+机交互方式。视障群体通过按键上印刻的盲文点
+来区分按键。本系统共设计四种功能按键，分别为
+上、下选择、返回键以及确认键。按键主要功能为
+视障群体提供选择将要阅读的文件以及阅读时的
+上下翻页，以及阅读时的进入以及退出。所以本系
+统将人机交互逻辑分为目录端以及文本端。目录
+端是为了将当前路径下所有文件在屏幕列出，文本
+端显示当前阅读的文本以及所对应的盲文点序。
+人机交互具体流程如图 2所示。
+处在目录端时，用户可通过上下功能键实现当
+级目录下文件选择。在当级目录下，将所有文件的
+文件名存储在数组中，用户通过上下功能键实现数
+组索引的加减，并将当前索引值所对应的文件高亮
+显示。明眼人可以通过高亮显示来辨别所选文件，
+对于视障群体用语音播报文件名给予提示。按下
+确认键后，若是文件夹则进入下一级目录，若是可
+读取文件则从目录端到文本端。按下返回键则实
+现从子目录跳转到父目录。处在文本端时，用户通
+过上下功能键实现上下翻页操作，按下返回键从文
+本端跳转到目录端。
+ReadSpeaker利用神经网络（DNN）可以为嵌入
+式设备提供数十种最自然的合成声音。当用户在
+目录端操作时，可以通过语音来提示视障用户当前
+所选文件名称。文本端用最自然的声音将文本内
+容读出，给予视障用户听觉刺激。
+文本写入 txt文件
+开始
+系统启动
+上位机程序启动
+K1：上选择键
+K2：下选择键
+K3：确认键
+K4：返回键
+目录界面
+按键检测 K4
+K3
+父目录
+可处理文件 文件夹N
+Y N
+Y
+语音报错
+PDF DOCX TXT
+Jieba分词
+上级目录
+文本内容读取显示
+文本内容截取 汉盲转化
+内容显示 语音播报
+串口通信下位机
+K1 K2 上一页 按键触发 下一页
+K4
+图 2 人机交互设计
+2629
+第 54 卷
+3.2 数据处理设计
+文本端主要由文本数据处理模块和汉盲翻译
+模块两个模块组成。文本数据处理模块主要处理
+了 pdf、docx格式文件的文本提取以及对各种编码
+txt文件的读取，并将其内容以编码格式为 UTF-8
+格式重新写入相对应 txt文档，再进行 Jieba分词；汉
+盲翻译模块利用 Liblouis全球盲文转换库来实现字
+符转化为 Unicode码盲文点字并重新设计转换函数
+将其转换为盲文点序。
+3.2.1 文本文件处理
+本文利用 C++程序调用 Python脚本的方式来
+处理多类型文本。通过 pdfplumber库来处理 pdf格
+式文件以及 python-docx库来处理 docx格式文件，
+如图 3所示。对于 txt文件而言，利用 chardet库来
+判定文件的编码格式，并将其转化成 UTF-8格式的
+txt文件。如图 4所示。
+PDF2TXT.txt/
+DOCX2TXT.txt
+PDF/DOCX文件
+读取 Python
+文本提取写入
+PDF2TXT.txt/
+DOCX2TXT.txt
+读取
+写入
+Python-Jieba
+分词
+图 3 pdf/docx格式文件处理
+当进入文本端开始读取 pdf/docx格式的文件
+时，利用 Python脚本程序将其文本数据提取出。对
+于 pdf格式文件，通过 pdfplumber库按页将文本提
+取出，然后以 UTF-8编码格式写入 PDF2TXT.txt。
+对于 docx格式文件，通过 Python-docx库按照段落
+将 文 本 提 取 出 ，然 后 以 UTF-8 编 码 写 入 到
+DOCX2TXT.txt 文件当中。 Python 将文本读取出
+后，再利用 Jieba 分词将文本分词，重新写入
+PDF2TXT.txt/DOCX2TXT.txt文件中。
+当进入文本端开始读取编码格式未知的 txt文
+件时，利用 Python中的 chardet库来确定其编码格
+式并以其编码格式读出，然后以 UTF-8的编码格式
+写入到 TXT2TXT.txt文件当中。然后利用 Jieba分
+词将文本分词，重新写入 TXT2TXT.txt文件。
+3.2.2 汉盲转换模块
+汉盲转换本质上是按照一定规则，使普通文字
+字符与盲文 ASCII码表的匹配，输出盲文点序，实
+现盲文数字化
+［9~10］
+。本文利用 Liblouis
+［11］
+开源库来
+实现汉盲转化。Liblouis程序的盲文转换是通过翻
+译表来实现的。如图 5所示。通过建立字符与盲
+文对应的映射关系，来实现无简写、无特殊辨别的
+字符的盲文化。另外，翻译表定义了普通字符组成
+的单词、词语等多个符号与单方或多方盲文的转换
+规则来实现这些单词的缩写或者特殊转换。
+读取 Python
+文本提取写入
+读取
+写入
+Python-Jieba
+分词
+UTF编码 TXT2TXT.txt
+未知编码格式
+txt文件
+UTF编码 TXT2TXT.txt
+图 4 txt格式文件处理
+图 5 Liblouis的输入输出
+Liblouis盲文转换程序输出结果是盲文点字的
+Unicode码数组，想要得到盲文 ASCII和盲文 01点
+序需要对其进行对照转换。本文设计了转换函数，
+流程如图 6所示。遍历以 16 进制 Unicode 码为元
+素的盲文输出结果数组，当遍历下标大于等于数组
+长度时退出。判断当前 Unicode 值是否是空方点
+序 Unicode 码在六点满方点序 Unicode 码区间范围
+内如果是则该盲文符号是我们能转换的字符，则计
+算其与空方的盲文 Unicode 的差值，根据这个差值
+去定位其对应的盲文 ASCII 码和盲文点序，添加到
+盲文 ASCII 码和 01 序列到输出数组中。
+定位盲文 ASCII 码的实现方法：在程序中建立
+了一个字符数组，盲文 ASCII 码是这个数组的元
+素。由于每个盲文 ASCII 码都能对应一个盲文点
+字字符，所以这个数组中的盲文 ASCII 码按照 Uni⁃
+code 盲文代码页中的顺序排列，就能做到 Unicode
+快速定位到与之对应的盲文 ASCII 码，Unicode 码
+与代码页中第一个字符空方盲文点字的差值就是
+该盲文点字在 ASCII 码数组中相对于 0 号元素的
+偏移量，通过这个偏移量定位对应的盲文 ASCII
+码。同理，使用相同的方式实现快速精准定位于
+Unicode 码对应的 01 序列在数组中的位置，只不过
+存放 01 序列的数组为二维字符数组，第二维的数
+邹成洋等：基于嵌入式盲文点显装置上位机的设计与实现2630
+2026 年第 9 期 计算机与数字工程
+组是存放着 01 点序字符串。
+图 6 盲文 Unicode码转换为 ASCII码和 01点序
+3.3 上下位机通信控制设计
+串口是上位机与下位机之间通信的主要接口，
+也是上、下位机之间的协议数据通信传输的重要接
+口。串口通信协议的制定是为了保证接受双方数
+据的可靠性以及通信效率。基于以上两点，本文利
+用 UART串口将盲文点序以 16进制数据格式并按
+照规定的通信协议进行数据组装发送到下位机达
+到控制的目的。
+本文利用 QT中的 QSerialPort类来进行串口的
+初始化和数据的发送。串口属性分别为串口名为
+dev/ttyUSB0、波特率为 115200、停止位为 1、数据位
+为 8、校验位为 None。利用 QSerialPort的 read以及
+write函数进行串口的读写。该串口通信协议中包
+括数据头 2位，校验位 1位，数据位 40位，其协议数
+据帧格式的定义如图 7所示，具体描述如下。
+数据位
+40位 16进制数据
+数据头高位
+0x7A
+数据头低位
+0x6A
+校验位
+CRC8计算值
+图 7 通信协议数据格式
+1）起始位标志协议数据帧的开始特性标志，该
+串口通信协议规定为 0x7A、0x6A；
+2）CRC8
+［12］
+校验是对协议数据帧中数据位进行
+校验（CRC-8 循环余校验计算项式 x
+8
++ x2 + x+ 1）
+的结果。
+3）数据位表示具体约定的相应格式的数据的
+具体内容。
+3.4 数据显示设计
+为了让明眼人更好地辅助视障群体使用本系
+统，本文分别从目录端和文本端进行数据显示设
+计。目录端界面如图 8所示，目录端主要显示当前
+路径下所有的文件夹以及可处理文件，当前选中的
+文件/文件夹高亮显示。文本端界面如图 9所示，上
+方主要显示当前读取的文本，下方则为当前文本所
+对应的 01点序。
+01盲文基础认读
+02盲文拼音教程
+03通用盲文标调规则教程
+04小学一年级语文课文（全拼盲文）
+05小学二年级语文课文（全拼盲文）
+06小学三年级语文课文（国家通用盲文）
+07全国盲人医疗按摩中等教育统编教材
+图 8 目录端界面
+图 9 文本端界面
+4 实验结果
+为验证本文所设计的上位机程序的可行性，通
+过在文本提取及分词、汉盲翻译以及串口通信中的
+应用效果这三方面实验来展示。
+4.1 文本提取及分词方法
+实验分别为 pdf格式文件的文本提取和分词、
+docx格式文件的文本提取和分词以及 txt文件的文
+本提取和分词。示例一：pdf格式文件的文本提取
+以及分词结果写入到 pdf2txt.txt文件当中，如图 10
+所示。示例二：docx格式文件的文本提取以及分词
+结果写入到 docx2txt.txt文件当中，如图 11所示。示
+例三：txt格式文件的文本提取以及分词结果写入
+到 txt2txt.txt文件当中，如图 12所示。实验结果表
+明对于各种类型和编码格式的文件，可以完整提取
+文本内容。Python结巴分词结果也未出现违背原
+有意思的情况。
+2631
+第 54 卷
+图 10 pdf格式文件文本提取及分词结果
+图 11 docx格式文件文本提取及分词结果
+图 12 txt格式文件文本提取及分词
+4.2 汉盲翻译实验
+本节测试为汉盲翻译测试。以“黄鹤楼送孟浩
+然之广陵”作为实验文本，Liblouis表为 zhcn-g1.ctb
+现行盲文（全带调）。测试结果如图 13所示。
+上方为测试文本分词结果“黄鹤楼 送 孟浩然
+之 广陵”，下方则为测试文本的盲文点序。
+图 13 盲文翻译以及点序
+4.3 上下位机交互测试
+为上位机串口数据发送测试。将翻译文本的
+01点序转为 16进制的方式发送给下位机。
+文本为“黄鹤楼_送_孟浩然_之_广陵”。其中
+“_”表示空格，盲文点序中表示空方。如图 14所示
+为翻译的 01点序以及其 16进制对应数据。如图
+15所示为串口接收到的数据。
+黄鹤楼_送_孟浩然_之_广陵
+0xC4 0x66 0x40
+0xC4 0x42 0x60
+0xE0 0xE6 0x40
+110001000110011001000000
+110001000100001001100000
+111000001110011001000000
+0x00
+00000000 00000000011010000100 011001100000
+0x00 0x68 0x46 0x60
+0xA8 0x2E 0x60
+0xC4 0x64 0x60
+0x4C 0xE2 0x40
+101010000010111001100000
+110001000110010001100000
+010011001110001001000000
+0x00
+00000000
+0x00
+00000000
+0x28 0x80
+0010100010000000 110011000110011000100000 111000001000001001000000
+0xCC 0x66 0x20
+0xE0 0×82 0x40
+图 14 翻译的 01点序以及 16进制对应值
+图 15 串口接收数据
+根据上述测试翻译 01点序计算出的 16进制数
+据与串口接受数据，以及 CRC8校验码对比，可以
+得出此上位机系统的正确性，并能将数据发送到下
+位机盲文点阵，进而实现盲文数字化工作，可以帮
+助视障群体进行正确的阅读文本。
+5 结语
+传统纸质盲文书籍存在制造成本高、更新周期
+长、知识承载量少、体积大且笨重等诸多缺点，已经
+不能满足信息时代广大视障群体的学习需求。盲
+文数字化已是必然趋势
+［13~15］
+。本系统完成基于 QT
+框架的盲文点显装置上位机设计与实现，从人机交
+互程序到文本处理以及汉盲翻译再到下位机数据
+传输以及控制。经文本提取、汉盲转化以及串口通
+信三方面实验测试，本文设计的嵌入式盲文点显装
+置的上位机控制系统，很好地完成了上位机数据处
+理以及传输工作，可以控制下位机实现盲文数字
+化。本系统对于推进盲文数字化、改善视障群体的
+学习、工作和生活条件具有重要的研究意义。后续
+可以将点序绘制成盲文，可以更好地辅助明眼人辅
+助视障群体学习。与其同时，实验团队将继续推进
+盲文数字化工作，扩展更多可以阅读的文件格式以
+及音乐盲文数字化。
+邹成洋等：基于嵌入式盲文点显装置上位机的设计与实现2632
+2026 年第 9 期 计算机与数字工程
+参 考 文 献
+［1］Tingling Xu，Bingsong Wang，Hua Liu，et al. Prevalence
+and causes of vision loss in China from 1990 to 2019：find⁃
+ings from the Global Burden of Disease Study 2019. The
+Lancet Public Health［J］. The Lancet，2020，5（12）：
+E682-E691.
+［2］Lund E M，Cmar J L. A systematic review of factors relat⁃
+ed to employment outcomes for adults with visual impair⁃
+ments［J］. Journal of Visual Impairment & Blindness，
+2019，113（6）：493-517.
+［3］ Silverman A M，Bell E C. The Association between
+Braille Reading History and Well-being for Blind Adults
+［J］. Journal of Blindness Innovation & Research，2018，
+8（1）：3-4.
+［4］赵宇，茅于杭. 盲人人机交互系统的特点和现状［J］.
+计算机应用，2005，25（10）：2224-2225.
+ZHAO Yu，MAO Yuhang. Features and situation of man．
+machineinteraction for the blind［J］. Jisuanji Yingyong，
+2005，21（10）：224-227.
+［5］秦瑞强. 嵌入式视障群体阅读器系统设计与开发［D］.
+大连：大连理工大学，2015.
+QING Ruiqiang. Design and development of embedded
+reader system for visually impaired group［D］. Dalian：Da⁃
+lian University of Technology，2015.
+［6］Holanda G B，Souza J W M，Lima D A，et al. Develop⁃
+ment of OCR system on android platforms to aid reading
+with a refreshable Braille display in real time［J］. Mea⁃
+surement，2018，120：150-168.
+［7］Aqel M O A，Issa A，Harb A，et al. Development of Vi⁃
+bro-Tactile Braille Display and Keyboard［C］//2019 Inter⁃
+national Conference on Promising Electronic Technologies
+（ICPET）. IEEE，2019：28-33.
+［8］ ReadSpeaker Launches Text-to-Speech Multi-Platform
+Plugin for Unreal and Unity Game Engines［J］. Wireless
+News，2022.
+［9］Zhu X，Bao T. EasyBraille：a translation system for Man⁃
+darin and Braille［C］//Symposium on Computational Lin⁃
+guistics in China，2001：326-331.
+［10］Zhang X，Ortega C，Murray I. Text-to-Braille translator
+in a chip［C］//International Conference on Electrical and
+Computer Engineering，2006：530-533.
+［11］Egli C. Liblouis-a universal solution for Braille transcrip⁃
+tion services［C］//Proceedings of Daisy 2009 Confer⁃
+ence，2009.
+［12］Seok-Bae SEO et al. CRC8 Implementation using Direct
+Table Algorithm［J］. Aerospace Engineering and Tech⁃
+nology，2014，13（2）：38-46.
+［13］Wang X，Zhong J，Cai J，et al. CBConv：Service for Au⁃
+tomatic Conversion of Chinese Characters into Braille
+with High Accuracy［C］//International Conference on
+Computers and Accessibility，2019：566-568.
+［14］Kawabe H，Shimomura Y，Seto S. Braille translation sys⁃
+tem using neural machine translation technology II-Code
+conversion of Kana-Kanji mixed sentences［C］//Interna⁃
+tional Conference on Management Science and Engineer⁃
+ing Management，2021，78：417-426.
+［15］中华人民共和国教育部，国家语言文字工作委员会，
+中国残疾人联合会. 语言文字规范：国家通用盲文方
+案［M］. 北京：中国盲文出版社，2018：2-9.
+Ministry of Education of the People's Republic of China，
+National Language Commission，China Disabled Per⁃
+sons' Federation. Language Specification：National Uni⁃
+versal Braille Program［M］. Beijing：China Braille Pub⁃
+lishing House，2018：2-9.
+■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+tion，2021，114：107869.
+［14］SHEKKIZHAR S，ORTEGA A. Graph construction from
+data using non-negative kernel regression［C］//2020
+IEEE International Conference on Acoustics， Speech
+and Signal Processing. Piscataway： IEEE， 2020：
+3892-3896.
+［15］CHROBAK M，DÜRR C，FABIJAN A，et al. Online
+clique clustering［J］. Algorithmica，2020，82（4）：
+938-965.
+［16］GUTTMAN A. R-trees：a dynamic index structure for
+spatial searching［C］//Proceedings of the 1984 ACM SIG⁃
+MOD International Conference on Management of Data.
+New York：ACM，1984：47-57.
+［17］DE BERG M，CHEONG O，VAN KREVELD M，et al.
+Computational Geometry：Algorithms and Applications
+［M］. 3rd ed. Berlin：Springer，2008：95-107.
+［18］RAND W M. Objective criteria for the evaluation of clus⁃
+tering methods［J］. Journal of the American Statistical
+Association，1971，66（336）：846-850.
+［19］SAITTA S，RAPHAEL B，SMITH I F C. A comprehen⁃
+sive validity index for clustering［J］. Intelligent Data
+Analysis，2008，12（6）：529-548.
+（上接第 2617页）
+2633

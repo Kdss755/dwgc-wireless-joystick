@@ -1,0 +1,44 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": {
+    "command_result": {
+      "document_page_count": 17,
+      "exported_page_count": 17,
+      "file_name": "check_final_3.pdf",
+      "file_path": "C:\\Users\\Admin\\AppData\\Local\\Doubao\\User Data\\Default\\DoubaoStorage\\Aida\\doubao-office\\attachments\\a519036d-ee1d-4a6e-ab20-b935aef316e1-1798100727397\\check_final_3.pdf",
+      "mime_type": "application/pdf",
+      "page_indexes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "quality": "standard",
+      "read_mode": "pdf",
+      "relative_path": "attachments/a519036d-ee1d-4a6e-ab20-b935aef316e1-1798100727397/check_final_3.pdf",
+      "resource_url": "/data/attachments/a519036d-ee1d-4a6e-ab20-b935aef316e1-1798100727397/check_final_3.pdf",
+      "size": 2897510
+    },
+    "document": {
+      "document_id": "uZ2eOUk4bFeFNQLvbuC0QB8cXlW",
+      "document_mode": "editing",
+      "revision_id": 5
+    },
+    "warnings": []
+  }
+}
+

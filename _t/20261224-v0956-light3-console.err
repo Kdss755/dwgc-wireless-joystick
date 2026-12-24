@@ -1,0 +1,7 @@
+python.exe : Traceback (most recent call last):
+所在位置 D:\DWGC\tools\run_m12_m13_rtt.ps1:412 字符: 13
++     $out = (& $py @argv 2>&1 | Out-String).Trim()
++             ~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

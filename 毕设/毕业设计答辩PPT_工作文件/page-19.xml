@@ -1,0 +1,114 @@
+<slide xmlns="https://www.larkoffice.com/sml/2.0">
+  <style>
+    <fill>
+      <fillColor color="rgb(253,252,250)"/>
+    </fill>
+  </style>
+  <data>
+    <shape type="text" topLeftX="56" topLeftY="22" width="520" height="22">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" letterSpacing="1" wrap="false">
+        <p>04 · 实测与验证</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="42" width="790" height="46">
+      <content textType="title" fontSize="30" fontFamily="思源宋体" color="rgb(35,30,38)" bold="true" wrap="false">
+        <p>未达项与局限：原因、证据与处置都写清楚</p>
+      </content>
+    </shape>
+    <img src="GrAebBBbZoA7KyxTfnjc8aepnMc" topLeftX="878" topLeftY="22" width="26" height="26"/>
+    <shape type="rect" topLeftX="56" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="227" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="398" topLeftY="98" width="164" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="568" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(148,25,106)"/></fill></shape>
+    <shape type="rect" topLeftX="739" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <!-- citation: [20] -->
+    <table topLeftX="56" topLeftY="120" width="848" height="296">
+      <colgroup>
+        <col width="56"/>
+        <col width="104"/>
+        <col width="276"/>
+        <col width="206"/>
+        <col width="206"/>
+      </colgroup>
+      <tr height="32">
+        <td><fill><fillColor color="rgb(148,25,106)"/></fill><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(255,255,255)" bold="true" textAlign="left"><p>编号</p></content></td>
+        <td><fill><fillColor color="rgb(148,25,106)"/></fill><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(255,255,255)" bold="true" textAlign="left"><p>指标</p></content></td>
+        <td><fill><fillColor color="rgb(148,25,106)"/></fill><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(255,255,255)" bold="true" textAlign="left"><p>实测 vs 判据</p></content></td>
+        <td><fill><fillColor color="rgb(148,25,106)"/></fill><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(255,255,255)" bold="true" textAlign="left"><p>可能原因（初判）</p></content></td>
+        <td><fill><fillColor color="rgb(148,25,106)"/></fill><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(255,255,255)" bold="true" textAlign="left"><p>处置与后续</p></content></td>
+      </tr>
+      <tr height="44">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(178,58,47)" bold="true" textAlign="left"><p>M14</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>5 m 丢包</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>三轮中位 20.92%；判据 ≤1%</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>5 m 距离下 Wi-Fi 信噪比不足，重传多</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>定位为近场使用；远距需改天线或 5 GHz 重做</p></content></td>
+      </tr>
+      <tr height="44">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(178,58,47)" bold="true" textAlign="left"><p>M12</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>端到端延迟</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>P50 2.09 ms、max 45.10 ms；max 判据 ≤45</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>尾部偶发尖刺，归因待系统排查</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>不改口、不重挑轮次；下一步查空口重传与调度</p></content></td>
+      </tr>
+      <tr height="44">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(178,58,47)" bold="true" textAlign="left"><p>M13</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>延迟稳定性</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>σ 达标、峰峰 3/3 超；峰峰判据 ≤30 ms</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>与 M12 同源：个别大延迟拉高峰峰值</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>合并进 M12 一起优化，改完再统一复测</p></content></td>
+      </tr>
+      <tr height="44">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(178,58,47)" bold="true" textAlign="left"><p>M1</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>采样抖动</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>最差 −808 / +806 µs；判据 ≤±0.8 ms</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>Wi-Fi 负载与 OLED 刷屏挤占主循环</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>已记录典型值 6~8 µs；OLED 刷新独立化留后续</p></content></td>
+      </tr>
+      <tr height="44">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(178,58,47)" bold="true" textAlign="left"><p>M23</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>分钟级漂移</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>五路 σ 28.5–40.7 mV，4/5 超；判据 ≤31 mV</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>分钟级慢漂，疑供电接触电阻所致</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>已有漂移提示与修正建议（M24 达标）</p></content></td>
+      </tr>
+      <tr height="44">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(168,118,30)" bold="true" textAlign="left"><p>M28</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>休眠唤醒</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>进睡达标；唤醒中位 837 ms；附加判据 ≤300 ms</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>量化附加口径，任务书未设此底线</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>如实标“部分”达标，不并入达标数</p></content></td>
+      </tr>
+    </table>
+    <!-- citation: [20] -->
+    <shape type="text" topLeftX="56" topLeftY="428" width="848" height="26">
+      <content textType="body" fontSize="15" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" wrap="false">
+        <p>处置原则：不放宽判据、不重挑轮次、不隐藏未达项；每条写清「实测值 — 判据 — 初判原因 — 下一步」。</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="458" width="848" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>证据位置：D:\DWGC\docs\验收规格台账.md（逐项台账）、_audit\（v1.1 复算）、_t\（原始串口日志），均可现场复查</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="508" width="560" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>重庆科技大学 · 毕业设计答辩｜无线体感游戏摇杆系统设计与实现</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="804" topLeftY="508" width="100" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" textAlign="right" wrap="false">
+        <p><field type="slidenum"/></p>
+      </content>
+    </shape>
+  </data>
+  <note>
+    <content textType="body">
+      <p>这一页把未达和部分达标的六项摊开讲：每一项给实测值、判据、我对原因的判断，以及下一步怎么处置。</p>
+      <p>M14，5 米丢包 20.92%，判据 1%，原因是距离下 Wi-Fi 信噪比不足，所以我把它定位成近场使用，要跑远距离就得改硬件。</p>
+      <p>M12 和 M13 是一回事：延迟的平均值很好，但尾部偶发的尖刺把最大值和峰峰值拉高了，归因还需要系统排查，我不在这里下结论。</p>
+      <p>M1 是采样抖动，在刷屏和 Wi-Fi 忙的时候最差到 ±808 微秒；M23 是分钟级的零点慢漂；M28 是深睡唤醒，量化书附加的 300 毫秒没到，但任务书没有这条底线，所以标部分。</p>
+      <p>我的原则是不放宽判据、不重挑轮次、不藏未达项。所有记录都可复查。</p>
+    </content>
+  </note>
+</slide>

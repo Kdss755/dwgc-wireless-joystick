@@ -1,0 +1,5 @@
+V-3-A 直接证据（#hidq tick/due/busy/sent/wait_avg/wait_max）— BLOCKED
+原因：收口固件 v0.9.57 源码中不存在 #hidq 诊断输出（Select-String -Pattern hidq 命中 0 条），串口无法取得 busy/wait_max。
+源码：D:\DWGC\firmware\play\v0.9.57\source\DWGC_Joystick
+源文件 hidq 命中：0
+处理：按提示词不改固件；V-3-A 记 BLOCKED（无直接证据），不得用 v0.9.58 的 #hidq 数据冒填。

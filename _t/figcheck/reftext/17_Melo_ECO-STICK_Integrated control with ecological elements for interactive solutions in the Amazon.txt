@@ -1,0 +1,456 @@
+ECO-STICK: Integrated control with ecological elements for 
+interactive solutions in the Amazon 
+Vitor Hugo Barbosa Melo 
+Laboratorio de Pesquisas 
+Operacionais 
+Universidade Federal do Pará 
+Belém, Pará, Brazil 
+vitor.melo@itec.ufpa.br 
+Saulo M. R. Oliveira 
+Institute of Technology 
+Federal University of Pará 
+Belém, PA, Brazil 
+saulo.oliveira@itec.ufpa.br 
+Antonio Roniel Marques de 
+Sousa 
+Institute of Technology 
+Federal University of Pará 
+Belém, PA, Brazil 
+roniel@ufpa.br 
+Renato Araujo Lima 
+LPO 
+UFPA 
+Belém, Pará, Brazil 
+renato.conkist@gmail.com 
+Walter dos Santos 
+Institute of Technology 
+Federal University of Pará 
+Belém, PA, Brazil 
+walter@inteceleri.com.br 
+Marcos César da Rocha Seruffo 
+Laboratory of Intelligente Interactive 
+Systems - LIIS 
+Universidade Federal do Pará 
+Belém, Pará, Brazil 
+seruffo@ufpa.br 
+Abstract 
+Virtual Reality (VR) offers vast educational potential, but its adop-
+tion in developing countries is severely limited by the high costs of 
+interactive hardware. Most low-cost smartphone-based solutions of-
+fer only passive interactions, while the continuous disposal of virgin 
+polymers exacerbates global environmental problems. To mitigate 
+these challenges, this Work-in-Progress presents the ECO-STICK: a 
+low-cost three-dimensional VR controller designed according to the 
+principles of Sustainable HCI and the circular economy. The device 
+integrates affordable microelectronics (6-DoF IMU and BLE commu-
+nication) with sustainable manufacturing, utilizing 3D printing with 
+recycled Polyethylene Terephthalate (PET) filament and ergonomic 
+supports made from natural miriti fiber, native to the Amazon. The 
+ECO-STICK serves as the interactive core of an ecosystem inte-
+grated with the Miritiboard display and the Geometa educational 
+app. Preliminary laboratory tests (N=12) confirmed the system’s 
+technical feasibility, demonstrating low latency, high ergonomic 
+acceptance, and intuitive three-dimensional interactivity. With a 
+manufacturing cost of approximately US$30.00—a reduction of over 
+80% compared to commercial systems—the project demonstrates 
+the feasibility of combining immersive interactivity and material 
+sustainability in the democratization of digital education. 
+CCS Concepts 
+• Human-centered computing → Virtual reality; Interactive 
+systems and tools; • Applied computing → Interactive learning 
+environments; • Computer systems organization → Embedded 
+systems. 
+This work is licensed under a Creative Commons Attribution 4.0 International License. 
+IMX ’26, Athlone, Ireland 
+© 2026 Copyright held by the owner/author(s). 
+ACM ISBN 979-8-4007-2448-0/26/06 
+https://doi.org/10.1145/3788851.3815049 
+Keywords 
+Virtual Reality, Sustainable HCI, Low-cost hardware, Immersive 
+Learning, Circular Economy, Educational Technology 
+ACM Reference Format: 
+Vitor Hugo Barbosa Melo, Saulo M. R. Oliveira, Antonio Roniel Marques de 
+Sousa, Renato Araujo Lima, Walter dos Santos, and Marcos César da Rocha 
+Seruffo. 2026. ECO-STICK: Integrated control with ecological elements for 
+interactive solutions in the Amazon. In ACM International Conference on 
+Interactive Media Experiences (IMX ’26), June 09–11, 2026, Athlone, Ireland. 
+ACM, New York, NY, USA, 5 pages. https://doi.org/10.1145/3788851.3815049 
+1 Introduction 
+Virtual Reality (VR) has established itself as a technological tool 
+with vast potential to transform teaching methodologies [19]. How-
+ever, its adoption in remote regions and developing countries faces 
+severe socioeconomic and infrastructural barriers [18, 23]. The in-
+dustry has attempted to address this digital divide through low-cost 
+passive viewers (such as Google Cardboard), but the lack of real 
+interactivity and the fragility of the materials compromise peda-
+gogical immersion [14]. In contrast, commercial systems offering 
+active navigation with six degrees of freedom (6-DoF) come with 
+acquisition costs that make their large-scale adoption by public 
+schools unfeasible [21]. 
+Alongside the challenge of the digital divide, the growing prob-
+lem of plastic waste pollution [12] and the underutilization of re-
+newable resources in the Amazon, such as miriti fiber [20], highlight 
+the urgent need to rethink interactive hardware design (HCI) from 
+the perspective of the circular economy [11]. 
+To address the lack of interactivity in affordable VR systems, we 
+developed the ECO-STICK: a low-cost three-dimensional controller 
+made from recycled polyethylene terephthalate (PET) filament and 
+ergonomic grips crafted from natural miriti fiber. The device breaks 
+the dichotomy between “expensive interactivity” and “passive ac-
+cessibility,” serving as the interactive core of a sustainable learning 
+597
+IMX ’26, June 09–11, 2026, Athlone, Ireland V. H. B. Melo 
+ecosystem that operates in conjunction with the Miritiboard display 
+1 and the Geometa educational app 2 . 
+2 Related Work 
+HCI literature notes that smartphone VR limits pedagogy through 
+passive paradigms [8], while expensive commercial 6-DoF con-
+trollers deepen the digital divide, operating under the “Illusion 
+of the Global North” [5]. To break this exclusionary logic, recent 
+research shifts towards low-cost, open-source Tangible User Inter-
+faces (TUIs), such as the Tac-Trace [13], which democratize STEM 
+education and significantly boost multisensory memory retention 
+[6]. The ECO-STICK advances this State of the Art by unifying 
+open-source modular electronics with a strictly sustainable, re-
+gional manufacturing matrix. 
+To circumvent these barriers, DIY (Do-It-Yourself) hardware 
+and open-source electronics have emerged as viable alternatives. 
+Foundational research on low-cost sensor fusion, such as the IMU 
+orientation estimation algorithms proposed by Madgwick et al. 
+[15], has enabled the scientific community to achieve responsive 
+spatial tracking using highly affordable microelectromechanical 
+systems (MEMS). Concurrently, the field of Sustainable HCI high-
+lights the environmental impact of conventional hardware, which 
+relies on virgin polymers and rapid obsolescence [2]. Furthermore, 
+integrating local crafts and alternative materials into digital fabri-
+cation, as explored by Mellis and Buechley in their work on DIY 
+electronics [17], provides a pathway to create culturally resonant 
+and ecologically responsible devices. 
+This work bridges the gap between these areas: unlike inexpen-
+sive solutions that sacrifice interactivity (such as cardboard), we 
+advance the state of the art by applying the circular economy [11] 
+to the development of a 6-DoF ecosystem, integrating advanced 
+interactivity with manufacturing using recycled PET and regional 
+natural fibers. 
+3 System Design and Implementation 
+To model this system, we used Inventor (Autodesk)3 for three-
+dimensional mechanical and ergonomic design, and the EasyEDA 
+platform4 for the design and routing of the electronics. These tools 
+were of paramount importance for iteratively developing and val-
+idating the integrated system, whose visual and assembly details 
+can be seen in Figures 1 and 2. 
+The development of ECO-STICK was structured around three 
+main pillars: electronic architecture, sustainable additive manufac-
+turing, and software integration. 
+3.1 Hardware and Electronics 
+The electronic architecture of the ECO-STICK is designed to provide 
+precise spatial interactivity at a low cost and with high energy 
+efficiency. Central processing is handled by an ESP32-C3 Super 
+Mini microcontroller. Three-dimensional mapping is performed by 
+an MPU-6050 Inertial Measurement Unit (IMU) [22], which provides 
+1Miritiboard: A sustainable Virtual Reality display developed by Inteceleri. Available 
+at: https://www.inteceleri.com.br/miritiboard-vr
+2Geometa: Educational app focused on the playful teaching of mathematics and spatial 
+geometry. Available at: https://www.inteceleri.com.br/geometa
+3Autodesk Inventor: https://www.autodesk.com/products/inventor
+4EasyEDA: https://easyeda.com/ 
+six degrees of freedom (6-DoF) tracking by combining a three-axis 
+accelerometer and a three-axis gyroscope. For direct user input, 
+the hardware integrates a three-axis analog joystick designed for 
+Cartesian navigation and two push buttons for selection actions 
+within the virtual environment. The power system is supported 
+by a 3.7 V lithium-ion battery (400 mAh) connected to a charging 
+module via a USB-C port. 
+Figure 1: System architecture and electronics diagram detail-
+ing the internal components. 
+The ESP32-C3 Super Mini was selected for its ultra-compact form 
+factor, low cost, and native Bluetooth Low Energy (BLE) controller, 
+eliminating the need for external communication peripherals. The 
+MPU-6050 IMU was chosen because it represents an affordable and 
+highly viable standard for prototyping in Human-Computer Inter-
+action (HCI) projects. Regarding power management, the battery’s 
+400 mAh capacity was sized to ensure a continuous runtime of 3 to 5 
+hours, easily covering the duration of a practical class session. USB-
+C charging at 0.8 A was selected to provide fast recharging while 
+maintaining heat dissipation at safe levels within the 3D-printed 
+PET chassis. 
+The processing flow was optimized directly in the firmware to re-
+duce latency. The physical readings generated by hand movements 
+and button presses are sampled by the microcontroller. To mitigate 
+electrical noise and spatial drift common in low-cost sensors, the 
+ESP32 applies complementary and moving-average filters to the 
+raw IMU data, processing the information at an optimal rate of 100 
+Hz to 120 Hz. Concurrently, dead zones of 5% to 10% are applied to 
+the joystick signal to neutralize unwanted fluctuations. After this 
+on-board stabilization stage, the data is packaged and transmitted 
+via BLE to the host smartphone. Tests have validated that this data 
+stream ensures stable communication within a range of up to 8 
+meters, delivering translation and rotation coordinates in real time 
+for Virtual Reality applications. 
+3.2 Sustainable Fabrication 
+The main distinguishing feature of ECO-STICK lies in its design, 
+which is strictly guided by the principles of the circular economy 
+[11], breaking away from the traditional linear and extractive model 
+598
+ECO-STICK: Integrated control with ecological elements for interactive solutions in the Amazon IMX ’26, June 09–11, 2026, Athlone, Ireland 
+in the production of interactive hardware. The device’s manufac-
+turing process was designed to maximize the reuse of solid waste 
+and the enhancement of local ecosystems. 
+Figure 2: PET-Controller prototype fabricated using recycled 
+materials and natural Miriti fibers. 
+The controller’s structural housing is produced using additive 
+manufacturing (3D printing). However, instead of the virgin in-
+dustrial polymers commonly used (such as PLA or ABS), we use 
+filament extruded exclusively from recycled PET bottles. After iter-
+ative cycles of mechanical testing, it was determined that printing 
+walls with a thickness between 2.0 mm and 2.4 mm provides the 
+ideal balance between ergonomic lightness and impact resistance—a 
+critical factor for durability in school environments. 
+Complementing the PET frame, the ergonomic side contact areas 
+are sculpted from miriti fiber, a natural and renewable resource 
+harvested from local palm trees. To ensure the durability of the 
+organic material, the miriti pieces undergo a controlled drying 
+process that reduces moisture content to between 8% and 12%. This 
+treatment guarantees superior dimensional stability and acts as a 
+barrier against degradation caused by hand perspiration during 
+continuous use. 
+The use of recycled PET directly helps mitigate the improper 
+disposal of plastics, transforming a harmful environmental liabil-
+ity into a high-value educational tool [12]. At the same time, the 
+extraction and processing of miriti fiber are carried out through 
+partnerships with riverside communities. This local production ap-
+proach reduces the carbon footprint associated with global supply 
+chain logistics, fosters income generation in the Amazon interior, 
+and values traditional knowledge, integrating regional production 
+chains with the technology sector. 
+To quantify the ECO-STICK’s environmental benefit, we con-
+ducted a “Cradle-to-Gate” carbon footprint estimation. While com-
+mercial controllers perpetuate an extractive model using virgin 
+PC/ABS injection molding (4.30 𝑘𝑔𝐶𝑂2𝑒/𝑘𝑔) [9], the ECO-STICK ef-
+fectively mitigates its material footprint to only ≈ 0.508 𝑘𝑔𝐶𝑂2𝑒/𝑘𝑔 
+by employing a sustainable rPET and miriti fiber composite [1]. 
+3.3 Software Integration 
+The ECO-STICK integrates with the Geometa app via low-latency 
+Bluetooth Low Energy (BLE), transmitting IMU, joystick, and button 
+inputs to the smartphone. For visual immersion, the system utilizes 
+the Miritiboard (see Figure 3), a low-cost, passive head-mounted 
+display (HMD) sculpted from sustainable miriti fiber (Mauritia flex-
+uosa). The smartphone is mechanically secured by an articulated 
+Figure 3: The Miritiboard Virtual Reality display: (A) Articu-
+lated velcro-hinged cover for secure smartphone anchoring, 
+and (B) Ergonomic foam/EVA facial lining for light sealing. 
+Structure sculpted from natural miriti fiber (max dimensions: 
+15 × 10 cm). 
+velcro cover, while an EVA foam facial lining ensures anatomical 
+comfort and prevents external light leakage. 
+3.4 Ergonomic Design and Structural Safety 
+To accommodate young users (7–14 years) [16], the controller 
+adopts an elliptical cross-section. The 34 mm minor axis matches 
+pediatric grip diameters [7] to prevent joint fatigue, while the ma-
+jor axis expands (tapering) from 38 to 44 mm towards the palm to 
+distribute pressure and prevent involuntary slipping [4]. Primary 
+retention focuses on the middle, ring, and pinky fingers [3], utiliz-
+ing a molded relief that locks the device’s center of mass against the 
+palm, compensating for the lower isometric grip strength typical 
+of juveniles [10]. 
+4 Preliminary Results and Evaluation 
+4.1 Experimental Setup 
+To evaluate the ecosystem’s 6-DoF tracking and usability, prelimi-
+nary tests were conducted with 12 users (aged 20–27) without prior 
+commercial VR experience. To prevent bias, the materials’ sus-
+tainable origin was blinded until after the evaluation. Participants 
+performed a standardized task flow in the Geometa app (see Figure 
+4) using the ECO-STICK and Miritiboard: (1) Spatial navigation via 
+the analog joystick; (2) Aiming and Selection by pointing at floating 
+polyhedra using IMU wrist tracking and grabbing them with action 
+buttons; and (3) Spatial Manipulation, mapping physical-world rota-
+tions and translations in real-time to inspect geometric properties. 
+This sequence effectively validated all hardware components within 
+an active pedagogical context. 
+4.2 User Evaluation 
+The evaluation of the 12 participants was quantified using a ques-
+tionnaire based on a 5-point Likert scale. The specific items assessed 
+across the three key dimensions are detailed in Table 1, while the 
+aggregated percentage distribution of the responses is illustrated 
+in Figure 5. The results show high acceptance across the evalu-
+ated dimensions, with no negative ratings recorded (“Disagree” or 
+599
+IMX ’26, June 09–11, 2026, Athlone, Ireland V. H. B. Melo 
+Figure 4: First-person view of the Geometa VR educational 
+environment, where users navigate, target, grab, and rotate 
+3D polyhedra using the ECO-STICK. 
+“Strongly Disagree”). The Sustainable Materials category received 
+the highest approval rating, achieving 100% positive responses (83% 
+indicating “Strongly Agree” and 17% “Agree”). Ergonomics also 
+achieved 100% favorable perception, divided between “Strongly 
+Agree” (58%) and “Agree” (42%). The technical performance of the 
+control recorded a combined 92% approval rating, with a residual 
+margin of only 8% neutral responses. 
+These quantitative data corroborate the qualitative assessment, 
+in which users indicated that the ECO-STICK’s ambidextrous de-
+sign and button layout are highly intuitive, directly reflecting the 
+positive scores in items such as "Hand fit and shape adaptation" 
+and "Button/sensor placement." Participants were able to perform 
+complex actions—such as pointing, selecting, translating, and ro-
+tating virtual polyhedrons—with a minimal learning curve and 
+without the need for extensive prior training. Furthermore, the 
+exceptional acceptance of recyclable (PET) and natural (miriti) ma-
+terials—measured by items like "Material comfort during use" and 
+"Perceived material resistance"—empirically confirms the tactile 
+comfort and structural viability of the device, accounting for the 
+largest share of maximum agreement ("Strongly Agree") in the 
+graph. 
+Figure 5: Distribution of user responses (N=12) regarding the 
+ECO-STICK experience based on a 5-point Likert scale. 
+The test reports also highlighted that the introduction of the 
+controller actively transformed the experience, breaking away from 
+the static limitations of passive VR solutions. Supported by the high 
+ratings in Performance items such as "Movement accuracy" and 
+"Controller response time," the continuous tracking provided a 
+significantly higher level of spatial immersion and engagement, 
+validating the use of the device in playful learning environments. 
+4.3 Cost Analysis 
+The economic analysis confirms the viability of the ECO-STICK 
+as a tool for technological democratization, especially within the 
+Brazilian socioeconomic context. The total manufacturing cost of 
+the functional prototype has stabilized at approximately US$30.00 
+(covering electronic components, the power module, and 3D print-
+ing materials made of PET). It is essential to note that this figure 
+already includes the high tax burden imposed on the importation 
+of microelectronics into Brazil. Even under these restrictive fiscal 
+conditions, compared to commercial VR controllers on closed plat-
+forms—which often exceed US$160.00 in the domestic market—the 
+proposed device represents a real cost reduction of over 80%. This 
+financial profile strongly reinforces its potential for scalability and 
+widespread adoption in educational settings with severe budget 
+constraints. 
+5 Discussion and Conclusion 
+The ECO-STICK provides early indications that it is possible to 
+transition from the paradigm of low-cost, passive educational VR 
+towards complex interactivity (6-DoF) through sustainable man-
+ufacturing. The preliminary quantitative validation supports this 
+premise: utilizing recycled PET and natural miriti fiber reduced the 
+prototype’s production cost to approximately US$30.00—representing 
+a potential savings of over 80% compared to commercial alterna-
+tives—while maintaining high empirical acceptance. Initial user test-
+ing (N=12) recorded highly favorable responses in the categories of 
+Sustainable Materials and Ambidextrous Ergonomics, with 83% and 
+58% of users, respectively, indicating the highest level of agreement 
+("Strongly Agree"). These early results suggest that incorporating 
+eco-friendly materials does not inherently compromise usability; 
+rather, it appears to provide the necessary comfort and structural 
+integrity suitable for educational environments. 
+As for future work, we plan to refine the firmware’s sensory 
+fusion algorithms to mitigate spatial drift and conduct longitudi-
+nal studies in public schools in the Amazon region. A protocol for 
+conducting these extensive field tests has already been submitted 
+to the Research Ethics Committee (CEP) for review. These planned 
+immersions in the school ecosystem will be crucial for compre-
+hensively evaluating the material durability of the controller and 
+its actual pedagogical impact when paired with the Geometa ap-
+plication over the long term. In summary, this Work-in-Progress 
+highlights the potential of Sustainable HCI principles [2], offering 
+preliminary evidence that environmentally conscious design can 
+serve as an economically viable pathway toward democratizing 
+access to immersive education. 
+References 
+[1] ALPLA PRT / Association of Plastic Recyclers. [n. d.]. Estudos que 
+confirmam a pegada do rPET na faixa de 0.45 a 0.508 kgCO2e/kg. 
+https://blog.alpla.com/en/press-release/newsroom/study-confirms-excellent-
+carbon-footprint-recycled-pet/08-17 
+[2] Eli Blevis. 2007. Sustainable interaction design: invention & disposal, renewal 
+& reuse. In Proceedings of the SIGCHI conference on Human factors in computing 
+systems. ACM, 503–512. doi:10.1145/1240624.1240705 
+600
+ECO-STICK: Integrated control with ecological elements for interactive solutions in the Amazon IMX ’26, June 09–11, 2026, Athlone, Ireland 
+Table 1: ECO-STICK Questionnaire: Declarative Statements 
+Dimension Item 
+Ergonomics The controller is comfortable to hold during the tasks. 
+The weight of the device is appropriate and does not cause fatigue. 
+The buttons and sensors are placed in intuitive and easy-to-reach locations. 
+The controller is easy to move and maneuver in the physical space. 
+The shape of the controller adapts well to the anatomy of my hand. 
+Performance The controller responds quickly to my actions without noticeable delay. 
+The controller accurately translates my physical movements into the virtual 
+environment. 
+It was easy to learn how to use and adapt to the controller. 
+The tracking and connection remained stable throughout the activity. 
+I felt in full control of the commands while performing the virtual tasks. 
+Sustainable Materials The materials used in the controller feel durable and structurally resistant. 
+The texture of the natural and recycled materials feels comfortable to the touch. 
+I appreciate and support the use of sustainable materials for educational devices. 
+[3] A. Bruckman and A. Bandlow. 2002. HCI for Kids. In The Human-Computer 
+Interaction Handbook: Fundamentals, Evolving Technologies, and Emerging Appli-
+cations, J. A. Jacko and A. Sears (Eds.). Lawrence Erlbaum Associates, Mahwah, 
+Chapter 41, 793–809. 
+[4] B. Das. 2007. Ergonomics Evaluation, Design and Testing of Hand Tools. In 
+Assessment of the Ergonomic Quality of Hand-Held Tools and Computer Input 
+Devices, H. Strasser (Ed.). IOS Press, Amsterdam, 23–38. 
+[5] Nicola Dell and Neha Kumar. 2016. The illusion of the Global North in HCI. In 
+Proceedings of the 2016 CHI Conference on Human Factors in Computing Systems. 
+ACM, 5674–5684. doi:10.1145/2858036.2858117 
+[6] R. Di Fuccio et al. 2024. Exploring the effect of digital and multisensory educa-
+tional materials on retention in primary school using Tangible User Interfaces. 
+Taylor & Francis (2024). https://www.tandfonline.com/doi/full/10.1080/10494820. 
+2024.2427277 
+[7] DIN. 2020. CEN/TC 122/WG 1/TG 1 N 128 (Summary of project phase 1 on 
+demands and availability of anthropometric data / Childata). CEN/TR xxx 
+’Demands and Availability of anthropometric data of children’ - Working 
+Draft January 2020. Technical Report. https://www.din.de/resource/blob/ 
+705730/a798019fbd0c7060fff9e14a76c125be/summary-of-project-phase-1-on-
+demands-and-availability-of-anthropometric-data.pdf 
+[8] Manuel Duarte, Francisco Ribeiro, Rui Madeira, and Carlos Félix. 2016. Eval-
+uating Low-Cost Virtual Reality Solutions for Engineering Education: Google 
+Cardboard Case Study. In Proceedings of the 2016 IEEE Global Engineering Educa-
+tion Conference (EDUCON). IEEE, 1109–1116. doi:10.1109/EDUCON.2016.7474696 
+[9] ECOINVENT CENTER. 2023. Ecoinvent database v3.10. https://ecoquery. 
+ecoinvent.org/3.10/cutoff 
+[10] Fraunhofer / IGEL Technology. 2015. "Managed Workplaces 2015" - An 
+ecological and economic analysis of software thin clients. Technical Re-
+port. https://www.igel.com/wp-content/uploads/2019/09/Fraunhofer_Managed_ 
+Workplaces_2015_EN.pdf 
+[11] Martin Geissdoerfer, Paulo Savaget, Nancy MP Bocken, and Erik Jan Hultink. 
+2017. The Circular Economy–A new sustainability paradigm? Journal of cleaner 
+production 143 (2017), 757–768. 
+[12] Larissa G Gerolin, Elizete CS Dourado, Gleyciane CA dos Santos, and Cleverson 
+A de Souza. 2021. Plásticos e microplásticos em ambientes aquáticos da Amazônia: 
+uma revisão sobre o panorama da poluição. Revista em Agronegócio e Meio 
+Ambiente 14, 3 (2021), 643–662. 
+[13] R. Jafri et al. 2022. Tac-Trace: A Tangible User Interface-Based Solution for 
+Teaching Shape Concepts to Visually Impaired Children. In IEEE Xplore. https: 
+//ieeexplore.ieee.org/iel7/6287639/9668973/09980381.pdf 
+[14] Lars Jensen and Flemming Konradsen. 2018. A review of the use of virtual reality 
+head-mounted displays in education and training. Education and Information 
+Technologies 23, 4 (2018), 1515–1529. doi:10.1007/s10639-017-9676-0 
+[15] Sebastian O. H. Madgwick, Andrew J. Harrison, and Ravi Vaidyanathan. 2011. 
+Estimation of IMU and MARG orientation using a gradient descent algorithm. In 
+2011 IEEE International Conference on Rehabilitation Robotics. IEEE, 1–7. doi:10. 
+1109/ICORR.2011.5975346 
+[16] MDPI. 2025. Handgrip Strength in Children and Adolescents Aged 3 to 16 Years 
+and Residing in Spain: New Reference Values. (2025). https://www.mdpi.com/ 
+2227-9067/12/4/471 
+[17] David A. Mellis and Leah Buechley. 2014. Do-it-yourself cellphones: an inves-
+tigation into the possibilities and limits of high-tech DIY. In Proceedings of the 
+SIGCHI Conference on Human Factors in Computing Systems. ACM, 1723–1732. 
+doi:10.1145/2556288.2557313 
+[18] Cláudia Prioste and Darcy Raiça. 2017. Inclusão digital e os principais desafios 
+educacionais brasileiros. Revista on line de Política e Gestão Educacional 21, 10 
+(2017), 860–880. doi:10.22633/rpge.v21.n.esp1.out.2017.10457 
+[19] Jaziar Radianti, Tim A Majchrzak, Jacob From, and Ingo Wohlgenannt. 2020. A 
+Systematic Review of Immersive Virtual Reality Applications for Higher Edu-
+cation: Design Elements, Lessons Learned, and Research Gaps. Computers & 
+Education 147 (2020), 103778. doi:10.1016/j.compedu.2019.103778 
+[20] Michele Lins Aracaty e Silva. 2018. Bioeconomia: uma alternativa para o desen-
+volvimento sustentável da Amazônia. Revista de Política Agrícola 27, 1 (2018), 
+89–100. 
+[21] Erica Southgate, Shamus P Smith, Candece Cividino, Shane Saxby, J Kilham, G 
+Eather, and N Scevak. 2019. Embedding immersive virtual reality in classrooms: 
+Ethical, organisational and educational lessons in bridging research and practice. 
+International Journal of Child-Computer Interaction 19 (2019), 19–29. doi:10.1016/ 
+j.ijcci.2018.10.002 
+[22] A Tay, B Roy, and A Ghosh. 2016. Design and Implementation of an IMU-
+Based Orientation Estimation System Using MPU-6050. International Journal of 
+Engineering Research & Technology 5, 09 (2016), 1–5. 
+[23] World Bank. 2021. World Development Report 2021: Data for Better Lives. The 
+World Bank. doi:10.1596/978-1-4648-1600-0 
+601

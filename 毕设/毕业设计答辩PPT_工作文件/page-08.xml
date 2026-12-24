@@ -1,0 +1,79 @@
+<slide xmlns="https://www.larkoffice.com/sml/2.0">
+  <style>
+    <fill>
+      <fillColor color="rgb(253,252,250)"/>
+    </fill>
+  </style>
+  <data>
+    <shape type="text" topLeftX="56" topLeftY="22" width="520" height="22">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" letterSpacing="1" wrap="false">
+        <p>03 · 关键设计与实现</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="42" width="790" height="46">
+      <content textType="title" fontSize="30" fontFamily="思源宋体" color="rgb(35,30,38)" bold="true" wrap="false">
+        <p>固件主链路：5 ms 一拍，七步从 ADC 走到输出</p>
+      </content>
+    </shape>
+    <img src="GrAebBBbZoA7KyxTfnjc8aepnMc" topLeftX="878" topLeftY="22" width="26" height="26"/>
+    <shape type="rect" topLeftX="56" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="227" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="398" topLeftY="98" width="164" height="2"><fill><fillColor color="rgb(148,25,106)"/></fill></shape>
+    <shape type="rect" topLeftX="568" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="739" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <!-- citation: [7] -->
+    <img src="X4eJbuZaxom0vIxEMgxcywyYnVO" topLeftX="56" topLeftY="106" width="420" height="336"/>
+    <shape type="text" topLeftX="56" topLeftY="446" width="420" height="18">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>图 4　固件主链路七步流程（每 5 ms 一轮）</p>
+      </content>
+    </shape>
+    <!-- citation: [7] -->
+    <shape type="text" topLeftX="500" topLeftY="110" width="404" height="74">
+      <content textType="body" fontSize="16" fontFamily="思源黑体" color="rgb(62,56,66)" lineSpacing="multiple:1.9">
+        <p>主循环双节奏：采样、滤波、映射、发送挤在每 5 ms 一拍的任务里；体感与心跳各按 10 帧/s 成帧；OLED 与诊断放在空闲时间。</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="500" topLeftY="200" width="404" height="62">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" lineSpacing="multiple:1.6">
+        <p><span bold="true" color="rgb(148,25,106)" fontSize="16">主帧 0xA5 · 16 B · 100 帧/s</span></p>
+        <p>magic、seq 序号、左右摇杆 i16、扳机 i16、按键 8 bit、电量 0.1 V；小端，PACKET_VERSION 2。</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="500" topLeftY="274" width="404" height="62">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" lineSpacing="multiple:1.6">
+        <p><span bold="true" color="rgb(148,25,106)" fontSize="16">体感帧 0xAA · 6 B · 10 帧/s</span></p>
+        <p>俯仰、横滚、角速度模与状态位；倾斜 ±30° 饱和、死区 6°、甩动阈值 120°/s，作为移动端辅助输入。</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="500" topLeftY="348" width="404" height="62">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" lineSpacing="multiple:1.6">
+        <p><span bold="true" color="rgb(148,25,106)" fontSize="16">心跳 0xA6 + 回执 0xA7 · 10 帧/s</span></p>
+        <p>上位机收到心跳回 2 B ack；200 ms 未收到即判离线，终端把轴值与按键在 1 帧内回中归零。</p>
+      </content>
+    </shape>
+    <shape type="rect" topLeftX="500" topLeftY="428" width="404" height="1"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="text" topLeftX="500" topLeftY="438" width="404" height="50">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" lineSpacing="multiple:1.6">
+        <p>输出方式由串口 <span bold="true" color="rgb(148,25,106)">m</span> 切换：BOTH / HID / UDP；HID 输出 8 bit（−127…+127），1 ms 轮询，Windows 免驱。</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="508" width="560" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>重庆科技大学 · 毕业设计答辩｜无线体感游戏摇杆系统设计与实现</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="804" topLeftY="508" width="100" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" textAlign="right" wrap="false">
+        <p><field type="slidenum"/></p>
+      </content>
+    </shape>
+  </data>
+  <note>
+    <content textType="body">
+      <p>左边是固件主链路的七步流程图，从 ADC 采样一路走到输出，一整轮控制在 5 毫秒，也就是采样率 200 Hz。</p>
+      <p>右边是链路上的三种帧：16 字节的主帧，100 帧每秒；6 字节的体感帧，10 帧每秒；还有心跳帧，200 毫秒收不到回执就判离线，终端轴值 1 帧内回中。</p>
+      <p>输出模式可以在串口用 m 切换 BOTH、HID、UDP 三种。</p>
+    </content>
+  </note>
+</slide>

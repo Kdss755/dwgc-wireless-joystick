@@ -1,0 +1,135 @@
+<slide xmlns="https://www.larkoffice.com/sml/2.0">
+  <style>
+    <fill>
+      <fillColor color="rgb(253,252,250)"/>
+    </fill>
+  </style>
+  <data>
+    <shape type="text" topLeftX="56" topLeftY="22" width="520" height="22">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" letterSpacing="1" wrap="false">
+        <p>04 · 实测与验证</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="42" width="790" height="46">
+      <content textType="title" fontSize="30" fontFamily="思源宋体" color="rgb(35,30,38)" bold="true" wrap="false">
+        <p>关键实测：任务书 9 类底线，8 类达标</p>
+      </content>
+    </shape>
+    <img src="GrAebBBbZoA7KyxTfnjc8aepnMc" topLeftX="878" topLeftY="22" width="26" height="26"/>
+    <shape type="rect" topLeftX="56" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="227" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="398" topLeftY="98" width="164" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="568" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(148,25,106)"/></fill></shape>
+    <shape type="rect" topLeftX="739" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <!-- citation: [16] -->
+    <table topLeftX="56" topLeftY="128" width="848" height="332">
+      <colgroup>
+        <col width="116"/>
+        <col width="104"/>
+        <col width="214"/>
+        <col width="322"/>
+        <col width="92"/>
+      </colgroup>
+      <tr height="32">
+        <td><fill><fillColor color="rgb(148,25,106)"/></fill><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(255,255,255)" bold="true" textAlign="left"><p>底线类别</p></content></td>
+        <td><fill><fillColor color="rgb(148,25,106)"/></fill><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(255,255,255)" bold="true" textAlign="left"><p>对应指标</p></content></td>
+        <td><fill><fillColor color="rgb(148,25,106)"/></fill><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(255,255,255)" bold="true" textAlign="left"><p>任务书底线（节选）</p></content></td>
+        <td><fill><fillColor color="rgb(148,25,106)"/></fill><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(255,255,255)" bold="true" textAlign="left"><p>实测结果</p></content></td>
+        <td><fill><fillColor color="rgb(148,25,106)"/></fill><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(255,255,255)" bold="true" textAlign="center"><p>判定</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>采样与输出</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>M1 · M2</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>采样 ≤10 ms；≥50 帧/s</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>采样 200 Hz；UDP 100.15 fps，缺号 0</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(46,111,94)" bold="true" textAlign="center"><p>达标</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>精度与映射</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>M3–M5、M9</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>≥10 bit；校准后 ≤1%</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>11.9 bit；0.00% FS；±1999/±2000</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(46,111,94)" bold="true" textAlign="center"><p>达标</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>滤波与死区</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>M8 · M6</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>群延迟 ≤15 ms；死区可调</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>群延迟 6.39 ms；死区 73 mV ≈ 5.03%</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(46,111,94)" bold="true" textAlign="center"><p>达标</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>端到端延迟</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>M12 · M13</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>P50≤20；P95≤30；max≤50</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>P50 2.09；P95 ≤6.83；max 45.10 ms</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(46,111,94)" bold="true" textAlign="center"><p>达标</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>链路质量</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>M14–M17</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>丢包≤1%；断线≤500 ms</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>断线 212 ms；重连 10/10；丢包 20.92%</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(178,58,47)" bold="true" textAlign="center"><p>未达</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>校准与诊断</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>M22 · M24</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>一键校准 ≤60 s；漂移提示</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>校准中位 26.30 s；静置 60 s 0 报警</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(46,111,94)" bold="true" textAlign="center"><p>达标</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>配置与存储</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>M21</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>≥3 套；断电不丢、自动加载</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>4 套档案；22 次上下电零丢失</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(46,111,94)" bold="true" textAlign="center"><p>达标</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>电源与续航</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>M29 · M30</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>≤2 W；≥6 h；低电压提示</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>整机 0.771 W；续航 8.00 h；低压提示</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(46,111,94)" bold="true" textAlign="center"><p>达标</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="left"><p>上位机与手机</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>M20 · M32</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>刷新 ≥30 帧/s；建连 ≤10 s</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>上位机 99.7 Hz；手机建连 1.26–1.89 s</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(46,111,94)" bold="true" textAlign="center"><p>达标</p></content></td>
+      </tr>
+      <tr height="30">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" textAlign="left"><p>合计</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>9 类</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>—</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" textAlign="left"><p>8 类达标，仅 M14 未达（20.92%）</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" textAlign="center"><p>8 / 9</p></content></td>
+      </tr>
+    </table>
+    <shape type="text" topLeftX="56" topLeftY="470" width="848" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>注：按任务书底线口径判定；量化书收紧后的逐项判定（含 M12 / M13 附加判据）见第 15 页；设备侧链路指标另见第 17 页。</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="508" width="560" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>重庆科技大学 · 毕业设计答辩｜无线体感游戏摇杆系统设计与实现</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="804" topLeftY="508" width="100" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" textAlign="right" wrap="false">
+        <p><field type="slidenum"/></p>
+      </content>
+    </shape>
+  </data>
+  <note>
+    <content textType="body">
+      <p>这一页是逐类对照任务书的 9 类底线。</p>
+      <p>采样和输出：200 Hz，UDP 100.15 帧每秒，2001 帧零缺号。精度和映射：ADC 11.9 位，校准后偏差 0，端点 ±1999 和 ±2000。滤波：群延迟 6.39 毫秒，死区 5.03%。端到端延迟：P50 2.09 毫秒，P95 最大 6.83 毫秒，单帧最大 45.10 毫秒，都在任务书的 20、30、50 以内。</p>
+      <p>唯一未达标的是链路质量的 5 米丢包，20.92%，任务书要求 1% 以内。其余断线判定 212 毫秒、重连 10 次全成功都在底线内。</p>
+      <p>所以按任务书底线是 8 类达标，1 类未达。</p>
+    </content>
+  </note>
+</slide>

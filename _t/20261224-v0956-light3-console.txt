@@ -1,0 +1,84 @@
+
+==================================================================
+  DWGC M12/M13 延迟采集（1 m，RTT/2 口径）
+==================================================================
+
+  串口      : COM16
+  本机 IP   : 192.168.4.2（板子 HOST_IP = 192.168.4.2）
+  Qt 运行库 : D:\QT\6.10.3\mingw_64\bin
+  上位机    : 启动 DWGC_Host.exe（它负责回 ack）
+
+  开始采集 1 分钟 → D:\DWGC\_t\serial_1m_rtt_20261224_1412.log
+  每 30 s 打一行进度；期间可以轻推杆，但别拔线、别让胶带松。
+
+paint 8.9 Hz
+paint 44.1 Hz
+paint 18.2 Hz
+  预检      : 串口有数据（1164 字节）
+paint 9.0 Hz
+  CSV 输出  : 已关闭（q → csv=off）
+paint 15.0 Hz
+  rtt 明细  : 已打开（每个 ack 打一行 # rtt=）
+  预热      : 5 s（丢弃，等链路稳定后再开始计时）
+paint 6.0 Hz
+paint 3.0 Hz
+paint 49.1 Hz
+  预热结束，开始计时
+paint 57.3 Hz
+  [ok] 已收到 ack 样本（n=8），RTT 链通了
+paint 53.5 Hz
+paint 38.0 Hz
+paint 22.0 Hz
+paint 48.1 Hz
+paint 5.0 Hz
+paint 15.1 Hz
+paint 35.1 Hz
+paint 64.6 Hz
+paint 65.8 Hz
+paint 23.0 Hz
+paint 16.9 Hz
+paint 22.2 Hz
+paint 9.0 Hz
+paint 1.0 Hz
+paint 13.1 Hz
+paint 17.0 Hz
+paint 3.0 Hz
+
+  ==== 前半段（静置）结束，共 316 行。现在开始【轻推杆】：左杆、右杆各推几圈，别猛摇，别松胶带 ====
+
+  [14:13:43]  30s  日志    316 行  rtt 明细   278 行  最近 hz 的 n=10
+paint 2.0 Hz
+paint 48.1 Hz
+paint 7.0 Hz
+paint 25.9 Hz
+paint 44.0 Hz
+paint 24.0 Hz
+paint 38.7 Hz
+paint 49.6 Hz
+paint 36.3 Hz
+paint 14.0 Hz
+paint 40.4 Hz
+paint 37.8 Hz
+paint 43.8 Hz
+paint 42.0 Hz
+paint 17.1 Hz
+paint 6.9 Hz
+paint 35.7 Hz
+paint 39.2 Hz
+paint 39.4 Hz
+paint 35.0 Hz
+paint 33.3 Hz
+  [14:14:13]  60s  日志    639 行  rtt 明细   571 行  最近 hz 的 n=9
+
+  采集结束：639 行日志，其中逐包 rtt 571 行
+  日志: D:\DWGC\_t\serial_1m_rtt_20261224_1412.log
+paint 32.1 Hz
+
+  ======== 全程 ========
+paint 30.4 Hz
+paint 34.0 Hz
+paint 32.6 Hz
+paint 31.9 Hz
+paint 26.1 Hz
+paint 29.9 Hz
+paint 19.0 Hz

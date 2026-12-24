@@ -1,0 +1,28 @@
+DWGC P0 补测 R-1 上报帧率 汇总（v0.9.57 收口）
+日期：2026-12-24
+条件：模式 BOTH、电脑连 DWGC-AP（192.168.4.2，RSSI -33 dBm，信号 97–99%，ch11）、
+      clients=1、CSV off、idle off、udp_recv.py 回 ack。
+
+环境排查（20261224-R1P0-env.txt）：
+- WLAN: Intel Wi-Fi 6 AX201，2.4 GHz，Channel 11，802.11n，Receive 108 Mbps / Transmit 150 Mbps，Signal 97–99%，RSSI -33 dBm
+- ping 192.168.4.1 -n 20: 20/20，0% loss，RTT min 2 / max 48 / avg 8 ms
+- 同频扫描: 2.4 GHz ch11 同时存在多个强信号 AP（YIYI8874 81%、PIDAN 81%、vivo#iQOO 78%、ccrr 81%、DIRECT-... 62%），存在明显同频干扰
+- Remove-NetNeighbor 清 ARP：失败（拒绝访问，当前非管理员）；未清除
+- Get-NetAdapterPowerManagement('WLAN 2')：失败（“连到系统上的设备没有发挥作用”，未能核验节能开关）
+
+第 1 次（20261224-R1P0-M2.csv / _hb.csv / -serial.log / -console.txt）：
+- 数据帧 n=5984，单调时长 60.00 s，接收 99.74 fps（判据 100±1%，本项在带内）
+- seq 8484→14484，应有 6001，缺号 17（0.28%），lost_field=17（同毫秒丢 16、真断流丢 1）→ 不满足“缺号 0”
+- 心跳 n=593（约 9.89 帧/s）；间隔 avg 101.24 ms，min 0.26 ms，max 355.41 ms（存在突发与长间隔）
+- 串口 # hz= 行 64 行：tx 98–103（均值 100.16），drop_max=0，stall_max=0
+- 串口逐秒 dt_us: 所有行中 dt_us min 最小 3402 µs、max 最大 98697 µs（有单秒 ~98.7 ms 长间隔）；link=0 61/64 行
+
+第 2 次（对照，距离保持≤约 0.5–1 m；20261224-R1P0-M2-try2.csv / _hb.csv / -try2-serial.log / -try2-console.txt）：
+- 数据帧 n=6015，单调时长 59.98 s，接收 100.29 fps（判据 100±1%，本项在带内）
+- seq 16140→22155，应有 6016，缺号 1（0.02%），lost_field=1 → 不满足“缺号 0”
+- 心跳 n=596（约 9.96 帧/s）；间隔 avg 100.55 ms，min 0.37 ms，max 319.35 ms（存在突发与长间隔）
+- 串口 # hz= 行 64 行：tx 98–104（均值 100.14），drop_max=0，stall_max=0
+- 串口逐秒 dt_us: dt_us min 最小 3682 µs、max 最大 96939 µs；link=0 59/64 行
+
+判定：R-1 = FAIL
+理由：两次 fps 虽均在 100±1% 内，但“缺号 0”均不满足（第 1 次缺 17、第 2 次缺 1）；心跳间隔存在 0.3 ms 级突发与 >300 ms 长间隔。设备侧 tx 均值约 100、drop=0，但不满足判据“缺号 0”，故不判通过。环境侧存在 2.4G ch11 多 AP 同频干扰；ARP 清理与网卡节能核验受权限/命令限制未能完成，已如实记录。

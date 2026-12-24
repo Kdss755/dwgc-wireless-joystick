@@ -1,0 +1,136 @@
+<slide xmlns="https://www.larkoffice.com/sml/2.0">
+  <style>
+    <fill>
+      <fillColor color="rgb(253,252,250)"/>
+    </fill>
+  </style>
+  <data>
+    <shape type="text" topLeftX="56" topLeftY="22" width="520" height="22">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" letterSpacing="1" wrap="false">
+        <p>03 · 关键设计与实现</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="42" width="790" height="46">
+      <content textType="title" fontSize="30" fontFamily="思源宋体" color="rgb(35,30,38)" bold="true" wrap="false">
+        <p>双模输出免驱，4 套档案 22 次上下电零丢失</p>
+      </content>
+    </shape>
+    <img src="GrAebBBbZoA7KyxTfnjc8aepnMc" topLeftX="878" topLeftY="22" width="26" height="26"/>
+    <shape type="rect" topLeftX="56" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="227" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="398" topLeftY="98" width="164" height="2"><fill><fillColor color="rgb(148,25,106)"/></fill></shape>
+    <shape type="rect" topLeftX="568" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <shape type="rect" topLeftX="739" topLeftY="98" width="165" height="2"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <!-- citation: [11] -->
+    <shape type="text" topLeftX="56" topLeftY="110" width="414" height="24">
+      <content textType="body" fontSize="16" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" wrap="false">
+        <p>输出模式（串口 m 即时切换）</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="146" width="414" height="22">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" wrap="false">
+        <p><span bold="true" color="rgb(35,30,38)">BOTH</span>　UDP 与 HID 同时输出，调试与游戏两不误（默认）</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="178" width="414" height="22">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" wrap="false">
+        <p><span bold="true" color="rgb(35,30,38)">HID</span>　原生 USB 手柄，8 bit（−127…+127），1 ms 轮询免驱</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="210" width="414" height="22">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" wrap="false">
+        <p><span bold="true" color="rgb(35,30,38)">UDP</span>　100 帧/s 主帧 + 体感/心跳，供上位机与手机端</p>
+      </content>
+    </shape>
+    <!-- citation: [11] -->
+    <shape type="text" topLeftX="56" topLeftY="252" width="414" height="24">
+      <content textType="body" fontSize="16" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" wrap="false">
+        <p>HID 免驱：三条实测事实</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="288" width="414" height="50">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" lineSpacing="multiple:1.55">
+        <p>· 枚举 HID\VID_303A&amp;PID_1001&amp;MI_00，状态 OK</p>
+        <p>· 任务书要求 Windows 免驱，测试机即插即用 → M26 达标</p>
+        <p>· 与 UDP 共用主链路，切换只改输出开关，不重烧固件</p>
+      </content>
+    </shape>
+    <shape type="rect" topLeftX="462" topLeftY="110" width="1" height="352"><fill><fillColor color="rgb(228,220,224)"/></fill></shape>
+    <!-- citation: [12] -->
+    <shape type="text" topLeftX="486" topLeftY="110" width="418" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" wrap="false">
+        <p>表 3　四套出厂档案（死区半径）</p>
+      </content>
+    </shape>
+    <table topLeftX="486" topLeftY="136" width="418" height="160">
+      <colgroup>
+        <col width="76"/>
+        <col width="116"/>
+        <col width="110"/>
+        <col width="116"/>
+      </colgroup>
+      <tr height="32">
+        <td><fill><fillColor color="rgb(148,25,106)"/></fill><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(255,255,255)" bold="true" textAlign="center"><p>档案</p></content></td>
+        <td><fill><fillColor color="rgb(148,25,106)"/></fill><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(255,255,255)" bold="true" textAlign="left"><p>定位</p></content></td>
+        <td><fill><fillColor color="rgb(148,25,106)"/></fill><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(255,255,255)" bold="true" textAlign="left"><p>死区</p></content></td>
+        <td><fill><fillColor color="rgb(148,25,106)"/></fill><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(255,255,255)" bold="true" textAlign="left"><p>占 FS</p></content></td>
+      </tr>
+      <tr height="32">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="center"><p>p1</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>竞速</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>60 mV</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>4.1%</p></content></td>
+      </tr>
+      <tr height="32">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" textAlign="center"><p>p2</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" textAlign="left"><p>精准（默认）</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" textAlign="left"><p>73 mV</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(148,25,106)" bold="true" textAlign="left"><p>5.03%</p></content></td>
+      </tr>
+      <tr height="32">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="center"><p>p3</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>格斗</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>105 mV</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>7.2%</p></content></td>
+      </tr>
+      <tr height="32">
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(35,30,38)" bold="true" textAlign="center"><p>p4</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>自定义</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>75 mV</p></content></td>
+        <td><content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" textAlign="left"><p>5.2%</p></content></td>
+      </tr>
+    </table>
+    <!-- citation: [12] -->
+    <shape type="text" topLeftX="486" topLeftY="312" width="418" height="158">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(62,56,66)" lineSpacing="multiple:1.6">
+        <p>· 一键校准 P50 26.30 s，三档 24.31 / 26.30 / 31.21 s，≤60 s → M22 达标</p>
+        <p>· 双槽 cfgA / cfgB + CRC16 交替写：seq 28 → 29 → 30</p>
+        <p>· 22 次上下电零丢失，写盘 15.0 / 26.4 ms → M21 达标</p>
+        <p>· 低电量 3V3 &lt; 2.9 V 判供电中断并提示 → M27 达标</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="474" width="848" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>数据源：验收规格台账 M21 / M22 / M26 / M27 行；NVS 双槽计数取自 12-13 掉电循环记录</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="56" topLeftY="508" width="560" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" wrap="false">
+        <p>重庆科技大学 · 毕业设计答辩｜无线体感游戏摇杆系统设计与实现</p>
+      </content>
+    </shape>
+    <shape type="text" topLeftX="804" topLeftY="508" width="100" height="20">
+      <content textType="body" fontSize="14" fontFamily="思源黑体" color="rgb(122,115,128)" textAlign="right" wrap="false">
+        <p><field type="slidenum"/></p>
+      </content>
+    </shape>
+  </data>
+  <note>
+    <content textType="body">
+      <p>输出这一层有三种模式，串口敲 m 就能即时切换：BOTH 是 UDP 和 HID 同时输出，HID 是纯手柄，UDP 是纯调试流。</p>
+      <p>HID 走 ESP32-S3 原生 USB，枚举成 VID 303A、PID 1001，Windows 免驱，任务书里的 M26 达标。</p>
+      <p>右边是四套出厂档案：竞速 60 毫伏、精准 73 毫伏（出厂默认）、格斗 105 毫伏、自定义 75 毫伏。</p>
+      <p>掉电保存用双槽 cfgA 和 cfgB 加 CRC16 交替写，22 次上下电零丢失；一键校准中位 26.3 秒，在 60 秒判据内。</p>
+    </content>
+  </note>
+</slide>

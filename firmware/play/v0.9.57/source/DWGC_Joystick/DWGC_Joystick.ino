@@ -1,21 +1,23 @@
 // ============================================================
-// 无线体感游戏摇杆系统 —— 固件 v0.9.57
-// 文件：DWGC_Joystick.ino（当前源码）｜ 对应归档：v0.9.57 见 firmware/releases/v0.9.57/（纯 AP / 联网版）
+// 无线体感游戏摇杆系统 —— 固件 v0.9.57（HID 解耦收口版）
+// 文件：DWGC_Joystick.ino（当前源码）｜ 对应归档：firmware/releases/v0.9.57/（源码收口版，未附 bin）
 // 主控：ESP32-S3（N8R2），Arduino 框架，core esp32:esp32@3.3.10
 //
-// v0.9.57 的改动（2026-12-22，HID 发送与 UDP 遥测门控解耦 + HID 侧 M11 埋点）：
+// v0.9.57 的改动（2026-12-22，HID 发送与 UDP 遥测门控解耦 —— 收口版）：
 //   ① config.h 新增 HID_PERIOD_US=5000：HID 手柄报告不再写在 UDP 发送判据
 //      `if (now - tLastSend >= sendPeriod)` 内，改为 loop() 里独立 5 ms 相位累加节拍
-//      （落后超 4 拍重锚），与 UDP 的 100 Hz / 10 Hz 自适应周期互不影响；
-//   ② 取样本改用 copyLatestSample()，不推进 UDP 读指针 g_rd；断线回中仍只作用于
-//      UDP（rx…rt），HID 仍取滤波原值 s.x…s.trig；
-//   ③ 发送判据不变：轴值/按键有变化立即发 + 静止每 HID_HEARTBEAT_MS(100 ms) 心跳补发；
-//      guard 仍为 HID_ENABLE 与 g_outMode != OUT_UDP；发送前先判 tud_mounted() 且
-//      tud_hid_n_ready(0)，无 USB 主机（仅充电宝供电）时不调用 Gamepad.send()；
-//   ④ 新增 HID 侧 M11 埋点（与 UDP 侧 g_keyPend 同构）：采样回调按键跳变时打点
-//      g_hkeyEdgeUs，Gamepad.send() 成功返回后结算，k 打开时打印 `# hkey=%.2f ms btn=%u`
-//      （去抖后采样→send 返回，不含 20 ms 去抖与上游 USB 轮询）；
-//   ⑤ 16 B 报文格式、magic、心跳、ack 协议、HID 描述符与 pins.h 均未改。
+//      （落后超 4 拍重锚，不补发），与 UDP 的 100 Hz / 10 Hz 自适应周期互不影响；
+//   ② 取样本用 copyLatestSample()，只读最近一帧、不推进 UDP 读指针 g_rd；
+//      断线回中（g_linkLost）仍只作用于 UDP 的 rx…rt，HID 仍取原始映射值 s.x…s.trig，
+//      断链时不会被清零（手柄不能自己松手）；
+//   ③ 发送判据不变：轴值/按键有变化立即发 + 静止每 HID_HEARTBEAT_MS(100 ms) 心跳补发，
+//      不是每 5 ms 无条件发；guard 仍为 HID_ENABLE 与 g_outMode != OUT_UDP；
+//      待机（g_standby）与深睡（doDeepSleep）逻辑、HID 与 g_keyPend 的绑定关系均未改；
+//   ④ 16 B 报文格式、magic、心跳、ack 协议、HID 描述符与 pins.h 均未改；
+//      UDP 遥测仍是 100 Hz（有客户端）/ 空闲 10 Hz；
+//   ⑤ 收口口径：**不含** v0.9.58 的「使用中每 5 ms 连续发」与 HID_TRIG_DEADBAND /
+//      HID_AXIS_DEADBAND 死区改动（v0.9.58 另存隔离 patch，见
+//      firmware/releases/v0.9.57/isolated_v0.9.58/）。
 //
 // v0.9.56 的改动（2026-12-22，死区可调范围单一口径 + 删假宏 + 版本串单源）：
 //   ① 死区可调范围统一到 config.h 的 DEADZONE_MIN_MV/DEADZONE_MAX_MV（29—145 mV，即任务书 M6
@@ -421,7 +423,6 @@
 #include "nvs.h"
 #include "USB.h"
 #include "USBHIDGamepad.h"
-#include "tusb.h"            // v0.9.57：tud_mounted()/tud_hid_n_ready() 主机在线判断
 #include "esp_timer.h"
 #include "driver/rtc_io.h"  // v0.9.23：深睡前把按键上拉搬到 RTC 域，否则睡下去立刻被"按下"叫醒
 #include "esp_wifi.h"       // v0.9.24：WIFI_LEGACY_ONLY 用 esp_wifi_set_protocol 关掉 11n
@@ -614,16 +615,6 @@ static volatile uint32_t g_keyMaxUs = 0;
 static volatile uint32_t g_keyLastUs = 0;
 static volatile uint8_t g_keyLog = 0;  // 1 = 逐次打印 # key=（算 P50/P95 用），默认关
 
-// v0.9.57：HID 通道 M11 埋点（与 UDP 侧 g_keyPend 同构）。
-//   采样回调里按键跳变时与 g_keyPend 同时打点；HID 独立节拍里 Gamepad.send() 成功返回后结算。
-//   口径：去抖后采样时刻 → Gamepad.send() 返回，不含 20 ms 去抖与上游 USB 轮询等待。
-static volatile uint32_t g_hkeyEdgeUs = 0;
-static volatile uint8_t g_hkeyPend = 0;
-static volatile uint32_t g_hkeyN = 0;
-static volatile uint32_t g_hkeySumUs = 0;
-static volatile uint32_t g_hkeyMaxUs = 0;
-static volatile uint32_t g_hkeyLastUs = 0;
-
 // v0.9.22：最后一次被判为"有人在动"的轴值，唤醒时打印出来定位是谁把待机打断的
 static volatile int16_t g_actX = 0, g_actY = 0, g_actTrig = 0;
 static volatile uint8_t g_actBtn = 0;
@@ -708,8 +699,6 @@ static void onSampleTimer(void *arg) {
   if (ax.buttons != prevBtn) {
     g_keyEdgeUs = now;
     g_keyPend = 1;  // 已在等下一帧把新状态发出去，帧一发出就结算时延
-    g_hkeyEdgeUs = now;   // v0.9.57：HID 侧同时打点
-    g_hkeyPend = 1;
     prevBtn = ax.buttons;
   }
 
@@ -3260,9 +3249,8 @@ void loop() {
       }
 
       // —— 游戏控制器输出（任务书 1(3) 的另一条）——
-      // v0.9.57：HID 发送已移出本发送判据，改由下方独立的 HID_PERIOD_US（5 ms）节拍驱动。
-      //   改前 HID 块写在这里面：有客户端上限 100 Hz、无客户端被 10 Hz 保活拖到最长 100 ms。
-      //   16 B 报文 / CSV 半速打印仍按本门控（UDP 节拍）走，未变。
+      // 2026-12-22：HID 已从本判据里移出，改由 loop() 里独立的 HID_PERIOD_US（5 ms）节拍驱动，
+      //   见下面「HID 手柄输出：独立 5 ms 节拍」段。此处不再发 HID，遥测节拍保持原样。
 
       // CSV 半速打印（50 Hz）；缓冲区不足时跳过该行，避免阻塞主循环连带拖慢采样
       // 注意：USB CDC 的发送缓冲只有 64 B，判据不能写 >80，否则永远进不去
@@ -3280,61 +3268,49 @@ void loop() {
     }
   }
 
-  // —— 游戏控制器输出（任务书 1(3) 的另一条）：v0.9.57 独立 5 ms 节拍 ——
-  //   与上面的 UDP 发送判据（100 Hz / 10 Hz 自适应）完全独立：HID 自带相位累加定时器，
-  //   只在 g_outMode != OUT_UDP 时工作；取样本用 copyLatestSample()，不推进 UDP 读指针 g_rd。
-  //   断线回中只作用于 UDP（rx…rt），HID 仍取滤波原值 s.x…s.trig（与改前一致）。
-  //   发送判据不变：轴值/按键有变化立即发 + 静止每 HID_HEARTBEAT_MS 补一帧心跳。
+  // —— HID 手柄输出：独立 5 ms 节拍（2026-12-22 与遥测解耦）——
+  // 原来整段 HID 嵌在 `if (now - tLastSend >= sendPeriod)` 里，于是一个 200 Hz 采样的手柄
+  // 被 UDP 遥测的节拍绑住：有客户端 100 Hz、没客户端只有 10 Hz，接游戏时推杆手感随
+  // "有没有上位机连着"变化。现在 HID 自己走 HID_PERIOD_US = 5 ms（200 Hz，与采样同频），
+  // UDP 遥测仍是原节拍（SEND_PERIOD_US / SEND_PERIOD_IDLE_US），两条输出互不影响。
+  // 行为口径不变：值有变化立即发，不变时每 HID_HEARTBEAT_MS 补一帧 —— 不是每 5 ms 无条件发。
+  // 取样本用 copyLatestSample()：只读最近一帧、不推进 g_rd，UDP 的消费进度与丢包统计不受影响。
+  // 轴值继续用 s.x 原始值，不继承 g_linkLost 的断线回中 —— 断链时手柄不能自己松手。
+  // guard 与改造前一致：OUT_UDP（纯调试流）不发 HID；待机/深睡逻辑不动（深睡在 idle 段，
+  // 采样在待机时仍继续，故待机行为与改造前相同）。
 #if HID_ENABLE
-  if (g_outMode != OUT_UDP) {
-    static int8_t hx = 0, hy = 0, hz = 0, hrz = 0, htrig = 0;
-    static uint32_t hBtn = 0;
-    static uint32_t tLastHid = 0;
-    static bool hidSent = false;
-    static uint32_t tLastHidTick = 0;
-    if (now - tLastHidTick >= HID_PERIOD_US) {
-      tLastHidTick += HID_PERIOD_US;
-      if (now - tLastHidTick > HID_PERIOD_US * 4) tLastHidTick = now;  // 落后超 4 拍重锚，避免连发
-      SampleRec hs;
-      if (copyLatestSample(&hs)) {
-        int8_t nx = js_to_hid(hs.x, JS_AXIS_FULL);
-        int8_t ny = js_to_hid(hs.y, JS_AXIS_FULL);
-        int8_t nz = js_to_hid(hs.x2, JS_AXIS_FULL);
-        int8_t nrz = js_to_hid(hs.y2, JS_AXIS_FULL);
-        int8_t nt = js_to_hid(hs.trig, TRIGGER_FULL);
-        // v0.9.54：按键映射与宏由终端 HID 执行（0xAD 下发）。未下发过时是恒等映射，
-        // 与 v0.9.53 行为一致；UDP 调试流里 pkt.buttons 仍是物理 A/B/C 原始位。
-        uint32_t btns = kmApplyHid(hs.buttons, millis());
+  static int8_t hx = 0, hy = 0, hz = 0, hrz = 0, htrig = 0;
+  static uint32_t hBtn = 0;
+  static uint32_t tLastHid = 0;
+  static bool hidSent = false;
+  static uint32_t tHidTick = 0;
+  if (g_outMode != OUT_UDP && (uint32_t)(now - tHidTick) >= HID_PERIOD_US) {
+    tHidTick += HID_PERIOD_US;
+    if ((uint32_t)(now - tHidTick) > HID_PERIOD_US * 4) tHidTick = now;  // 落后超 4 拍就重锚，避免补发一串
+    SampleRec hs;
+    if (copyLatestSample(&hs)) {
+      int8_t nx = js_to_hid(hs.x, JS_AXIS_FULL);
+      int8_t ny = js_to_hid(hs.y, JS_AXIS_FULL);
+      int8_t nz = js_to_hid(hs.x2, JS_AXIS_FULL);
+      int8_t nrz = js_to_hid(hs.y2, JS_AXIS_FULL);
+      int8_t nt = js_to_hid(hs.trig, TRIGGER_FULL);
+      // v0.9.54：按键映射与宏由终端 HID 执行（0xAD 下发）。未下发过时是恒等映射；
+      // UDP 调试流里 pkt.buttons 仍是物理 A/B/C 原始位（本段只影响 HID）。
+      uint32_t btns = kmApplyHid(hs.buttons, millis());
 
-        bool changed = (nx != hx) || (ny != hy) || (nz != hz) || (nrz != hrz) || (nt != htrig) || (btns != hBtn);
-        // v0.9.57：先判主机在线且 HID IN 端点就绪再发。仅充电宝供电（无 USB 主机）时
-        //   tud_mounted()/tud_hid_n_ready(0) 为假，直接跳过，不调用 Gamepad.send()：
-        //   USBHID::SendReport 未就绪会 log_e("not ready") 刷串口，就绪但完成回调迟到时
-        //   还会等信号量最多 100 ms 阻塞主循环 —— 这是 V-3（仅供电不接主机）要排除的风险。
-        if ((!hidSent || changed || (millis() - tLastHid) >= HID_HEARTBEAT_MS) && tud_mounted() && tud_hid_n_ready(0)) {
-          if (Gamepad.send(nx, ny, nz, nrz, nt, 0, HAT_CENTER, btns)) {
-            hx = nx;
-            hy = ny;
-            hz = nz;
-            hrz = nrz;
-            htrig = nt;
-            hBtn = btns;
-            tLastHid = millis();
-            hidSent = true;
-            // v0.9.57：HID 侧 M11 埋点结算（与 UDP 侧 g_keyPend 同构；k 打开时逐次印明细）
-            if (g_hkeyPend) {
-              uint32_t hd = (uint32_t)micros() - g_hkeyEdgeUs;
-              g_hkeyN++;
-              g_hkeySumUs += hd;
-              if (hd > g_hkeyMaxUs) g_hkeyMaxUs = hd;
-              g_hkeyLastUs = hd;
-              g_hkeyPend = 0;
-              if (g_keyLog) {
-                Serial.printf("# hkey=%.2f ms btn=%u\r\n", hd / 1000.0f, (unsigned)hs.buttons);
-              }
-            }
-          }
-        }
+      // 2026-12-08（v0.9.3）：按键也放进 changed 判据 —— 短于 100 ms 的快按若整个落在
+      //   两次心跳之间，只靠心跳会丢事件，游戏里就是"点了没反应"。
+      bool changed = (nx != hx) || (ny != hy) || (nz != hz) || (nrz != hrz) || (nt != htrig) || (btns != hBtn);
+      if (!hidSent || changed || (millis() - tLastHid) >= HID_HEARTBEAT_MS) {
+        Gamepad.send(nx, ny, nz, nrz, nt, 0, HAT_CENTER, btns);
+        hx = nx;
+        hy = ny;
+        hz = nz;
+        hrz = nrz;
+        htrig = nt;
+        hBtn = btns;
+        tLastHid = millis();
+        hidSent = true;
       }
     }
   }

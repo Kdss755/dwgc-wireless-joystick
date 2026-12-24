@@ -1,0 +1,14 @@
+DWGC P0 补测收口元数据（2026-12-24）
+收口版本: v0.9.57 (FW_VERSION "v0.9.57", FW_VER_NUM 957)
+收口选择: 用户指定 v0.9.57 作为收口版本；已知 V-1 不达标，V-3 无 #hidq busy/wait_max 直接证据
+源码: D:\DWGC\firmware\play\v0.9.57\source\DWGC_Joystick （官方 release zip 收口源，SHA256SUMS 对齐）
+FQBN: esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=cdc,FlashSize=8M,EraseFlash=none
+构建目录: D:\DWGC\firmware\play\_build_v0957_release
+构建日志: D:\DWGC\firmware\play\_audit\build_v0957_release_20261224.log (exit 0; Sketch 1082969 B / 82%; RAM 96068 B / 29%)
+bin: D:\DWGC\firmware\play\_build_v0957_release\DWGC_Joystick.ino.bin
+size: 1083216 bytes (0x108750)
+SHA256: 254251D0BFCFDD02E6059206D942B32713B70BBD73847F3CF44CCB548AEB2FB1
+CRC32: C36A111B
+烧录日志: D:\DWGC\firmware\play\_audit\v0957_upload_20261224.log (COM14, 四镜像 0x0/0x8000/0xe000/0x10000, Hash of data verified)
+读回校验: D:\DWGC\firmware\play\_audit\v0957_readback_20261224.log + v0957_readback_app.bin (0x10000 起 1083216 B, SHA256 与本地 bin 完全一致)
+git commit: 工作区未提交；v0.9.57 收口源码在 play 内归档

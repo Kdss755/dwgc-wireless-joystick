@@ -1,0 +1,103 @@
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# link: back (ack), resumed
+# hz=199 dt_us min=4675 avg=4999 max=5326 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4722 rtt_us min=23673 avg=48608 max=85492 n=5 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# link: back (ack), resumed
+# hz=200 dt_us min=4344 avg=4999 max=5645 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=0 link=0 ack=4732 rtt_us min=10522 avg=29993 max=54731 n=7 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# link: back (ack), resumed
+# hz=200 dt_us min=4667 avg=5000 max=5212 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4742 rtt_us min=5597 avg=39230 max=84277 n=8 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# link: back (ack), resumed
+# hz=200 dt_us min=4604 avg=5000 max=5404 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=0 link=0 ack=4752 rtt_us min=12681 avg=45970 max=94637 n=8 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4407 avg=5000 max=5592 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4762 rtt_us min=5142 avg=33685 max=85776 n=10 stall=0 stallmax_ms=0
+# hz=202 dt_us min=4721 avg=4999 max=5277 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4772 rtt_us min=6878 avg=36270 max=84928 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4753 avg=5000 max=5247 cost=911 drop=0 tx=102 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4782 rtt_us min=6834 avg=29696 max=78838 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4764 avg=4999 max=5237 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4792 rtt_us min=5254 avg=35160 max=85719 n=9 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4846 avg=4999 max=5151 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4802 rtt_us min=6938 avg=36445 max=75946 n=10 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# hz=201 dt_us min=4572 avg=4999 max=5434 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=4810 rtt_us min=6721 avg=29064 max=51262 n=7 stall=0 stallmax_ms=0
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# link: back (ack), resumed
+# hz=200 dt_us min=4652 avg=4999 max=5350 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4822 rtt_us min=14636 avg=44830 max=93693 n=8 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4729 avg=4999 max=5269 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4831 rtt_us min=9673 avg=35109 max=72093 n=8 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# link: back (ack), resumed
+# hz=200 dt_us min=4375 avg=5000 max=5632 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4842 rtt_us min=5712 avg=29047 max=76140 n=8 stall=0 stallmax_ms=0
+# hz=203 dt_us min=4770 avg=4999 max=5231 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4852 rtt_us min=5695 avg=26583 max=58064 n=9 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4729 avg=5000 max=5285 cost=911 drop=0 tx=102 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4862 rtt_us min=3906 avg=26843 max=68743 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4534 avg=5000 max=5473 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4872 rtt_us min=4400 avg=16661 max=74738 n=10 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# link: back (ack), resumed
+# hz=200 dt_us min=4691 avg=5000 max=5299 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4882 rtt_us min=4677 avg=22744 max=87619 n=9 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# link: back (ack), resumed
+# hz=200 dt_us min=4537 avg=4999 max=5462 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4892 rtt_us min=4126 avg=19386 max=36796 n=7 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# link: back (ack), resumed
+# hz=200 dt_us min=4542 avg=4999 max=5457 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4901 rtt_us min=2803 avg=17019 max=42677 n=7 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4540 avg=5000 max=5459 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=4901 rtt_us min=0 avg=0 max=0 n=0 stall=0 stallmax_ms=0
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4836 avg=4999 max=5119 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=4904 rtt_us min=43495 avg=53410 max=63325 n=2 stall=0 stallmax_ms=0
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# link: back (ack), resumed
+# hz=205 dt_us min=4553 avg=4999 max=5450 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4915 rtt_us min=1742 avg=30439 max=89652 n=6 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4682 avg=5000 max=5321 cost=911 drop=0 tx=103 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4925 rtt_us min=5272 avg=20034 max=54883 n=9 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4664 avg=5000 max=5330 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4936 rtt_us min=3753 avg=23429 max=78479 n=11 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4507 avg=4999 max=5495 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4945 rtt_us min=3652 avg=18877 max=76609 n=9 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# link: back (ack), resumed
+# hz=200 dt_us min=4463 avg=5000 max=5536 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4956 rtt_us min=4058 avg=27958 max=74137 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4019 avg=4999 max=5977 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4965 rtt_us min=421 avg=17743 max=54748 n=8 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4491 avg=5000 max=5512 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4975 rtt_us min=3581 avg=35973 max=88786 n=10 stall=0 stallmax_ms=0
+# hz=199 dt_us min=4059 avg=5000 max=5944 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4985 rtt_us min=4292 avg=26257 max=62848 n=9 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4447 avg=4999 max=5507 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=4995 rtt_us min=9751 avg=43820 max=87727 n=10 stall=0 stallmax_ms=0
+# hz=199 dt_us min=4610 avg=5000 max=5404 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5005 rtt_us min=7636 avg=39594 max=95805 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4491 avg=4999 max=5499 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5015 rtt_us min=12354 avg=30435 max=63696 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4486 avg=5000 max=5515 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5025 rtt_us min=5508 avg=24870 max=33830 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4784 avg=4999 max=5210 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5035 rtt_us min=11758 avg=33504 max=76876 n=10 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# link: back (ack), resumed
+# hz=200 dt_us min=4479 avg=5000 max=5532 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5045 rtt_us min=5722 avg=26959 max=57823 n=9 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4374 avg=5000 max=5475 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5055 rtt_us min=3784 avg=30881 max=89478 n=9 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4751 avg=5000 max=5234 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5065 rtt_us min=5769 avg=27862 max=90902 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4558 avg=4999 max=5450 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5075 rtt_us min=4245 avg=20755 max=43412 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4128 avg=4999 max=5524 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5084 rtt_us min=5017 avg=13880 max=29681 n=9 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# hz=201 dt_us min=4575 avg=4999 max=5519 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=5092 rtt_us min=1846 avg=31290 max=95183 n=6 stall=0 stallmax_ms=0
+# link: back (ack), resumed
+# hz=200 dt_us min=4359 avg=4999 max=5640 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5103 rtt_us min=5766 avg=26949 max=57989 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4451 avg=4999 max=5532 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5113 rtt_us min=6507 avg=21904 max=63953 n=9 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4696 avg=5000 max=5309 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5122 rtt_us min=561 avg=14377 max=30809 n=8 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4667 avg=5000 max=5339 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5133 rtt_us min=4884 avg=34402 max=90707 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4582 avg=5000 max=5416 cost=911 drop=0 tx=99 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5143 rtt_us min=4766 avg=18065 max=55800 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4686 avg=5000 max=5324 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=0 link=0 ack=5152 rtt_us min=9697 avg=21395 max=41065 n=9 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4651 avg=4999 max=5350 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5162 rtt_us min=3675 avg=19926 max=62697 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4387 avg=5000 max=5611 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5172 rtt_us min=5593 avg=31303 max=66637 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4661 avg=5000 max=5334 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5182 rtt_us min=5690 avg=21075 max=71053 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4882 avg=5000 max=5115 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5192 rtt_us min=6641 avg=25055 max=54802 n=10 stall=0 stallmax_ms=0
+# link: lost (ack timeout), axes centered
+# hz=200 dt_us min=4759 avg=5000 max=5241 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=1 ack=5201 rtt_us min=4205 avg=18451 max=50875 n=7 stall=0 stallmax_ms=0
+# link: back (ack), resumed
+# link: lost (ack timeout), axes centered
+# link: back (ack), resumed
+# hz=200 dt_us min=4680 avg=5000 max=5326 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5211 rtt_us min=6789 avg=28879 max=48767 n=9 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4571 avg=4999 max=5434 cost=911 drop=0 tx=98 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5221 rtt_us min=2734 avg=21625 max=88178 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4728 avg=4999 max=5252 cost=911 drop=0 tx=102 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5231 rtt_us min=3867 avg=14444 max=46118 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4790 avg=5000 max=5291 cost=911 drop=0 tx=101 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5240 rtt_us min=6553 avg=29038 max=68755 n=9 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4678 avg=5000 max=5316 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5251 rtt_us min=6344 avg=25539 max=61755 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4688 avg=4999 max=5315 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5260 rtt_us min=4401 avg=8006 max=15742 n=9 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4704 avg=4999 max=5300 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5270 rtt_us min=5303 avg=13592 max=46844 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4628 avg=5000 max=5373 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5279 rtt_us min=5136 avg=32222 max=84772 n=9 stall=0 stallmax_ms=0
+# hz=200 dt_us min=3894 avg=5000 max=6116 cost=911 drop=0 tx=100 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5290 rtt_us min=511 avg=25577 max=68522 n=9 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4773 avg=4999 max=5162 cost=911 drop=0 tx=98 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.25V low=0 drift=0 link=0 ack=5300 rtt_us min=4811 avg=16054 max=35762 n=10 stall=0 stallmax_ms=0
+# hz=200 dt_us min=4654 avg=5000 max=5350 cost=911 drop=0 tx=102 key_n=0 key_avg_us=0 key_max_us=0 key_last_us=0 bat=3.24V low=0 drift=0 link=0 ack=5309 rtt_us min=5516 avg=24463 max=61014 n=9 stall=0 stallmax_ms=0

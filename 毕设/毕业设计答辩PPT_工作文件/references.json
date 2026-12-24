@@ -1,0 +1,28 @@
+{
+  "deck": "无线体感游戏摇杆系统设计与实现 · 毕业设计答辩（固件 v0.9.56 口径）",
+  "online_url": "https://my.feishu.cn/slides/KxQGsJ0iSl6d9SdJfwKc9Y2SnOf",
+  "xml_presentation_id": "KxQGsJ0iSl6d9SdJfwKc9Y2SnOf",
+  "note": "各页 XML 内以 <!-- citation: [n] --> 标注来源；本表 n → 来源 → 定位 → 原文证据要点。所有事实核对日期 2026-12-24。",
+  "items": [
+    {"n": 1, "pages": [3], "source": "D:\\DWGC\\李阳-2025520957-无线体感游戏摇杆系统设计与实现.docx", "loc": "一、内容简介；二、功能要求（1）—（3）", "evidence": "市售无线手柄协议/固件不开放、死区按键不可调、零点漂移、线缆束缚"},
+    {"n": 2, "pages": [4], "source": "同上（任务书）", "loc": "三、技术指标（9 类底线）", "evidence": "采样周期≤10 ms、UDP≥50 帧/s、ADC≥10 bit、未校准≤5% FS、校准后≤1%、群延迟≤15 ms、P50≤20/P95≤30/max≤50 ms、5 min 丢包≤1%、断线≤500 ms、重连≤3 s、一键校准≤60 s、≥3 套配置、≤2 W、≥6 h、上位机≥30 帧/s、手机建连≤10 s"},
+    {"n": 3, "pages": [5], "source": "D:\\DWGC\\图2.2 系统总体结构（按报告修订·数据流版）.jpg；可行性报告正文", "loc": "图 2.2 及分层说明", "evidence": "终端层/无线链路层/应用层/云平台配置层；链路中断终端仍可本地输出；云端可选编译 ONENET_ENABLE"},
+    {"n": 4, "pages": [6], "source": "D:\\DWGC\\_t\\figcheck\\new_fig1.png（系统功能结构图）", "loc": "整图", "evidence": "固件五模块：数据采集、信号处理、通信输出、校准与存储、电源与交互；应用端：上位机与移动端"},
+    {"n": 5, "pages": [7], "source": "D:\\DWGC\\docs\\images\\面包板接线示意.jpg", "loc": "整图", "evidence": "面包板插接的三摇杆/微动/OLED/分压接线示意"},
+    {"n": 6, "pages": [7, 3, 12], "source": "D:\\DWGC\\README.md", "loc": "硬件与引脚分配；输出模式", "evidence": "左摇杆 GPIO1/2(ADC1_CH0/1)、右摇杆 GPIO4/6(CH3/5)、扳机 GPIO7(CH6)、分压 GPIO5(CH4,1k+1k)、三键 GPIO18/21/47、OLED SDA16/SCL17(0x3C)、原生 USB GPIO19/20；双 Type-C 不同时插"},
+    {"n": 7, "pages": [8], "source": "D:\\DWGC\\_t\\figcheck\\new_fig3.png（固件主链路七步流程）；README §5", "loc": "图 4 与 §5 报文", "evidence": "5 ms 一拍七步流程；主帧 0xA5 16 B 100 帧/s；体感帧 0xAA 6 B 10 帧/s（±30°饱和、死区 6°、甩动 120°/s）；心跳 0xA6+ack 0xA7，200 ms 判离线"},
+    {"n": 8, "pages": [9, 10], "source": "D:\\DWGC\\docs\\验收规格台账.md；D:\\DWGC\\_t\\w0_m8_step_v0949.csv", "loc": "M8 行；CSV 第 396–412 行（阶跃索引 400）", "evidence": "群延迟 6.39 ms 上升 / 6.34 ms 下降，理论 5.00+1.41=6.41 ms，τ=3.3 ms、α≈0.78、Ts=5 ms；2650-1650=1000 mV 阶跃；归一化 0.260/0.577/0.907，到 90% 用时 9.91 ms；死区圆形判定与两段折线膝点 0.30（内圈≈0.50、外圈≈1.21）"},
+    {"n": 9, "pages": [10], "source": "D:\\DWGC\\docs\\验收规格台账.md", "loc": "M3–M10 行", "evidence": "ADC 11.9 bit（3842 码，0–3097 mV）；M4 最差中位 1.46% FS；M5 0.00% FS（输出口径）；M7 σ=0 五轴 100% 归零；M9 ±1999/±2000 中点 0.00%；M10 0.64% FS；M6 死区 60/73/105/75 mV（p1–p4），默认 p2 73 mV≈5.03%"},
+    {"n": 10, "pages": [11], "source": "D:\\DWGC\\README.md §5 报文与协议；验收规格台账 M2/M15/M16/M17", "loc": "§5 报文定义", "evidence": "0 magic 0xA5、1 id、2 seq u16、4 左摇杆 x/y、8 右摇杆 x2/y2、12 trig ±1000、14 buttons(bit0=A/bit1=B/bit2=C)、15 vbat u8（0.1 V）；PACKET_VERSION 2；实测 100.15 fps、2001 帧缺号 0；带宽 1.76 kB/s"},
+    {"n": 11, "pages": [12], "source": "验收规格台账 M26；README 输出模式说明", "loc": "M26 行；README 输出模式段", "evidence": "HID 免驱 VID 303A:PID 1001，8 bit（−127…+127），1 ms 轮询；串口 m 切换 BOTH/HID/UDP"},
+    {"n": 12, "pages": [12], "source": "验收规格台账 M21/M22/M27；12-13 掉电循环记录", "loc": "M21/M22/M27 行", "evidence": "一键校准 24.31/26.30/31.21 s（中位 26.30 s）；双槽 cfgA/cfgB + CRC16（seq 28→29→30）；22 次上下电零丢失，写盘 15.0/26.4 ms；3V3<2.9 V 低电量"},
+    {"n": 13, "pages": [13], "source": "D:\\DWGC\\_t\\host_v082_diag_demo.png（Qt 上位机演示模式）；台账 M20/M32", "loc": "整图；M20/M32 行", "evidence": "四轴波形、端点利用率、辅助诊断页；上位机 99.7 Hz；手机建连 1.26–1.89 s"},
+    {"n": 14, "pages": [13], "source": "D:\\DWGC\\android\\ui-design\\01-界面截图\\02_监控页_已连接_模拟设备.jpg；06_工具页_校准引导展开_已连接.jpg", "loc": "两张截图", "evidence": "Android 监控页与工具页（校准引导）实际界面"},
+    {"n": 15, "pages": [14], "source": "README 云端/OTA 段；D:\\DWGC\\TRAE-DOUBAO 12-15 / 12-21 联网版复测记录；台账 M33", "loc": "云端与 OTA 章节；M33 行", "evidence": "cfg_archive 184 hex=92 B 带 CRC16，导出 143 ms、空板恢复 6.9 s；F 一次推四套 923 B；ack 280 ms；OTA 1.09 MiB 约 15 s / 纯 AP 包 26.1 s；错 CRC 不重启不切分区；R 回退 v0.9.37→v0.9.36 成功；E 310 B ack 351 ms"},
+    {"n": 16, "pages": [15, 16], "source": "D:\\DWGC\\docs\\验收规格台账.md §0 总账、§0.1 任务书底线复核", "loc": "§0 / §0.1", "evidence": "31 项量化指标 25 达标 / 5 未达（M1 M12 M13 M14 M23）/ 1 部分（M28）；按任务书 9 类底线 8 类达标、仅 M14 未达；12-20 旧总账 26/4/1 已按量化书表 1（rtt_stats v1.1）改判"},
+    {"n": 17, "pages": [17], "source": "验收规格台账 M12/M13；D:\\DWGC\\_audit\\v1.1_rtt_stats_replay_20261224.txt", "loc": "M12/M13 行", "evidence": "三轮 P50 2.09/2.09/2.08，P95 5.48/5.11/6.83，max 33.65/42.09/45.10 ms（1545/1601/1611，3000/3001/3001 样本）；σ 达标、峰峰 3/3 超 30；判据 P50≤15/P95≤28/max≤45、σ≤8/峰峰≤30"},
+    {"n": 18, "pages": [17], "source": "验收规格台账 M15–M19", "loc": "M15–M19 行", "evidence": "断线 338→212 ms（v0.9.23→v0.9.25）；重连 10/10 ≤2.5 s；回中 1.00–1.20 帧（10–12 ms）；设备侧 300/300=100 ms；带宽 1.76 kB/s"},
+    {"n": 19, "pages": [18], "source": "D:\\DWGC\\TRAE-DOUBAO\\v0.9.56_轻量实机记录_20261224.md；D:\\DWGC\\_t\\serial_1m_rtt_20261224_1412.log", "loc": "整篇记录；日志 # rtt= 行（571 条）", "evidence": "2026-12-24 14:12，COM14 串口+UDP 71.97 s：7199 帧=100.03 fps，缺 3 帧 0.04%，带宽 1.75 kB/s，HID 枚举正常；RTT P50 10.844、P95 35.31、max 49.32、σ 10.12、峰峰 48.06（单向=RTT/2）"},
+    {"n": 20, "pages": [19, 20], "source": "D:\\DWGC\\docs\\验收规格台账.md §0 未达项说明与 §1 逐项行；M21–M33", "loc": "§0 / §1", "evidence": "M14 三轮 20.92/27.74/20.30%；M1 最差 −808/+806 µs（改述 6–8 µs 随 Wi-Fi 负载与 OLED 刷屏）；M23 σ 33.5/31.5/31.5/40.7/28.5 mV（疑供电接触电阻、分钟级慢漂）；M28 30 s 进睡达标、深睡唤醒中位 837 ms；M29 8.00 h；M30 0.771 W；M24 静置 60 s 0 报警；BOM 105 元 / 预算 120 元"}
+  ]
+}
