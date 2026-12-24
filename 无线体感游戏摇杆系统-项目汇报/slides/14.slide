@@ -29,7 +29,7 @@
           { text: '实测结果', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
           { text: '判定', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
         ],
-        ['M8　滤波群延迟', '≤ 7 ms', '4.80 ms（τ 实测 7.03 ms）', { text: '达标', textStyle: { bold: true, color: '#1E4FA8' } }],
+        ['M8　滤波群延迟', '≤ 7 ms', '6.41 ms（实测 6.39 / 6.34 ms）', { text: '达标', textStyle: { bold: true, color: '#1E4FA8' } }],
         ['M10　扳机全行程误差', '≤ 3% FS', '0.64% FS（两轮 0.58 / 0.64 取差者）', { text: '达标', textStyle: { bold: true, color: '#1E4FA8' } }],
         ['M11　按键响应', '≤ 30 ms', 'P95 9.64 ms / max 10.11 ms', { text: '达标', textStyle: { bold: true, color: '#1E4FA8' } }],
         ['M13　延迟抖动 P99', '≤ 20 ms', '11.5 – 11.7 ms（σ 2.07–2.28 ms）', { text: '达标', textStyle: { bold: true, color: '#1E4FA8' } }],

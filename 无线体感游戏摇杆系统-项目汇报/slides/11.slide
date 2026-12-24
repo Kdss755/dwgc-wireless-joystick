@@ -10,7 +10,7 @@
   <Box style={{ marginTop: 18, height: 246, flexDirection: 'row', gap: 14 }}>
     {[
       { n: '1', t: 'ADC 采样', k: '12 位 · 1 LSB 0.806 mV', d: '0–3135 mV 有效行程折算 3842 码，约 11.9 bit；单次采齐六路 303–907 µs。' },
-      { n: '2', t: '一阶低通', k: 'τ = 7 ms · α = 0.510', d: '200 Hz 节拍下滤波，群延迟 4.80 ms；阶跃实测 τ 7.03 ms、首拍即达 51%。' },
+      { n: '2', t: '组合滤波（MA3 + 一阶低通）', k: 'τ = 3.3 ms · α ≈ 0.7802（Ts = 5 ms）', d: '3 点滑动平均（Gd 5.00 ms）+ 一阶低通（1.41 ms）= 群延迟 6.41 ms，实测 6.39 / 6.34 ms；阶跃首拍 26.0%、第二拍 57.7%、第三拍 90.7%，到 90% 9.91 ms。' },
       { n: '3', t: '圆形死区', k: '半径 75 mV ≈ 5% FS', d: '在 mV 空间按 √(dx²+dy²) 联合判定；3%–10% 可调，死区内输出恒零。' },
       { n: '4', t: '两段折线', k: '内圈 ×0.50 · 外圈 ×1.21', d: '拐点 0.30：内圈细调、外圈快调；沿推动方向求两侧实际行程，两端满偏。' },
       { n: '5', t: '归一化输出', k: '摇杆 ±2000 · 扳机 ±1000', d: 'UDP 16 bit、HID 8 bit；满量程扫描 LX −1999/+2000、LY ±2000、扳机 ±1000。' },
@@ -26,7 +26,7 @@
     ))}
   </Box>
   <Box style={{ marginTop: 16, height: 62, background: '#E8EFF8', borderRadius: 4, justifyContent: 'center', padding: '0 20px' }}>
-    <Text style={{ fontSize: 18, color: '#0E3F8C', fontWeight: 'bold' }}>α = 1 − e^(−Ts/τ) = 1 − e^(−5/7) ≈ 0.510　　Gd = (1 − α)/α · Ts ≈ 4.80 ms　　（Ts = 5 ms，τ = 7 ms）</Text>
+    <Text style={{ fontSize: 18, color: '#0E3F8C', fontWeight: 'bold' }}>α = 1 − e^(−Ts/τ) = 1 − e^(−5/3.3) ≈ 0.7802　　Gd_MA = (N−1)/2 · Ts = 5.00 ms　　Gd_EMA = (1 − α)/α · Ts ≈ 1.41 ms　　Gd_total ≈ 6.41 ms　（Ts = 5 ms，τ = 3.3 ms，N = 3）</Text>
   </Box>
   <Box style={{ marginTop: 14, height: 96, flexDirection: 'row', gap: 20 }}>
     <Box style={{ width: 590, height: 96, padding: '12px 18px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 5 }}>
