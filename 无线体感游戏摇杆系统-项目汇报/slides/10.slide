@@ -43,7 +43,7 @@
     <Box style={{ width: 320, height: 310, justifyContent: 'space-between' }}>
       <Box style={{ height: 92, padding: '12px 16px', background: '#0E3F8C', borderRadius: 5 }}>
         <Text style={{ fontSize: 19, color: '#FFFFFF', fontWeight: 'bold' }}>USB HID 手柄</Text>
-        <Text style={{ fontSize: 14.5, color: '#D6E4FA', marginTop: 6 }}>1 ms 轮询 · 8 bit 轴 · Windows 免驱</Text>
+        <Text style={{ fontSize: 14.5, color: '#D6E4FA', marginTop: 6 }}>1 ms 总线轮询（非报告率）· 8 bit 轴 · Windows 免驱</Text>
       </Box>
       <Box style={{ height: 92, padding: '12px 16px', background: '#1E4FA8', borderRadius: 5 }}>
         <Text style={{ fontSize: 19, color: '#FFFFFF', fontWeight: 'bold' }}>Wi-Fi UDP 4210</Text>
